@@ -27,12 +27,10 @@
             ['icon' => 'filter', 'title' => 'Filter by Niche & Metrics', 'text' => 'Narrow the list by DR, DA, PA, traffic, spam score, niche and price to match your campaign.', 'count' => $nicheCount],
             ['icon' => 'eye', 'title' => 'Clear SEO Metrics', 'text' => 'Authority, traffic and spam data are shown on every listing and on each website\'s details page.'],
             ['icon' => 'ban', 'title' => 'No Hidden Networks', 'text' => 'Every publisher is a real, named website. Check the full details before you buy.'],
-            ['icon' => 'sliders', 'title' => 'You Stay in Control', 'text' => 'Set your own target URL and anchor text, or submit your own article for review before it goes live.'],
+            ['icon' => 'sliders', 'title' => 'You Stay in Control', 'text' => 'Set your target URL and anchor text. Our team writes and publishes the placement.'],
             ['icon' => 'clock', 'title' => 'Delivery in 3–14 Days', 'text' => 'Most placements are live within two weeks, with a verified report when done.'],
         ];
 
-        $countsAvailable = (bool) ($countryCounts['available'] ?? false);
-        $counts = $countryCounts['counts'] ?? [];
         $sampleRows = class_exists(\App\Support\DemoNicheData::class)
             ? array_slice(\App\Support\DemoNicheData::rowsFor('Technology'), 0, 4)
             : [];
@@ -77,7 +75,21 @@
                 animation: home-hero-orb 9s ease-in-out infinite;
                 pointer-events: none;
             }
-            .home-hero > .home-hero-inner { position: relative; z-index: 1; }
+            .home-hero > .home-hero-inner { position: relative; z-index: 1; width: 100%; }
+            @media (min-width: 768px) {
+                .home-hero-copy {
+                    width: auto;
+                    max-width: 720px;
+                    flex: 1 1 auto;
+                    min-width: 0;
+                }
+                .home-hero-card {
+                    width: min(42vw, 560px);
+                    max-width: none;
+                    flex: 0 0 auto;
+                    margin-left: auto;
+                }
+            }
             @keyframes home-hero-orb {
                 0%, 100% { transform: translate(0, 0) scale(1); }
                 50% { transform: translate(-22px, 28px) scale(1.06); }
@@ -86,11 +98,11 @@
                 .home-hero::after { animation: none; }
             }
         </style>
-        <div class="home-hero-inner mx-auto flex max-w-[1240px] flex-col items-center gap-10 px-6 py-14 md:flex-row md:items-center md:justify-between md:gap-12 lg:py-[88px]">
-            <div class="min-w-0 w-full md:max-w-[640px] md:flex-1">
+        <div class="home-hero-inner mx-auto flex flex-col items-center gap-10 px-6 py-14 md:flex-row md:items-center md:justify-between md:gap-12 lg:py-[88px]">
+            <div class="home-hero-copy min-w-0 w-full md:flex-1">
                 <p class="inline-flex rounded-full border border-[#E3E5E8] bg-white/90 px-4 py-2 text-sm font-bold text-[#C0340D] backdrop-blur-sm">Link Building Agency · White-Hat Only</p>
                 <h1 id="home-heading" class="mt-5 font-display text-[36px] leading-[1.08] font-extrabold text-balance text-navy lg:text-[56px]">Earn Higher Rankings with Backlinks from <span class="text-[#FF4917]">Real, Traffic-Driven Websites</span></h1>
-                <p class="mt-5 max-w-xl text-[17px] leading-8 text-[#4A5560] sm:text-[19px]">Pick from {{ $publishers }} checked publisher websites and grow your search visibility, visitors and sales with text links, contextual links, guest posts and niche edits. Every one is verified before you get your report.</p>
+                <p class="mt-5 text-[17px] leading-8 text-[#4A5560] sm:text-[19px]">Pick from {{ $publishers }} checked publisher websites and grow your search visibility, visitors and sales with text links, contextual links, guest posts and niche edits. Every one is verified before you get your report.</p>
                 <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     <x-ui.button variant="primary" :href="$startHref">Start Building Links</x-ui.button>
                     <x-ui.button variant="outline" :href="$publisherListHref">See the publisher list</x-ui.button>
@@ -107,7 +119,7 @@
                 </ul>
             </div>
 
-            <div class="mx-auto w-full max-w-[480px] min-w-0 shrink-0 md:mx-0 md:ml-auto md:w-[46%]" aria-hidden="true">
+            <div class="home-hero-card mx-auto w-full min-w-0 shrink-0 md:mx-0 md:ml-auto md:w-[46%]" aria-hidden="true">
                 <div class="rounded-[28px] bg-navy p-4 shadow-[0_18px_40px_rgba(21,32,41,0.18)] sm:p-6">
                     <div class="mb-4 flex items-center justify-between px-1 text-[12px] font-bold tracking-[0.08em] text-[#B8C2CC] uppercase">
                         <span>Publisher snapshot</span>
@@ -157,10 +169,9 @@
         <style>
             .why-pro { background: #F6F7F9; }
             .why-head {
-                display: grid;
-                grid-template-columns: minmax(0, 1.2fr) minmax(240px, .8fr);
-                gap: 28px 48px;
-                align-items: end;
+                max-width: 760px;
+                margin: 0 auto;
+                text-align: center;
             }
             .why-kicker {
                 margin: 0 0 10px;
@@ -177,7 +188,7 @@
                 line-height: 1.12;
                 font-weight: 800;
             }
-            .why-copy { margin: 0; color: #4A5560; font-size: 16px; line-height: 1.65; }
+            .why-copy { max-width: 62ch; margin: 16px auto 0; color: #4A5560; font-size: 16px; line-height: 1.65; }
             .why-stats {
                 display: grid;
                 grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -188,6 +199,7 @@
                 border-radius: 14px;
                 background: #fff;
                 padding: 16px 18px;
+                text-align: center;
             }
             .why-stat dt { margin: 0; color: #152029; font-size: 26px; line-height: 1; font-weight: 800; }
             .why-stat dd { margin: 8px 0 0; color: #4A5560; font-size: 14px; font-weight: 700; }
@@ -200,12 +212,14 @@
             .why-card {
                 display: flex;
                 flex-direction: column;
+                align-items: center;
                 border-radius: 16px;
                 background: #fff;
                 padding: 22px;
                 box-shadow: 0 10px 28px rgba(21, 32, 41, .045);
+                text-align: center;
             }
-            .why-card-top { display: flex; align-items: center; gap: 12px; }
+            .why-card-top { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
             .why-icon {
                 display: grid;
                 width: 44px;
@@ -221,18 +235,18 @@
             .why-label a { color: inherit; font-weight: 600; }
             .why-label a:hover { color: var(--ink); }
             .why-label a:focus-visible { outline: 2px solid #D63A10; outline-offset: 2px; }
-            .why-rule { height: 1px; margin: 16px 0; background: #EEF0F3; }
+            .why-rule { width: 100%; height: 1px; margin: 16px 0; background: #EEF0F3; }
             .why-card .why-text { margin: 0; color: #4A5560; font-size: 14.5px; line-height: 1.65; }
             @media (max-width: 980px) {
                 .why-title { font-size: 32px; }
-                .why-head, .why-grid { grid-template-columns: 1fr; }
+                .why-grid { grid-template-columns: 1fr; }
                 .why-stats { grid-template-columns: 1fr 1fr; }
             }
             @media (min-width: 640px) and (max-width: 980px) {
                 .why-grid { grid-template-columns: 1fr 1fr; }
             }
         </style>
-        <div class="mx-auto max-w-[1240px] px-6 py-14 lg:py-[88px]">
+        <div class="mx-auto px-6 py-14 lg:py-[88px]">
             <div class="why-head">
                 <div>
                     <p class="why-kicker">Why BacklinkPro</p>
@@ -294,120 +308,147 @@
         </div>
     </section>
 
-    <section class="bg-[#F4F6FB]" aria-labelledby="services-heading">
+    <section class="relative overflow-hidden bg-[#EEF2F6]" aria-labelledby="services-heading">
         <style>
-            .service-option,
-            .service-price-btn {
-                transition: background-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
+            .svc-modern {
+                position: relative;
+                display: flex;
+                height: 100%;
+                flex-direction: column;
+                overflow: hidden;
+                border: 1px solid rgba(21, 32, 41, 0.08);
+                border-radius: 24px;
+                background:
+                    linear-gradient(180deg, #FFFFFF 0%, #FBFCFD 100%);
+                box-shadow: 0 18px 40px -28px rgba(21, 32, 41, 0.45);
+                transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
             }
-            .service-option {
+            .svc-modern::before {
+                content: "";
+                position: absolute;
+                inset: 0 0 auto;
+                height: 3px;
+                background: linear-gradient(90deg, #FF6A3D, #D63A10);
+                opacity: .9;
+            }
+            .svc-modern:hover {
+                transform: translateY(-4px);
+                border-color: rgba(214, 58, 16, 0.22);
+                box-shadow: 0 28px 48px -24px rgba(21, 32, 41, 0.35);
+            }
+            .svc-modern.is-featured {
+                border-color: rgba(214, 58, 16, 0.28);
+                background:
+                    radial-gradient(ellipse 80% 50% at 100% 0%, rgba(255, 73, 23, 0.08), transparent 55%),
+                    linear-gradient(180deg, #FFFFFF 0%, #FFF8F5 100%);
+                box-shadow: 0 24px 44px -22px rgba(214, 58, 16, 0.28);
+            }
+            .svc-option {
                 display: flex;
                 align-items: center;
-                min-height: 44px;
-                padding: 8px 14px;
-                border-radius: 14px;
-                background: rgba(255, 255, 255, .78);
-                color: var(--tone);
-                font-size: 14px;
+                min-height: 42px;
+                padding: 8px 12px;
+                border: 1px solid #E3E8EE;
+                border-radius: 12px;
+                background: #F7F9FB;
+                color: #152029;
+                font-size: 13.5px;
                 font-weight: 700;
-                line-height: 1.3;
-                box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, transparent);
+                line-height: 1.35;
+                transition: background-color .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
             }
-            .service-option:hover {
-                background: #fff;
-                box-shadow: 0 8px 16px rgba(21, 32, 41, .08), inset 0 0 0 1px var(--tone);
+            .svc-option:hover {
+                border-color: #FF4917;
+                background: #FFF1EC;
+                color: #C0340D;
                 transform: translateY(-1px);
             }
-            .service-price-btn {
-                display: flex;
-                align-items: center;
-                justify-content: center;
+            .svc-cta {
+                display: inline-flex;
                 width: 100%;
                 min-height: 48px;
-                padding: 10px 16px;
-                border-radius: 999px;
-                background: var(--tone);
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                border-radius: 14px;
+                background: #152029;
                 color: #fff;
                 font-size: 14px;
                 font-weight: 700;
-                line-height: 1.25;
-                text-align: center;
-                box-shadow: 0 10px 18px color-mix(in srgb, var(--tone) 32%, transparent);
+                transition: background-color .15s ease, transform .15s ease, box-shadow .15s ease;
             }
-            .service-price-btn svg {
-                display: inline-block;
-                margin-left: 6px;
-                vertical-align: -3px;
-                transition: transform .15s ease;
-            }
-            .service-price-btn:hover {
-                background: #152029;
-                box-shadow: 0 12px 22px rgba(21, 32, 41, .18);
+            .svc-cta svg { transition: transform .15s ease; }
+            .svc-cta:hover {
+                background: #FF4917;
+                box-shadow: 0 14px 28px -16px rgba(255, 73, 23, 0.7);
                 transform: translateY(-1px);
             }
-            .service-price-btn:hover svg {
-                transform: translateX(3px);
-            }
-            .service-option:focus-visible,
-            .service-price-btn:focus-visible {
+            .svc-cta:hover svg { transform: translateX(3px); }
+            .svc-option:focus-visible,
+            .svc-cta:focus-visible {
                 outline: 2px solid #D63A10;
                 outline-offset: 2px;
             }
+            @media (prefers-reduced-motion: reduce) {
+                .svc-modern,
+                .svc-modern:hover,
+                .svc-option,
+                .svc-cta,
+                .svc-cta svg { transition: none; transform: none; }
+            }
         </style>
-        @php
-            $serviceTones = [
-                'text-link' => ['bg' => '#F3E9FB', 'ink' => '#6D28D9'],
-                'contextual-link' => ['bg' => '#E7F6EF', 'ink' => '#0F766E'],
-                'guest-post' => ['bg' => '#FDECDC', 'ink' => '#C2410C'],
-                'niche-edit' => ['bg' => '#E7F3FC', 'ink' => '#1D4ED8'],
-            ];
-                                    @endphp
-        <div class="mx-auto max-w-[1240px] px-6 py-14 lg:py-[88px]">
-            <div class="mx-auto max-w-4xl text-center">
+        <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+            <div class="absolute -top-24 right-[-10%] h-72 w-72 rounded-full bg-[#FF4917]/10 blur-3xl"></div>
+            <div class="absolute bottom-[-20%] left-[-8%] h-80 w-80 rounded-full bg-[#152029]/06 blur-3xl"></div>
+        </div>
+        <div class="relative mx-auto px-6 py-14 lg:py-[88px]">
+            <div class="mx-auto max-w-3xl text-center">
                 <p class="text-sm font-bold tracking-[0.08em] text-[#C0340D] uppercase">Our services</p>
-                <h2 id="services-heading" class="mt-3 font-display text-[30px] leading-tight font-extrabold text-navy lg:text-[40px]">
-                    <span class="text-[#5B4BDB]">BacklinkPro</span> Link Building Services Built Around Real Results
+                <h2 id="services-heading" class="mt-3 font-display text-[30px] leading-tight font-extrabold tracking-[-0.02em] text-navy lg:text-[40px]">
+                    Link building services built around real results
                 </h2>
-                <p class="mt-4 text-[17px] leading-8 font-medium text-navy sm:text-[19px]">Order text links, contextual links, guest posts and niche edits on checked publisher websites, with clear metrics, fast delivery and reports made for agencies and in-house teams.</p>
+                <p class="mt-4 text-[17px] leading-8 text-[#4A5560]">Order text links, contextual links, guest posts and niche edits on checked publisher websites—with clear metrics, fast delivery, and reports made for agencies and in-house teams.</p>
             </div>
 
             @unless ($servicesPublished)
-                <p class="mx-auto mt-6 max-w-3xl rounded-[20px] border border-dashed border-[#C5CBD1] bg-white px-5 py-4 text-center text-base leading-7 text-[#4A5560]" role="status">Service prices are not published yet. The four services below describe what we offer. A starting price appears on a card once that service is active.</p>
+                <p class="mx-auto mt-6 max-w-3xl rounded-2xl border border-dashed border-[#C5CBD1] bg-white/80 px-5 py-4 text-center text-base leading-7 text-[#4A5560] backdrop-blur-sm" role="status">Service prices are not published yet. The four services below describe what we offer. A starting price appears on a card once that service is active.</p>
             @endunless
 
-            <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
                 @foreach ($serviceCards as $card)
-                    @php
-                        $tone = $serviceTones[$card['slug']] ?? ['bg' => '#FFF1EC', 'ink' => '#D63A10'];
-                    @endphp
-                    <article class="flex h-full flex-col rounded-[22px] p-5" style="background-color: {{ $tone['bg'] }};">
-                        <div class="flex items-start gap-3">
-                            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/80" style="color: {{ $tone['ink'] }};">
+                    <article @class(['svc-modern p-5 sm:p-6', 'is-featured' => $card['featured']])>
+                        <div class="flex items-start justify-between gap-3">
+                            <span class="grid h-12 w-12 place-items-center rounded-2xl bg-[#FFF1EC] text-[#FF4917] shadow-[inset_0_0_0_1px_rgba(255,73,23,0.12)]" aria-hidden="true">
                                 <x-ui.icon :name="$card['icon']" />
                             </span>
-                            <div class="min-w-0">
-                                <h3 class="font-display text-[20px] leading-tight font-extrabold" style="color: {{ $tone['ink'] }};">{{ $card['title'] }}</h3>
-                                @if ($card['featured'])
-                                    <p class="mt-1 text-xs font-bold tracking-wide uppercase" style="color: {{ $tone['ink'] }};">Most popular</p>
-                                @endif
-                                @if ($card['price'])
-                                    <p class="mt-1 text-sm font-bold text-navy">{{ $card['price'] }}</p>
-                                    @endif
-                            </div>
+                            @if ($card['featured'])
+                                <span class="rounded-full bg-[#FF4917] px-2.5 py-1 text-[11px] font-bold tracking-wide text-white uppercase">Most popular</span>
+                            @endif
                         </div>
-                        <p class="mt-4 text-[15px] leading-6 text-navy/80">{{ $card['description'] }}</p>
-                        <p class="mt-3 text-[15px] leading-6 text-[#4A5560]">Best for: {{ $card['best_for'] }}</p>
-                        <p class="mt-4 text-[13px] font-bold tracking-wide text-navy uppercase">Popular options</p>
+
+                        <div class="mt-5">
+                            <h3 class="font-display text-[22px] leading-tight font-extrabold tracking-[-0.02em] text-navy">{{ $card['title'] }}</h3>
+                            @if ($card['price'])
+                                <p class="mt-2 text-[15px] font-bold text-[#C0340D]">{{ $card['price'] }}</p>
+                            @endif
+                        </div>
+
+                        <p class="mt-3 text-[15px] leading-6 text-[#4A5560]">{{ $card['description'] }}</p>
+                        <p class="mt-3 text-[14px] leading-6 text-navy/70"><span class="font-bold text-navy">Best for:</span> {{ $card['best_for'] }}</p>
+
+                        <p class="mt-5 text-[11px] font-bold tracking-[0.14em] text-navy/45 uppercase">Popular options</p>
                         <ul class="mt-2 space-y-2">
                             @foreach ($card['options'] as $option)
                                 <li>
-                                    <a href="{{ $option['href'] }}" class="service-option" style="--tone: {{ $tone['ink'] }};">{{ $option['label'] }}</a>
+                                    <a href="{{ $option['href'] }}" class="svc-option">{{ $option['label'] }}</a>
                                 </li>
                             @endforeach
                         </ul>
+
                         <div class="mt-auto pt-5">
-                            <a href="{{ $card['cta_href'] ?? url('/services/'.$card['slug']) }}" class="service-price-btn" style="--tone: {{ $tone['ink'] }};">
-                                <span>{{ $card['button'] }}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                            <a href="{{ $card['cta_href'] ?? url('/services/'.$card['slug']) }}" class="svc-cta">
+                                {{ $card['button'] }}
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </a>
                         </div>
                     </article>
@@ -439,9 +480,9 @@
                 grid-template-columns: 1fr 1fr;
                 gap: 22px 36px;
                 margin-top: 48px;
-                text-align: left;
+                text-align: center;
             }
-            .control-item { display: flex; gap: 14px; align-items: flex-start; }
+            .control-item { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
             .control-icon { flex: 0 0 auto; margin-top: 2px; color: var(--ink); }
             .control-item h3 { margin: 0; color: #152029; font-size: 18px; line-height: 1.3; font-weight: 800; }
             .control-item p { margin: 4px 0 0; color: #4A5560; font-size: 15px; line-height: 1.55; }
@@ -485,7 +526,7 @@
                 text-transform: uppercase;
             }
             .diy-scroll { overflow-x: auto; }
-            .diy-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+            .diy-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
             .diy-table col.c-url { width: 19%; }
             .diy-table col.c-num { width: 5%; }
             .diy-table col.c-niche { width: 12%; }
@@ -496,32 +537,38 @@
             .diy-table col.c-price { width: 7%; }
             .diy-table col.c-buy { width: 9%; }
             .diy-table th {
-                padding: 10px 6px;
-                background: #F7F8F9;
-                color: #152029;
+                padding: 12px 6px;
+                border-right: 1px solid rgba(255, 255, 255, .28);
+                border-bottom: 1px solid #B7C0C8;
+                background: #152029;
+                color: #fff;
                 font-size: 12px;
                 font-weight: 800;
                 line-height: 1.25;
-                text-align: left;
-                vertical-align: bottom;
+                text-align: center;
+                vertical-align: middle;
             }
             .diy-table td {
                 padding: 10px 6px;
-                border-top: 1px solid #F0F1F3;
+                border-right: 1px solid #B7C0C8;
+                border-bottom: 1px solid #B7C0C8;
+                background: #fff;
                 color: #152029;
                 font-size: 13px;
                 vertical-align: top;
             }
+            .diy-table th:last-child, .diy-table td:last-child { border-right: 0; }
             .diy-table th:first-child, .diy-table td:first-child { padding-left: 14px; }
             .diy-table th:last-child, .diy-table td:last-child { padding-right: 14px; }
             .diy-table .c-num, .diy-table .c-keys { text-align: center; }
-            .diy-url { display: flex; align-items: center; gap: 6px; min-width: 0; color: #152029; font-weight: 800; }
+            .diy-table td { text-align: center; }
+            .diy-url { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; color: #152029; font-weight: 800; }
             .diy-url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .diy-star { flex: none; color: #FF4917; }
             .diy-metric { font-size: 14px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
-            .diy-chart { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-            .diy-chart .nd-spark { width: 100%; height: 28px; }
-            .diy-country { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+            .diy-chart { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+            .diy-chart .nd-spark { width: 72px; height: 22px; }
+            .diy-country { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; }
             .diy-flag { display: inline-flex; width: 20px; height: 14px; flex: none; overflow: hidden; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.1); }
             .diy-flag svg { width: 20px; height: 14px; }
             .diy-publish {
@@ -536,10 +583,12 @@
                 font-size: 11px;
                 font-weight: 800;
                 letter-spacing: .04em;
+                text-decoration: none;
                 text-transform: uppercase;
             }
+            .diy-publish:hover { background: #FF4917; color: #fff; }
             @media (max-width: 1099px) {
-                .diy-table { width: 1080px; }
+                .diy-table { width: 1200px; }
             }
             @media (max-width: 900px) {
                 .control-title { font-size: 30px; }
@@ -547,7 +596,7 @@
                 .control-layout { grid-template-columns: 1fr; }
             }
         </style>
-        <div class="control-wrap mx-auto max-w-[1240px] px-6 py-14 lg:py-[88px]">
+        <div class="control-wrap mx-auto px-6 py-14 lg:py-[88px]">
             <p class="text-sm font-bold tracking-[0.08em] text-[#C0340D] uppercase">Do it yourself</p>
             <h2 id="control-heading" class="control-title font-display">Prefer to Choose <span class="text-[#FF4917]">Every Website</span> Yourself?</h2>
             <p class="control-lead">Shop contextual placements straight from our publisher marketplace. Filter by metrics, niche and price, see everything up front, and order in minutes.</p>
@@ -636,8 +685,7 @@
                                         <td>{{ $sample['language'] }}</td>
                                         <td>
                                             <div class="diy-chart">
-                                                <x-ui.sparkline :seed="$sample['domain'].'-ahrefs'" color="#E24B4B" />
-                                                <span class="diy-metric">{{ \App\Support\DemoNicheData::compact($sample['traffic']) }}</span>
+                                                <x-ui.sparkline :seed="$sample['domain'].'-ahrefs'" color="#E98989" :value="$sample['traffic']" />
                                             </div>
                                         </td>
                                         <td class="c-keys diy-metric">{{ \App\Support\DemoNicheData::compact($sample['keywords']) }}</td>
@@ -651,12 +699,11 @@
                                         </td>
                                         <td>
                                             <div class="diy-chart">
-                                                <x-ui.sparkline :seed="$sample['domain'].'-semrush'" color="#22A06B" />
-                                                <span class="diy-metric">{{ \App\Support\DemoNicheData::compact($sample['semrush_traffic']) }}</span>
+                                                <x-ui.sparkline :seed="$sample['domain'].'-semrush'" color="#7DCEA0" :value="$sample['semrush_traffic']" />
                                             </div>
                                         </td>
                                         <td><span class="diy-metric">${{ number_format((float) $sample['price'], 2) }}</span></td>
-                                        <td><span class="diy-publish">Publish</span></td>
+                                        <td><a class="diy-publish" href="{{ route('publish.show', $sample['domain']) }}">Publish</a></td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -665,7 +712,7 @@
         </div>
 
                 <div class="control-foot">
-                    <ul class="flex flex-wrap gap-2">
+                    <ul class="flex flex-wrap justify-center gap-2">
                         @foreach (['Verified Websites', 'Metrics Updated Regularly', 'White-Hat Only'] as $chip)
                             <li class="inline-flex min-h-11 items-center gap-2 rounded-full border border-navy bg-white px-4 text-[14px] font-bold text-navy">
                                 <x-ui.icon name="check" class="h-4 w-4 text-[#D63A10]" />
@@ -689,27 +736,26 @@
 
 
     <section class="bg-[#F2F2F2]" aria-labelledby="home-niches-heading">
-        <div class="mx-auto max-w-[1240px] px-6 py-14 lg:py-[88px]">
+        <div class="mx-auto px-6 py-14 lg:py-[88px]">
             <x-ui.section-heading
                 eyebrow="Niches"
                 title="Browse Publisher Websites by Niche"
                 subtitle="Open a niche to see the publisher websites that accept guest posts, contextual links, niche edits and text links."
                 heading-id="home-niches-heading"
+                align="center"
             />
             <div class="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($nicheTiles as $niche)
-                    <a href="{{ route('niches.show', $niche['slug']) }}" class="flex min-h-11 items-center justify-between gap-3 rounded-[20px] border border-[#E3E5E8] bg-white px-5 py-4 font-bold text-navy hover:border-[#D63A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D63A10]">{{ $niche['name'] }}</a>
+                    <a href="{{ route('niches.show', $niche['slug']) }}" class="flex min-h-11 items-center justify-center rounded-[20px] border border-[#E3E5E8] bg-white px-5 py-4 text-center font-bold text-navy hover:border-[#D63A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D63A10]">{{ $niche['name'] }}</a>
                 @endforeach
             </div>
         </div>
     </section>
 
-    <x-ui.country-browser :counts="$counts" :counts-available="$countsAvailable" />
-
     <section class="home-cta" aria-labelledby="home-cta-heading">
         <style>
             .home-cta { background: #F2F2F2; }
-            .home-cta-wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 72px; }
+            .home-cta-wrap { max-width: none; margin: 0 auto; padding: 28px 24px 72px; }
             .home-cta-card {
                 display: grid;
                 grid-template-columns: minmax(0, 1.25fr) minmax(280px, .75fr);
@@ -718,7 +764,7 @@
                 background: #fff;
                 box-shadow: 0 18px 40px rgba(21, 32, 41, .08);
             }
-            .home-cta-copy { position: relative; padding: 48px 40px 44px; }
+            .home-cta-copy { position: relative; padding: 48px 40px 44px; text-align: center; }
             .home-cta-copy::before {
                 content: "";
                 position: absolute;
@@ -729,9 +775,9 @@
                 background: linear-gradient(90deg, #D63A10 0%, #FF4917 55%, #FFB199 100%);
             }
             .home-cta-kicker { margin: 0; color: #C0340D; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-            .home-cta h2 { margin: 12px 0 0; max-width: 560px; color: #152029; font-size: 36px; line-height: 1.12; font-weight: 800; }
-            .home-cta-text { max-width: 520px; margin: 14px 0 0; color: #4A5560; font-size: 17px; line-height: 1.65; }
-            .home-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+            .home-cta h2 { margin: 12px auto 0; max-width: 16em; color: #152029; font-size: 36px; line-height: 1.12; font-weight: 800; }
+            .home-cta-text { max-width: 46ch; margin: 14px auto 0; color: #4A5560; font-size: 17px; line-height: 1.65; }
+            .home-cta-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
             .home-cta-primary, .home-cta-secondary {
                 display: inline-flex;
                 align-items: center;
@@ -748,10 +794,10 @@
             .home-cta-secondary { border: 1.5px solid #152029; background: #fff; color: #152029; }
             .home-cta-secondary:hover { background: #152029; color: #fff; }
             .home-cta-primary:focus-visible, .home-cta-secondary:focus-visible { outline: 2px solid #D63A10; outline-offset: 3px; }
-            .home-cta-side { background: #152029; padding: 40px 32px; color: #fff; }
+            .home-cta-side { background: #152029; padding: 40px 32px; color: #fff; text-align: center; }
             .home-cta-side h3 { margin: 0; color: #fff; font-size: 18px; font-weight: 800; }
             .home-cta-steps { margin: 22px 0 0; padding: 0; list-style: none; }
-            .home-cta-steps li { display: flex; gap: 14px; align-items: flex-start; }
+            .home-cta-steps li { display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
             .home-cta-steps li + li { margin-top: 18px; }
             .home-cta-steps .home-cta-num {
                 display: inline-flex;
@@ -797,7 +843,7 @@
                         </li>
                         <li>
                             <span class="home-cta-num">2</span>
-                            <p><strong>Set the placement</strong><span>Add your target URL and anchor, or send your own article for review.</span></p>
+                            <p><strong>Set the placement</strong><span>Add your target URL, anchor, and topic. Our team publishes the placement.</span></p>
                         </li>
                         <li>
                             <span class="home-cta-num">3</span>
