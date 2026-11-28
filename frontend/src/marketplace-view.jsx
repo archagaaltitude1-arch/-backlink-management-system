@@ -47,11 +47,11 @@ function TrafficChart({ points }) {
     }
 
     const width = 640;
-    const height = 240;
+    const height = 260;
     const left = 56;
     const top = 20;
-    const plotW = width - left - 16;
-    const plotH = height - top - 36;
+    const plotW = width - left - 20;
+    const plotH = height - top - 44;
     const max = Math.max(1, ...rows.map((point) => Number(point.value)));
     const step = plotW / (rows.length - 1);
     const coords = rows.map((point, index) => {
@@ -67,10 +67,40 @@ function TrafficChart({ points }) {
     const last = rows[rows.length - 1];
 
     return (
-        <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full" role="img" aria-label={`Monthly traffic from ${first.label || ''} ${compact(first.value)} to ${last.label || ''} ${compact(last.value)}`}>
-            <polygon points={area} fill="#FF4917" fillOpacity="0.1" />
-            <polyline points={line} fill="none" stroke="#FF4917" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
-        </svg>
+        <div className="nb-chart p-3 sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1 pb-2">
+                <p className="text-[12px] font-extrabold tracking-[0.06em] text-[#111] uppercase">Monthly traffic</p>
+                <p className="flex items-center gap-2 text-[12px] font-bold text-[#111]"><span className="h-3 w-3 border-2 border-[#111] bg-[#FF4917]" aria-hidden="true" />Visits</p>
+            </div>
+            <svg viewBox={`0 0 ${width} ${height}`} className="block h-auto w-full font-sans" role="img" aria-label={`Monthly traffic from ${first.label || ''} ${compact(first.value)} to ${last.label || ''} ${compact(last.value)}`}>
+                {[0, 0.25, 0.5, 0.75, 1].map((fraction) => {
+                    const y = top + plotH - fraction * plotH;
+
+                    return (
+                        <g key={fraction}>
+                            <line x1={left} x2={left + plotW} y1={y} y2={y} stroke="#111" strokeOpacity={fraction === 0 ? 1 : 0.15} strokeWidth={fraction === 0 ? 2.5 : 1.5} strokeDasharray={fraction === 0 ? undefined : '4 4'} />
+                            <text x={left - 10} y={y + 4} textAnchor="end" fontSize="12" fontWeight="700" fill="#111">{compact(max * fraction)}</text>
+                        </g>
+                    );
+                })}
+                <line x1={left} x2={left} y1={top} y2={base} stroke="#111" strokeWidth="2.5" />
+                <polygon points={area} transform="translate(4 4)" fill="#111" />
+                <polygon points={area} fill="#FFD23F" stroke="#111" strokeWidth="2.5" strokeLinejoin="round" />
+                <polyline points={line} fill="none" stroke="#FF4917" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
+                {coords.map(([x, y], index) => (
+                    <g key={rows[index].label || index}>
+                        <rect x={x - 5} y={y - 5} width="10" height="10" fill="#fff" stroke="#111" strokeWidth="2.5">
+                            <title>{`${rows[index].label || ''}: ${compact(rows[index].value)} visits`}</title>
+                        </rect>
+                        {rows.length <= 12 || index % Math.ceil(rows.length / 8) === 0 || index === rows.length - 1 ? (
+                            <text x={x} y={base + 22} textAnchor="middle" fontSize="12" fontWeight="700" fill="#111">{rows[index].label || ''}</text>
+                        ) : null}
+                    </g>
+                ))}
+                <rect x={coords[coords.length - 1][0] - 34} y={Math.max(2, coords[coords.length - 1][1] - 34)} width="68" height="22" fill="#111" />
+                <text x={coords[coords.length - 1][0]} y={Math.max(2, coords[coords.length - 1][1] - 34) + 15} textAnchor="middle" fontSize="12" fontWeight="800" fill="#fff">{compact(last.value)}</text>
+            </svg>
+        </div>
     );
 }
 
@@ -78,7 +108,7 @@ export function MarketplaceView({ page, send }) {
     const profile = page.data.profile || {};
     const signedIn = Boolean(page.shell?.auth);
     const demo = Boolean(profile.demo);
-    const canBuy = signedIn && !demo && profile.website_id;
+    const canBuy = !demo && Boolean(profile.website_id);
     const [service, setService] = useState('write_and_publish');
     const [quantity, setQuantity] = useState(1);
     const [pending, setPending] = useState(false);

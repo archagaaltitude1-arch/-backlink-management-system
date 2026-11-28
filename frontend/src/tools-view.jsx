@@ -93,16 +93,23 @@ function AnchorChart({ report }) {
                 ))}
             </div>
             <p className="mt-4 text-[15px] leading-7 text-[#4A5560]">{report.note}</p>
-            <ul className="mt-5 space-y-3">
-                {(report.rows || []).map((row) => (
-                    <li key={row.label}>
-                        <div className="flex justify-between gap-3 text-[15px] font-bold"><span>{row.label}</span><span>{row.count} · {row.share}%</span></div>
-                        <div className="mt-1 h-2 overflow-hidden rounded-full bg-[#F2F2F2]" role="meter" aria-label={row.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={row.share}>
-                            <div className="h-full rounded-full bg-brand" style={{ width: `${row.share}%` }} />
-                        </div>
-                    </li>
-                ))}
-            </ul>
+            <div className="nb-chart mt-5 p-4 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b-[2.5px] border-[#111] pb-3">
+                    <p className="text-[13px] font-extrabold tracking-[0.06em] text-[#111] uppercase">Share of anchors</p>
+                    <p className="flex items-center gap-2 text-[12px] font-bold text-[#111]"><span className="h-3 w-3 border-2 border-[#111] bg-brand" aria-hidden="true" />Anchor share (%)</p>
+                </div>
+                <ul className="mt-4 space-y-4">
+                    {(report.rows || []).map((row, index) => (
+                        <li key={row.label} title={`${row.label}: ${row.count} anchors, ${row.share}%`}>
+                            <div className="flex justify-between gap-3 text-[14px] font-extrabold text-[#111]"><span className="min-w-0 truncate">{row.label}</span><span className="shrink-0 tabular-nums">{row.count} · {row.share}%</span></div>
+                            <div className="mt-1.5 h-6 border-[2.5px] border-[#111] bg-[repeating-linear-gradient(90deg,#fff_0,#fff_calc(25%-2px),#E3E5E8_calc(25%-2px),#E3E5E8_25%)]" role="meter" aria-label={row.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={row.share}>
+                                <div className={`h-full border-r-[2.5px] border-[#111] ${['bg-brand', 'bg-[#FFD23F]', 'bg-[#3DDC97]', 'bg-[#5B8CFF]', 'bg-[#FF8FCF]'][index % 5]} ${Number(row.share) > 0 ? '' : 'border-r-0'}`} style={{ width: `${Math.min(100, Number(row.share) || 0)}%` }} />
+                            </div>
+                        </li>
+                    ))}
+                </ul>
+                <div className="mt-2 flex justify-between text-[11px] font-bold text-[#4A5560] tabular-nums" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+            </div>
         </div>
     );
 }

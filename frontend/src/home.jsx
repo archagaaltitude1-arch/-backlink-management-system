@@ -19,11 +19,14 @@ function ReasonMark({ name }) {
     );
 }
 
+// Every homepage section shares one frame: full width, same padding, one screen tall, content centred.
+const sectionFrame = 'flex min-h-[calc(100dvh-4.5rem)] w-full items-center px-6 py-16 lg:px-12 lg:py-20';
+
 const servicePhotos = {
-    'contextual-link': ['/images/services/service-contextual.jpg', 'Open book with one glowing line under a warm lamp'],
-    'text-link': ['/images/services/service-text-link.jpg', 'Two laptops joined by a thread of orange light'],
-    'guest-post': ['/images/services/service-guest-post.jpg', 'Fountain pen on blank paper under a desk lamp'],
-    'niche-edit': ['/images/services/service-niche-edit.jpg', 'Laptop page with an orange block inserted into the article'],
+    'contextual-link': ['/images/services/hero-contextual.jpg', 'Three colleagues reviewing an article on a laptop in a dark office'],
+    'text-link': ['/images/services/hero-text-link.jpg', 'Two people working on laptops facing each other at night'],
+    'guest-post': ['/images/services/hero-guest-post.jpg', 'Two editors reviewing an article under a desk lamp at night'],
+    'niche-edit': ['/images/services/hero-niche-edit.jpg', 'Two editors marking a sentence into an existing article at night'],
 };
 
 function ServicesShowcase({ cards, servicesPublished }) {
@@ -41,8 +44,8 @@ function ServicesShowcase({ cards, servicesPublished }) {
     const photo = servicePhotos[active.slug];
 
     return (
-        <section className="bg-[#0c0c0e] px-6 py-16 lg:px-12 lg:py-24" aria-labelledby="services-heading">
-            <div className="mx-auto grid w-full items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <section className={`${sectionFrame} bg-[#0c0c0e]`} aria-labelledby="services-heading">
+            <div className="mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
                 <div>
                     <p className="eyebrow text-brand">Our services</p>
                     <h2 id="services-heading" className="mt-3 max-w-xl text-4xl text-white lg:text-5xl">Link building services built around real results</h2>
@@ -58,16 +61,17 @@ function ServicesShowcase({ cards, servicesPublished }) {
                                     type="button"
                                     role="tab"
                                     aria-selected={selected}
-                                    className={`min-h-11 shrink-0 whitespace-nowrap rounded-full px-5 text-[15px] font-bold ${selected ? 'bg-brand text-white shadow-[0_8px_24px_rgba(255,73,23,0.28)]' : 'border border-[#E3E5E8] bg-white text-[#152029] hover:border-brand'}`}
+                                    className={`relative inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border-2 px-5 text-[15px] font-bold transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand active:scale-[0.96] motion-reduce:transition-none ${selected ? 'border-brand bg-brand text-white shadow-[0_0_0_4px_rgba(255,73,23,0.25),0_10px_28px_rgba(255,73,23,0.45)]' : 'border-white bg-white text-[#111111] hover:-translate-y-0.5 hover:border-brand hover:bg-[#FFF1EC] hover:text-brand-dark hover:shadow-[0_0_0_4px_rgba(255,73,23,0.18),0_10px_24px_rgba(255,73,23,0.25)] motion-reduce:hover:translate-y-0'}`}
                                     onClick={() => setSlug(card.slug)}
                                 >
+                                    <span className={`h-2 w-2 rounded-full transition-colors ${selected ? 'bg-white motion-safe:animate-pulse' : 'bg-[#C5CBD1]'}`} aria-hidden="true" />
                                     {card.title}
                                 </button>
                             );
                         })}
                     </div>
                 </div>
-                <div className="overflow-hidden rounded-[28px] border border-[#E6E8EB] bg-white shadow-[0_18px_40px_rgba(21,32,41,0.08)]" role="tabpanel">
+                <div className="overflow-hidden rounded-[28px] border border-[#E6E8EB] bg-white shadow-[0_18px_40px_rgba(17,17,17,0.08)]" role="tabpanel">
                     <div className="service-dots flex items-center gap-2 bg-[#f3f4f6] px-4 py-3">
                         <span className="h-2.5 w-2.5 rounded-full" />
                         <span className="h-2.5 w-2.5 rounded-full" />
@@ -76,21 +80,32 @@ function ServicesShowcase({ cards, servicesPublished }) {
                             <span className="inline-block max-w-full truncate rounded-full border border-[#e5e7eb] bg-white px-4 py-1 text-xs font-semibold text-[#6b7280]">services / {active.slug}</span>
                         </p>
                     </div>
-                    <div className="grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[minmax(0,1.1fr)_minmax(160px,0.9fr)]">
+                    <div className="grid items-stretch gap-6 p-6 sm:p-8 md:grid-cols-2">
                         <div>
                             <p className="text-xs font-extrabold tracking-[0.16em] text-brand uppercase">{active.featured ? 'Most popular' : 'Service'}</p>
-                            <h3 className="mt-3 text-3xl text-[#152029] lg:text-4xl">{active.title}</h3>
+                            <h3 className="mt-3 text-3xl text-[#111111] lg:text-4xl">{active.title}</h3>
                             {active.price ? <p className="mt-3 text-lg font-extrabold text-brand-dark">{active.price}</p> : null}
                             <p className="mt-3 text-[15px] leading-7 text-[#4A5560]">{active.description}</p>
-                            <p className="mt-2 text-sm text-[#152029]"><span className="font-bold">Best for:</span> {active.best_for}</p>
+                            <p className="mt-2 text-sm text-[#111111]"><span className="font-bold">Best for:</span> {active.best_for}</p>
                             <ul className="mt-5 flex flex-wrap gap-2">
                                 {(active.options || []).slice(0, 3).map((option) => (
-                                    <li key={option.label}><A href={option.href} className="inline-flex min-h-9 items-center rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-3 text-sm font-semibold text-[#152029] hover:border-brand hover:text-brand">{option.label}</A></li>
+                                    <li key={option.label}><A href={option.href} className="inline-flex min-h-9 items-center rounded-full border border-[#E5E7EB] bg-[#F7F8FA] px-3 text-sm font-semibold text-[#111111] hover:border-brand hover:text-brand">{option.label}</A></li>
                                 ))}
                             </ul>
                             <A href={active.cta_href || `/services/${active.slug}`} className="btn-primary mt-6">{active.button}</A>
                         </div>
-                        <img src={photo?.[0]} alt={photo?.[1] || active.title} className="h-56 w-full rounded-2xl object-cover md:h-full md:min-h-64" />
+                        <figure key={active.slug} className="group relative min-h-64 overflow-hidden rounded-2xl bg-[#111111] shadow-[0_18px_40px_-18px_rgba(17,17,17,0.45)] motion-safe:animate-[photo-in_450ms_ease-out] md:min-h-80">
+                            <img src={photo?.[0]} alt={photo?.[1] || active.title} className="absolute inset-0 h-full w-full object-cover object-[72%_center] transition-transform duration-700 group-hover:scale-105 motion-reduce:group-hover:scale-100" loading="lazy" />
+                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111111]/80 via-[#111111]/10 to-transparent" aria-hidden="true" />
+                            <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-white/15 ring-inset" aria-hidden="true" />
+                            <figcaption className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3">
+                                <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[12px] font-bold text-[#111111] backdrop-blur">
+                                    <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
+                                    {active.title}
+                                </span>
+                                {active.price ? <span className="rounded-full bg-brand px-3 py-1.5 text-[12px] font-bold text-white">{active.price}</span> : null}
+                            </figcaption>
+                        </figure>
                     </div>
                 </div>
             </div>
@@ -111,71 +126,105 @@ export function HomePage({ page }) {
     const data = page.data || {};
     const publishers = data.publisherCount == null ? 'Checked' : `${Number(data.publisherCount).toLocaleString()}+`;
     const startHref = page.shell?.auth ? '/marketplace' : '/register';
+    const dashboardHref = '/customer/dashboard';
     const cards = data.serviceCards || [];
     const samples = data.samplePublishers || [];
     const niches = data.nicheTiles || [];
 
     return (
         <div>
-            <section className="relative flex min-h-[calc(100dvh-4.5rem)] items-center overflow-hidden bg-[#152029]">
-                <video
-                    className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-                    src="/videos/hero-dark.mp4"
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                    aria-hidden="true"
-                    onLoadedMetadata={(event) => {
-                        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                            event.currentTarget.pause();
-                        }
-                    }}
-                />
-                <div className="pointer-events-none absolute inset-0 bg-[#152029]/55" />
-                <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center px-5 py-14 text-center">
-                    <p className="eyebrow inline-flex rounded-full border border-[#E3E5E8] bg-white/90 px-4 py-2 text-brand-dark">Link Building Agency · White-Hat Only</p>
-                    <h1 className="mt-5 w-[min(1120px,calc(100vw-2.5rem))] font-display text-[42px] leading-tight text-white lg:text-[68px]">Earn Higher Rankings<br className="hidden lg:block" /> with Backlinks from <span className="text-brand">Real, Traffic-Driven</span> <br className="hidden lg:block" /><span className="text-brand">Websites</span></h1>
-                    <p className="mt-5 max-w-3xl text-[17px] leading-8 text-white/80">Pick from {publishers} checked publisher websites and grow your search visibility, visitors and sales with text links, contextual links, guest posts and niche edits. Every one is verified before you get your report.</p>
-                    <div className="mt-6 flex flex-wrap justify-center gap-3">
-                        <A href={startHref} className="btn-primary">Start Building Links</A>
-                        <A href="/publishers" className="btn-outline">See the publisher list</A>
+            <section className={`${sectionFrame} relative isolate overflow-hidden bg-[#F7F8FA]`}>
+                {/* Mesh gradient base */}
+                <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_55%_at_12%_18%,#FFE6DA_0%,transparent_60%),radial-gradient(50%_50%_at_88%_12%,#E4E9F7_0%,transparent_65%),radial-gradient(55%_60%_at_80%_92%,#FFEFE7_0%,transparent_60%),radial-gradient(45%_45%_at_30%_95%,#E7EEF6_0%,transparent_65%)]" aria-hidden="true" />
+                {/* Slow drifting glows */}
+                <div className="pointer-events-none absolute -top-40 -left-32 -z-10 h-[30rem] w-[30rem] rounded-full bg-brand/15 blur-[110px] motion-safe:animate-[hero-drift_18s_ease-in-out_infinite]" aria-hidden="true" />
+                <div className="pointer-events-none absolute top-1/3 -right-40 -z-10 h-[34rem] w-[34rem] rounded-full bg-[#3B5BA9]/15 blur-[120px] motion-safe:animate-[hero-drift_22s_ease-in-out_-6s_infinite_reverse]" aria-hidden="true" />
+                {/* Dot grid, faded toward the edges */}
+                <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(17,17,17,0.13)_1px,transparent_1.2px)] bg-[size:22px_22px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_45%,#000_20%,transparent_80%)]" aria-hidden="true" />
+                {/* Link-path line and rings */}
+                <svg className="pointer-events-none absolute inset-0 -z-10 h-full w-full" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="hero-path" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0" stopColor="#FF4917" stopOpacity="0" />
+                            <stop offset="0.45" stopColor="#FF4917" stopOpacity="0.45" />
+                            <stop offset="1" stopColor="#111111" stopOpacity="0.15" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M-40 640C220 560 360 700 620 610S1020 330 1480 360" stroke="url(#hero-path)" strokeWidth="2" strokeDasharray="6 10" className="motion-safe:animate-[hero-dash_30s_linear_infinite]" />
+                    <path d="M-40 700C260 640 420 760 700 680S1080 450 1480 470" stroke="#111111" strokeOpacity="0.06" strokeWidth="1.5" />
+                    <circle cx="1180" cy="170" r="120" stroke="#111111" strokeOpacity="0.07" strokeWidth="1.5" />
+                    <circle cx="1180" cy="170" r="190" stroke="#111111" strokeOpacity="0.045" strokeWidth="1.5" />
+                    <circle cx="140" cy="140" r="70" stroke="#FF4917" strokeOpacity="0.12" strokeWidth="1.5" />
+                    <circle cx="620" cy="610" r="5" fill="#FF4917" fillOpacity="0.6" />
+                    <circle cx="1060" cy="420" r="4" fill="#111111" fillOpacity="0.35" />
+                </svg>
+                {/* Top sheen and soft fade into the next section */}
+                <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-white to-transparent" aria-hidden="true" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-b from-transparent to-[#F7F8FA]" aria-hidden="true" />
+
+                <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-10">
+                    <div className="text-center lg:text-left">
+                        <p className="eyebrow inline-flex items-center gap-2 rounded-full border border-[#FFD5C8] bg-white px-4 py-2 text-brand-dark shadow-sm"><span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />Link Building Agency · White-Hat Only</p>
+                        <h1 className="mt-6 font-display text-[40px] font-extrabold tracking-[-0.03em] text-balance leading-[1.1] text-[#111111] sm:text-[52px] xl:text-[60px]">Earn Higher Rankings with Backlinks from <span className="text-brand">Real, Traffic-Driven Websites</span></h1>
+                        <p className="mx-auto mt-6 max-w-xl text-[17px] leading-8 text-[#4A5560] lg:mx-0">Pick from {publishers} checked publisher websites and grow your search visibility, visitors and sales with text links, contextual links, guest posts and niche edits. Every one is verified before you get your report.</p>
+                        <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
+                            <A href={dashboardHref} className="btn-primary">Start Building Links</A>
+                            <A href="/publishers" className="btn-outline">See the publisher list</A>
+                        </div>
+                        <ul className="mt-8 grid max-w-xl grid-cols-1 gap-3 text-left sm:mx-auto sm:grid-cols-2 lg:mx-0">
+                            {[`${publishers} Checked Publishers`, 'White-Hat Placements Only', 'Delivered in 3–14 Days', 'Every Link Verified'].map((item) => (
+                                <li key={item} className="flex items-center gap-2.5 text-[15px] font-bold text-[#111111]"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#FFF1EC] text-brand-dark" aria-hidden="true">✓</span>{item}</li>
+                            ))}
+                        </ul>
                     </div>
-                    <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2">
-                        {[`${publishers} Checked Publishers`, 'White-Hat Placements Only', 'Delivered in 3–14 Days', 'Every Link Verified'].map((item) => (
-                            <li key={item} className="flex items-center gap-2 text-[15px] font-bold text-white"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#FFF1EC] text-brand-dark">✓</span>{item}</li>
-                        ))}
-                    </ul>
+
+                    <div className="relative mx-auto w-full max-w-[560px]">
+                        <div className="absolute inset-6 rounded-[40px] bg-gradient-to-br from-brand/20 via-white to-[#111111]/10 blur-2xl" aria-hidden="true" />
+                        <img
+                            src="/images/home-hero-links.png"
+                            alt="Orange and navy chain links joining a globe to a website ranked number one, with traffic charts rising"
+                            className="relative aspect-square w-full rounded-[36px] border border-white object-cover shadow-[0_40px_80px_-30px_rgba(17,17,17,0.35)]"
+                            fetchPriority="high"
+                        />
+                        <div className="absolute top-8 -left-3 flex items-center gap-3 rounded-2xl border border-[#E3E5E8] bg-white/95 px-4 py-3 shadow-[0_16px_36px_-12px_rgba(17,17,17,0.3)] backdrop-blur sm:-left-8 motion-safe:animate-[hero-float_6s_ease-in-out_infinite]">
+                            <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#111111] text-white" aria-hidden="true">✓</span>
+                            <span className="text-left"><span className="block text-[18px] leading-tight font-extrabold text-[#111111]">{publishers}</span><span className="block text-[12px] font-semibold text-[#4A5560]">Checked Publishers</span></span>
+                        </div>
+                        <div className="absolute -right-3 bottom-10 flex items-center gap-3 rounded-2xl border border-[#E3E5E8] bg-white/95 px-4 py-3 shadow-[0_16px_36px_-12px_rgba(17,17,17,0.3)] backdrop-blur sm:-right-8 motion-safe:animate-[hero-float_6s_ease-in-out_3s_infinite]">
+                            <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand text-white" aria-hidden="true">↗</span>
+                            <span className="text-left"><span className="block text-[18px] leading-tight font-extrabold text-[#111111]">3–14 Days</span><span className="block text-[12px] font-semibold text-[#4A5560]">Delivered</span></span>
+                        </div>
+                    </div>
                 </div>
             </section>
 
-            <section className="why-pro px-5 py-16 lg:py-20" aria-labelledby="why-heading">
+            <section className={`${sectionFrame} why-pro`} aria-labelledby="why-heading">
                 <div className="mx-auto w-full max-w-7xl">
                     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(16rem,0.7fr)] lg:gap-16">
                         <div>
                             <p className="eyebrow text-[#8B939C]">[[ Why BacklinkPro ]]</p>
-                            <h2 id="why-heading" className="mt-4 max-w-xl text-4xl text-[#152029] lg:text-[44px]">One Partner for Text Links, Contextual Links, Guest Posts & Niche Edits</h2>
+                            <h2 id="why-heading" className="mt-4 max-w-xl text-4xl text-[#111111] lg:text-[44px]">One Partner for Text Links, Contextual Links, Guest Posts & Niche Edits</h2>
                         </div>
                         <p className="max-w-sm text-[15px] leading-7 text-[#4A5560] lg:pt-12">Why brands and agencies rely on BacklinkPro for safe, lasting link building.</p>
                     </div>
                     <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
                         {[[publishers, 'Checked Publishers'], ['[N]+', 'Campaigns Completed'], ['3–14 Days', 'Delivery Window'], ['[YEAR]', 'Serving Clients Since']].map(([figure, label]) => (
                             <div key={label}>
-                                <dt className="text-2xl font-extrabold text-[#152029]">{figure}</dt>
+                                <dt className="text-2xl font-extrabold text-[#111111]">{figure}</dt>
                                 <dd className="mt-1 text-sm font-semibold text-[#4A5560]">{label}</dd>
                             </div>
                         ))}
                     </dl>
                     <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                         {reasons.slice(0, 4).map(([icon, title, text], index) => (
-                            <article key={title} className="flex h-full flex-col rounded-xl border border-[#E6E8EB] bg-white p-5 shadow-[0_10px_28px_rgba(21,32,41,0.04)]">
+                            <article key={title} className="flex h-full flex-col rounded-xl border border-[#E6E8EB] bg-white p-5 shadow-[0_10px_28px_rgba(17,17,17,0.04)]">
                                 <div className="flex items-start justify-between gap-3">
-                                    <span className="grid h-11 w-11 place-items-center rounded-full bg-[#152029] text-white">
+                                    <span className="grid h-11 w-11 place-items-center rounded-full bg-[#111111] text-white">
                                         <ReasonMark name={icon} />
                                     </span>
                                     <span className="text-sm font-semibold tracking-wide text-[#C5CBD1]">{String(index + 1).padStart(2, '0')}</span>
                                 </div>
-                                <h3 className="mt-6 text-[17px] text-[#152029]">{title}</h3>
+                                <h3 className="mt-6 text-[17px] text-[#111111]">{title}</h3>
                                 <p className="mt-2 text-sm leading-6 text-[#4A5560]">{text}</p>
                             </article>
                         ))}
@@ -189,24 +238,45 @@ export function HomePage({ page }) {
 
             <ServicesShowcase cards={cards} servicesPublished={Boolean(data.servicesPublished)} />
 
-            <section className="bg-white px-5 py-16 text-center">
-                <div className="mx-auto w-full">
-                    <p className="text-sm font-bold tracking-widest text-brand-dark uppercase">Do it yourself</p>
-                    <h2 className="mt-3 text-3xl font-extrabold lg:text-4xl">Prefer to Choose <span className="text-brand">Every Website</span> Yourself?</h2>
-                    <p className="mx-auto mt-4 max-w-3xl text-lg font-bold">Shop contextual placements straight from our publisher marketplace. Filter by metrics, niche and price, see everything up front, and order in minutes.</p>
-                    <div className="mt-10 grid gap-6 text-center md:grid-cols-2">
+            <section className={`${sectionFrame} relative overflow-hidden bg-[#FBF8F4] text-center`}>
+                <svg className="pointer-events-none absolute -top-10 -left-16 h-72 w-72 text-[#FFE3D6]" viewBox="0 0 200 200" aria-hidden="true"><path fill="currentColor" d="M44.6-58.4C57.4-49.7 66.8-35.3 71-19.2 75.2-3.1 74.2 14.7 66.4 28.6 58.6 42.5 44 52.5 28 59.7 12 66.9-5.4 71.3-21.7 67.4-38 63.5-53.2 51.3-62.5 35.7-71.8 20.1-75.2 1.1-70.4-15.2-65.6-31.5-52.6-45.1-38.1-53.6-23.6-62.1-7.6-65.5 7.1-64.1 21.8-62.7 31.8-67.1 44.6-58.4Z" transform="translate(100 100)" /></svg>
+                <svg className="pointer-events-none absolute -right-20 -bottom-16 h-80 w-80 text-[#DCEBFF]" viewBox="0 0 200 200" aria-hidden="true"><path fill="currentColor" d="M39.5-48.3C51.2-37.6 60.6-24.7 64.3-9.6 68-.5 66 20.1 56.4 33.4 46.8 46.7 29.6 56.7 11 61.8-7.6 66.9-27.6 67.1-42.4 58.1-57.2 49.1-66.8 30.9-69.4 12.2-72 -6.5-67.6-25.7-56.4-37.1-45.2-48.5-27.2-52.1-10.9-56.6 5.4-61.1 27.8-59 39.5-48.3Z" transform="translate(100 100)" /></svg>
+                <svg className="pointer-events-none absolute top-24 right-[8%] hidden h-24 w-24 text-[#C9C3F7] lg:block" viewBox="0 0 100 100" aria-hidden="true">{Array.from({ length: 25 }, (_, i) => <circle key={i} cx={10 + (i % 5) * 20} cy={10 + Math.floor(i / 5) * 20} r="3" fill="currentColor" />)}</svg>
+
+                <div className="relative mx-auto w-full max-w-7xl">
+                    <p className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-4 py-1.5 text-sm font-bold tracking-widest text-white uppercase"><span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />Do it yourself</p>
+                    <h2 className="mt-4 text-3xl font-extrabold text-[#111111] lg:text-5xl">Prefer to Choose <span className="relative inline-block text-brand">Every Website<svg className="absolute -bottom-2 left-0 h-3 w-full text-[#FFC93C]" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9C50 2 150 2 198 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg></span> Yourself?</h2>
+                    <p className="mx-auto mt-5 max-w-3xl text-lg font-bold text-[#4A5560]">Shop contextual placements straight from our publisher marketplace. Filter by metrics, niche and price, see everything up front, and order in minutes.</p>
+                    <div className="mt-12 grid auto-rows-fr gap-6 text-left md:grid-cols-2 lg:grid-cols-3">
                         {[
-                            [`${publishers} Checked Publishers`, 'Each website is reviewed by our team for real traffic and genuine content before it\'s listed.'],
-                            ['Filter by Niche & Metrics', 'Narrow the list by DR, DA, PA, traffic, spam score, niche and price to match your campaign.', data.nicheCount],
-                            ['Clear SEO Metrics', 'Authority, traffic and spam data are shown on every listing and on each website\'s details page.'],
-                            ['No Hidden Networks', 'Every publisher is a real, named website. Check the full details before you buy.'],
-                            ['You Stay in Control', 'Set your target URL and anchor text. Our team writes and publishes the placement.'],
-                            ['Delivery in 3–14 Days', 'Most placements are live within two weeks, with a verified report when done.'],
-                        ].map(([title, text, count]) => (
-                            <article key={title} className="rounded-2xl border border-[#FFD5C8] bg-[#FFF7F4] px-5 py-6">
-                                <h3 className="text-lg font-extrabold">{title}</h3>
-                                <p className="mt-2 text-[15px] text-[#4A5560]">{text}</p>
-                                {count != null ? <p className="mt-1 font-bold text-brand-dark">{Number(count).toLocaleString()} active {Number(count) === 1 ? 'niche' : 'niches'}</p> : null}
+                            [`${publishers} Checked Publishers`, 'Each website is reviewed by our team for real traffic and genuine content before it\'s listed.', null, 'publishers', ['#FF6B3D', '#FFB347'], '#FFF1EA'],
+                            ['Filter by Niche & Metrics', 'Narrow the list by DR, DA, PA, traffic, spam score, niche and price to match your campaign.', data.nicheCount, 'filter', ['#5B5BF0', '#8E7CFF'], '#EFEEFF'],
+                            ['Clear SEO Metrics', 'Authority, traffic and spam data are shown on every listing and on each website\'s details page.', null, 'metrics', ['#14B88A', '#5EE0B5'], '#E6F8F1'],
+                            ['No Hidden Networks', 'Every publisher is a real, named website. Check the full details before you buy.', null, 'network', ['#1E88E5', '#5CC8FF'], '#E8F4FF'],
+                            ['You Stay in Control', 'Set your target URL and anchor text. Our team writes and publishes the placement.', null, 'control', ['#E5487A', '#FF8FB1'], '#FFEDF3'],
+                            ['Delivery in 3–14 Days', 'Most placements are live within two weeks, with a verified report when done.', null, 'delivery', ['#F2A900', '#FFD45C'], '#FFF7E0'],
+                        ].map(([title, text, count, art, colors, wash], index) => (
+                            <article key={title} style={{ '--glow': `${colors[0]}55`, '--glow-strong': `${colors[0]}99` }} className="group relative flex h-full flex-col overflow-hidden rounded-[26px] bg-white/75 shadow-[0_18px_40px_-18px_rgba(17,17,17,0.25),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_0_0_4px_var(--glow),0_24px_50px_-14px_var(--glow-strong),inset_0_1px_0_rgba(255,255,255,0.9)] focus-within:shadow-[0_0_0_4px_var(--glow),0_24px_50px_-14px_var(--glow-strong)] motion-reduce:hover:translate-y-0">
+                                <span
+                                    className="pointer-events-none absolute inset-0 rounded-[26px] p-[2px] opacity-50 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
+                                    style={{
+                                        background: `linear-gradient(135deg, ${colors[0]}, rgba(255,255,255,0.95) 40%, rgba(255,255,255,0.4) 60%, ${colors[1]})`,
+                                        WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
+                                        WebkitMaskComposite: 'xor',
+                                        mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)',
+                                    }}
+                                    aria-hidden="true"
+                                />
+                                <span className="pointer-events-none absolute -top-1/2 -left-1/2 h-[200%] w-1/3 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent opacity-0 transition-all duration-700 group-hover:left-[120%] group-hover:opacity-100 motion-reduce:hidden" aria-hidden="true" />
+                                <div className="relative flex flex-1 flex-col p-6">
+                                    <span className="grid h-10 w-10 place-items-center rounded-xl text-[13px] font-extrabold text-[#111111] tabular-nums" style={{ backgroundColor: wash }} aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                                    <h3 className="mt-4 text-[21px] leading-tight font-extrabold text-[#111111]">{title}</h3>
+                                    <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">{text}</p>
+                                    <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+                                        <span className="h-1.5 w-12 rounded-full" style={{ background: `linear-gradient(90deg, ${colors[0]}, ${colors[1]})` }} aria-hidden="true" />
+                                        {count != null ? <span className="rounded-full px-3 py-1 text-[12px] font-bold text-white" style={{ background: `linear-gradient(90deg, ${colors[0]}, ${colors[1]})` }}>{Number(count).toLocaleString()} active {Number(count) === 1 ? 'niche' : 'niches'}</span> : null}
+                                    </div>
+                                </div>
                             </article>
                         ))}
                     </div>
@@ -252,12 +322,12 @@ export function HomePage({ page }) {
                 </div>
             </section>
 
-            <section className="bg-[#152029] px-6 py-16 lg:px-12 lg:py-24" aria-labelledby="home-niches-heading">
-                <div className="overflow-hidden rounded-3xl border border-[#E3E5E8] bg-white">
+            <section className={`${sectionFrame} bg-[#111111]`} aria-labelledby="home-niches-heading">
+                <div className="mx-auto w-full max-w-7xl overflow-hidden rounded-3xl border border-[#E3E5E8] bg-white">
                     <div className="grid items-end gap-4 border-b border-[#E6E8EB] px-6 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.55fr)] lg:px-10">
                         <div>
                             <p className="eyebrow text-brand-dark">Niches</p>
-                            <h2 id="home-niches-heading" className="mt-3 max-w-xl text-4xl text-[#152029] lg:text-[44px]">Browse Publisher Websites by Niche</h2>
+                            <h2 id="home-niches-heading" className="mt-3 max-w-xl text-4xl text-[#111111] lg:text-[44px]">Browse Publisher Websites by Niche</h2>
                         </div>
                         <p className="max-w-sm text-[15px] leading-7 text-[#4A5560] lg:justify-self-end">Open a niche to see the publisher websites that accept guest posts, contextual links, niche edits and text links.</p>
                     </div>
@@ -265,7 +335,7 @@ export function HomePage({ page }) {
                         {niches.map((niche, index) => (
                             <A key={niche.slug} href={`/niches/${niche.slug}`} className="group flex min-h-16 items-center gap-3 border-r border-b border-[#E6E8EB] bg-white px-6 py-4 transition hover:bg-[#FFF7F4] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand">
                                 <span className="w-6 shrink-0 font-sans text-[13px] font-bold text-[#8B939C] tabular-nums group-hover:text-brand">{String(index + 1).padStart(2, '0')}</span>
-                                <span className="min-w-0 truncate font-sans text-[15px] font-bold text-[#152029]">{niche.name}</span>
+                                <span className="min-w-0 truncate font-sans text-[15px] font-bold text-[#111111]">{niche.name}</span>
                                 <span aria-hidden="true" className="ml-auto text-[#C5CBD1] transition group-hover:translate-x-0.5 group-hover:text-brand">→</span>
                             </A>
                         ))}
@@ -273,8 +343,8 @@ export function HomePage({ page }) {
                 </div>
             </section>
 
-            <section className="bg-[#F2F2F2] px-5 pb-16">
-                <div className="order-card mx-auto grid w-full overflow-hidden rounded-[28px] border-t-[6px] border-brand shadow-lg lg:grid-cols-[1.25fr_0.75fr]">
+            <section className={`${sectionFrame} bg-[#F2F2F2]`}>
+                <div className="order-card mx-auto grid w-full max-w-7xl overflow-hidden rounded-[28px] border-t-[6px] border-brand shadow-lg lg:grid-cols-[1.25fr_0.75fr]">
                     <div className="order-card-copy flex flex-col justify-center px-6 py-12 text-center lg:px-10">
                         <p className="text-xs font-extrabold tracking-widest text-brand-dark uppercase">Get started</p>
                         <h2 className="mt-3 text-3xl font-extrabold lg:text-4xl">Ready to Order Your First Backlink?</h2>

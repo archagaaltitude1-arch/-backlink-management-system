@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Flag } from './marks';
 
@@ -108,7 +108,7 @@ const markEmoji = {
 
 const markTones = {
     brand: 'bg-[#FFF1EC] text-[#D63A10]',
-    navy: 'bg-[#EEF1F4] text-[#152029]',
+    navy: 'bg-[#EEF1F4] text-[#111111]',
     blue: 'bg-[#E7F0FA] text-[#1D4E89]',
     teal: 'bg-[#E5F6F2] text-[#0F766E]',
     green: 'bg-[#E7F6EA] text-[#1B7A38]',
@@ -191,143 +191,282 @@ function samePath(href, path) {
     return pathOf(href).split('?')[0] === path;
 }
 
-function finePointer() {
-    return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const navSections = [
+    { id: 'services', label: 'Services', base: '/services', all: ['/services', 'Compare all services'] },
+    { id: 'niches', label: 'Niches', base: '/niches', all: ['/niches', 'View all niches'] },
+    { id: 'packages', label: 'Packages', base: '/packages', all: ['/packages#select', 'View all packages'] },
+    { id: 'sites', label: 'Sites', base: '/sites', all: ['/sites', 'Browse all sites'] },
+    { id: 'tools', label: 'Tools', base: '/tools', all: ['/tools', 'Open all tools'] },
+];
+
+function inSection(base, path) {
+    return path === base || path.startsWith(`${base}/`);
 }
 
-function MegaButton({ label, current, open, onOpen, onToggle }) {
-    return (
-        <button type="button" className={`inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-[15px] font-medium ${open || current ? 'bg-[#FFF1EC] text-brand-dark' : 'text-navy hover:bg-[#F2F2F2]'}`} aria-expanded={open} aria-controls="mega-menu" onMouseEnter={onOpen} onFocus={onOpen} onClick={onToggle}>
-            {label}
-            <svg className={`h-4 w-4 transition-transform duration-150 ${open ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-        </button>
-    );
+function currentSection(path) {
+    return navSections.find((section) => inSection(section.base, path))?.id || null;
 }
 
-function MegaIntro({ kicker, text, href, cta }) {
+function sectionGroups(id, shell) {
+    const mark = (marks, key, fallback) => marks[key] || fallback;
+
+    if (id === 'services') {
+        return [{ items: (shell?.services || []).map((item) => {
+            const [icon, tone] = mark(serviceMarks, item.slug, ['link', 'brand']);
+
+            return { key: item.slug, href: item.href, icon, tone, title: item.name, line: item.line };
+        }) }];
+    }
+
+    if (id === 'niches') {
+        return [{ items: (shell?.niches || []).map((item) => {
+            const [icon, tone] = mark(nicheMarks, item.label, ['layers', 'navy']);
+
+            return { key: item.href, href: item.href, icon, tone, title: item.label };
+        }) }];
+    }
+
+    if (id === 'packages') {
+        return (shell?.packages || []).flatMap((group) => group.sections || []).map((section) => ({
+            title: section.title,
+            items: (section.items || []).map((item) => {
+                const [icon, tone] = mark(tierMarks, item.label, ['seed', 'slate']);
+
+                return { key: item.slug, href: item.href || `/packages/${item.slug}`, icon, tone, title: item.label };
+            }),
+        }));
+    }
+
+    if (id === 'sites') {
+        return [{ items: (shell?.sites || []).map((item) => {
+            const [icon, tone] = mark(siteMarks, item.slug, ['globe', 'navy']);
+
+            return { key: item.slug, href: `/sites/${item.slug}`, icon, tone, title: item.label };
+        }) }];
+    }
+
+    return [{ items: (shell?.tools || []).map((item) => {
+        const [icon, tone] = mark(toolMarks, item.slug, ['search', 'navy']);
+
+        return { key: item.slug, href: `/tools/${item.slug}`, icon, tone, title: item.label, line: item.summary };
+    }) }];
+}
+
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark';
+
+function rowClass(current) {
+    return `group flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-[16px] font-semibold transition-colors ${focusRing} ${current ? 'bg-[#FFF1EC] text-brand-dark' : 'text-navy hover:bg-[#F4F5F7]'}`;
+}
+
+function ActiveDot({ show }) {
+    return <span className={`h-1.5 w-1.5 shrink-0 rounded-full bg-brand-dark transition-opacity ${show ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" />;
+}
+
+function CountBadge({ count }) {
+    return count > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-dark px-1.5 text-[11px] font-bold text-white">{count}</span> : null;
+}
+
+function BrandMark(props) {
     return (
-        <A href={href} className="flex h-full flex-col rounded-2xl bg-[#FFF7F4] p-5 hover:bg-[#FFE8E1]">
-            <p className="eyebrow text-brand-dark">{kicker}</p>
-            <p className="mt-3 text-[15px] leading-6 text-[#4A5560]">{text}</p>
-            <span className="mt-auto inline-flex pt-6 font-sans text-[14px] font-bold text-brand-dark">{cta}</span>
+        <A href="/home" className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark" aria-label="BacklinkPro home" {...props}>
+            <img src="/images/brand/backlinkpro-logo.png" alt="BacklinkPro" width="1451" height="316" className="h-8 w-auto sm:h-10" />
         </A>
     );
 }
 
-function MegaLink({ href, active, icon, tone, title, line }) {
+function DrawerLink({ item, path }) {
+    const active = samePath(item.href, path);
+
     return (
-        <A href={href} aria-current={active ? 'page' : undefined} className={`group flex items-start gap-3 rounded-xl px-3 py-3 hover:bg-[#FFF7F4] ${active ? 'bg-[#FFF7F4]' : ''}`}>
-            <MenuMark name={icon} tone={tone} />
+        <A href={item.href} aria-current={active ? 'page' : undefined} className={`group flex items-center gap-3 rounded-xl px-2 py-2 transition-colors ${focusRing} ${active ? 'bg-[#FFF7F4]' : 'hover:bg-[#F6F7F9]'}`}>
+            <MenuMark name={item.icon} tone={item.tone} />
             <span className="min-w-0">
-                <span className={`block font-sans text-[14px] font-semibold leading-5 ${active ? 'text-brand-dark' : 'text-[#152029] group-hover:text-brand-dark'}`}>{title}</span>
-                {line ? <span className="mt-0.5 block font-sans text-[12px] leading-4 text-[#5C6770]">{line}</span> : null}
+                <span className={`block text-[14px] font-semibold leading-5 ${active ? 'text-brand-dark' : 'text-[#111111] group-hover:text-brand-dark'}`}>{item.title}</span>
+                {item.line ? <span className="mt-0.5 block text-[12px] leading-4 text-[#5C6770]">{item.line}</span> : null}
             </span>
         </A>
     );
 }
 
-function MegaPanel({ shell, path, mega }) {
-    if (!mega) {
-        return null;
-    }
-
-    const services = shell?.services || [];
-    const niches = shell?.niches || [];
-    const sections = (shell?.packages || []).flatMap((group) => group.sections || []);
-    const sites = shell?.sites || [];
-    const tools = shell?.tools || [];
+function DrawerSection({ section, shell, path, open, onToggle }) {
+    const current = inSection(section.base, path);
+    const panelId = `nav-panel-${section.id}`;
+    const toggleId = `nav-toggle-${section.id}`;
 
     return (
-        <div id="mega-menu" className="absolute inset-x-0 top-full z-50 border-t-2 border-brand bg-white shadow-[0_24px_48px_rgba(21,32,41,0.14)] motion-safe:animate-[mega-in_180ms_ease-out]" role="region" aria-label={`${mega} menu`}>
-            <div className="mx-auto grid max-w-[1180px] items-stretch gap-8 px-6 py-8 lg:grid-cols-[220px_minmax(0,1fr)]">
-                {mega === 'services' ? (
-                    <>
-                        <MegaIntro kicker="Services" text="Four ways to place a backlink." href="/services" cta="Compare all services →" />
-                        <div className="grid grid-cols-2 gap-1">
-                            {services.map((item) => {
-                                const [icon, tone] = serviceMarks[item.slug] || ['link', 'brand'];
-
-                                return <MegaLink key={item.slug} href={item.href} active={samePath(item.href, path)} icon={icon} tone={tone} title={item.name} line={item.line} />;
-                            })}
-                        </div>
-                    </>
-                ) : null}
-                {mega === 'niches' ? (
-                    <>
-                        <MegaIntro kicker="Niches" text="Browse publisher websites by topic." href="/niches" cta="View all niches →" />
-                        <div className="grid grid-cols-2 gap-1 xl:grid-cols-4">
-                            {niches.map((item) => {
-                                const [icon, tone] = nicheMarks[item.label] || ['layers', 'navy'];
-
-                                return <MegaLink key={item.href} href={item.href} active={samePath(item.href, path)} icon={icon} tone={tone} title={item.label} />;
-                            })}
-                        </div>
-                    </>
-                ) : null}
-                {mega === 'packages' ? (
-                    <>
-                        <MegaIntro kicker="Packages" text="Campaign sizes for each placement type." href="/packages#select" cta="View all packages →" />
-                        <div className="grid grid-cols-3 gap-6">
-                            {sections.map((section) => {
-                                const [icon, tone] = packageMarks[section.title] || ['layers', 'navy'];
-
-                                return (
-                                    <div key={section.title}>
-                                        <div className="flex items-center gap-2.5 px-3 pb-2">
-                                            <MenuMark name={icon} tone={tone} />
-                                            <p className="font-sans text-[13px] font-bold leading-4 text-[#152029]">{section.title}</p>
-                                        </div>
-                                        {(section.items || []).map((item) => {
-                                            const href = item.href || `/packages/${item.slug}`;
-                                            const [tierIcon, tierTone] = tierMarks[item.label] || ['seed', 'slate'];
-
-                                            return <MegaLink key={item.slug} href={href} active={samePath(href, path)} icon={tierIcon} tone={tierTone} title={item.label} />;
-                                        })}
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </>
-                ) : null}
-                {mega === 'sites' ? (
-                    <>
-                        <MegaIntro kicker="Sites" text="Publisher lists, filtered and ready to order." href="/sites" cta="Browse all sites →" />
-                        <div className="grid grid-cols-2 gap-1">
-                            {sites.map((item) => {
-                                const href = `/sites/${item.slug}`;
-                                const [icon, tone] = siteMarks[item.slug] || ['globe', 'navy'];
-
-                                return <MegaLink key={item.slug} href={href} active={samePath(href, path)} icon={icon} tone={tone} title={item.label} />;
-                            })}
-                        </div>
-                    </>
-                ) : null}
-                {mega === 'tools' ? (
-                    <>
-                        <MegaIntro kicker="SEO tools" text="Check a publisher before you buy." href="/tools" cta="Open all tools →" />
-                        <div className="grid grid-cols-2 gap-1">
-                            {tools.map((item) => {
-                                const href = `/tools/${item.slug}`;
-                                const [icon, tone] = toolMarks[item.slug] || ['search', 'navy'];
-
-                                return <MegaLink key={item.slug} href={href} active={samePath(href, path)} icon={icon} tone={tone} title={item.label} line={item.summary} />;
-                            })}
-                        </div>
-                    </>
-                ) : null}
+        <li>
+            <button type="button" id={toggleId} className={rowClass(current)} aria-expanded={open} aria-controls={panelId} onClick={onToggle}>
+                <span className="flex items-center gap-2.5"><ActiveDot show={current} />{section.label}</span>
+                <svg className={`h-4 w-4 shrink-0 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div id={panelId} role="region" aria-labelledby={toggleId} inert={!open} className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+                <div className="overflow-hidden">
+                    <div className="mt-1 mb-3 ml-4 border-l-2 border-[#EDEFF1] pl-3">
+                        {sectionGroups(section.id, shell).map((group, index) => (
+                            <div key={group.title || index} className={group.title ? 'pt-2' : undefined}>
+                                {group.title ? <p className="px-2 pb-1 text-[11px] font-bold tracking-[0.08em] text-[#5C6770] uppercase">{group.title}</p> : null}
+                                <ul>
+                                    {group.items.map((item) => <li key={item.key}><DrawerLink item={item} path={path} /></li>)}
+                                </ul>
+                            </div>
+                        ))}
+                        <A href={section.all[0]} className={`mt-1 inline-flex min-h-10 items-center rounded-lg px-2 text-[14px] font-bold text-brand-dark hover:underline ${focusRing}`}>{section.all[1]} →</A>
+                    </div>
+                </div>
             </div>
+        </li>
+    );
+}
+
+function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
+    const panelRef = useRef(null);
+    const closeRef = useRef(null);
+    const [expanded, setExpanded] = useState(() => currentSection(path));
+    const auth = shell?.auth;
+    const home = path === '/' || path === '/home';
+    const wishlistActive = inSection('/wishlist', path);
+
+    useEffect(() => {
+        setExpanded(currentSection(path));
+    }, [path]);
+
+    useEffect(() => {
+        if (!open) {
+            return undefined;
+        }
+
+        const { overflow, paddingRight } = document.body.style;
+        const gutter = window.innerWidth - document.documentElement.clientWidth;
+        document.body.style.overflow = 'hidden';
+
+        if (gutter > 0) {
+            document.body.style.paddingRight = `${gutter}px`;
+        }
+
+        const timer = window.setTimeout(() => closeRef.current?.focus(), 50);
+
+        function onKey(event) {
+            if (event.key === 'Escape') {
+                onClose();
+
+                return;
+            }
+
+            if (event.key !== 'Tab' || !panelRef.current) {
+                return;
+            }
+
+            const focusable = [...panelRef.current.querySelectorAll('a[href], button:not([disabled])')].filter((node) => !node.closest('[inert]'));
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last?.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first?.focus();
+            }
+        }
+
+        document.addEventListener('keydown', onKey);
+
+        return () => {
+            window.clearTimeout(timer);
+            document.removeEventListener('keydown', onKey);
+            document.body.style.overflow = overflow;
+            document.body.style.paddingRight = paddingRight;
+        };
+    }, [open, onClose]);
+
+    function closeOnLink(event) {
+        if (event.target.closest('a')) {
+            onClose();
+        }
+    }
+
+    return (
+        <div className={`fixed inset-0 z-[70] ${open ? '' : 'pointer-events-none'}`} inert={!open} aria-hidden={!open}>
+            <div className={`absolute inset-0 bg-navy/50 backdrop-blur-[2px] transition-opacity duration-300 motion-reduce:transition-none ${open ? 'opacity-100' : 'opacity-0'}`} onClick={() => onClose()} aria-hidden="true" />
+            <aside
+                ref={panelRef}
+                id="site-nav-drawer"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Site navigation"
+                className={`absolute top-0 right-0 flex h-full w-full max-w-[400px] flex-col bg-white text-navy shadow-[-24px_0_48px_rgba(17,17,17,0.18)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:rounded-l-3xl ${open ? 'translate-x-0' : 'translate-x-full'}`}
+                onClick={closeOnLink}
+            >
+                <div className="flex items-center justify-between gap-3 border-b border-[#EDEFF1] px-5 py-4">
+                    <BrandMark />
+                    <button ref={closeRef} type="button" className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#E3E5E8] text-navy transition hover:rotate-90 hover:bg-[#F4F5F7] motion-reduce:hover:rotate-0 ${focusRing}`} aria-label="Close menu" onClick={() => onClose()}>
+                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                    </button>
+                </div>
+
+                <nav className="flex-1 overflow-y-auto overscroll-contain px-4 py-4" aria-label="Primary">
+                    <ul className="flex flex-col gap-1">
+                        <li>
+                            <A href="/" className={rowClass(home)} aria-current={home ? 'page' : undefined}>
+                                <span className="flex items-center gap-2.5"><ActiveDot show={home} />Home</span>
+                            </A>
+                        </li>
+                        {navSections.map((section) => (
+                            <DrawerSection key={section.id} section={section} shell={shell} path={path} open={expanded === section.id} onToggle={() => setExpanded((value) => (value === section.id ? null : section.id))} />
+                        ))}
+                    </ul>
+
+                    <div className="mt-5 grid grid-cols-2 gap-2 border-t border-[#EDEFF1] pt-5">
+                        <A href="/wishlist" aria-current={wishlistActive ? 'page' : undefined} className={`flex min-h-14 items-center justify-between gap-2 rounded-2xl border px-4 text-[15px] font-semibold transition-colors ${focusRing} ${wishlistActive ? 'border-brand-dark bg-[#FFF1EC] text-brand-dark' : 'border-[#E3E5E8] hover:bg-[#F6F7F9]'}`} aria-label={`Wishlist${shell?.wishlistCount ? `, ${shell.wishlistCount} saved` : ''}`}>
+                            <span className="flex items-center gap-2"><span aria-hidden="true">♡</span>Wishlist</span>
+                            <CountBadge count={shell?.wishlistCount || 0} />
+                        </A>
+                        <button type="button" className={`flex min-h-14 items-center justify-between gap-2 rounded-2xl border border-[#E3E5E8] px-4 text-[15px] font-semibold transition-colors hover:bg-[#F6F7F9] ${focusRing}`} aria-label={`Cart, ${shell?.cartCount || 0} items`} onClick={onOpenCart}>
+                            <span className="flex items-center gap-2"><CartIcon />Cart</span>
+                            <CountBadge count={shell?.cartCount || 0} />
+                        </button>
+                    </div>
+                </nav>
+
+                <div className="border-t border-[#EDEFF1] px-5 py-4">
+                    {auth ? (
+                        <div className="flex flex-col gap-2">
+                            <p className="flex items-center gap-3 px-1 pb-1">
+                                <span className="grid h-10 w-10 place-items-center rounded-full bg-navy text-[15px] font-bold text-white" aria-hidden="true">{(auth.name || '?').trim().charAt(0).toUpperCase()}</span>
+                                <span className="min-w-0 truncate text-[15px] font-bold">{auth.name}</span>
+                            </p>
+                            <A href={auth.dashboard} className="btn-primary w-full">My Dashboard</A>
+                            {shell?.logoutHref ? <button type="button" className="btn-outline w-full" onClick={() => { onClose(); send(shell.logoutHref, 'POST', {}); }}>Logout</button> : null}
+                        </div>
+                    ) : (
+                        <div className="grid grid-cols-2 gap-2">
+                            <A href="/login" className="btn-outline w-full" aria-current={path === '/login' ? 'page' : undefined}>Login</A>
+                            <a href={shell?.accountHref || '/login'} className="btn-primary w-full">My Account</a>
+                        </div>
+                    )}
+                </div>
+            </aside>
         </div>
     );
 }
 
+function CartIcon() {
+    return <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12Z" /><path d="M6 7 5 4H2" /><circle cx="9" cy="20" r="1.25" fill="currentColor" stroke="none" /><circle cx="18" cy="20" r="1.25" fill="currentColor" stroke="none" /></svg>;
+}
+
 export function PublicChrome({ shell, path, view, flash, send, children }) {
-    const headerRef = useRef(null);
-    const [mobile, setMobile] = useState(false);
-    const [account, setAccount] = useState(false);
-    const [mega, setMega] = useState(null);
+    const menuButtonRef = useRef(null);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 8);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
     const [cartOpen, setCartOpen] = useState(Boolean(flash?.open_cart));
-    const auth = shell?.auth;
-    const home = path === '/' || path === '/home';
 
     useEffect(() => {
         if (flash?.open_cart) {
@@ -336,184 +475,216 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
     }, [flash?.open_cart]);
 
     useEffect(() => {
-        setMega(null);
+        setMenuOpen(false);
     }, [path]);
 
-    useEffect(() => {
-        function onKey(event) {
-            if (event.key === 'Escape') {
-                setMega(null);
-            }
+    const closeMenu = useCallback((restoreFocus = true) => {
+        setMenuOpen(false);
+
+        if (restoreFocus) {
+            menuButtonRef.current?.focus();
         }
-
-        document.addEventListener('keydown', onKey);
-
-        return () => document.removeEventListener('keydown', onKey);
     }, []);
-
-    useEffect(() => {
-        if (!mega) {
-            return undefined;
-        }
-
-        function onPointerDown(event) {
-            if (!headerRef.current?.contains(event.target)) {
-                setMega(null);
-            }
-        }
-
-        document.addEventListener('pointerdown', onPointerDown);
-
-        return () => document.removeEventListener('pointerdown', onPointerDown);
-    }, [mega]);
-
-    function openMega(id) {
-        setAccount(false);
-        setMega(id);
-    }
-
-    function toggleMega(id) {
-        setAccount(false);
-
-        if (finePointer()) {
-            setMega(id);
-
-            return;
-        }
-
-        setMega((current) => (current === id ? null : id));
-    }
 
     const accountPage = accountViews.has(view);
     const loginPage = view === 'auth.login';
+    const settings = shell?.settings || {};
+    const websiteName = accountPage ? 'BacklinkPro' : (settings.websiteName || 'BacklinkPro');
+
+    useEffect(() => {
+        const root = document.documentElement;
+
+        if (accountPage) {
+            root.style.setProperty('--color-brand', '#FF4917');
+            root.style.setProperty('--color-brand-dark', '#D63A10');
+            root.style.setProperty('--color-navy', '#111111');
+            root.style.removeProperty('--site-accent');
+            root.style.removeProperty('--site-bg');
+            root.style.removeProperty('--site-text');
+            document.body.style.backgroundColor = '';
+            document.body.style.color = '';
+            document.body.style.backgroundImage = '';
+            document.body.style.backgroundRepeat = '';
+            document.body.style.backgroundSize = '';
+            document.body.style.backgroundPosition = '';
+            document.body.style.backgroundAttachment = '';
+
+            return undefined;
+        }
+
+        const theme = settings.theme;
+
+        if (theme) {
+            root.style.setProperty('--color-brand', theme.button);
+            root.style.setProperty('--color-brand-dark', theme.secondary);
+            root.style.setProperty('--color-navy', theme.primary);
+            root.style.setProperty('--site-accent', theme.accent);
+            root.style.setProperty('--site-bg', theme.background);
+            root.style.setProperty('--site-text', theme.text);
+            document.body.style.backgroundColor = theme.background || '';
+            document.body.style.color = theme.text || '';
+        }
+
+        if (settings.wallpaperUrl) {
+            document.body.style.backgroundImage = `url("${settings.wallpaperUrl}")`;
+            document.body.style.backgroundRepeat = 'no-repeat';
+            document.body.style.backgroundSize = 'cover';
+            document.body.style.backgroundPosition = settings.wallpaperCssPosition || 'center center';
+            document.body.style.backgroundAttachment = 'fixed';
+        } else {
+            document.body.style.backgroundImage = '';
+        }
+
+        if (settings.faviconUrl) {
+            let icon = document.querySelector('link[rel="icon"]');
+
+            if (!icon) {
+                icon = document.createElement('link');
+                icon.rel = 'icon';
+                document.head.appendChild(icon);
+            }
+
+            icon.type = 'image/x-icon';
+            icon.href = settings.faviconUrl;
+        }
+
+        return undefined;
+    }, [accountPage, settings]);
 
     return (
-        <div className={`min-h-screen ${accountPage ? 'bg-[#f2f2f2]' : 'bg-white'}`}>
-            <header
-                ref={headerRef}
-                className="sticky top-0 z-50 border-b border-[#E3E5E8] bg-white"
-                onMouseLeave={() => setMega(null)}
-                onBlur={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget)) {
-                        setMega(null);
-                    }
-                }}
-            >
-                <div className="mx-auto flex items-center justify-between gap-3 px-4 py-3.5 lg:px-6">
-                    <A href="/home" className="flex items-center gap-2.5 font-sans text-xl font-extrabold text-navy" onMouseEnter={() => setMega(null)}><span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-sm text-white">↗</span>BacklinkPro</A>
-                    <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
-                        <A href="/" className={linkClass(home)} aria-current={home ? 'page' : undefined} onMouseEnter={() => setMega(null)}>Home</A>
-                        <MegaButton label="Services" current={path.startsWith('/services')} open={mega === 'services'} onOpen={() => openMega('services')} onToggle={() => toggleMega('services')} />
-                        <MegaButton label="Niches" current={path.startsWith('/niches')} open={mega === 'niches'} onOpen={() => openMega('niches')} onToggle={() => toggleMega('niches')} />
-                        <MegaButton label="Packages" current={path.startsWith('/packages')} open={mega === 'packages'} onOpen={() => openMega('packages')} onToggle={() => toggleMega('packages')} />
-                        <MegaButton label="Sites" current={path.startsWith('/sites')} open={mega === 'sites'} onOpen={() => openMega('sites')} onToggle={() => toggleMega('sites')} />
-                        <MegaButton label="Tools" current={path.startsWith('/tools')} open={mega === 'tools'} onOpen={() => openMega('tools')} onToggle={() => toggleMega('tools')} />
-                        <MegaPanel shell={shell} path={path} mega={mega} />
-                    </nav>
-                    <div className="flex items-center gap-1" onMouseEnter={() => setMega(null)}>
-                        <A href="/wishlist" className="relative grid h-11 w-11 place-items-center rounded-xl hover:bg-[#F2F2F2]" aria-label={`Wishlist${shell?.wishlistCount ? `, ${shell.wishlistCount} saved` : ''}`}>♡{shell?.wishlistCount > 0 ? <span className="absolute top-0.5 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand-dark px-1 text-[11px] font-bold text-white">{shell.wishlistCount}</span> : null}</A>
-                        <button type="button" className="relative grid h-11 w-11 place-items-center rounded-xl hover:bg-[#F2F2F2]" aria-label={`Cart, ${shell?.cartCount || 0} items`} onClick={() => setCartOpen(true)}>
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12Z" /><path d="M6 7 5 4H2" /></svg>
-                            <span className="absolute top-0.5 right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand-dark px-1 text-[11px] font-bold text-white">{shell?.cartCount || 0}</span>
+        <div className={`min-h-screen ${accountPage ? 'bg-[#F5F6F8] bg-[radial-gradient(60%_40%_at_0%_0%,#FFEDE5_0%,transparent_70%),radial-gradient(50%_40%_at_100%_0%,#EAEFF7_0%,transparent_70%)] bg-no-repeat' : 'bg-white'}`}>
+            <header className={`sticky top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,border-color] duration-300 ${scrolled ? 'border-[#E3E5E8]/80 bg-white/80 shadow-[0_8px_30px_-12px_rgba(17,17,17,0.18)]' : 'border-transparent bg-white/95'}`}>
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-[#FF8A5C] to-[#111111]" aria-hidden="true" />
+                <div className={`mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 transition-[padding] duration-300 sm:px-6 lg:px-10 ${scrolled ? 'py-2.5' : 'py-3.5'}`}>
+                    <BrandMark />
+                    <div className="flex items-center gap-2 sm:gap-3">
+                        <button type="button" className={`group relative grid h-11 w-11 place-items-center rounded-full border border-[#E3E5E8] bg-white text-navy shadow-sm transition hover:-translate-y-0.5 hover:border-brand/40 hover:text-brand hover:shadow-md motion-reduce:hover:translate-y-0 ${focusRing}`} aria-label={`Cart, ${shell?.cartCount || 0} items`} onClick={() => setCartOpen(true)}>
+                            <CartIcon />
+                            {shell?.cartCount > 0 ? <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-dark px-1 text-[11px] font-bold text-white ring-2 ring-white">{shell.cartCount}</span> : null}
                         </button>
-                        {auth ? (
-                            <div className="relative hidden lg:block">
-                                <button type="button" className="inline-flex min-h-11 max-w-48 items-center gap-2 rounded-xl px-3 text-[15px] font-bold hover:bg-[#F2F2F2]" aria-expanded={account} onClick={() => setAccount((value) => !value)}><span className="truncate">{auth.name}</span></button>
-                                {account ? <div className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-[#E3E5E8] bg-white p-2 shadow-lg" role="menu"><A href={auth.dashboard} className="block min-h-11 rounded-lg px-3 py-2.5 hover:bg-[#F2F2F2]" role="menuitem">My Dashboard</A>{shell?.logoutHref ? <button type="button" className="block min-h-11 w-full rounded-lg px-3 py-2.5 text-left hover:bg-[#F2F2F2]" role="menuitem" onClick={() => send(shell.logoutHref, 'POST', {})}>Logout</button> : null}</div> : null}
-                            </div>
-                        ) : (
-                            <div className="hidden items-center gap-2 lg:flex">
-                                <A href="/login" className="btn-outline">Login</A>
-                                <a href={shell?.accountHref || '/login'} className="btn-primary">My Account</a>
-                            </div>
-                        )}
-                        <button type="button" className="grid h-11 w-11 place-items-center rounded-xl lg:hidden" aria-label="Open menu" aria-expanded={mobile} onClick={() => setMobile((value) => !value)}>☰</button>
+                        <button
+                            ref={menuButtonRef}
+                            type="button"
+                            className={`group inline-flex h-11 items-center gap-2.5 rounded-full border border-[#E3E5E8] bg-white py-1 pr-1 pl-1 text-[14px] font-bold text-navy shadow-sm transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md active:scale-[0.97] motion-reduce:hover:translate-y-0 sm:pl-4 ${focusRing}`}
+                            aria-label="Open menu"
+                            aria-haspopup="dialog"
+                            aria-expanded={menuOpen}
+                            aria-controls="site-nav-drawer"
+                            onClick={() => setMenuOpen(true)}
+                        >
+                            <span className="hidden sm:inline">Menu</span>
+                            <span className="grid h-9 w-9 place-items-center rounded-full bg-navy text-white transition-colors duration-300 group-hover:bg-brand" aria-hidden="true">
+                                <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16" /><path d="M4 12h16" /><path d="M10 17h10" className="transition-[d] duration-300 group-hover:[d:path('M4_17h16')]" /></svg>
+                            </span>
+                        </button>
                     </div>
                 </div>
-                {mobile ? (
-                    <nav className="flex max-h-[70vh] flex-col gap-1 overflow-auto border-t border-[#E3E5E8] px-4 py-4 lg:hidden" aria-label="Mobile">
-                        <A href="/" className="rounded-lg px-3 py-3 font-bold">Home</A>
-                        <p className="eyebrow text-brand-dark px-3 pt-2">Services</p>
-                        {(shell?.services || []).map((item) => {
-                            const [icon, tone] = serviceMarks[item.slug] || ['link', 'brand'];
-
-                            return (
-                                <A key={item.slug} href={item.href} className="flex items-center gap-3 rounded-lg px-3 py-2">
-                                    <MenuMark name={icon} tone={tone} />
-                                    <span className="min-w-0"><span className="block font-sans text-[14px] font-semibold">{item.name}</span><span className="text-[12px] leading-4 text-[#5C6770]">{item.line}</span></span>
-                                </A>
-                            );
-                        })}
-                        <A href="/services" className="px-3 py-2 font-sans text-[14px] font-bold text-brand-dark">Compare all services →</A>
-                        <p className="eyebrow text-brand-dark px-3 pt-2">Niches</p>
-                        <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
-                            {(shell?.niches || []).map((item) => {
-                                const [icon, tone] = nicheMarks[item.label] || ['layers', 'navy'];
-
-                                return (
-                                    <A key={item.href} href={item.href} className="flex items-center gap-2.5 rounded-lg px-3 py-1.5">
-                                        <MenuMark name={icon} tone={tone} />
-                                        <span className="truncate font-sans text-[14px] font-semibold">{item.label}</span>
-                                    </A>
-                                );
-                            })}
-                        </div>
-                        <p className="eyebrow text-brand-dark px-3 pt-2">Packages</p>
-                        {(shell?.packages || []).flatMap((group) => group.sections || []).map((section) => {
-                            const [icon, tone] = packageMarks[section.title] || ['layers', 'navy'];
-
-                            return (
-                                <div key={section.title}>
-                                    <p className="flex items-center gap-2.5 px-3 pt-3 font-sans text-[13px] font-bold"><MenuMark name={icon} tone={tone} />{section.title}</p>
-                                    {(section.items || []).map((item) => {
-                                        const [tierIcon, tierTone] = tierMarks[item.label] || ['seed', 'slate'];
-
-                                        return (
-                                            <A key={item.slug} href={item.href || `/packages/${item.slug}`} className="flex items-center gap-2.5 px-3 py-1.5 font-sans text-[14px] font-semibold">
-                                                <MenuMark name={tierIcon} tone={tierTone} />{item.label}
-                                            </A>
-                                        );
-                                    })}
-                                </div>
-                            );
-                        })}
-                        <p className="eyebrow text-brand-dark px-3 pt-2">Sites</p>
-                        {(shell?.sites || []).map((item) => {
-                            const [icon, tone] = siteMarks[item.slug] || ['globe', 'navy'];
-
-                            return (
-                                <A key={item.slug} href={`/sites/${item.slug}`} className="flex items-center gap-3 px-3 py-2 font-sans text-[14px] font-semibold leading-5">
-                                    <MenuMark name={icon} tone={tone} /><span>{item.label}</span>
-                                </A>
-                            );
-                        })}
-                        <p className="eyebrow text-brand-dark px-3 pt-2">SEO tools</p>
-                        {(shell?.tools || []).map((item) => {
-                            const [icon, tone] = toolMarks[item.slug] || ['search', 'navy'];
-
-                            return (
-                                <A key={item.slug} href={`/tools/${item.slug}`} className="flex items-center gap-3 px-3 py-2">
-                                    <MenuMark name={icon} tone={tone} />
-                                    <span className="min-w-0"><span className="block font-sans text-[14px] font-semibold">{item.label}</span>{item.summary ? <span className="block text-[12px] leading-4 text-[#5C6770]">{item.summary}</span> : null}</span>
-                                </A>
-                            );
-                        })}
-                        {auth ? <A href={auth.dashboard} className="btn-navy mt-2">My Dashboard</A> : <A href="/login" className="btn-primary mt-2">Login</A>}
-                    </nav>
-                ) : null}
             </header>
-            {accountPage ? <AccountNav send={send} path={path} view={view} /> : null}
-            <main className={accountPage ? 'mx-auto w-full max-w-[1600px] px-4 pb-10 sm:px-6 lg:px-8' : undefined}>{children}</main>
+            <SiteNavDrawer
+                open={menuOpen}
+                onClose={closeMenu}
+                onOpenCart={() => { closeMenu(false); setCartOpen(true); }}
+                shell={shell}
+                path={path}
+                send={send}
+            />
+            {accountPage ? <AccountLayout send={send} path={path} view={view}>{children}</AccountLayout> : <main>{children}</main>}
             {view === 'customer.pages.contact' || accountPage || loginPage ? null : <Testimonials />}
             {loginPage ? null : <CountryBrowser countries={shell?.countries || []} />}
-            {loginPage ? null : <SiteFooter shell={shell} />}
+            {loginPage ? null : <SiteFooter shell={shell} classic={accountPage} />}
             <CartDrawer open={cartOpen} shell={shell} send={send} onClose={() => setCartOpen(false)} />
             {accountPage && view !== 'orders.payment' ? <SavedCouponDialog popup={flash?.saved_coupon_popup} /> : null}
         </div>
     );
 }
 
-function SiteFooter({ shell }) {
+function SiteFooter({ shell, classic = false }) {
+    if (classic) {
+        const link = 'group inline-flex min-h-10 items-center gap-2 text-[15px] text-[#D5DCE3] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+        const services = [
+            ['Guest Post', '/services/guest-post'],
+            ['Niche Edit', '/sites/link-insertions-niche-edits'],
+            ['Contextual Link', '/services/contextual-link'],
+            ['Text Link', '/services/text-link'],
+        ];
+        const explore = [
+            ['Publisher list', '/publishers'],
+            ['Niches', '/niches'],
+            ['Sites', '/sites'],
+            ['Packages', '/packages'],
+            ['SEO Tools', '/tools'],
+            ['Browse by Country', '/#countries'],
+        ];
+        const trust = ['White-hat only', 'Every link verified', 'Delivery in 3–14 days'];
+
+        return (
+            <footer className="border-t-4 border-brand bg-[#111111] text-white">
+                <div className="w-full bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,73,23,0.16),transparent_34%)] px-4 pt-16 pb-12 lg:px-6 lg:pt-20">
+                    <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[minmax(260px,340px)_repeat(3,minmax(0,1fr))] lg:gap-x-14">
+                        <div>
+                            <A href="/home" className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                                <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-sm text-white" aria-hidden="true">↗</span>
+                                <span className="font-sans text-xl font-extrabold tracking-tight text-white">BacklinkPro</span>
+                            </A>
+                            <p className="mt-5 max-w-[32ch] text-[15px] leading-7 text-[#D5DCE3]">Backlinks on real publisher websites, placed and verified by our SEO team.</p>
+                            <ul className="mt-6 space-y-2.5">
+                                {trust.map((item) => (
+                                    <li key={item} className="flex items-center gap-2.5 text-sm text-[#F2F4F6]">
+                                        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-[11px] font-bold text-white" aria-hidden="true">✓</span>
+                                        {item}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                        <nav aria-label="Services">
+                            <h2 className="text-brand uppercase">Services</h2>
+                            <ul className="mt-4">
+                                {services.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
+                            </ul>
+                        </nav>
+                        <nav aria-label="Explore">
+                            <h2 className="text-brand uppercase">Explore</h2>
+                            <ul className="mt-4">
+                                {explore.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
+                            </ul>
+                        </nav>
+                        <div>
+                            <h2 className="text-brand uppercase">Contact</h2>
+                            <A href="/contact" className="btn-primary mt-5">Contact the team</A>
+                            <p className="mt-4 max-w-[28ch] text-sm leading-6 text-[#B8C2CC]">Questions about a campaign, a package, or a publisher.</p>
+                            <address className="mt-5 text-sm leading-6 text-[#D5DCE3] not-italic">
+                                <span className="block font-semibold text-white">Prime One Global (PVT) LTD.</span>
+                                #146B, Goodshed Road<br />
+                                Thonikkal, Vavuniya<br />
+                                NP, Sri Lanka
+                            </address>
+                        </div>
+                    </div>
+                    {(shell?.niches || []).length > 0 ? (
+                        <div className="mt-14 border-t border-white/10 pt-10">
+                            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                                <h2 className="text-brand uppercase">Categories</h2>
+                                <p className="text-sm text-[#B8C2CC]">Publisher websites by niche</p>
+                            </div>
+                            <ul className="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
+                                {(shell.niches || []).map((item) => (
+                                    <li key={item.href}><A href={item.href} className={link}>{item.label}</A></li>
+                                ))}
+                            </ul>
+                        </div>
+                    ) : null}
+                </div>
+                <div className="border-t border-white/10 px-4 py-5 lg:px-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#B8C2CC]">
+                        <p>© {new Date().getFullYear()} BacklinkPro</p>
+                        <p>White-hat placements, verified before delivery</p>
+                    </div>
+                </div>
+            </footer>
+        );
+    }
+
+    const settings = shell?.settings || {};
     const link = 'group inline-flex min-h-10 items-center gap-2 text-[15px] text-[#D5DCE3] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
     const services = [
         ['Guest Post', '/services/guest-post'],
@@ -529,18 +700,25 @@ function SiteFooter({ shell }) {
         ['SEO Tools', '/tools'],
         ['Browse by Country', '/#countries'],
     ];
+    const legal = [
+        ['Return & Refund Policy', '/return-refund-policy'],
+        ['Terms & Conditions', '/terms-and-conditions'],
+        ['Privacy Policy', '/privacy-policy'],
+    ];
     const trust = ['White-hat only', 'Every link verified', 'Delivery in 3–14 days'];
+    const websiteName = settings.websiteName || 'BacklinkPro';
+    const accent = settings.theme?.accent;
 
     return (
-        <footer className="border-t-4 border-brand bg-[#152029] text-white">
+        <footer className="border-t-4 border-brand bg-[#111111] text-white" style={accent ? { borderColor: accent } : undefined}>
             <div className="w-full bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,73,23,0.16),transparent_34%)] px-4 pt-16 pb-12 lg:px-6 lg:pt-20">
-                <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[minmax(260px,340px)_repeat(3,minmax(0,1fr))] lg:gap-x-14">
+                <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[minmax(260px,340px)_repeat(4,minmax(0,1fr))] lg:gap-x-10">
                     <div>
                         <A href="/home" className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                            <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-sm text-white" aria-hidden="true">↗</span>
-                            <span className="font-sans text-xl font-extrabold tracking-tight text-white">BacklinkPro</span>
+                            {settings.logoUrl ? <img src={settings.logoUrl} alt="" className="h-10 w-auto max-w-[250px] object-contain" /> : <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-sm text-white" aria-hidden="true">↗</span>}
+                            <span className="font-sans text-xl font-extrabold tracking-tight text-white">{websiteName}</span>
                         </A>
-                        <p className="mt-5 max-w-[32ch] text-[15px] leading-7 text-[#D5DCE3]">Backlinks on real publisher websites, placed and verified by our SEO team.</p>
+                        <p className="mt-5 max-w-[32ch] text-[15px] leading-7 text-[#D5DCE3]">{settings.footerDescription || 'Backlinks on real publisher websites, placed and verified by our SEO team.'}</p>
                         <ul className="mt-6 space-y-2.5">
                             {trust.map((item) => (
                                 <li key={item} className="flex items-center gap-2.5 text-sm text-[#F2F4F6]">
@@ -562,16 +740,24 @@ function SiteFooter({ shell }) {
                             {explore.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
                         </ul>
                     </nav>
+                    <nav aria-label="Legal">
+                        <h2 className="text-brand uppercase">Legal</h2>
+                        <ul className="mt-4">
+                            {legal.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
+                        </ul>
+                    </nav>
                     <div>
                         <h2 className="text-brand uppercase">Contact</h2>
                         <A href="/contact" className="btn-primary mt-5">Contact the team</A>
                         <p className="mt-4 max-w-[28ch] text-sm leading-6 text-[#B8C2CC]">Questions about a campaign, a package, or a publisher.</p>
                         <address className="mt-5 text-sm leading-6 text-[#D5DCE3] not-italic">
-                            <span className="block font-semibold text-white">Prime One Global (PVT) LTD.</span>
-                            #146B, Goodshed Road<br />
-                            Thonikkal, Vavuniya<br />
-                            NP, Sri Lanka
+                            <span className="block font-semibold text-white">{settings.companyName || 'BacklinkPro'}</span>
+                            {settings.address || ''}<br />
+                            {[settings.city, settings.state, settings.postalCode].filter(Boolean).join(', ')}<br />
+                            {settings.country || ''}
                         </address>
+                        {settings.companyEmail ? <p className="mt-3 text-sm text-[#D5DCE3]"><span className="block text-[12px] font-extrabold tracking-wide text-[#8B939C] uppercase">Email</span><a href={`mailto:${settings.companyEmail}`}>{settings.companyEmail}</a></p> : null}
+                        {settings.phoneNumber ? <p className="mt-3 text-sm text-[#D5DCE3]"><span className="block text-[12px] font-extrabold tracking-wide text-[#8B939C] uppercase">Phone</span>{settings.phoneNumber}</p> : null}
                     </div>
                 </div>
                 {(shell?.niches || []).length > 0 ? (
@@ -587,11 +773,18 @@ function SiteFooter({ shell }) {
                         </ul>
                     </div>
                 ) : null}
+                {settings.footerHtml ? <div className="mt-8 max-w-3xl text-sm leading-7 text-[#D5DCE3]" dangerouslySetInnerHTML={{ __html: settings.footerHtml }} /> : null}
             </div>
             <div className="border-t border-white/10 px-4 py-5 lg:px-6">
                 <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#B8C2CC]">
-                    <p>© {new Date().getFullYear()} BacklinkPro</p>
-                    <p>White-hat placements, verified before delivery</p>
+                    <p>{settings.footerCopyright || settings.copyright || `© ${new Date().getFullYear()} ${websiteName}`}</p>
+                    {(settings.footerLinks || []).length > 0 ? (
+                        <ul className="flex flex-wrap gap-x-4 gap-y-2">
+                            {settings.footerLinks.map((item) => (
+                                <li key={item.url}><A href={item.url} className="hover:text-white" target={item.target === '_blank' ? '_blank' : undefined} rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}>{item.label}</A></li>
+                            ))}
+                        </ul>
+                    ) : <p>White-hat placements, verified before delivery</p>}
                 </div>
             </div>
         </footer>
@@ -648,39 +841,120 @@ function accountActive(href, path) {
     return path === href;
 }
 
-function AccountNav({ send, path, view }) {
-    const Heading = view === 'customer.dashboard' ? 'h1' : 'p';
+function AccountIcon({ d }) {
+    return <svg className="size-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+}
 
+const logoutIcon = 'M10 4H4v16h6m4-12 4 4-4 4m4-4H8';
+
+// Icon tile used before every account menu label.
+function AccountTile({ d, active }) {
     return (
-        <div className="mx-auto w-full max-w-[1600px] px-4 pt-4 sm:px-6 lg:px-8">
-            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-slate-600">
-                <A className="hover:underline" href="/customer/dashboard">Home</A>
-                <span aria-hidden="true">›</span>
-                <span>My account</span>
-            </nav>
-            <Heading className="mt-5 font-display text-3xl text-black">My account</Heading>
-            <nav aria-label="My account" className="mt-4 grid grid-cols-2 gap-x-2 gap-y-1 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-5 lg:mt-8">
-                {accountLinks.map(([label, href, icon]) => {
-                    const active = accountActive(href, path);
-
-                    return (
-                        <A key={label} href={href} className={`inline-flex min-h-11 min-w-0 items-center gap-1.5 border-b px-2 py-2 text-sm font-medium text-brand-dark hover:border-brand-dark sm:px-0 ${active ? 'border-navy' : 'border-transparent'}`} aria-current={active ? 'page' : undefined}>
-                            <svg className="size-4 shrink-0 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
-                            {label}
-                        </A>
-                    );
-                })}
-            </nav>
-            <form className="mt-2 mb-5 flex justify-end sm:mb-7 sm:justify-center" onSubmit={(event) => { event.preventDefault(); send('/logout', 'POST', {}); }}>
-                <button type="submit" className="inline-flex min-h-11 items-center gap-1.5 px-2 py-2 text-sm font-medium text-brand-dark hover:underline">
-                    <svg className="size-4 text-navy" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 4H4v16h6m4-12 4 4-4 4m4-4H8" /></svg>
-                    Logout
-                </button>
-            </form>
-        </div>
+        <span className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors duration-200 ${active ? 'bg-white/20 text-white' : 'bg-[#F2F3F5] text-[#3A4048] group-hover:bg-white group-hover:text-brand-dark group-hover:shadow-sm'}`} aria-hidden="true">
+            <AccountIcon d={d} />
+        </span>
     );
 }
 
+// Shared classes for an account menu item. `compact` is the mobile tab style.
+function accountItemClass(active, compact) {
+    const base = 'group relative flex min-h-11 items-center gap-3 rounded-xl text-[14px] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark motion-reduce:transition-none';
+    const shape = compact ? 'shrink-0 whitespace-nowrap py-1.5 pr-4 pl-1.5' : 'w-full py-1.5 pr-3 pl-1.5 md:max-lg:justify-center md:max-lg:px-1.5 lg:justify-start';
+    const state = active
+        ? 'bg-gradient-to-r from-brand-dark to-[#A8300C] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(214,58,16,0.7)]'
+        : `font-medium text-[#2A2F35] hover:bg-[#FFF1EC] hover:text-[#A8300C] ${compact ? '' : 'lg:hover:translate-x-1 motion-reduce:lg:hover:translate-x-0'}`;
+
+    return `${base} ${shape} ${state}`;
+}
+
+function AccountLayout({ send, path, view, children }) {
+    const Heading = view === 'customer.dashboard' ? 'h1' : 'p';
+    const logout = (event) => {
+        event.preventDefault();
+        send('/logout', 'POST', {});
+    };
+
+    return (
+        <div className="mx-auto w-full max-w-[1600px] px-4 pt-5 pb-12 sm:px-6 lg:px-8">
+            {/* Header band: breadcrumb + title */}
+            <div className="relative mb-6 overflow-hidden rounded-2xl bg-[#111111] px-5 py-6 text-white shadow-[0_18px_40px_-20px_rgba(17,17,17,0.6)] sm:px-8 sm:py-7 lg:mb-8">
+                <div className="pointer-events-none absolute -top-20 -right-10 h-56 w-56 rounded-full bg-brand/30 blur-3xl" aria-hidden="true" />
+                <div className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-brand-dark/20 blur-3xl" aria-hidden="true" />
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1.2px)] bg-[size:18px_18px] [mask-image:linear-gradient(90deg,transparent,#000_60%)]" aria-hidden="true" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-brand via-[#FF8A5C] to-transparent" aria-hidden="true" />
+                <div className="relative">
+                    <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-white/70">
+                        <A className="rounded hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" href="/customer/dashboard">Home</A>
+                        <span aria-hidden="true">›</span>
+                        <span className="text-white">My account</span>
+                    </nav>
+                    <Heading className="mt-2 font-display text-3xl font-extrabold text-white sm:text-[34px]">My account</Heading>
+                </div>
+            </div>
+
+            {/* Mobile (<768px): horizontal scrollable tab bar with every item, Logout included */}
+            <nav aria-label="My account" className="-mx-4 mb-5 md:hidden">
+                <ul className="flex snap-x gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:thin]">
+                    {accountLinks.map(([label, href, icon]) => {
+                        const active = accountActive(href, path);
+
+                        return (
+                            <li key={label} className="snap-start">
+                                <A href={href} className={`${accountItemClass(active, true)} ${active ? '' : 'border border-[#E6E8EB] bg-white shadow-sm'}`} aria-current={active ? 'page' : undefined}>
+                                    <AccountTile d={icon} active={active} />
+                                    {label}
+                                </A>
+                            </li>
+                        );
+                    })}
+                    <li className="snap-start">
+                        <form onSubmit={logout}>
+                            <button type="submit" className={`${accountItemClass(false, true)} border border-[#E6E8EB] bg-white shadow-sm`}>
+                                <AccountTile d={logoutIcon} active={false} />
+                                Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </nav>
+
+            <div className="md:grid md:grid-cols-[72px_minmax(0,1fr)] md:items-start md:gap-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-8">
+                {/* Tablet & desktop sidebar: icons only on tablet (labels as tooltips), full labels from 1024px */}
+                <aside className="hidden md:sticky md:top-24 md:block">
+                    <nav aria-label="My account" className="relative flex max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-2xl border border-white bg-white/90 shadow-[0_12px_32px_-14px_rgba(17,17,17,0.18)] backdrop-blur">
+                        <div className="h-1 shrink-0 bg-gradient-to-r from-brand to-brand-dark" aria-hidden="true" />
+                        <ul className="flex flex-col gap-1 overflow-y-auto p-2 lg:p-3">
+                            {accountLinks.map(([label, href, icon]) => {
+                                const active = accountActive(href, path);
+
+                                return (
+                                    <li key={label}>
+                                        <A href={href} title={label} className={accountItemClass(active, false)} aria-current={active ? 'page' : undefined}>
+                                            <AccountTile d={icon} active={active} />
+                                            <span className="truncate md:max-lg:sr-only">{label}</span>
+                                            {active ? <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-white lg:block" aria-hidden="true" /> : null}
+                                        </A>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                        <form onSubmit={logout} className="shrink-0 border-t border-[#EDEFF1] bg-[#FAFAFB] p-2 lg:p-3">
+                            <button type="submit" title="Logout" className={`${accountItemClass(false, false)} hover:!bg-[#FDECEC] hover:!text-[#B42318]`}>
+                                <AccountTile d={logoutIcon} active={false} />
+                                <span className="md:max-lg:sr-only">Logout</span>
+                            </button>
+                        </form>
+                    </nav>
+                </aside>
+
+                <main className="relative min-w-0 overflow-hidden rounded-2xl border border-white bg-white p-4 shadow-[0_12px_32px_-14px_rgba(17,17,17,0.18)] sm:p-6 lg:p-8">
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand/0 via-brand/60 to-brand/0" aria-hidden="true" />
+                    {children}
+                </main>
+            </div>
+        </div>
+    );
+}
 function SavedCouponDialog({ popup }) {
     const [open, setOpen] = useState(Boolean(popup?.code));
 
@@ -705,17 +979,13 @@ function SavedCouponDialog({ popup }) {
     );
 }
 
-function linkClass(current) {
-    return `inline-flex min-h-11 items-center rounded-lg px-3 text-[15px] font-medium ${current ? 'bg-[#FFF1EC] text-brand-dark' : 'text-navy hover:bg-[#F2F2F2]'}`;
-}
-
 function useReviewColumns() {
-    const [count, setCount] = useState(4);
+    const [count, setCount] = useState(3);
 
     useEffect(() => {
         const wide = window.matchMedia('(min-width: 1200px)');
         const mid = window.matchMedia('(min-width: 700px)');
-        const apply = () => setCount(wide.matches ? 4 : mid.matches ? 2 : 1);
+        const apply = () => setCount(wide.matches ? 3 : mid.matches ? 2 : 1);
         apply();
         wide.addEventListener('change', apply);
         mid.addEventListener('change', apply);
@@ -738,34 +1008,52 @@ function Testimonials() {
     const end = start + shown.length;
 
     return (
-        <section className="overflow-hidden bg-[#F6F7F9] px-6 py-16 lg:px-12 lg:py-24" aria-labelledby="reviews-heading">
-            <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(16rem,0.7fr)] lg:gap-16">
-                <div>
-                    <p className="eyebrow text-brand-dark">Testimonials</p>
-                    <h2 id="reviews-heading" className="mt-3 max-w-xl text-4xl text-[#152029] lg:text-5xl">What our customers are saying</h2>
+        <section className="relative isolate overflow-hidden bg-[#F6F4F1] px-6 py-16 lg:px-12 lg:py-24" aria-labelledby="reviews-heading">
+            {/* Soft colour mesh */}
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_8%_15%,#FFE4D8_0%,transparent_65%),radial-gradient(40%_50%_at_95%_10%,#E3E8F6_0%,transparent_65%),radial-gradient(50%_55%_at_50%_105%,#FFEDE4_0%,transparent_70%)]" aria-hidden="true" />
+            {/* Dot texture, faded at the edges */}
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(17,17,17,0.1)_1px,transparent_1.2px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_50%,#000_10%,transparent_75%)]" aria-hidden="true" />
+            {/* Large quotation marks */}
+            <svg className="pointer-events-none absolute top-10 left-[4%] -z-10 h-40 w-40 text-brand/10 lg:h-56 lg:w-56" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 5.5C6 6.9 3.5 9.9 3.5 14v4.5h6.3v-6.3H6.7c.2-2.3 1.6-4 3.9-4.9Zm10.4 0c-3.6 1.4-6.1 4.4-6.1 8.5v4.5h6.3v-6.3h-3.1c.2-2.3 1.6-4 3.9-4.9Z" /></svg>
+            <svg className="pointer-events-none absolute right-[4%] bottom-10 -z-10 h-32 w-32 rotate-180 text-[#111111]/[0.06] lg:h-44 lg:w-44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 5.5C6 6.9 3.5 9.9 3.5 14v4.5h6.3v-6.3H6.7c.2-2.3 1.6-4 3.9-4.9Zm10.4 0c-3.6 1.4-6.1 4.4-6.1 8.5v4.5h6.3v-6.3h-3.1c.2-2.3 1.6-4 3.9-4.9Z" /></svg>
+            {/* Rings */}
+            <div className="pointer-events-none absolute -top-24 right-[12%] -z-10 h-64 w-64 rounded-full border border-[#111111]/[0.06]" aria-hidden="true" />
+            <div className="pointer-events-none absolute -top-12 right-[15%] -z-10 h-40 w-40 rounded-full border border-brand/15" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-28 left-[18%] -z-10 h-72 w-72 rounded-full border border-[#111111]/[0.05]" aria-hidden="true" />
+            {/* Fine top and bottom hairlines */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-[#111111]/10 to-transparent" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-px bg-gradient-to-r from-transparent via-[#111111]/10 to-transparent" aria-hidden="true" />
+
+            <div className="mx-auto w-full max-w-6xl">
+                <div className="text-center">
+                    <p className="text-[13px] font-medium tracking-wide text-brand-dark">Testimonials</p>
+                    <h2 id="reviews-heading" className="mx-auto mt-3 max-w-xl text-[32px] leading-tight text-[#111111] lg:text-[42px]">What our customers are saying</h2>
+                    <p className="mx-auto mt-3 max-w-lg text-[15px] leading-7 text-[#4A5560]">Campaign notes from teams who order placements through BacklinkPro.</p>
                 </div>
-                <div className="max-w-sm lg:justify-self-end">
-                    <p className="text-[15px] leading-7 text-[#4A5560]">Campaign notes from teams who order placements through BacklinkPro.</p>
-                    <div className="mt-4 flex items-center gap-3">
-                        <p className="text-sm font-bold text-[#4A5560]">{start + 1}–{end} of {reviews.length}</p>
-                        <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-[#E3E5E8] bg-white disabled:opacity-40" aria-label="Previous review" disabled={start <= 0} onClick={() => setIndex((value) => Math.max(0, Math.min(value, max) - 1))}>‹</button>
-                        <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-[#E3E5E8] bg-white disabled:opacity-40" aria-label="Next review" disabled={start >= max} onClick={() => setIndex((value) => Math.min(max, Math.min(value, max) + 1))}>›</button>
+
+                <div className="mt-16 grid items-stretch gap-x-6 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
+                    {shown.map(([name, role, quote, photo]) => (
+                        <figure key={name} className="relative flex h-full flex-col rounded-2xl bg-white px-7 pt-14 pb-6 shadow-[0_10px_30px_-12px_rgba(17,17,17,0.15)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-14px_rgba(17,17,17,0.22)] motion-reduce:hover:translate-y-0">
+                            <img src={photo} alt="" className="absolute -top-9 left-7 h-[72px] w-[72px] rounded-full border-4 border-white object-cover object-[center_20%] shadow-md" />
+                            <blockquote className="flex-1 text-[14px] leading-6 text-[#4A5560]">{quote}</blockquote>
+                            <figcaption className="mt-6 flex items-end justify-between gap-3 border-t border-[#E6E8EB] pt-4">
+                                <span className="min-w-0">
+                                    <span className="block text-[15px] font-bold text-[#111111]">{name}</span>
+                                    <span className="mt-0.5 block text-[13px] text-[#8B939C]">{role}</span>
+                                </span>
+                                <span className="shrink-0 text-[13px] tracking-[0.1em] text-brand" role="img" aria-label="Rated 5 out of 5">★★★★★</span>
+                            </figcaption>
+                        </figure>
+                    ))}
+                </div>
+
+                {reviews.length > visible ? (
+                    <div className="mt-10 flex items-center justify-center gap-3">
+                        <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-[#E3E5E8] bg-white text-lg text-[#111111] transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:hover:border-[#E3E5E8] disabled:hover:text-[#111111]" aria-label="Previous reviews" disabled={start <= 0} onClick={() => setIndex((value) => Math.max(0, Math.min(value, max) - 1))}>‹</button>
+                        <p className="min-w-16 text-center text-sm font-bold text-[#4A5560]" aria-live="polite">{start + 1}–{end} of {reviews.length}</p>
+                        <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-[#E3E5E8] bg-white text-lg text-[#111111] transition hover:border-brand hover:text-brand disabled:opacity-40 disabled:hover:border-[#E3E5E8] disabled:hover:text-[#111111]" aria-label="Next reviews" disabled={start >= max} onClick={() => setIndex((value) => Math.min(max, Math.min(value, max) + 1))}>›</button>
                     </div>
-                </div>
-            </div>
-            <div className="mt-10 grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {shown.map(([name, role, quote, photo]) => (
-                    <figure key={name} className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#152029] bg-[#152029] shadow-[0_10px_28px_rgba(21,32,41,0.12)]">
-                        <img src={photo} alt="" className="h-52 w-full object-cover object-[center_18%]" />
-                        <figcaption className="flex flex-1 flex-col px-5 py-5">
-                            <blockquote className="font-sans text-[15px] leading-7 text-white">{quote}</blockquote>
-                            <div className="mt-auto border-t border-white/15 pt-4">
-                                <p className="font-sans text-[15px] font-extrabold text-white">{name}</p>
-                                <p className="mt-1 font-sans text-[12px] font-bold tracking-[0.08em] text-[#D5DCE3] uppercase">{role}</p>
-                            </div>
-                        </figcaption>
-                    </figure>
-                ))}
+                ) : null}
             </div>
         </section>
     );

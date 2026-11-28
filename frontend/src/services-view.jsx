@@ -43,7 +43,7 @@ const nicheChipTones = {
     Technology: 'border-[#C9DCF2] bg-[#E7F0FA] text-[#1D4E89]',
     'Software & IT': 'border-[#D9D2F2] bg-[#F1ECFA] text-[#6D28D9]',
     'Software and IT': 'border-[#D9D2F2] bg-[#F1ECFA] text-[#6D28D9]',
-    Business: 'border-[#D5DCE3] bg-[#EEF1F4] text-[#152029]',
+    Business: 'border-[#D5DCE3] bg-[#EEF1F4] text-[#111111]',
     Finance: 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
     Health: 'border-[#F6D0D8] bg-[#FDECEF] text-[#BE123C]',
     Education: 'border-[#F3DFB4] bg-[#FFF4DE] text-[#B45309]',
@@ -58,7 +58,7 @@ const nicheChipTones = {
     Food: 'border-[#FFD9CC] bg-[#FFF1EC] text-[#D63A10]',
     'Agriculture & Farming': 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
     'Agriculture and Farming': 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
-    Legal: 'border-[#D5DCE3] bg-[#EEF1F4] text-[#152029]',
+    Legal: 'border-[#D5DCE3] bg-[#EEF1F4] text-[#111111]',
 };
 
 const tierLevels = {
@@ -123,9 +123,9 @@ export function ServicesOverview({ page }) {
 
     return (
         <>
-            <section className="relative overflow-hidden border-b border-white/10 bg-[#152029] px-6 py-16 text-white lg:px-14 lg:py-24">
+            <section className="relative overflow-hidden border-b border-white/10 bg-[#111111] px-6 py-16 text-white lg:px-14 lg:py-24">
                 <img src="/images/services/services-overview-bg.jpg" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
-                <div className="pointer-events-none absolute inset-0 bg-[#152029]/55" />
+                <div className="pointer-events-none absolute inset-0 bg-[#111111]/55" />
                 <div className="relative mx-auto max-w-3xl text-center">
                     <p className="text-xs font-extrabold tracking-[0.1em] text-brand uppercase">Services</p>
                     <h1 className="mt-3 text-4xl leading-tight font-extrabold tracking-tight text-white lg:text-5xl">{overview.h1 || 'Link Building Services for Every Goal and Budget'}</h1>
@@ -136,7 +136,7 @@ export function ServicesOverview({ page }) {
             <section className="bg-[#F6F7F9] px-6 py-10 lg:px-14 lg:py-16" aria-label="Service list">
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {cards.map((card) => (
-                        <article key={card.slug} className="flex flex-col rounded-[20px] border border-[#E3E5E8] bg-white p-6 shadow-[0_10px_28px_rgba(21,32,41,0.05)]">
+                        <article key={card.slug} className="flex flex-col rounded-[20px] border border-[#E3E5E8] bg-white p-6 shadow-[0_10px_28px_rgba(17,17,17,0.05)]">
                             <div className="flex items-start justify-between gap-3">
                                 <span className="grid h-12 w-12 place-items-center rounded-[14px] bg-[#FFF1EC] text-brand"><Mark name={card.icon} /></span>
                                 <p className="text-[15px] font-extrabold text-brand-dark">{card.price}</p>
@@ -154,7 +154,7 @@ export function ServicesOverview({ page }) {
                 <h2 id="compare-heading" className="text-3xl font-extrabold tracking-tight lg:text-4xl">Compare all services</h2>
                 <p className="mt-2.5 max-w-[42ch] text-base leading-7 text-[#4A5560]">Content, placement, turnaround and starting price for each link type.</p>
                 <p className="mt-4 text-[13px] font-bold text-[#4A5560] lg:hidden">Scroll sideways to compare every column.</p>
-                <div className="mt-5 overflow-x-auto rounded-[20px] border border-[#E3E5E8] bg-white shadow-[0_10px_28px_rgba(21,32,41,0.05)]">
+                <div className="mt-5 overflow-x-auto rounded-[20px] border border-[#E3E5E8] bg-white shadow-[0_10px_28px_rgba(17,17,17,0.05)]">
                     <table className="w-full min-w-[760px] border-collapse text-left">
                         <thead>
                             <tr>
@@ -237,7 +237,7 @@ export function ServicePage({ page, send }) {
                         const alone = reasons.length % 2 === 1 && index === reasons.length - 1;
 
                         return (
-                            <article key={reason[0]} className={`group relative flex h-full flex-col overflow-hidden rounded-[20px] border border-[#E3E5E8] bg-white p-6 shadow-[0_10px_28px_rgba(21,32,41,0.05)] transition duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[#FFD5C8] hover:shadow-[0_16px_36px_rgba(21,32,41,0.08)] ${benefitSpan(reasons.length, index)} ${wide ? 'xl:flex-row xl:items-start xl:gap-5' : ''} ${alone ? 'md:flex-row md:items-start md:gap-5' : ''}`}>
+                            <article key={reason[0]} className={`group relative flex h-full flex-col overflow-hidden rounded-[20px] border border-[#E3E5E8] bg-white p-6 shadow-[0_10px_28px_rgba(17,17,17,0.05)] transition duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[#FFD5C8] hover:shadow-[0_16px_36px_rgba(17,17,17,0.08)] ${benefitSpan(reasons.length, index)} ${wide ? 'xl:flex-row xl:items-start xl:gap-5' : ''} ${alone ? 'md:flex-row md:items-start md:gap-5' : ''}`}>
                                 <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-brand transition duration-150 motion-safe:group-hover:scale-x-100" aria-hidden="true" />
                                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#FFF1EC] text-[15px] font-semibold text-brand-dark">{index + 1}</span>
                                 <div>
@@ -269,7 +269,7 @@ export function ServicePage({ page, send }) {
                         const tone = areaTones[area.title] || areaTones.Technology;
 
                         return (
-                            <article key={area.title} className={`rounded-[20px] border p-5 shadow-[0_10px_28px_rgba(21,32,41,0.05)] ${tone[0]}`}>
+                            <article key={area.title} className={`rounded-[20px] border p-5 shadow-[0_10px_28px_rgba(17,17,17,0.05)] ${tone[0]}`}>
                                 <span className={`grid h-11 w-11 place-items-center rounded-[14px] ${tone[1]}`}><Mark name={area.icon} /></span>
                                 <h3 className="mt-3.5 text-lg font-extrabold">{area.title}</h3>
                                 <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">{area.text}</p>
@@ -321,12 +321,12 @@ export function ServicePage({ page, send }) {
             ) : (
                 <section id="packages" className="scroll-mt-24 bg-white px-6 py-14 lg:px-14 lg:py-20" aria-labelledby="packages-heading">
                     <p className="text-xs font-extrabold tracking-[0.1em] text-brand-dark uppercase">Packages</p>
-                    <h2 id="packages-heading" className="mt-3 text-3xl font-extrabold tracking-tight lg:text-4xl">{details.packages_title}</h2>
-                    <p className="mt-4 max-w-[46ch] text-[17px] leading-7 text-[#4A5560]">{details.packages_intro || 'Choose a package that fits your requirements.'}</p>
+                    <h2 id="packages-heading" className="mt-3 text-4xl font-extrabold! tracking-tight text-navy lg:text-5xl">{details.packages_title}</h2>
+                    <p className="mt-4 max-w-[46ch] text-lg font-semibold leading-7 text-navy">{details.packages_intro || 'Choose a package that fits your requirements.'}</p>
                     {tabs.length > 0 ? <div className="mt-7"><PackageTabs tabs={tabs} send={send} /></div> : (
                         <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                             {tiers.map((tier) => (
-                                <article key={tier.name} id={`tier-${slugify(tier.name)}`} className={`flex flex-col rounded-[20px] border p-5 shadow-[0_10px_28px_rgba(21,32,41,0.05)] ${tier.popular ? 'border-brand bg-[#FFF8F6]' : 'border-[#E3E5E8] bg-white'}`}>
+                                <article key={tier.name} id={`tier-${slugify(tier.name)}`} className={`flex flex-col rounded-[20px] border p-5 shadow-[0_10px_28px_rgba(17,17,17,0.05)] ${tier.popular ? 'border-brand bg-[#FFF8F6]' : 'border-[#E3E5E8] bg-white'}`}>
                                     {tier.popular ? <p className="mb-2 text-xs font-extrabold tracking-[0.08em] text-brand-dark uppercase">Popular</p> : null}
                                     <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#FFF1EC] text-brand"><Mark name={tier.icon || 'layers'} /></span>
                                     <h3 className="mt-3.5 text-lg font-extrabold">{tier.name}</h3>
@@ -345,8 +345,8 @@ export function ServicePage({ page, send }) {
                             ))}
                         </div>
                     )}
-                    <p className="mt-5 text-[15px] leading-6 text-[#4A5560]"><A href="/publishers" className="font-extrabold text-navy hover:text-brand-dark">Check out the publisher sites and individual pricing</A></p>
-                    <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">Need a custom or bulk order? <A href="/contact" className="font-extrabold text-navy hover:text-brand-dark">Contact us</A></p>
+                    <p className="mt-5 text-base font-semibold leading-6 text-navy"><A href="/publishers" className="font-extrabold! text-navy hover:text-brand-dark">Check out the publisher sites and individual pricing</A></p>
+                    <p className="mt-2 text-base font-semibold leading-6 text-navy">Need a custom or bulk order? <A href="/contact" className="font-extrabold! text-navy hover:text-brand-dark">Contact us</A></p>
                 </section>
             )}
 
@@ -438,25 +438,25 @@ export function PackageTabs({ tabs, send }) {
                     const shown = on ? priced.final : tierDisplay(item, item.min).final;
 
                     return (
-                        <button key={item.key} type="button" role="tab" aria-selected={on} className={`rounded-[20px] border p-4 text-left transition ${on ? 'border-brand bg-[#FFF8F6] shadow-[0_14px_32px_rgba(255,73,23,0.14)]' : 'border-[#E3E5E8] bg-white hover:border-navy'}`} onClick={() => choose(item)}>
+                        <button key={item.key} type="button" role="tab" aria-selected={on} className={`rounded-[20px] border-2 p-4 text-left transition ${on ? 'border-brand bg-[#FFF8F6] shadow-[0_14px_32px_rgba(255,73,23,0.14)]' : 'border-[#D5DCE3] bg-white hover:border-navy'}`} onClick={() => choose(item)}>
                             <span className="flex items-center justify-between gap-2">
-                                <span className="font-sans text-[15px] font-extrabold">{item.label}</span>
-                                {item.key === 'pro' ? <span className="rounded-full bg-brand px-2 py-0.5 font-sans text-[11px] font-extrabold text-white">Best value</span> : null}
+                                <span className="font-sans text-lg font-extrabold! text-navy">{item.label}</span>
+                                {item.key === 'pro' ? <span className="rounded-full bg-brand px-2 py-0.5 font-sans text-[11px] font-extrabold! text-white">Best value</span> : null}
                             </span>
-                            <span className="mt-1 block font-sans text-[13px] font-bold text-[#4A5560]">{item.custom ? `${item.min}+ links` : `${item.min}–${item.max} links`}</span>
-                            <span className={`mt-3 inline-flex rounded-full px-2.5 py-1 font-sans text-[12px] font-extrabold ${packageLooks[item.key] || packageLooks.starter}`}>{item.custom ? 'Custom quote' : `${item.discount}% off`}</span>
-                            <span className="mt-3 block font-sans text-[22px] leading-none font-extrabold tracking-tight">{on ? money(shown) : `From ${money(shown)}`}</span>
+                            <span className="mt-1 block font-sans text-sm font-extrabold! text-navy">{item.custom ? `${item.min}+ links` : `${item.min}–${item.max} links`}</span>
+                            <span className={`mt-3 inline-flex rounded-full px-2.5 py-1 font-sans text-[12px] font-extrabold! ${packageLooks[item.key] || packageLooks.starter}`}>{item.custom ? 'Custom quote' : `${item.discount}% off`}</span>
+                            <span className="mt-3 block font-sans text-3xl leading-none font-extrabold! tracking-tight text-navy">{on ? money(shown) : `From ${money(shown)}`}</span>
                         </button>
                     );
                 })}
             </div>
             <div className="mt-4 grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
                 <div className="rounded-[24px] border border-[#E3E5E8] bg-white p-5 sm:p-6">
-                    <p className="font-sans text-xs font-extrabold tracking-[0.1em] text-brand-dark uppercase">Your selection</p>
-                    <p className="mt-2 font-sans text-2xl font-extrabold tracking-tight">{tab.label} package</p>
-                    <p className="mt-2 max-w-[48ch] font-sans text-[15px] leading-6 text-[#4A5560]">{tab.summary}</p>
+                    <p className="font-sans text-xs font-extrabold! tracking-[0.1em] text-brand-dark uppercase">Your selection</p>
+                    <p className="mt-2 font-sans text-3xl font-extrabold! tracking-tight text-navy">{tab.label} package</p>
+                    <p className="mt-2 max-w-[48ch] font-sans text-base font-semibold leading-6 text-navy">{tab.summary}</p>
                     <div className="mt-5 flex items-center justify-between gap-4">
-                        <p className="font-sans text-sm font-extrabold">Backlinks</p>
+                        <p className="font-sans text-base font-extrabold! text-navy">Backlinks</p>
                         <div className="flex items-center gap-2">
                             <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-[#E3E5E8] font-sans text-xl font-extrabold hover:border-navy disabled:opacity-40" aria-label="Fewer backlinks" disabled={selected <= tab.min} onClick={() => move(selected - 1)}>−</button>
                             <span className="min-w-12 text-center font-sans text-3xl font-extrabold tabular-nums">{selected}</span>
@@ -478,21 +478,21 @@ export function PackageTabs({ tabs, send }) {
                     )}
                 </div>
                 <form className="flex flex-col rounded-[24px] bg-navy p-5 text-white sm:p-6" onSubmit={save}>
-                    <p className="font-sans text-xs font-extrabold tracking-[0.1em] text-[#FF8A55] uppercase">Live price</p>
-                    <div className="mt-4 space-y-2 font-sans text-sm text-[#D5DCE3]" aria-live="polite">
-                        <p className="flex justify-between gap-3"><span>Quantity</span><strong className="text-white">{priced.quantity}</strong></p>
-                        {priced.custom ? <p className="flex justify-between gap-3"><span>Pricing</span><strong className="text-white">Custom quotation</strong></p> : (
+                    <p className="font-sans text-xs font-extrabold! tracking-[0.1em] text-[#FF8A55] uppercase">Live price</p>
+                    <div className="mt-4 space-y-2 font-sans text-base font-bold text-white" aria-live="polite">
+                        <p className="flex justify-between gap-3"><span>Quantity</span><strong className="font-extrabold!">{priced.quantity}</strong></p>
+                        {priced.custom ? <p className="flex justify-between gap-3"><span>Pricing</span><strong className="font-extrabold!">Custom quotation</strong></p> : (
                             <>
-                                <p className="flex justify-between gap-3"><span>Price per backlink</span><strong className="text-white">{money(priced.unit)}</strong></p>
-                                <p className="flex justify-between gap-3"><span>Subtotal</span><strong className="text-white">{money(priced.subtotal)}</strong></p>
-                                <p className="flex justify-between gap-3 text-[#8DDBA8]"><span>Discount ({tab.discount}%)</span><strong>-{money(priced.discount)}</strong></p>
+                                <p className="flex justify-between gap-3"><span>Price per backlink</span><strong className="font-extrabold!">{money(priced.unit)}</strong></p>
+                                <p className="flex justify-between gap-3"><span>Subtotal</span><strong className="font-extrabold!">{money(priced.subtotal)}</strong></p>
+                                <p className="flex justify-between gap-3 text-[#8DDBA8]"><span>Discount ({tab.discount}%)</span><strong className="font-extrabold!">-{money(priced.discount)}</strong></p>
                             </>
                         )}
                     </div>
-                    <p className="mt-5 font-sans text-[13px] font-bold text-[#D5DCE3]">{priced.custom ? 'Starting price' : 'Final price'}</p>
-                    <p key={`${tab.key}-${priced.final}`} className="price-live mt-1 font-sans text-[40px] leading-none font-extrabold">{money(priced.final)}</p>
+                    <p className="mt-5 font-sans text-sm font-extrabold! text-white">{priced.custom ? 'Starting price' : 'Final price'}</p>
+                    <p key={`${tab.key}-${priced.final}`} className="price-live mt-1 font-sans text-5xl leading-none font-extrabold!">{money(priced.final)}</p>
                     {Object.values(errors).flat().slice(0, 1).map((message) => <p key={message} className="mt-3 font-sans text-sm font-bold text-[#FFB199]" role="alert">{message}</p>)}
-                    <button className="btn-primary mt-auto w-full" type="submit" disabled={pending}>{pending ? 'Saving…' : 'Continue to Checkout'}</button>
+                    <button className="btn-primary mt-auto w-full font-extrabold!" type="submit" disabled={pending}>{pending ? 'Saving…' : 'Continue to Checkout'}</button>
                 </form>
             </div>
         </div>

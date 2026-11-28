@@ -9,6 +9,7 @@ import { PublishView } from './publish-view';
 import { PackageTabs, ServicePage, ServicesOverview } from './services-view';
 import { ToolView } from './tools-view';
 import { accountScreens } from './account';
+import { PrivacyPolicyScreen, ReturnRefundPolicyScreen, TermsConditionsScreen } from './legal';
 
 export function screenFor(view) {
     return screens[view] || MissingScreen;
@@ -17,6 +18,9 @@ export function screenFor(view) {
 const screens = {
     'customer.pages.home': HomeScreen,
     'customer.pages.contact': ContactScreen,
+    'customer.pages.return-refund-policy': ReturnRefundPolicyScreen,
+    'customer.pages.terms-and-conditions': TermsConditionsScreen,
+    'customer.pages.privacy-policy': PrivacyPolicyScreen,
     'customer.services.index': ServicesScreen,
     'customer.services.show': ServiceScreen,
     'customer.packages.index': PackagesScreen,
@@ -144,6 +148,19 @@ function packageMoney(prefix, amount) {
     return `${prefix === '' ? '' : `${prefix} `}${money(amount)}`;
 }
 
+function highlightTier(text) {
+    const value = String(text || '');
+    const match = value.match(/\b(Professional|Enterprise|Starter|Growth|Pro)\b/);
+
+    if (!match || match.index === undefined) {
+        return value;
+    }
+
+    const start = match.index;
+
+    return <>{value.slice(0, start)}<span className="inline-block rounded bg-black px-[0.28em] py-[0.04em] leading-none text-white">{match[0]}</span>{value.slice(start + match[0].length)}</>;
+}
+
 function PackageScreen({ page, search }) {
     const pack = page.data.package || {};
     const story = pack.story || {};
@@ -202,7 +219,7 @@ function PackageScreen({ page, search }) {
                         <div className="absolute top-0 right-0 h-[164px] w-[164px] bg-brand" style={{ clipPath: 'polygon(100% 0, 0 0, 100% 100%)' }}>
                             <span className="absolute top-7 right-3 max-w-24 text-right font-sans text-[22px] leading-tight font-extrabold">{badge}</span>
                         </div>
-                        <h2 className="relative z-10 mt-12 max-w-md font-display text-[34px] leading-none font-extrabold uppercase lg:text-5xl">{hero}</h2>
+                        <h2 className="relative z-10 mt-12 max-w-md font-display text-[34px] leading-[1.15] font-extrabold uppercase lg:text-5xl">{highlightTier(hero)}</h2>
                         <ul className="relative z-10 mt-7 max-w-md">
                             {(story.gets || []).map((point) => (
                                 <li key={point} className="relative mt-2.5 pl-4 text-base leading-snug before:absolute before:top-[0.55em] before:left-0 before:h-1.5 before:w-1.5 before:rounded-full before:bg-[#C6A15B]">{point}</li>
@@ -215,16 +232,21 @@ function PackageScreen({ page, search }) {
                         ) : null}
                     </aside>
                     <article className="rounded-2xl border border-[#E3E5E8] bg-white p-6">
-                        <h1 className="font-display text-3xl font-extrabold lg:text-4xl">{title}</h1>
+                        <h1 className="font-display text-3xl leading-tight font-extrabold lg:text-4xl">{highlightTier(title)}</h1>
                         <div className="mt-4 flex flex-wrap items-center gap-3">
                             <p className="font-sans text-[34px] font-extrabold">{priceLabel}</p>
                             {story.category ? <span className="inline-flex min-h-9 items-center rounded-lg border border-[#E3E5E8] px-2.5 text-sm font-bold text-[#4A5560]">{story.category}</span> : null}
                         </div>
                         {story.lead ? <p className="mt-4 text-[15px] leading-relaxed">{story.lead}</p> : <p className="mt-4 text-[15px] leading-relaxed">{pack.summary}</p>}
                         {story.support ? <p className="mt-3 text-[15px] leading-relaxed">{story.support}</p> : null}
-                        <div className="mt-4 flex flex-wrap gap-2">
-                            {chips.map((chip) => <span key={chip} className="inline-flex min-h-10 items-center rounded-lg border border-[#E3E5E8] px-2.5 text-sm font-bold">{chip}</span>)}
-                        </div>
+                        <p className="mt-4 text-sm font-semibold leading-6 text-[#4A5560]">
+                            {chips.map((chip, index) => (
+                                <span key={chip}>
+                                    {index > 0 ? <span className="px-2 text-[#C5CAD1]" aria-hidden="true">|</span> : null}
+                                    {chip}
+                                </span>
+                            ))}
+                        </p>
                         {sample ? <a className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-brand px-4 text-sm font-extrabold text-brand hover:bg-[#FFF1EC] hover:text-brand-dark" href={`/${sample}`} target="_blank" rel="noopener">View Sample Report</a> : null}
                         {story.layout === 'offer' ? null : (
                             <div className="mt-6 space-y-2 text-[15px] leading-relaxed">
@@ -544,7 +566,7 @@ function SitesScreen({ page }) {
                         const wide = sites.length % 2 === 1 && index === sites.length - 1;
 
                         return (
-                            <A key={site.slug} href={`/sites/${site.slug}`} className={`group flex h-full rounded-[20px] border border-[#E3E5E8] bg-white p-6 transition hover:border-brand hover:shadow-[0_18px_40px_rgba(21,32,41,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${wide ? 'flex-col justify-between gap-6 sm:col-span-2 sm:flex-row sm:items-center' : 'flex-col'}`}>
+                            <A key={site.slug} href={`/sites/${site.slug}`} className={`group flex h-full rounded-[20px] border border-[#E3E5E8] bg-white p-6 transition hover:border-brand hover:shadow-[0_18px_40px_rgba(17,17,17,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${wide ? 'flex-col justify-between gap-6 sm:col-span-2 sm:flex-row sm:items-center' : 'flex-col'}`}>
                                 <div className={wide ? 'max-w-3xl' : 'flex h-full flex-col'}>
                                     <p className="font-sans text-[12px] font-extrabold tracking-[0.14em] text-brand">{String(index + 1).padStart(2, '0')}</p>
                                     <h2 className={`mt-3 text-[18px] leading-snug font-extrabold text-navy group-hover:text-brand-dark ${wide ? '' : 'min-h-[2.8em]'}`}>{site.label}</h2>
@@ -639,7 +661,7 @@ function CartScreen({ page, send }) {
                 {page.data.packageDiscount > 0 ? <p className="flex justify-between"><span>Package discount</span><strong>-{money(page.data.packageDiscount)}</strong></p> : null}
                 {page.data.discount > 0 ? <p className="flex justify-between text-[#17663A]"><span>{page.data.offerLabel || 'Coupon'} {page.data.coupon}</span><strong>-{money(page.data.discount)}</strong></p> : null}
                 <p className="flex justify-between text-xl font-extrabold"><span>Total</span><span>{money(page.data.total)}</span></p>
-                <CouponBox coupon={page.data.coupon} send={send} />
+                {page.data.firstOrderOnly ? <p className="text-sm text-navy/70">Your first order includes the required 10% new-customer offer.</p> : <CouponBox coupon={page.data.coupon} send={send} />}
                 <div className="flex flex-wrap gap-2">
                     <A href="/cart/checkout" className="btn-primary">Checkout</A>
                     <RemoveButton action="/cart/clear" method="POST" fields={{}} send={send} label="Clear cart" />
@@ -707,7 +729,7 @@ function CheckoutScreen({ page, send }) {
         applied,
     ) || offered;
     const [dismissedCode, setDismissedCode] = useState('');
-    const showCouponChoice = Boolean(reward) && dismissedCode !== reward.code && !popupDismissed(reward?.code) && !page.flash?.saved_coupon_popup;
+    const showCouponChoice = !page.data.firstOrderOnly && Boolean(reward) && dismissedCode !== reward.code && !popupDismissed(reward?.code) && !page.flash?.saved_coupon_popup;
     const { submit, pending } = useSend(send);
     const couponAction = useSend(send);
     const errors = couponAction.errors;
@@ -736,14 +758,14 @@ function CheckoutScreen({ page, send }) {
                         {Object.values(errors).flat().slice(0, 1).map((message) => <p key={message} className="mt-3 text-sm text-red-800" role="alert">{message}</p>)}
                         <div className="mt-4 flex gap-2">
                             <button className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark" type="button" disabled={couponAction.pending} onClick={() => couponAction.submit('/cart/coupon', 'POST', { coupon_code: reward.code })}>Apply</button>
-                            <button className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-navy px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1d2b36]" type="button" onClick={() => { window.sessionStorage.setItem(`checkout-coupon-popup:${reward.code}`, '1'); setDismissedCode(reward.code); }}>Not now</button>
+                            <button className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-navy px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1C1C1C]" type="button" onClick={() => { window.sessionStorage.setItem(`checkout-coupon-popup:${reward.code}`, '1'); setDismissedCode(reward.code); }}>Not now</button>
                         </div>
                     </div>
                 </div>
             ) : null}
             <div className="mx-auto w-full px-4 py-10">
                 <h1 className="text-4xl font-extrabold">Checkout</h1>
-                <p className="mt-3 max-w-xl text-navy/70">Add your website URL, anchor text and target details for each item. Have a coupon? Enter your code before you place the order.</p>
+                <p className="mt-3 max-w-xl text-navy/70">{page.data.firstOrderOnly ? 'Your first order includes the required 10% new-customer offer.' : 'Add your website URL, anchor text and target details for each item. Have a coupon? Enter your code before you place the order.'}</p>
                 <div className="mt-4"><Flash flash={page.flash} errors={{ ...page.errors, ...errors }} /></div>
                 <form className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]" onSubmit={place}>
                     <div className="space-y-4">
@@ -756,7 +778,7 @@ function CheckoutScreen({ page, send }) {
                         {page.data.packageDiscount > 0 ? <p className="flex justify-between"><span>Package discount</span><strong>-{money(page.data.packageDiscount)}</strong></p> : null}
                         {page.data.discount > 0 ? <p className="flex justify-between"><span>{page.data.offerLabel || 'Discount'} {page.data.coupon}</span><strong>-{money(page.data.discount)}</strong></p> : null}
                         <p className="flex justify-between border-t border-[#E3E5E8] pt-3 text-lg font-extrabold"><span>Total</span><span>{money(page.data.total)}</span></p>
-                        <CouponBox coupon={page.data.coupon} send={send} />
+                        {page.data.firstOrderOnly ? <p className="text-sm text-navy/70">The 10% first-order offer is included. Other coupons can be used after this order is paid.</p> : <CouponBox coupon={page.data.coupon} send={send} />}
                         <button className="btn-primary w-full uppercase" type="submit" disabled={pending}>{pending ? 'Placing…' : 'Place order'}</button>
                         <A href="/cart" className="inline-flex text-sm font-extrabold text-brand-dark">Back to cart</A>
                     </aside>
@@ -856,6 +878,8 @@ function PaymentScreen({ page, send }) {
     const applied = page.data.appliedCoupons || [];
     const available = page.data.availableCoupons || [];
     const { submit, pending, errors } = useSend(send);
+    const [agreed, setAgreed] = useState({ refund: false, terms: false, privacy: false });
+    const allAgreed = agreed.refund && agreed.terms && agreed.privacy;
     const alert = Object.values({ ...page.errors, ...errors }).flat().find(Boolean);
 
     return (
@@ -924,16 +948,36 @@ function PaymentScreen({ page, send }) {
                         </div>
                     </div>
                 ) : null}
-                {page.payments?.stripe ? <button className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark" type="button" disabled={pending} onClick={() => submit(`/orders/${order.id}/payment`, 'POST', { payment_method: 'stripe' })}>Pay with Stripe</button> : null}
+                <div className="space-y-2.5 rounded-xl border border-navy/10 bg-canvas/50 p-3.5 text-sm text-navy/80">
+                    {[
+                        ['refund', 'Return & Refund Policy', '/return-refund-policy'],
+                        ['terms', 'Terms & Conditions', '/terms-and-conditions'],
+                        ['privacy', 'Privacy Policy', '/privacy-policy'],
+                    ].map(([key, label, href]) => (
+                        <label key={key} className="flex cursor-pointer items-start gap-3">
+                            <input
+                                type="checkbox"
+                                className="mt-0.5 h-4 w-4 shrink-0 rounded border-navy/30 accent-brand"
+                                checked={agreed[key]}
+                                onChange={(event) => setAgreed((prev) => ({ ...prev, [key]: event.target.checked }))}
+                            />
+                            <span>
+                                I agree to the{' '}
+                                <A href={href} className="font-medium text-brand underline underline-offset-2 hover:text-brand-dark">{label}</A>.
+                            </span>
+                        </label>
+                    ))}
+                </div>
+                {page.payments?.stripe ? <button className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50" type="button" disabled={pending || !allAgreed} onClick={() => submit(`/orders/${order.id}/payment`, 'POST', { payment_method: 'stripe' })}>Pay with Stripe</button> : null}
                 {page.payments?.demo ? (
-                    <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); submit(`/orders/${order.id}/payment`, 'POST', { payment_method: 'demo_card', demo_result: new FormData(event.currentTarget).get('demo_result') }); }}>
+                    <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); if (!allAgreed) return; submit(`/orders/${order.id}/payment`, 'POST', { payment_method: 'demo_card', demo_result: new FormData(event.currentTarget).get('demo_result') }); }}>
                         <p className="text-sm text-navy/65">Dummy payment gateway. No money is charged. Use this until Stripe is connected.</p>
                         <label className="block text-sm font-medium" htmlFor="demo_result">Payment result</label>
                         <select id="demo_result" name="demo_result" className="w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm" defaultValue="success">
                             <option value="success">Successful payment</option>
                             <option value="declined">Declined payment</option>
                         </select>
-                        <button className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark" type="submit" disabled={pending}>Pay with dummy gateway</button>
+                        <button className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50" type="submit" disabled={pending || !allAgreed}>Pay with dummy gateway</button>
                     </form>
                 ) : null}
                 {!page.payments?.stripe && !page.payments?.demo ? <p className="text-sm text-navy/65" role="status">Stripe checkout is currently unavailable.</p> : null}
@@ -988,7 +1032,7 @@ function ThanksScreen({ page }) {
                 <p className="mt-3 text-sm text-navy/70">Your payment for {order.order_number} is confirmed. The order total is {money(order.total_amount)} and it is awaiting approval.</p>
                 <div className="mt-6 flex flex-wrap gap-3">
                     {invoiceId ? <a className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark" href={`/customer/invoices/${invoiceId}/download`}>Download invoice</a> : null}
-                    <A href="/packages" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-navy px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1d2b36]">Shop more</A>
+                    <A href="/packages" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-navy px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1C1C1C]">Shop more</A>
                 </div>
             </section>
             {page.flash?.success ? <p className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{page.flash.success}</p> : null}

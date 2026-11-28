@@ -8,10 +8,10 @@
     --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
-    --color-brand: #ff4917;
-    --color-brand-dark: #d63a10;
-    --color-navy: #152029;
-    --color-navy-soft: #1d2b36;
+    --color-brand: #FF4917;
+    --color-brand-dark: #D63A10;
+    --color-navy: #111111;
+    --color-navy-soft: #1C1C1C;
     --color-canvas: #f2f2f2;
     --radius-lg: 0.75rem;
 }
@@ -20,6 +20,17 @@
     --font-sans: 'Ubuntu', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-display: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+}
+
+@media (min-width: 48rem) {
+    .admin-sidebar {
+        position: sticky;
+        top: 0;
+        bottom: auto;
+        height: 100vh;
+        translate: none;
+        transform: none;
+    }
 }
 
 @layer base {
@@ -195,7 +206,7 @@ body:not(.portal-staff) :is(
     .pub-apply
 ):hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(21, 32, 41, 0.14);
+    box-shadow: 0 10px 24px rgba(17,17,17, 0.14);
 }
 
 body:not(.portal-staff) :is(
@@ -243,6 +254,82 @@ body:not(.portal-staff) :is(
         .pub-create,
         .pub-apply
     ):hover {
+        transform: none;
+    }
+}
+
+/* Neo-Brutalism buttons and charts (site header, nav and admin sidebar keep their own style) */
+:root {
+    --nb-ink: #111111;
+    --nb-border: 2.5px;
+    --nb-shadow: 4px;
+}
+
+html body :is(
+    .btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse,
+    .wd-btn, .wd-btn-primary, .wd-btn-outline, .bag-btn, .bag-btn-primary, .bag-btn-line,
+    .pb-cart, .pb-review-btn, .pb-similar-btn, .pk-cart, .pk-sample, .co-apply, .co-go,
+    .nd-bulk, .sp-btn, .contact-submit, .site-footer-cta, .pub-recent, .pub-create, .pub-apply
+):not(header *, nav *, .admin-sidebar *) {
+    border: var(--nb-border) solid var(--nb-ink);
+    border-radius: 10px;
+    box-shadow: var(--nb-shadow) var(--nb-shadow) 0 0 var(--nb-ink);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+html body :is(
+    .btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse,
+    .wd-btn, .wd-btn-primary, .wd-btn-outline, .bag-btn, .bag-btn-primary, .bag-btn-line,
+    .pb-cart, .pb-review-btn, .pb-similar-btn, .pk-cart, .pk-sample, .co-apply, .co-go,
+    .nd-bulk, .sp-btn, .contact-submit, .site-footer-cta, .pub-recent, .pub-create, .pub-apply
+):not(header *, nav *, .admin-sidebar *):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: calc(var(--nb-shadow) + 2px) calc(var(--nb-shadow) + 2px) 0 0 var(--nb-ink);
+}
+
+html body :is(
+    .btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse,
+    .wd-btn, .wd-btn-primary, .wd-btn-outline, .bag-btn, .bag-btn-primary, .bag-btn-line,
+    .pb-cart, .pb-review-btn, .pb-similar-btn, .pk-cart, .pk-sample, .co-apply, .co-go,
+    .nd-bulk, .sp-btn, .contact-submit, .site-footer-cta, .pub-recent, .pub-create, .pub-apply
+):not(header *, nav *, .admin-sidebar *):active {
+    transform: translate(var(--nb-shadow), var(--nb-shadow));
+    box-shadow: 0 0 0 0 var(--nb-ink);
+}
+
+html body :is(.btn-primary, .btn-navy, .btn-outline, .btn-inverse, .btn):not(header *, nav *, .admin-sidebar *):is(:disabled, [aria-disabled="true"]) {
+    transform: none;
+    box-shadow: 2px 2px 0 0 var(--nb-ink);
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+html body :is(.btn-outline, .wd-btn-outline, .bag-btn-line):not(header *, nav *, .admin-sidebar *) {
+    background-color: #fff;
+    color: var(--nb-ink);
+}
+
+html body :is(.btn-outline, .wd-btn-outline, .bag-btn-line):not(header *, nav *, .admin-sidebar *):hover {
+    background-color: #ffe14d;
+}
+
+html body .btn-inverse:not(header *, nav *, .admin-sidebar *) {
+    background-color: #ffe14d;
+    color: var(--nb-ink);
+}
+
+.nb-chart {
+    border: var(--nb-border) solid var(--nb-ink);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 6px 6px 0 0 var(--nb-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html body :is(.btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse):hover,
+    html body :is(.btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse):active {
         transform: none;
     }
 }
