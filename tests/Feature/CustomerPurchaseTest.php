@@ -77,8 +77,23 @@ class CustomerPurchaseTest extends TestCase
         $this->assertSame('108.00', $order->fresh()->total_amount);
         $this->assertSame('first_order', $order->fresh()->offer_type);
         $this->assertDatabaseHas('first_order_redemptions', ['customer_id' => $customer->id, 'order_id' => $order->id]);
-        Notification::assertSentTo($customer, OrderPlacedNotification::class);
-        $this->get(route('customer.invoices.download', $order->invoice))->assertOk()->assertDownload();
+        $invoice = $order->invoice;
+        Notification::assertSentTo($customer, OrderPlacedNotification::class, function (OrderPlacedNotification $notice) use ($customer, $invoice): bool {
+            $receipt = $notice->toMail($customer)->rawAttachments[0];
+
+            $this->assertSame($invoice->invoice_number.'.pdf', $receipt['name']);
+            $this->assertSame('application/pdf', $receipt['options']['mime']);
+            $this->assertStringStartsWith('%PDF', $receipt['data']);
+
+            return true;
+        });
+        $download = $this->get(route('customer.invoices.download', $invoice));
+        $download->assertOk()->assertDownload($invoice->invoice_number.'.pdf');
+        $this->assertStringStartsWith('%PDF', $download->streamedContent());
+        $document = view('orders.invoice', ['invoice' => $invoice])->render();
+        $this->assertStringContainsString('Linkora Digital Solutions (Pvt) Ltd', $document);
+        $this->assertStringContainsString('45, Kandy Road, Colombo 07, Sri Lanka', $document);
+        $this->assertStringContainsString('Colombo, Western Province, 00700', $document);
 
         $this->post(route('orders.payment.process', $order), [
             'payment_method' => 'demo_card',

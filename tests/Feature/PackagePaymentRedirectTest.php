@@ -41,9 +41,10 @@ class PackagePaymentRedirectTest extends TestCase
         $this->get(route('orders.payment', $order))
             ->assertRedirect(route('orders.thanks', $order));
 
-        $this->get(route('customer.invoices.download', $order->invoice()->firstOrFail()))
-            ->assertOk()
-            ->assertDownload();
+        $invoice = $order->invoice()->firstOrFail();
+        $download = $this->get(route('customer.invoices.download', $invoice));
+        $download->assertOk()->assertDownload($invoice->invoice_number.'.pdf');
+        $this->assertStringStartsWith('%PDF', $download->streamedContent());
 
         $this->actingAs(User::factory()->create())
             ->get(route('orders.thanks', $order))

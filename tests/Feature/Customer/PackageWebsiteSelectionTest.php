@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Customer;
 
+use App\Models\Website;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
@@ -130,5 +131,30 @@ class PackageWebsiteSelectionTest extends TestCase
     public function test_unknown_package_selection_page_is_not_found(): void
     {
         $this->get('/packages/missing-package/websites')->assertNotFound();
+    }
+
+    public function test_live_publishers_still_open_website_selection(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Website::query()->create([
+            'website_name' => 'Ledger Filters',
+            'domain' => 'ledgerfilters.example',
+            'url' => 'https://ledgerfilters.example',
+            'niche' => 'Technology',
+            'domain_rating' => 44,
+            'domain_authority' => 38,
+            'trust_flow' => 20,
+            'page_authority' => 22,
+            'monthly_traffic' => 18000,
+            'price' => 120,
+            'status' => 'active',
+        ]);
+
+        $this->get(route('packages.websites', ['slug' => 'display-starter', 'quantity' => 1, 'order_type' => 'package']))
+            ->assertOk()
+            ->assertSee('Select Backlink Websites', false)
+            ->assertSee('Choose 5 websites', false)
+            ->assertSee('ledgerfilters.example', false);
     }
 }

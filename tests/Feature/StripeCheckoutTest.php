@@ -79,13 +79,18 @@ class StripeCheckoutTest extends TestCase
             $this->assertStringNotContainsString('THANKYOU-', $body);
             $this->assertStringNotContainsString('ORDER-', $body);
             $this->assertStringContainsString($payment->transaction_id, $body);
-            $this->assertSame($order->invoice()->firstOrFail()->invoice_number.'.html', $receipt['name']);
-            $this->assertStringContainsString('Prime One Global (PVT) LTD.', $receipt['data']);
-            $this->assertStringContainsString('#146B, Goodshed Road,', $receipt['data']);
-            $this->assertStringContainsString('Thonikkal, Vavuniya, NP,', $receipt['data']);
-            $this->assertStringContainsString('Sri Lanka.', $receipt['data']);
-            $this->assertStringContainsString($order->order_number, $receipt['data']);
-            $this->assertStringContainsString($payment->transaction_id, $receipt['data']);
+            $invoice = $order->invoice()->firstOrFail();
+            $document = view('orders.invoice', ['invoice' => $invoice, 'payment' => $payment])->render();
+
+            $this->assertSame($invoice->invoice_number.'.pdf', $receipt['name']);
+            $this->assertSame('application/pdf', $receipt['options']['mime']);
+            $this->assertStringStartsWith('%PDF', $receipt['data']);
+            $this->assertStringContainsString('Linkora Digital Solutions (Pvt) Ltd', $document);
+            $this->assertStringContainsString('45, Kandy Road, Colombo 07, Sri Lanka', $document);
+            $this->assertStringContainsString('Colombo, Western Province, 00700', $document);
+            $this->assertStringContainsString('Sri Lanka', $document);
+            $this->assertStringContainsString($order->order_number, $document);
+            $this->assertStringContainsString($payment->transaction_id, $document);
 
             return true;
         });

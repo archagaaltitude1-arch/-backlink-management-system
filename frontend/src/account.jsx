@@ -1,5 +1,6 @@
 import { Children, useState } from 'react';
 import { A, money } from './chrome';
+import { TargetUrlField } from './target-url';
 
 const addressFields = [
     ['label', 'Label', true],
@@ -814,7 +815,7 @@ function OrderCheckoutScreen({ page, send }) {
                     <section key={item.id || index} className="panel p-6">
                         <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="text-lg font-semibold">{item.item_name}</h2><span className="text-sm text-navy/60">{item.quantity} × {money(item.unit_price)}</span></div>
                         <div className="mt-5 grid gap-4 md:grid-cols-2">
-                            <Field label="Target URL" name={`items[${index}][target_url]`} id={`target_url_${index}`} type="url" required placeholder="https://your-site.com/page" defaultValue={old(page, `items.${index}.target_url`)} error={page.errors?.[`items.${index}.target_url`]?.[0]} />
+                            <TargetUrlField className="md:col-span-2" index={index} defaultUrl={old(page, `items.${index}.target_url`)} defaultFormat={old(page, `items.${index}.url_format`) || 'https'} error={page.errors?.[`items.${index}.target_url`]?.[0]} inputClassName="rounded-lg border border-navy/15 px-3 py-2 text-sm" labelClassName="text-xs font-medium" />
                             <Field label="Anchor text (15–20 characters)" name={`items[${index}][anchor_text]`} id={`anchor_text_${index}`} required minLength="15" maxLength="20" defaultValue={old(page, `items.${index}.anchor_text`)} error={page.errors?.[`items.${index}.anchor_text`]?.[0]} />
                             <Field label="Article topic" name={`items[${index}][article_topic]`} id={`article_topic_${index}`} required defaultValue={old(page, `items.${index}.article_topic`)} error={page.errors?.[`items.${index}.article_topic`]?.[0]} />
                             <div className="md:col-span-2">

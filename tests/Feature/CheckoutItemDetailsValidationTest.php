@@ -45,6 +45,56 @@ class CheckoutItemDetailsValidationTest extends TestCase
             ->assertSessionHasErrors('items.0.keywords');
     }
 
+    public function test_checkout_offers_https_www_and_domain_name_formats(): void
+    {
+        $customer = User::factory()->create();
+        $this->actingAs($customer);
+        $this->addStarterPackage();
+
+        $this->get(route('shopping.checkout'))
+            ->assertOk()
+            ->assertSee('URL format')
+            ->assertSee('https://')
+            ->assertSee('www')
+            ->assertSee('Domain name');
+    }
+
+    public function test_checkout_saves_the_target_url_in_the_selected_format(): void
+    {
+        $customer = User::factory()->create();
+        $this->actingAs($customer);
+        $line = $this->addStarterPackage();
+
+        $this->post(route('shopping.checkout.store'), $this->payload($line, [
+            'target_url' => 'example.com/page',
+            'url_format' => 'https',
+        ]))->assertRedirect();
+
+        $this->assertDatabaseHas('order_items', [
+            'target_url' => 'https://www.example.com/page',
+        ]);
+
+        $line = $this->addStarterPackage();
+        $this->post(route('shopping.checkout.store'), $this->payload($line, [
+            'target_url' => 'https://example.com/offers',
+            'url_format' => 'www',
+        ]))->assertRedirect();
+
+        $this->assertDatabaseHas('order_items', [
+            'target_url' => 'www.example.com/offers',
+        ]);
+
+        $line = $this->addStarterPackage();
+        $this->post(route('shopping.checkout.store'), $this->payload($line, [
+            'target_url' => 'https://www.example.com/about',
+            'url_format' => 'domain',
+        ]))->assertRedirect();
+
+        $this->assertDatabaseHas('order_items', [
+            'target_url' => 'example.com/about',
+        ]);
+    }
+
     public function test_shopping_checkout_accepts_valid_anchor_and_keywords(): void
     {
         $customer = User::factory()->create();

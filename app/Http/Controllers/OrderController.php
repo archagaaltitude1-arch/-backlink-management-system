@@ -186,6 +186,10 @@ class OrderController extends Controller
 
     public function placeOrder(Request $request): RedirectResponse|JsonResponse
     {
+        if (is_array($request->input('items'))) {
+            $request->merge(['items' => CheckoutItemRules::normalizeItems($request->input('items'))]);
+        }
+
         $data = $request->validate([
             'items' => ['required', 'array', 'min:1'],
             ...CheckoutItemRules::forItems(),

@@ -11,11 +11,39 @@ class ReactPublicCheckoutTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_contact_page_uses_the_same_address_as_the_footer(): void
+    {
+        $this->get('/contact')
+            ->assertOk()
+            ->assertSee('Linkora Digital Solutions (Pvt) Ltd', false)
+            ->assertSee('45, Kandy Road, Colombo 07, Sri Lanka', false)
+            ->assertSee('Colombo, Western Province, 00700', false)
+            ->assertDontSee('Goodshed Road', false)
+            ->assertDontSee('[YOUR ADDRESS]', false);
+    }
+
     public function test_public_pages_still_render_blade_for_a_normal_browser_request(): void
     {
         $this->get('/services')
             ->assertOk()
             ->assertSee('Link Building Services for Every Goal and Budget', false);
+    }
+
+    public function test_spa_page_data_is_not_reused_as_the_browser_document(): void
+    {
+        $data = $this->withHeader('X-Backlink-Spa', '1')->get('/services/guest-post');
+
+        $data->assertOk();
+        $data->assertHeader('content-type', 'application/json');
+        $this->assertStringContainsString('no-store', (string) $data->headers->get('Cache-Control'));
+        $this->assertStringContainsString('X-Backlink-Spa', (string) $data->headers->get('Vary'));
+
+        $this->flushHeaders();
+        $page = $this->get('/services/guest-post');
+
+        $page->assertOk();
+        $this->assertStringContainsString('text/html', (string) $page->headers->get('Content-Type'));
+        $this->assertStringNotContainsString('"view":"customer.services.show"', $page->getContent());
     }
 
     public function test_react_reads_the_existing_service_page_data(): void

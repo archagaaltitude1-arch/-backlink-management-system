@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { A, Flash, money } from './chrome';
+import { A, Flash, companyLines, money } from './chrome';
 import { HomePage } from './home';
 import { NicheFilters, PublisherBoard, PublisherTable } from './listings';
 import { Flag, Sparkline, compact } from './marks';
@@ -10,6 +10,7 @@ import { PackageTabs, ServicePage, ServicesOverview } from './services-view';
 import { ToolView } from './tools-view';
 import { accountScreens } from './account';
 import { PrivacyPolicyScreen, ReturnRefundPolicyScreen, TermsConditionsScreen } from './legal';
+import { TargetUrlField } from './target-url';
 
 export function screenFor(view) {
     return screens[view] || MissingScreen;
@@ -73,7 +74,8 @@ function HomeScreen({ page }) {
     return <HomePage page={page} />;
 }
 
-function ContactScreen() {
+function ContactScreen({ page }) {
+    const company = companyLines(page?.shell?.settings);
     const [body, setBody] = useState({ name: '', email: '', message: '' });
 
     function sendMail(event) {
@@ -88,7 +90,7 @@ function ContactScreen() {
             <div>
                 <p className="eyebrow text-brand">Contact</p>
                 <h1 className="mt-3 text-4xl font-extrabold">Let’s plan your next backlink campaign</h1>
-                <p className="mt-4 text-navy/70">Prime One Global (PVT) LTD. #146B, Goodshed Road, Thonikkal, Vavuniya, NP, Sri Lanka.</p>
+                <p className="mt-4 text-navy/70">{[company.name, company.postal].filter(Boolean).join('. ')}</p>
             </div>
             <form className="panel space-y-4 p-6" onSubmit={sendMail}>
                 <input className="field" required placeholder="Name" value={body.name} onChange={(event) => setBody({ ...body, name: event.target.value })} />
@@ -769,7 +771,7 @@ function CheckoutScreen({ page, send }) {
                 <div className="mt-4"><Flash flash={page.flash} errors={{ ...page.errors, ...errors }} /></div>
                 <form className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]" onSubmit={place}>
                     <div className="space-y-4">
-                        {items.map((item, index) => <CheckoutItem key={item.line || index} item={item} index={index} />)}
+                        {items.map((item, index) => <CheckoutItem key={item.line || index} item={item} index={index} page={page} />)}
                     </div>
                     <aside className="panel h-fit space-y-3 p-5">
                         <h2 className="text-lg font-extrabold">Order summary</h2>
@@ -788,7 +790,7 @@ function CheckoutScreen({ page, send }) {
     );
 }
 
-function CheckoutItem({ item, index }) {
+function CheckoutItem({ item, index, page }) {
     const prefix = (item.price_prefix || '').trim();
     const total = Number(item.price) * Number(item.quantity || 1);
 
@@ -799,7 +801,7 @@ function CheckoutItem({ item, index }) {
             <p className="font-extrabold text-brand-dark">{prefix ? `${prefix} ` : ''}{money(total)}</p>
             <input type="hidden" name={`items[${index}][line]`} value={item.line} />
             <div className="grid gap-3 md:grid-cols-2">
-                <label className="text-sm font-extrabold">Target URL *<input className="field mt-1" type="url" name={`items[${index}][target_url]`} required maxLength={2048} placeholder="https://your-site.com/page" /></label>
+                <TargetUrlField className="md:col-span-2" index={index} defaultUrl={nestedOld(page, `items.${index}.target_url`)} defaultFormat={nestedOld(page, `items.${index}.url_format`) || 'https'} error={page.errors?.[`items.${index}.target_url`]?.[0]} />
                 <label className="text-sm font-extrabold">Anchor text *<input className="field mt-1" name={`items[${index}][anchor_text]`} required minLength={15} maxLength={20} placeholder="15–20 characters" /><span className="mt-1 block text-xs font-semibold text-navy/55">Use 15–20 characters.</span></label>
                 <label className="text-sm font-extrabold">Article topic *<input className="field mt-1" name={`items[${index}][article_topic]`} required maxLength={255} defaultValue={item.content_topic || ''} /></label>
                 <KeywordField name={`items[${index}][keywords]`} />
@@ -807,6 +809,19 @@ function CheckoutItem({ item, index }) {
             </div>
         </article>
     );
+}
+
+function nestedOld(page, key) {
+    let cursor = page?.old || {};
+
+    for (const part of key.split('.')) {
+        if (cursor == null || typeof cursor !== 'object') {
+            return '';
+        }
+        cursor = cursor[part];
+    }
+
+    return cursor == null ? '' : String(cursor);
 }
 
 function KeywordField({ name }) {

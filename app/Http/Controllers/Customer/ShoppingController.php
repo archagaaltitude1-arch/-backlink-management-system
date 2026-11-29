@@ -621,6 +621,10 @@ class ShoppingController extends Controller
             return redirect()->route('shopping.checkout')->with('shopping_error', 'Checkout is not available right now.');
         }
 
+        if (is_array($request->input('items'))) {
+            $request->merge(['items' => CheckoutItemRules::normalizeItems($request->input('items'))]);
+        }
+
         $data = $request->validate([
             'items' => ['required', 'array', 'min:1'],
             'items.*.line' => ['required', 'string', 'max:64'],

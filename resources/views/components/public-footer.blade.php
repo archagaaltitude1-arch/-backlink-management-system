@@ -6,12 +6,12 @@
     $brand = $classicBrand
         ? [
             'websiteName' => 'BacklinkPro',
-            'companyName' => 'Prime One Global (PVT) LTD.',
-            'address' => '#146B, Goodshed Road',
-            'city' => 'Thonikkal',
-            'state' => 'Vavuniya',
-            'postalCode' => '',
-            'country' => 'NP, Sri Lanka',
+            'companyName' => ($siteSettings['companyName'] ?? '') !== '' ? $siteSettings['companyName'] : 'BacklinkPro',
+            'address' => $siteSettings['address'] ?? '',
+            'city' => $siteSettings['city'] ?? '',
+            'state' => $siteSettings['state'] ?? '',
+            'postalCode' => $siteSettings['postalCode'] ?? '',
+            'country' => $siteSettings['country'] ?? '',
             'footerDescription' => 'Backlinks on real publisher websites, placed and verified by our SEO team.',
             'footerCopyright' => '© '.now()->year.' BacklinkPro',
             'footerLinks' => [],
@@ -25,6 +25,9 @@
         : ($siteSettings ?? []);
     $accent = $brand['theme']['accent'] ?? '#FF4917';
     $websiteName = $brand['websiteName'] ?? 'BacklinkPro';
+    $locality = collect([$brand['city'] ?? '', $brand['state'] ?? '', $brand['postalCode'] ?? ''])
+        ->filter(fn (mixed $part): bool => is_string($part) && trim($part) !== '')
+        ->implode(', ');
     $contactChannels = array_values(array_filter([
         ['label' => 'Email', 'value' => $brand['companyEmail'] ?? '', 'href' => filled($brand['companyEmail'] ?? null) ? 'mailto:'.$brand['companyEmail'] : null],
         ['label' => 'Support', 'value' => $brand['supportEmail'] ?? '', 'href' => filled($brand['supportEmail'] ?? null) ? 'mailto:'.$brand['supportEmail'] : null],
@@ -218,7 +221,7 @@
                 <address class="site-footer-address">
                     <strong>{{ $brand['companyName'] ?? $websiteName }}</strong>
                     {{ $brand['address'] ?? '' }}<br>
-                    {{ trim(($brand['city'] ?? '').', '.($brand['state'] ?? '').' '.($brand['postalCode'] ?? '')) }}<br>
+                    {{ $locality }}<br>
                     {{ $brand['country'] ?? '' }}
                 </address>
                 @foreach ($contactChannels as $channel)

@@ -47,6 +47,38 @@ class PublishPageTest extends TestCase
         $this->get('/publish/unknown.example')->assertNotFound();
     }
 
+    public function test_niche_sample_publisher_opens_the_publish_page(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        $this->get('/publish/signaldesk-education.example')
+            ->assertOk()
+            ->assertSee('Publish a Guest Post on signaldesk-education.example');
+    }
+
+    public function test_live_publisher_opens_the_publish_page_by_domain(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Website::query()->create([
+            'website_name' => 'Class Desk',
+            'domain' => 'classdesk.example',
+            'url' => 'https://classdesk.example',
+            'niche' => 'Education',
+            'domain_rating' => 46,
+            'domain_authority' => 41,
+            'trust_flow' => 30,
+            'page_authority' => 27,
+            'monthly_traffic' => 29000,
+            'price' => 105,
+            'status' => 'active',
+        ]);
+
+        $this->get('/publish/classdesk.example')
+            ->assertOk()
+            ->assertSee('Publish a Guest Post on classdesk.example');
+    }
+
     public function test_guest_review_redirects_to_login(): void
     {
         $this->post('/publish/farmpulse.example/reviews', [
