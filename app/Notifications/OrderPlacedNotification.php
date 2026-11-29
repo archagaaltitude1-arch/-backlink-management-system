@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Order;
 use App\Models\Payment;
+use App\Support\InvoiceDocument;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -42,11 +43,10 @@ class OrderPlacedNotification extends Notification
                 ->line('Payment reference: '.$this->payment->transaction_id.'.');
 
             if ($invoice = $this->order->invoice) {
-                $invoice->loadMissing('customer', 'order.items');
                 $message->attachData(
-                    view('orders.invoice', ['invoice' => $invoice, 'payment' => $this->payment])->render(),
-                    $invoice->invoice_number.'.html',
-                    ['mime' => 'text/html'],
+                    InvoiceDocument::render($invoice, $this->payment),
+                    InvoiceDocument::filename($invoice),
+                    ['mime' => 'application/pdf'],
                 );
             }
 

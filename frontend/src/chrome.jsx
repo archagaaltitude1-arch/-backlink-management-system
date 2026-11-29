@@ -20,6 +20,16 @@ export function pathOf(href) {
     }
 }
 
+export function companyLines(settings = {}) {
+    const name = settings.companyName || 'BacklinkPro';
+    const address = settings.address || '';
+    const locality = [settings.city, settings.state, settings.postalCode].filter(Boolean).join(', ');
+    const country = settings.country || '';
+    const postal = [address, locality, country].filter(Boolean).join(', ');
+
+    return { name, address, locality, country, postal };
+}
+
 export function A({ href, className, children, ...props }) {
     const path = pathOf(href);
 
@@ -129,12 +139,14 @@ const serviceMarks = {
 const nicheMarks = {
     Technology: ['cpu', 'blue'],
     'Software & IT': ['code', 'violet'],
+    'Software and IT': ['code', 'violet'],
     Business: ['briefcase', 'navy'],
     Finance: ['coins', 'green'],
     Health: ['health', 'rose'],
     Education: ['book', 'amber'],
     Travel: ['plane', 'sky'],
     'Fashion & Beauty': ['spark', 'rose'],
+    'Fashion and Beauty': ['spark', 'rose'],
     Lifestyle: ['sun', 'amber'],
     'Real Estate': ['home', 'teal'],
     'E-commerce': ['bag', 'violet'],
@@ -599,6 +611,8 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
 }
 
 function SiteFooter({ shell, classic = false }) {
+    const company = companyLines(shell?.settings);
+
     if (classic) {
         const link = 'group inline-flex min-h-10 items-center gap-2 text-[15px] text-[#D5DCE3] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
         const services = [
@@ -653,10 +667,10 @@ function SiteFooter({ shell, classic = false }) {
                             <A href="/contact" className="btn-primary mt-5">Contact the team</A>
                             <p className="mt-4 max-w-[28ch] text-sm leading-6 text-[#B8C2CC]">Questions about a campaign, a package, or a publisher.</p>
                             <address className="mt-5 text-sm leading-6 text-[#D5DCE3] not-italic">
-                                <span className="block font-semibold text-white">Prime One Global (PVT) LTD.</span>
-                                #146B, Goodshed Road<br />
-                                Thonikkal, Vavuniya<br />
-                                NP, Sri Lanka
+                                <span className="block font-semibold text-white">{company.name}</span>
+                                {company.address}<br />
+                                {company.locality}<br />
+                                {company.country}
                             </address>
                         </div>
                     </div>
@@ -751,10 +765,10 @@ function SiteFooter({ shell, classic = false }) {
                         <A href="/contact" className="btn-primary mt-5">Contact the team</A>
                         <p className="mt-4 max-w-[28ch] text-sm leading-6 text-[#B8C2CC]">Questions about a campaign, a package, or a publisher.</p>
                         <address className="mt-5 text-sm leading-6 text-[#D5DCE3] not-italic">
-                            <span className="block font-semibold text-white">{settings.companyName || 'BacklinkPro'}</span>
-                            {settings.address || ''}<br />
-                            {[settings.city, settings.state, settings.postalCode].filter(Boolean).join(', ')}<br />
-                            {settings.country || ''}
+                            <span className="block font-semibold text-white">{company.name}</span>
+                            {company.address}<br />
+                            {company.locality}<br />
+                            {company.country}
                         </address>
                         {settings.companyEmail ? <p className="mt-3 text-sm text-[#D5DCE3]"><span className="block text-[12px] font-extrabold tracking-wide text-[#8B939C] uppercase">Email</span><a href={`mailto:${settings.companyEmail}`}>{settings.companyEmail}</a></p> : null}
                         {settings.phoneNumber ? <p className="mt-3 text-sm text-[#D5DCE3]"><span className="block text-[12px] font-extrabold tracking-wide text-[#8B939C] uppercase">Phone</span>{settings.phoneNumber}</p> : null}

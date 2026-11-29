@@ -51,13 +51,13 @@
     $siteMenu = \App\Support\PublicSites::items();
     $nicheMenu = [
         ['label' => 'Technology', 'query' => 'Technology'],
-        ['label' => 'Software and IT', 'query' => 'Software & IT'],
+        ['label' => 'Software and IT', 'query' => 'Software and IT'],
         ['label' => 'Business', 'query' => 'Business'],
         ['label' => 'Finance', 'query' => 'Finance'],
         ['label' => 'Health', 'query' => 'Health'],
         ['label' => 'Education', 'query' => 'Education'],
         ['label' => 'Travel', 'query' => 'Travel'],
-        ['label' => 'Fashion and Beauty', 'query' => 'Fashion & Beauty'],
+        ['label' => 'Fashion and Beauty', 'query' => 'Fashion and Beauty'],
         ['label' => 'Lifestyle', 'query' => 'Lifestyle'],
         ['label' => 'Real Estate', 'query' => 'Real Estate'],
         ['label' => 'E-commerce', 'query' => 'E-commerce'],

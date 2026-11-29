@@ -33,6 +33,30 @@ class SiteSettings
     }
 
     /**
+     * Company block shown in the public footer, in the same line order.
+     *
+     * @return array{name: string, address: string, locality: string, country: string, postal: string}
+     */
+    public function companyLines(): array
+    {
+        $settings = $this->publicPayload();
+        $locality = collect([$settings['city'], $settings['state'], $settings['postalCode']])
+            ->filter(fn (mixed $part): bool => is_string($part) && trim($part) !== '')
+            ->implode(', ');
+        $postal = collect([$settings['address'], $locality, $settings['country']])
+            ->filter(fn (mixed $part): bool => is_string($part) && trim($part) !== '')
+            ->implode(', ');
+
+        return [
+            'name' => $settings['companyName'] !== '' ? $settings['companyName'] : 'BacklinkPro',
+            'address' => $settings['address'],
+            'locality' => $locality,
+            'country' => $settings['country'],
+            'postal' => $postal,
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function present(GlobalSetting $settings): array

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Models\Website;
 use App\Services\Customer\WebsiteProfileService;
 use App\Support\DemoNicheData;
 use Illuminate\Contracts\View\View;
@@ -14,32 +15,34 @@ class MarketplaceController extends Controller
 
     public function show(string $website): View
     {
-        if (ctype_digit($website)) {
-            abort_unless(class_exists(\App\Models\Website::class) && Schema::hasTable('websites'), 404);
-
-            $model = \App\Models\Website::query()->find($website);
-            abort_if($model === null, 404);
-
-            if (Schema::hasColumn('websites', 'status') && strtolower((string) ($model->status ?? '')) !== 'active') {
-                abort(404);
-            }
-
-            $profile = $this->profiles->build($model);
-        } else {
-            $sample = (bool) config('marketplace.demo')
-                || ! class_exists(\App\Models\Website::class)
-                || ! Schema::hasTable('websites');
-
-            abort_unless($sample, 404);
-
-            $row = DemoNicheData::find($website);
-            abort_if($row === null, 404);
-
-            $profile = $this->profiles->build($row);
-        }
+        $site = $this->storedWebsite($website) ?? DemoNicheData::find($website);
+        abort_if($site === null, 404);
 
         return view('customer.marketplace.show', [
-            'profile' => $profile,
+            'profile' => $this->profiles->build($site),
         ]);
+    }
+
+    private function storedWebsite(string $website): ?Website
+    {
+        if (! class_exists(Website::class) || ! Schema::hasTable('websites')) {
+            return null;
+        }
+
+        $query = Website::query();
+
+        if (Schema::hasColumn('websites', 'status')) {
+            $query->where('status', 'active');
+        }
+
+        if (ctype_digit($website)) {
+            return $query->find($website);
+        }
+
+        if (! Schema::hasColumn('websites', 'domain')) {
+            return null;
+        }
+
+        return $query->where('domain', $website)->first();
     }
 }

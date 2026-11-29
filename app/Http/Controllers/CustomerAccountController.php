@@ -14,6 +14,7 @@ use App\Models\SavedWebsite;
 use App\Models\User;
 use App\Support\CouponCart;
 use App\Support\CustomerDiscounts;
+use App\Support\InvoiceDocument;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CustomerAccountController extends Controller
 {
@@ -134,13 +136,23 @@ class CustomerAccountController extends Controller
         return view('customer.invoices', compact('invoices'));
     }
 
-    public function downloadInvoice(Request $request, Invoice $invoice)
+    public function downloadInvoice(Request $request, Invoice $invoice): StreamedResponse
     {
         abort_unless($invoice->customer_id === $request->user()->id, 404);
 
-        return response()->view('orders.invoice', compact('invoice'))
-            ->header('Content-Type', 'text/html; charset=UTF-8')
-            ->header('Content-Disposition', 'attachment; filename="'.$invoice->invoice_number.'.html"');
+        $payment = null;
+
+        if ($order = $invoice->order) {
+            $payment = $order->payments()->where('status', 'successful')->latest()->first();
+        }
+
+        $pdf = InvoiceDocument::render($invoice, $payment);
+
+        return response()->streamDownload(function () use ($pdf): void {
+            echo $pdf;
+        }, InvoiceDocument::filename($invoice), [
+            'Content-Type' => 'application/pdf',
+        ]);
     }
 
     public function addresses(Request $request): View

@@ -3,13 +3,17 @@
 namespace App\Support;
 
 use App\Models\User;
+use App\Services\Customer\NicheListingService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 class SpaShell
 {
-    public function __construct(private SiteSettings $settings) {}
+    public function __construct(
+        private SiteSettings $settings,
+        private NicheListingService $listings,
+    ) {}
 
     /**
      * Navigation and session counts shared by the public React pages.
@@ -29,11 +33,7 @@ class SpaShell
             ];
         }
 
-        $niches = [
-            'Technology', 'Software & IT', 'Business', 'Finance', 'Health', 'Education',
-            'Travel', 'Fashion & Beauty', 'Lifestyle', 'Real Estate', 'E-commerce',
-            'Automotive', 'Sports', 'Food', 'Agriculture & Farming', 'Legal',
-        ];
+        $niches = $this->listings->catalog();
 
         $user = $request->user();
         $cartCount = 0;

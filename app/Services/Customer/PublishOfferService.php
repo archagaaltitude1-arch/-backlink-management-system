@@ -5,9 +5,11 @@ namespace App\Services\Customer;
 use App\Models\OrderItem;
 use App\Models\PublisherReview;
 use App\Models\User;
+use App\Models\Website;
 use App\Support\DemoNicheData;
 use App\Support\DemoPublisherData;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -18,35 +20,38 @@ class PublishOfferService
      */
     public function resolve(string $site): ?array
     {
-        if (ctype_digit($site)) {
-            if (! class_exists(\App\Models\Website::class) || ! Schema::hasTable('websites')) {
-                return null;
-            }
+        $model = $this->storedWebsite($site);
 
-            $model = \App\Models\Website::query()->find($site);
-
-            if ($model === null) {
-                return null;
-            }
-
-            if (Schema::hasColumn('websites', 'status') && strtolower((string) ($model->status ?? '')) !== 'active') {
-                return null;
-            }
-
+        if ($model !== null) {
             return $this->build($model);
-        }
-
-        $demo = (bool) config('marketplace.demo')
-            || ! class_exists(\App\Models\Website::class)
-            || ! Schema::hasTable('websites');
-
-        if (! $demo) {
-            return null;
         }
 
         $row = DemoPublisherData::find($site);
 
         return $row === null ? null : $this->build($row);
+    }
+
+    private function storedWebsite(string $site): ?Website
+    {
+        if (! class_exists(Website::class) || ! Schema::hasTable('websites')) {
+            return null;
+        }
+
+        $query = Website::query();
+
+        if (Schema::hasColumn('websites', 'status')) {
+            $query->where('status', 'active');
+        }
+
+        if (ctype_digit($site)) {
+            return $query->find($site);
+        }
+
+        if (! Schema::hasColumn('websites', 'domain')) {
+            return null;
+        }
+
+        return $query->where('domain', $site)->first();
     }
 
     /**
@@ -475,7 +480,7 @@ class PublishOfferService
             return $empty;
         }
 
-        $query = \Illuminate\Support\Facades\DB::table('website_traffic_history')->where('website_id', $websiteId);
+        $query = DB::table('website_traffic_history')->where('website_id', $websiteId);
 
         if (in_array('recorded_at', $columns, true)) {
             $query->orderBy('recorded_at');
@@ -681,11 +686,11 @@ class PublishOfferService
             return array_slice($cards, 0, 10);
         }
 
-        if ($id === null || $primary === '' || ! class_exists(\App\Models\Website::class) || ! Schema::hasTable('websites')) {
+        if ($id === null || $primary === '' || ! class_exists(Website::class) || ! Schema::hasTable('websites')) {
             return [];
         }
 
-        $query = \App\Models\Website::query()->where('id', '!=', $id);
+        $query = Website::query()->where('id', '!=', $id);
 
         if (Schema::hasColumn('websites', 'status')) {
             $query->where('status', 'active');

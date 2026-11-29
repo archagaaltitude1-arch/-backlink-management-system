@@ -31,8 +31,23 @@ class NegotiateSpaResponse
             return $next($request);
         }
 
-        $response = $next($request);
+        return $this->preventReuse($this->forSpa($request, $next($request)));
+    }
 
+    /**
+     * Keep the JSON page payload out of the browser cache.
+     * A later visit to the same address must receive the HTML app, not this payload.
+     */
+    private function preventReuse(Response $response): Response
+    {
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->setVary('X-Backlink-Spa', false);
+
+        return $response;
+    }
+
+    private function forSpa(Request $request, Response $response): Response
+    {
         if ($response instanceof JsonResponse) {
             return $response;
         }

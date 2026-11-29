@@ -1,3 +1,5 @@
+import { companyLines } from './chrome';
+
 function LegalLayout({ title, updated, children }) {
     return (
         <section className="bg-canvas py-12 lg:py-16">
@@ -15,7 +17,9 @@ function LegalLayout({ title, updated, children }) {
     );
 }
 
-export function ReturnRefundPolicyScreen() {
+export function ReturnRefundPolicyScreen({ page }) {
+    const company = companyLines(page?.shell?.settings);
+
     return (
         <LegalLayout title="Return and Refund Policy" updated="November 25, 2026">
             <p>Thank you for shopping at Linkora.</p>
@@ -31,7 +35,7 @@ export function ReturnRefundPolicyScreen() {
             <h3>Definitions</h3>
             <p>For the purposes of this Return and Refund Policy:</p>
             <ul>
-                <li><strong>Company</strong> (referred to as either &quot;the Company&quot;, &quot;We&quot;, &quot;Us&quot; or &quot;Our&quot; in this Policy) refers to Linkora Digital Solutions (Pvt) Ltd, 45, Kandy Road Sri lanka.</li>
+                <li><strong>Company</strong> (referred to as either &quot;the Company&quot;, &quot;We&quot;, &quot;Us&quot; or &quot;Our&quot; in this Policy) refers to {company.name}, {company.postal}.</li>
                 <li><strong>Goods</strong> refer to the items offered for sale on the Service.</li>
                 <li><strong>Orders</strong> mean a request by You to purchase Goods from Us.</li>
                 <li><strong>Service</strong> refers to the Website.</li>
@@ -47,7 +51,7 @@ export function ReturnRefundPolicyScreen() {
                 <li>By email: info@linkora.example</li>
                 <li>By visiting this page on our website: <a href="https://linkora.example/contact" rel="external nofollow noopener noreferrer" target="_blank">https://linkora.example/contact</a></li>
                 <li>By phone: +94 11 234 5678</li>
-                <li>By mail: 45, Kandy Road, Sri lanka</li>
+                <li>By mail: {company.postal}</li>
             </ul>
             <p>We will reimburse You no later than 14 days from the day on which We receive the returned Goods. We will use the same means of payment as You used for the Order, and You will not incur any fees for such reimbursement.</p>
 
@@ -71,9 +75,9 @@ export function ReturnRefundPolicyScreen() {
             <p>You are responsible for the cost and risk of returning the Goods to Us.</p>
             <p>You should send the Goods at the following address:</p>
             <p>
-                45, Kandy Road<br />
-                Postal Code<br />
-                00700
+                {company.address}<br />
+                {company.locality}<br />
+                {company.country}
             </p>
             <p>We cannot be held responsible for Goods damaged or lost in return shipment. Therefore, We recommend an insured and trackable mail service. We are unable to issue a refund without actual receipt of the Goods or proof of received return delivery.</p>
 
@@ -87,13 +91,15 @@ export function ReturnRefundPolicyScreen() {
                 <li>By email: info@linkora.example</li>
                 <li>By visiting this page on our website: <a href="https://linkora.example/contact" rel="external nofollow noopener noreferrer" target="_blank">https://linkora.example/contact</a></li>
                 <li>By phone: +94 11 234 5678</li>
-                <li>By mail: 45, Kandy Road, Sri lanka</li>
+                <li>By mail: {company.postal}</li>
             </ul>
         </LegalLayout>
     );
 }
 
-export function TermsConditionsScreen() {
+export function TermsConditionsScreen({ page }) {
+    const company = companyLines(page?.shell?.settings);
+
     return (
         <LegalLayout title="Terms and Conditions" updated="November 25, 2026">
             <p>Please read these terms and conditions carefully before using Our Service.</p>
@@ -105,8 +111,8 @@ export function TermsConditionsScreen() {
             <p>For the purposes of these Terms and Conditions:</p>
             <ul>
                 <li><strong>Affiliate</strong> means an entity that controls, is controlled by, or is under common control with a party, where &quot;control&quot; means ownership of 50% or more of the shares, equity interest or other securities entitled to vote for election of directors or other managing authority.</li>
-                <li><strong>Country/State</strong> refers to: Sri Lanka</li>
-                <li><strong>Company</strong> (referred to as either &quot;the Company&quot;, &quot;We&quot;, &quot;Us&quot; or &quot;Our&quot; in these Terms and Conditions) refers to Linkora Digital Solutions (Pvt) Ltd, 45, Kandy Road Sri lanka.</li>
+                <li><strong>Country/State</strong> refers to: {company.country}</li>
+                <li><strong>Company</strong> (referred to as either &quot;the Company&quot;, &quot;We&quot;, &quot;Us&quot; or &quot;Our&quot; in these Terms and Conditions) refers to {company.name}, {company.postal}.</li>
                 <li><strong>Device</strong> means any device that can access the Service such as a computer, a cell phone or a digital tablet.</li>
                 <li><strong>Service</strong> refers to the Website.</li>
                 <li>
@@ -178,13 +184,15 @@ export function TermsConditionsScreen() {
                 <li>By email: info@linkora.example</li>
                 <li>By visiting this page on our website: <a href="https://linkora.example/contact" rel="external nofollow noopener noreferrer" target="_blank">https://linkora.example/contact</a></li>
                 <li>By phone: +94 11 234 5678</li>
-                <li>By mail: 45, Kandy Road Sri lanka</li>
+                <li>By mail: {company.postal}</li>
             </ul>
         </LegalLayout>
     );
 }
 
-export function PrivacyPolicyScreen() {
+export function PrivacyPolicyScreen({ page }) {
+    const company = companyLines(page?.shell?.settings);
+
     return (
         <LegalLayout title="Privacy Policy" updated="November 25, 2026">
             <p>This Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your information when You use the Service and tells You about Your privacy rights and how the law protects You.</p>
@@ -201,9 +209,9 @@ export function PrivacyPolicyScreen() {
             <ul>
                 <li><strong>Account</strong> means a unique account created for You to access Our Service or parts of Our Service.</li>
                 <li><strong>Affiliate</strong> means an entity that controls, is controlled by, or is under common control with a party, where &quot;control&quot; means ownership of 50% or more of the shares, equity interest or other securities entitled to vote for election of directors or other managing authority.</li>
-                <li><strong>Company</strong> (referred to as either &quot;the Company&quot;, &quot;We&quot;, &quot;Us&quot; or &quot;Our&quot; in this Privacy Policy) refers to Linkora Digital Solutions (Pvt) Ltd, 45, Kandy Road .</li>
+                <li><strong>Company</strong> (referred to as either &quot;the Company&quot;, &quot;We&quot;, &quot;Us&quot; or &quot;Our&quot; in this Privacy Policy) refers to {company.name}, {company.postal}.</li>
                 <li><strong>Cookies</strong> are small files that are placed on Your computer, mobile device or any other device by a website, containing the details of Your browsing history on that website, among its many uses.</li>
-                <li><strong>Country/State</strong> refers to: Sri Lanka.</li>
+                <li><strong>Country/State</strong> refers to: {company.country}.</li>
                 <li><strong>Device</strong> means any device that can access the Service such as a computer, a cell phone or a digital tablet.</li>
                 <li>
                     <strong>Personal Data</strong> (or &quot;Personal Information&quot;) is any information that relates to an identified or identifiable individual.
@@ -341,7 +349,7 @@ export function PrivacyPolicyScreen() {
                 <li>By email: info@linkora.example</li>
                 <li>By visiting this page on Our Website: <a href="https://linkora.example/contact" rel="external nofollow noopener noreferrer" target="_blank">https://linkora.example/contact</a></li>
                 <li>By phone: +94 11 234 5678</li>
-                <li>By mail: 45, Kandy Road Sri lanka</li>
+                <li>By mail: {company.postal}</li>
             </ul>
         </LegalLayout>
     );

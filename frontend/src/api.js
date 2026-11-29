@@ -7,6 +7,8 @@ function token() {
 async function request(path, options = {}) {
     const response = await fetch(path, {
         credentials: 'same-origin',
+        ...options,
+        cache: 'no-store',
         headers: {
             Accept: 'text/html, application/json',
             'X-Backlink-Spa': '1',
@@ -14,7 +16,6 @@ async function request(path, options = {}) {
             ...(options.body ? { 'Content-Type': 'application/json' } : {}),
             ...(options.headers || {}),
         },
-        ...options,
     });
 
     const payload = await response.json().catch(() => ({ message: 'The server returned an unexpected response.' }));
