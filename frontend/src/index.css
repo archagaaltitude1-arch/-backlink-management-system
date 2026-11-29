@@ -1,11 +1,12 @@
 @import "tailwindcss";
 
+/* Headings: Outfit 800 · Body: DM Sans 400 (loaded in main.jsx) */
 @theme {
-    --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
-    --color-brand: #ff4917;
-    --color-brand-dark: #d63a10;
-    --color-navy: #152029;
+    --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+    --color-brand: #FF4917;
+    --color-brand-dark: #D63A10;
+    --color-navy: #111111;
     --color-canvas: #f7f8fa;
     --radius-lg: 0.75rem;
 }
@@ -15,7 +16,7 @@
     body {
         margin: 0;
         background: #fff;
-        color: #152029;
+        color: #111111;
         font-family: var(--font-sans);
         font-weight: 400;
         -webkit-font-smoothing: antialiased;
@@ -26,20 +27,20 @@
     h2,
     h3,
     h4 {
-        font-family: var(--font-sans);
+        font-family: var(--font-display);
         letter-spacing: -0.02em;
         line-height: 1.15;
     }
 
     h1 {
-        font-weight: 700;
+        font-weight: 800;
         letter-spacing: -0.03em;
     }
 
     h2,
     h3,
     h4 {
-        font-weight: 600;
+        font-weight: 800;
     }
 }
 
@@ -49,15 +50,15 @@
     }
 
     .btn-primary {
-        @apply inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-4 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-[0_10px_24px_rgba(21,32,41,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+        @apply inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-4 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-[0_10px_24px_rgba(17,17,17,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
     }
 
     .btn-navy {
-        @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-navy px-4 text-sm font-semibold text-white hover:bg-[#243844] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy;
+        @apply inline-flex min-h-11 items-center justify-center rounded-lg bg-navy px-4 text-sm font-semibold text-white hover:bg-[#2A2A2A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy;
     }
 
     .btn-outline {
-        @apply inline-flex min-h-11 items-center justify-center rounded-full border border-[#E3E5E8] bg-white px-4 text-sm font-semibold text-navy transition hover:-translate-y-0.5 hover:bg-[#F2F2F2] hover:shadow-[0_10px_24px_rgba(21,32,41,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+        @apply inline-flex min-h-11 items-center justify-center rounded-full border border-[#E3E5E8] bg-white px-4 text-sm font-semibold text-navy transition hover:-translate-y-0.5 hover:bg-[#F2F2F2] hover:shadow-[0_10px_24px_rgba(17,17,17,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
     }
 
     .panel {
@@ -77,7 +78,7 @@ h1,
 h2,
 h3,
 h4 {
-    font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-display);
     font-synthesis: none;
     letter-spacing: -0.02em;
     line-height: 1.15;
@@ -85,24 +86,24 @@ h4 {
 
 h1,
 h2.uppercase {
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: -0.03em;
 }
 
 h2,
 h3,
 h4 {
-    font-weight: 600;
+    font-weight: 800;
 }
 
 :is(button, .btn-primary, .btn-navy, .btn-outline) {
-    font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans);
     font-weight: 600;
 }
 
 header :is(a, button),
 nav :is(a, button) {
-    font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans);
     font-weight: 500;
 }
 
@@ -116,6 +117,25 @@ nav :is(a, button) {
         opacity: 1;
         transform: none;
     }
+}
+
+@keyframes photo-in {
+    from { opacity: 0; transform: scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes hero-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+@keyframes hero-drift {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(60px, 40px) scale(1.08); }
+}
+
+@keyframes hero-dash {
+    to { stroke-dashoffset: -400; }
 }
 
 @keyframes price-live {
@@ -135,11 +155,11 @@ nav :is(a, button) {
 }
 
 .faq-mark {
-    color: rgba(255, 73, 23, 0.28);
+    color: rgba(255,73,23, 0.28);
 }
 
 .order-card {
-    background: #152029;
+    background: #111111;
 }
 
 .order-card-copy {
@@ -148,7 +168,7 @@ nav :is(a, button) {
 }
 
 .order-card-side {
-    background: #152029;
+    background: #111111;
     border-radius: 0 0 28px 28px;
 }
 
@@ -165,14 +185,14 @@ nav :is(a, button) {
 .why-pro {
     background-color: #f7f8fa;
     background-image:
-        radial-gradient(ellipse 70% 55% at 0% 0%, rgba(255, 73, 23, 0.08), transparent 58%),
-        linear-gradient(rgba(21, 32, 41, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(21, 32, 41, 0.045) 1px, transparent 1px);
+        radial-gradient(ellipse 70% 55% at 0% 0%, rgba(255,73,23, 0.08), transparent 58%),
+        linear-gradient(rgba(17,17,17, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(17,17,17, 0.045) 1px, transparent 1px);
     background-size: auto, 56px 56px, 56px 56px;
 }
 
 .why-dots span {
-    background: #ff4917;
+    background: #FF4917;
     animation: why-dot-run 0.9s steps(1, end) infinite;
 }
 
@@ -181,7 +201,7 @@ nav :is(a, button) {
 }
 
 .service-dots > span:nth-child(-n + 3) {
-    background: #ff4917;
+    background: #FF4917;
     animation: service-dot-run 1.2s steps(1, end) infinite;
 }
 
@@ -210,16 +230,76 @@ footer h2,
 .uppercase.tracking-\[0\.16em\],
 .uppercase.tracking-\[0\.1em\],
 .uppercase.tracking-\[0\.08em\] {
-    font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.08em;
     line-height: 1.2;
 }
 
+/* Neo-Brutalism buttons (navbar and menu drawer keep their own style) */
+:root {
+    --nb-ink: #111111;
+    --nb-border: 2.5px;
+    --nb-shadow: 4px;
+}
+
+:is(.btn-primary, .btn-navy, .btn-outline):not(header *, #site-nav-drawer *) {
+    gap: 0.5rem;
+    border: var(--nb-border) solid var(--nb-ink);
+    border-radius: 10px;
+    box-shadow: var(--nb-shadow) var(--nb-shadow) 0 0 var(--nb-ink);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+:is(.btn-primary, .btn-navy, .btn-outline):not(header *, #site-nav-drawer *):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: calc(var(--nb-shadow) + 2px) calc(var(--nb-shadow) + 2px) 0 0 var(--nb-ink);
+}
+
+:is(.btn-primary, .btn-navy, .btn-outline):not(header *, #site-nav-drawer *):active {
+    transform: translate(var(--nb-shadow), var(--nb-shadow));
+    box-shadow: 0 0 0 0 var(--nb-ink);
+}
+
+:is(.btn-primary, .btn-navy, .btn-outline):not(header *, #site-nav-drawer *):focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 3px;
+}
+
+:is(.btn-primary, .btn-navy, .btn-outline):not(header *, #site-nav-drawer *):is(:disabled, [aria-disabled="true"]) {
+    transform: none;
+    box-shadow: 2px 2px 0 0 var(--nb-ink);
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.btn-outline:not(header *, #site-nav-drawer *) {
+    background-color: #fff;
+    color: var(--nb-ink);
+}
+
+.btn-outline:not(header *, #site-nav-drawer *):hover {
+    background-color: #ffe14d;
+}
+
+/* Neo-Brutalism chart frame */
+.nb-chart {
+    border: var(--nb-border) solid var(--nb-ink);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 6px 6px 0 0 var(--nb-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
     .btn-primary:hover,
-    .btn-outline:hover {
+    .btn-outline:hover,
+    .btn-navy:hover,
+    .btn-primary:active,
+    .btn-outline:active,
+    .btn-navy:active {
         transform: none;
     }
 

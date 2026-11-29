@@ -566,7 +566,7 @@ function SitesScreen({ page }) {
                         const wide = sites.length % 2 === 1 && index === sites.length - 1;
 
                         return (
-                            <A key={site.slug} href={`/sites/${site.slug}`} className={`group flex h-full rounded-[20px] border border-[#E3E5E8] bg-white p-6 transition hover:border-brand hover:shadow-[0_18px_40px_rgba(21,32,41,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${wide ? 'flex-col justify-between gap-6 sm:col-span-2 sm:flex-row sm:items-center' : 'flex-col'}`}>
+                            <A key={site.slug} href={`/sites/${site.slug}`} className={`group flex h-full rounded-[20px] border border-[#E3E5E8] bg-white p-6 transition hover:border-brand hover:shadow-[0_18px_40px_rgba(17,17,17,0.08)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${wide ? 'flex-col justify-between gap-6 sm:col-span-2 sm:flex-row sm:items-center' : 'flex-col'}`}>
                                 <div className={wide ? 'max-w-3xl' : 'flex h-full flex-col'}>
                                     <p className="font-sans text-[12px] font-extrabold tracking-[0.14em] text-brand">{String(index + 1).padStart(2, '0')}</p>
                                     <h2 className={`mt-3 text-[18px] leading-snug font-extrabold text-navy group-hover:text-brand-dark ${wide ? '' : 'min-h-[2.8em]'}`}>{site.label}</h2>
@@ -758,7 +758,7 @@ function CheckoutScreen({ page, send }) {
                         {Object.values(errors).flat().slice(0, 1).map((message) => <p key={message} className="mt-3 text-sm text-red-800" role="alert">{message}</p>)}
                         <div className="mt-4 flex gap-2">
                             <button className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark" type="button" disabled={couponAction.pending} onClick={() => couponAction.submit('/cart/coupon', 'POST', { coupon_code: reward.code })}>Apply</button>
-                            <button className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-navy px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1d2b36]" type="button" onClick={() => { window.sessionStorage.setItem(`checkout-coupon-popup:${reward.code}`, '1'); setDismissedCode(reward.code); }}>Not now</button>
+                            <button className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-navy px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1C1C1C]" type="button" onClick={() => { window.sessionStorage.setItem(`checkout-coupon-popup:${reward.code}`, '1'); setDismissedCode(reward.code); }}>Not now</button>
                         </div>
                     </div>
                 </div>
@@ -1032,7 +1032,7 @@ function ThanksScreen({ page }) {
                 <p className="mt-3 text-sm text-navy/70">Your payment for {order.order_number} is confirmed. The order total is {money(order.total_amount)} and it is awaiting approval.</p>
                 <div className="mt-6 flex flex-wrap gap-3">
                     {invoiceId ? <a className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark" href={`/customer/invoices/${invoiceId}/download`}>Download invoice</a> : null}
-                    <A href="/packages" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-navy px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1d2b36]">Shop more</A>
+                    <A href="/packages" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-navy px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1C1C1C]">Shop more</A>
                 </div>
             </section>
             {page.flash?.success ? <p className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{page.flash.success}</p> : null}

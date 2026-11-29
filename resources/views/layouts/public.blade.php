@@ -33,7 +33,6 @@
             @unless (! empty($hideTestimonials))
                 @include('components.public-testimonials')
             @endunless
-            <x-ui.country-browser centered />
             @include('components.public-footer')
         </div>
         @include('components.public-cart-drawer')

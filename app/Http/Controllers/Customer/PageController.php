@@ -3,14 +3,12 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
-use App\Models\Website;
 use App\Services\Customer\NicheListingService;
 use App\Support\DemoNicheData;
 use App\Support\SpaViewData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Throwable;
@@ -86,7 +84,7 @@ class PageController extends Controller
         }
 
         try {
-            $query = Website::query();
+            $query = \App\Models\Website::query();
 
             if (Schema::hasColumn('websites', 'status')) {
                 $query->where('status', 'active');
@@ -124,7 +122,7 @@ class PageController extends Controller
         }
 
         try {
-            $query = Website::query();
+            $query = \App\Models\Website::query();
 
             if (Schema::hasColumn('websites', 'status')) {
                 $query->where('status', 'active');
@@ -139,7 +137,7 @@ class PageController extends Controller
                 }
 
                 if (Schema::hasTable('website_niches') && Schema::hasColumn('website_niches', 'niche_id') && isset($niche->id)) {
-                    $ids = DB::table('website_niches')
+                    $ids = \Illuminate\Support\Facades\DB::table('website_niches')
                         ->where('niche_id', $niche->id)
                         ->pluck('website_id');
 
@@ -232,7 +230,7 @@ class PageController extends Controller
                 'slug' => 'guest-post',
                 'icon' => 'pen',
                 'title' => 'Guest Post',
-                'description' => 'A new article on the publisher website with your link inside. Our team writes and publishes it.',
+                'description' => 'A new article on the publisher website with your link inside. We write it, or you send your own.',
                 'best_for' => 'Building topical authority at scale.',
                 'button' => 'View Guest Post Prices',
                 'featured' => false,
@@ -240,7 +238,7 @@ class PageController extends Controller
                     ['label' => 'Guest posts by niche', 'href' => url('/niches')],
                     ['label' => 'Premium guest posts DR 60+', 'href' => $market(['service' => 'guest-post', 'dr_min' => 60])],
                     ['label' => 'Guest post packages', 'href' => url('/packages')],
-                    ['label' => 'Guest posts written by our team', 'href' => route('services.show', 'guest-post')],
+                    ['label' => 'Submit your own article', 'href' => url('/articles/create')],
                 ],
             ],
             [
@@ -316,7 +314,7 @@ class PageController extends Controller
         }
 
         try {
-            $query = Website::query();
+            $query = \App\Models\Website::query();
 
             if (Schema::hasColumn('websites', 'status')) {
                 $query->where('status', 'active');
@@ -416,8 +414,8 @@ class PageController extends Controller
         if (str_contains($slug, 'guest')) {
             return [
                 'icon' => 'guest',
-                'provides' => ['Article topic', 'Target URL', 'Anchor text'],
-                'content_by' => 'Our team',
+                'provides' => ['Article topic or your own article', 'Target URL', 'Anchor text'],
+                'content_by' => 'You or our team',
                 'link_type' => 'Contextual',
                 'turnaround' => '5–14 days',
             ];

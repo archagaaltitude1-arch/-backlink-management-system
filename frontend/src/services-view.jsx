@@ -43,7 +43,7 @@ const nicheChipTones = {
     Technology: 'border-[#C9DCF2] bg-[#E7F0FA] text-[#1D4E89]',
     'Software & IT': 'border-[#D9D2F2] bg-[#F1ECFA] text-[#6D28D9]',
     'Software and IT': 'border-[#D9D2F2] bg-[#F1ECFA] text-[#6D28D9]',
-    Business: 'border-[#D5DCE3] bg-[#EEF1F4] text-[#152029]',
+    Business: 'border-[#D5DCE3] bg-[#EEF1F4] text-[#111111]',
     Finance: 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
     Health: 'border-[#F6D0D8] bg-[#FDECEF] text-[#BE123C]',
     Education: 'border-[#F3DFB4] bg-[#FFF4DE] text-[#B45309]',
@@ -58,7 +58,7 @@ const nicheChipTones = {
     Food: 'border-[#FFD9CC] bg-[#FFF1EC] text-[#D63A10]',
     'Agriculture & Farming': 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
     'Agriculture and Farming': 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
-    Legal: 'border-[#D5DCE3] bg-[#EEF1F4] text-[#152029]',
+    Legal: 'border-[#D5DCE3] bg-[#EEF1F4] text-[#111111]',
 };
 
 const tierLevels = {
@@ -123,9 +123,9 @@ export function ServicesOverview({ page }) {
 
     return (
         <>
-            <section className="relative overflow-hidden border-b border-white/10 bg-[#152029] px-6 py-16 text-white lg:px-14 lg:py-24">
+            <section className="relative overflow-hidden border-b border-white/10 bg-[#111111] px-6 py-16 text-white lg:px-14 lg:py-24">
                 <img src="/images/services/services-overview-bg.jpg" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
-                <div className="pointer-events-none absolute inset-0 bg-[#152029]/55" />
+                <div className="pointer-events-none absolute inset-0 bg-[#111111]/55" />
                 <div className="relative mx-auto max-w-3xl text-center">
                     <p className="text-xs font-extrabold tracking-[0.1em] text-brand uppercase">Services</p>
                     <h1 className="mt-3 text-4xl leading-tight font-extrabold tracking-tight text-white lg:text-5xl">{overview.h1 || 'Link Building Services for Every Goal and Budget'}</h1>
@@ -136,7 +136,7 @@ export function ServicesOverview({ page }) {
             <section className="bg-[#F6F7F9] px-6 py-10 lg:px-14 lg:py-16" aria-label="Service list">
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {cards.map((card) => (
-                        <article key={card.slug} className="flex flex-col rounded-[20px] border border-[#E3E5E8] bg-white p-6 shadow-[0_10px_28px_rgba(21,32,41,0.05)]">
+                        <article key={card.slug} className="flex flex-col rounded-[20px] border border-[#E3E5E8] bg-white p-6 shadow-[0_10px_28px_rgba(17,17,17,0.05)]">
                             <div className="flex items-start justify-between gap-3">
                                 <span className="grid h-12 w-12 place-items-center rounded-[14px] bg-[#FFF1EC] text-brand"><Mark name={card.icon} /></span>
                                 <p className="text-[15px] font-extrabold text-brand-dark">{card.price}</p>
@@ -154,7 +154,7 @@ export function ServicesOverview({ page }) {
                 <h2 id="compare-heading" className="text-3xl font-extrabold tracking-tight lg:text-4xl">Compare all services</h2>
                 <p className="mt-2.5 max-w-[42ch] text-base leading-7 text-[#4A5560]">Content, placement, turnaround and starting price for each link type.</p>
                 <p className="mt-4 text-[13px] font-bold text-[#4A5560] lg:hidden">Scroll sideways to compare every column.</p>
-                <div className="mt-5 overflow-x-auto rounded-[20px] border border-[#E3E5E8] bg-white shadow-[0_10px_28px_rgba(21,32,41,0.05)]">
+                <div className="mt-5 overflow-x-auto rounded-[20px] border border-[#E3E5E8] bg-white shadow-[0_10px_28px_rgba(17,17,17,0.05)]">
                     <table className="w-full min-w-[760px] border-collapse text-left">
                         <thead>
                             <tr>
@@ -237,7 +237,7 @@ export function ServicePage({ page, send }) {
                         const alone = reasons.length % 2 === 1 && index === reasons.length - 1;
 
                         return (
-                            <article key={reason[0]} className={`group relative flex h-full flex-col overflow-hidden rounded-[20px] border border-[#E3E5E8] bg-white p-6 shadow-[0_10px_28px_rgba(21,32,41,0.05)] transition duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[#FFD5C8] hover:shadow-[0_16px_36px_rgba(21,32,41,0.08)] ${benefitSpan(reasons.length, index)} ${wide ? 'xl:flex-row xl:items-start xl:gap-5' : ''} ${alone ? 'md:flex-row md:items-start md:gap-5' : ''}`}>
+                            <article key={reason[0]} className={`group relative flex h-full flex-col overflow-hidden rounded-[20px] border border-[#E3E5E8] bg-white p-6 shadow-[0_10px_28px_rgba(17,17,17,0.05)] transition duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[#FFD5C8] hover:shadow-[0_16px_36px_rgba(17,17,17,0.08)] ${benefitSpan(reasons.length, index)} ${wide ? 'xl:flex-row xl:items-start xl:gap-5' : ''} ${alone ? 'md:flex-row md:items-start md:gap-5' : ''}`}>
                                 <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-brand transition duration-150 motion-safe:group-hover:scale-x-100" aria-hidden="true" />
                                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#FFF1EC] text-[15px] font-semibold text-brand-dark">{index + 1}</span>
                                 <div>
@@ -269,7 +269,7 @@ export function ServicePage({ page, send }) {
                         const tone = areaTones[area.title] || areaTones.Technology;
 
                         return (
-                            <article key={area.title} className={`rounded-[20px] border p-5 shadow-[0_10px_28px_rgba(21,32,41,0.05)] ${tone[0]}`}>
+                            <article key={area.title} className={`rounded-[20px] border p-5 shadow-[0_10px_28px_rgba(17,17,17,0.05)] ${tone[0]}`}>
                                 <span className={`grid h-11 w-11 place-items-center rounded-[14px] ${tone[1]}`}><Mark name={area.icon} /></span>
                                 <h3 className="mt-3.5 text-lg font-extrabold">{area.title}</h3>
                                 <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">{area.text}</p>
@@ -326,7 +326,7 @@ export function ServicePage({ page, send }) {
                     {tabs.length > 0 ? <div className="mt-7"><PackageTabs tabs={tabs} send={send} /></div> : (
                         <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                             {tiers.map((tier) => (
-                                <article key={tier.name} id={`tier-${slugify(tier.name)}`} className={`flex flex-col rounded-[20px] border p-5 shadow-[0_10px_28px_rgba(21,32,41,0.05)] ${tier.popular ? 'border-brand bg-[#FFF8F6]' : 'border-[#E3E5E8] bg-white'}`}>
+                                <article key={tier.name} id={`tier-${slugify(tier.name)}`} className={`flex flex-col rounded-[20px] border p-5 shadow-[0_10px_28px_rgba(17,17,17,0.05)] ${tier.popular ? 'border-brand bg-[#FFF8F6]' : 'border-[#E3E5E8] bg-white'}`}>
                                     {tier.popular ? <p className="mb-2 text-xs font-extrabold tracking-[0.08em] text-brand-dark uppercase">Popular</p> : null}
                                     <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#FFF1EC] text-brand"><Mark name={tier.icon || 'layers'} /></span>
                                     <h3 className="mt-3.5 text-lg font-extrabold">{tier.name}</h3>
