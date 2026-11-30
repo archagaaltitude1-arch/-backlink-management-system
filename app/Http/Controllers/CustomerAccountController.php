@@ -8,12 +8,14 @@ use App\Models\CreditPackage;
 use App\Models\CustomerProject;
 use App\Models\FirstOrderRedemption;
 use App\Models\Invoice;
+use App\Models\Order;
 use App\Models\OrderAssignment;
 use App\Models\PaymentMethod;
 use App\Models\SavedWebsite;
 use App\Models\User;
 use App\Support\CouponCart;
 use App\Support\CustomerDiscounts;
+use App\Support\CustomerOrderTracking;
 use App\Support\InvoiceDocument;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -27,20 +29,38 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CustomerAccountController extends Controller
 {
-    public function dashboard(Request $request): View
+    public function dashboard(Request $request, CustomerOrderTracking $orderTracking): View
     {
         $customer = $request->user();
         $wallet = $customer->wallet()->firstOrCreate([], ['available_balance' => 0, 'reserved_balance' => 0]);
-        $orders = $customer->orders()->with('items')->latest()->take(5)->get();
+        $trackingOrders = $customer->orders()
+            ->whereNotIn('order_status', ['completed', 'cancelled', 'failed', 'refunded'])
+            ->with(['items.assignment', 'items.project', 'items.article', 'items.website'])
+            ->latest()
+            ->take(5)
+            ->get()
+            ->map(fn (Order $order): array => $orderTracking->present($order))
+            ->all();
+        $recentOrders = $customer->orders()->with('items')->latest()->take(5)->get();
         $projects = $customer->hasMany(CustomerProject::class, 'customer_id')->latest()->take(3)->get();
+        $paymentActionCount = $customer->orders()->whereIn('payment_status', ['pending', 'failed'])->count();
+        $reviewActionCount = $customer->hasMany(CustomerProject::class, 'customer_id')
+            ->whereNotNull('published_url')
+            ->where('verification_status', 'pending')
+            ->count();
 
         return view('customer.dashboard', [
             'customer' => $customer,
             'wallet' => $wallet,
-            'orders' => $orders,
+            'trackingOrders' => $trackingOrders,
+            'recentOrders' => $recentOrders,
             'projects' => $projects,
             'savedCard' => PaymentMethod::query()->where('customer_id', $customer->id)->orderByDesc('is_default')->latest()->first(),
             'orderCount' => $customer->orders()->count(),
+            'activeOrderCount' => $customer->orders()->whereNotIn('order_status', ['completed', 'cancelled', 'failed', 'refunded'])->count(),
+            'actionRequiredCount' => $paymentActionCount + $reviewActionCount,
+            'paymentActionCount' => $paymentActionCount,
+            'reviewActionCount' => $reviewActionCount,
             'savedWebsiteCount' => $customer->savedWebsites()->count(),
             'unreadNotificationCount' => $customer->unreadNotifications()->count(),
             'firstOrder' => app(CustomerDiscounts::class)->firstOrderOffer($customer),
