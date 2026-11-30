@@ -13,14 +13,25 @@ function initSidebar() {
     const previousBodyOverflow = document.body.style.overflow;
 
     const setOpen = (open, returnFocus = false) => {
-        sidebar.classList.toggle('-translate-x-full', !open);
-        backdrop.classList.toggle('hidden', !open);
-        const mobileOpen = open && isMobile();
-        toggle.setAttribute('aria-expanded', mobileOpen ? 'true' : 'false');
-        sidebar.inert = isMobile() && !open;
-        document.body.style.overflow = mobileOpen ? 'hidden' : previousBodyOverflow;
+        const mobile = isMobile();
 
-        if (returnFocus && isMobile()) {
+        if (! mobile) {
+            sidebar.classList.remove('-translate-x-full');
+            backdrop.classList.add('hidden');
+            toggle.setAttribute('aria-expanded', 'false');
+            sidebar.inert = false;
+            document.body.style.overflow = previousBodyOverflow;
+
+            return;
+        }
+
+        sidebar.classList.toggle('-translate-x-full', ! open);
+        backdrop.classList.toggle('hidden', ! open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        sidebar.inert = ! open;
+        document.body.style.overflow = open ? 'hidden' : previousBodyOverflow;
+
+        if (returnFocus) {
             toggle.focus();
         }
     };
@@ -39,8 +50,8 @@ function initSidebar() {
     });
 
     window.addEventListener('resize', () => {
-        if (!isMobile()) {
-            setOpen(false);
+        if (! isMobile()) {
+            setOpen(true);
         }
     });
 

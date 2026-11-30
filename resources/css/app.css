@@ -27,8 +27,11 @@
         position: sticky;
         top: 0;
         bottom: auto;
-        height: 100vh;
-        translate: none;
+        height: 100dvh;
+        width: 16rem;
+        max-width: 16rem;
+        overflow: hidden;
+        translate: 0;
         transform: none;
     }
 }

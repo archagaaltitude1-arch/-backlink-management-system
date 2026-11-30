@@ -36,28 +36,14 @@
 <aside
     id="app-sidebar"
     data-sidebar-breakpoint="1024"
-    class="fixed inset-y-0 left-0 z-[60] flex h-dvh w-72 max-w-[85vw] -translate-x-full flex-col bg-[#152029] text-white shadow-2xl transition-transform duration-200 ease-out lg:w-64 lg:max-w-none lg:translate-x-0 lg:shadow-none"
+    class="fixed inset-y-0 left-0 z-[60] flex h-dvh w-72 max-w-[85vw] -translate-x-full flex-col overflow-hidden bg-[#152029] text-white shadow-2xl transition-transform duration-200 ease-out lg:w-64 lg:max-w-64 lg:translate-x-0 lg:shadow-none"
     aria-label="Customer navigation"
 >
-    <div class="flex h-16 shrink-0 items-center justify-between border-b border-white/10 px-5">
-        <a href="{{ route('customer.dashboard') }}" class="flex min-w-0 items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4917]">
-            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FF4917] font-display text-lg font-bold text-white">B</span>
-            <span>
-                <span class="block font-display text-sm font-semibold leading-tight">BacklinkPro</span>
-                <span class="block text-xs text-white/55">Customer account</span>
-            </span>
-        </a>
-        <button type="button" id="sidebar-close" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] lg:hidden" aria-label="Close menu">
+    <div class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[#E3E5E8] bg-white px-4">
+        <x-brand-logo :href="route('home')" />
+        <button type="button" id="sidebar-close" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-navy/70 hover:bg-[#F4F5F7] hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] lg:hidden" aria-label="Close menu">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
-    </div>
-
-    <div class="flex shrink-0 items-center gap-3 border-b border-white/10 px-5 py-4">
-        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 font-display text-sm font-semibold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($userName, 0, 1)) }}</span>
-        <span class="min-w-0">
-            <span class="block truncate text-sm font-semibold text-white">{{ $userName }}</span>
-            <span class="mt-0.5 block text-xs text-white/55">Customer account</span>
-        </span>
     </div>
 
     <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Customer account">
@@ -90,6 +76,14 @@
             </a>
         @endforeach
     </nav>
+
+    <div class="flex shrink-0 items-center gap-3 border-t border-white/10 px-5 py-4">
+        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 font-display text-sm font-semibold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($userName, 0, 1)) }}</span>
+        <span class="min-w-0">
+            <span class="block truncate text-sm font-semibold text-white">{{ $userName }}</span>
+            <span class="mt-0.5 block text-xs text-white/55">Customer account</span>
+        </span>
+    </div>
 
     <div class="shrink-0 border-t border-white/10 p-3">
         <form method="POST" action="{{ route('auth.logout') }}">

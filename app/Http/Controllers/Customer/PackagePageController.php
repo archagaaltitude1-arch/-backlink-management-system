@@ -120,7 +120,8 @@ class PackagePageController extends Controller
             'quantity' => $quantity,
             'backlinks' => $requestedBacklinks > 0 ? $requestedBacklinks : null,
             'orderId' => $orderId > 0 ? $orderId : null,
-            'orderType' => trim((string) $request->query('order_type', '')),
+            'orderType' => trim((string) $request->query('order_type', ''))
+                ?: (string) (($this->cartPackage($slug) ?? [])['order_type'] ?? ''),
             'rows' => collect($catalog['rows'])
                 ->map(function (array $row): array {
                     $row['metrics_source'] = filled($row['backlinks_refreshed_at'] ?? null) ? 'dataforseo' : 'sample';

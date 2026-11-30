@@ -158,7 +158,7 @@
             </div>
             <p class="tier-final-label" data-live="final-label">Final price</p>
             <p class="tier-final price-live" data-live="final"></p>
-            <button class="tier-go" type="button" data-tier-submit>Continue to Checkout</button>
+            <button class="tier-go" type="button" data-tier-submit>Choose websites</button>
         </div>
     </div>
 </div>

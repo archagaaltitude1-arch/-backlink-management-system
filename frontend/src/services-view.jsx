@@ -492,7 +492,7 @@ export function PackageTabs({ tabs, send }) {
                     <p className="mt-5 font-sans text-sm font-extrabold! text-white">{priced.custom ? 'Starting price' : 'Final price'}</p>
                     <p key={`${tab.key}-${priced.final}`} className="price-live mt-1 font-sans text-5xl leading-none font-extrabold!">{money(priced.final)}</p>
                     {Object.values(errors).flat().slice(0, 1).map((message) => <p key={message} className="mt-3 font-sans text-sm font-bold text-[#FFB199]" role="alert">{message}</p>)}
-                    <button className="btn-primary mt-auto w-full font-extrabold!" type="submit" disabled={pending}>{pending ? 'Saving…' : 'Continue to Checkout'}</button>
+                    <button className="btn-primary mt-auto w-full font-extrabold!" type="submit" disabled={pending}>{pending ? 'Saving…' : 'Choose websites'}</button>
                 </form>
             </div>
         </div>

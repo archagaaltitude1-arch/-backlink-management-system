@@ -8,34 +8,14 @@
         @if ($errors->any())
             <p class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</p>
         @endif
-        <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-                <a href="{{ route('admin.orders') }}" class="text-xs font-semibold tracking-wider text-brand uppercase">Order Management</a>
-                <h1 class="mt-2 text-2xl font-semibold">{{ $order->order_number }}</h1>
-                <p class="mt-2 text-sm text-navy/70">Placed {{ $order->created_at?->format('M j, Y g:i A') }} by {{ $order->customer?->name ?? 'a guest checkout' }}.</p>
+        <section>
+            <a href="{{ route('admin.orders') }}" class="text-xs font-semibold tracking-wider text-brand uppercase">Order Management</a>
+            <div class="mt-2 flex flex-wrap items-center gap-2">
+                <h1 class="text-2xl font-semibold">{{ $order->order_number }}</h1>
+                @include('admin.orders.partials.status', ['order' => $order])
             </div>
-        </section>
-        <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <article class="panel p-5">
-                <p class="text-sm text-navy/60">Customer</p>
-                <p class="mt-3 text-lg font-semibold">{{ $order->customer?->name ?? 'Guest checkout' }}</p>
-                <p class="mt-1 text-sm text-navy/60">{{ $order->customer?->email ?? 'No account email' }}</p>
-            </article>
-            <article class="panel p-5">
-                <p class="text-sm text-navy/60">Order status</p>
-                <p class="mt-3 text-lg font-semibold">{{ str($order->order_status)->headline() }}</p>
-            </article>
-            <article class="panel p-5">
-                <p class="text-sm text-navy/60">Payment status</p>
-                <p class="mt-3 text-lg font-semibold">{{ ucfirst($order->payment_status) }}</p>
-            </article>
-            <article class="panel p-5">
-                <p class="text-sm text-navy/60">Total</p>
-                <p class="mt-3 font-display text-3xl font-semibold tabular-nums">${{ number_format((float) $order->total_amount, 2) }}</p>
-                @if ((float) $order->discount_amount > 0)
-                    <p class="mt-1 text-xs text-navy/55">Discount ${{ number_format((float) $order->discount_amount, 2) }}{{ $order->coupon_code ? ' · '.$order->coupon_code : '' }}</p>
-                @endif
-            </article>
+            @include('admin.orders.partials.customer-sequence', ['order' => $order, 'loyalty' => $loyalty])
+            <p class="mt-1 text-sm text-navy/60">{{ (float) $order->discount_amount > 0 ? $order->discountLabel() : 'No coupon applied' }}</p>
         </section>
         @if ($order->payment_status !== 'paid' && $order->customer)
             <form method="POST" action="{{ route('admin.orders.coupon', $order) }}" class="panel flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:justify-between">
@@ -62,67 +42,29 @@
                 <p class="text-sm">Payment confirmed. Approve this order to release it for content assignment.</p>
                 <button type="submit" class="btn-primary">Approve order</button>
             </form>
+        @elseif ($order->payment_status === 'paid' && in_array($order->order_status, ['processing', 'completed'], true))
+            <section id="assign-staff" class="panel overflow-hidden">
+                <div class="border-b border-navy/10 px-5 py-4 sm:px-6">
+                    <h2 class="text-lg font-semibold">Assign to SEO staff</h2>
+                    <p class="mt-1 text-sm text-navy/60">Choose who will complete each placement on this order.</p>
+                </div>
+                <div class="divide-y divide-navy/10">
+                    @include('admin.orders.partials.assign-forms', ['order' => $order, 'staff' => $staff, 'inputPrefix' => 'show-staff'])
+                </div>
+            </section>
         @endif
         <section class="panel overflow-hidden">
             <div class="border-b border-navy/10 px-5 py-4 sm:px-6">
-                <h2 class="text-lg font-semibold">Line items</h2>
+                <h2 class="text-lg font-semibold">Order details</h2>
+                <p class="mt-1 text-sm text-navy/60">Every placement stored on this customer order, including the target page and anchor text.</p>
             </div>
-            <div class="overflow-x-auto">
-                <table class="min-w-[760px] w-full text-left text-sm">
-                    <thead class="bg-canvas text-xs tracking-wide text-navy/55 uppercase">
-                        <tr>
-                            <th scope="col" class="px-5 py-3 font-semibold sm:px-6">Item</th>
-                            <th scope="col" class="px-4 py-3 font-semibold">Target</th>
-                            <th scope="col" class="px-4 py-3 text-right font-semibold">Qty</th>
-                            <th scope="col" class="px-5 py-3 text-right font-semibold sm:px-6">Amount</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-navy/10">
-                        @forelse ($order->items as $item)
-                            <tr>
-                                <td class="px-5 py-3.5 sm:px-6">
-                                    <p class="font-medium">{{ $item->item_name }}</p>
-                                    <p class="mt-1 text-xs text-navy/55">{{ $item->article_topic }}</p>
-                                </td>
-                                <td class="px-4 py-3.5">
-                                    <p class="break-all">{{ $item->target_url }}</p>
-                                    <p class="mt-1 text-xs text-navy/55">{{ $item->anchor_text }}</p>
-                                </td>
-                                <td class="px-4 py-3.5 text-right tabular-nums">{{ $item->quantity }}</td>
-                                <td class="px-5 py-3.5 text-right font-medium tabular-nums sm:px-6">${{ number_format((float) $item->unit_price * $item->quantity, 2) }}</td>
-                            </tr>
-                        @empty
-                            <tr><td colspan="4" class="px-5 py-8 text-sm text-navy/60 sm:px-6">This order has no line items.</td></tr>
-                        @endforelse
-                    </tbody>
-                </table>
+            @include('admin.orders.partials.items', ['order' => $order, 'detailed' => true])
+            <div class="border-t border-navy/10 bg-canvas/40 px-5 py-4 sm:px-6">
+                <h3 class="text-sm font-semibold">Pricing</h3>
+                <div class="mt-3 sm:ml-auto sm:max-w-sm">
+                    @include('admin.orders.partials.pricing', ['order' => $order])
+                </div>
             </div>
-            @if ($order->payment_status === 'paid' && in_array($order->order_status, ['processing', 'completed'], true))
-            <div class="divide-y divide-navy/10 border-t border-navy/10">
-                @foreach ($order->items as $item)
-                    <form method="POST" action="{{ route('admin.orders.assign', [$order, $item]) }}" class="grid gap-3 px-5 py-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_16rem_auto] lg:items-end">
-                        @csrf
-                        <div>
-                            <p class="text-sm font-medium">{{ $item->item_name }}</p>
-                            <p class="mt-1 text-xs text-navy/55">
-                                {{ $item->assignment?->staff ? 'Assigned to '.$item->assignment->staff->name : 'Not assigned to staff yet' }}
-                            </p>
-                        </div>
-                        <div>
-                            <label for="staff-{{ $item->id }}" class="text-sm font-medium">SEO staff</label>
-                            <select id="staff-{{ $item->id }}" name="staff_id" class="mt-2 w-full rounded-xl border border-navy/15 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/30" @disabled($staff->isEmpty())>
-                                @forelse ($staff as $member)
-                                    <option value="{{ $member->id }}" @selected($item->assignment?->staff_id === $member->id)>{{ $member->name }}</option>
-                                @empty
-                                    <option value="">No active staff accounts</option>
-                                @endforelse
-                            </select>
-                        </div>
-                        <button type="submit" class="btn-navy" @disabled($staff->isEmpty())>Assign to SEO staff</button>
-                    </form>
-                @endforeach
-            </div>
-            @endif
         </section>
         <section class="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <article class="panel overflow-hidden">

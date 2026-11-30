@@ -117,14 +117,14 @@ class CustomerAccountTest extends TestCase
             'orders.cart',
             'orders.index',
         ] as $routeName) {
-            $response = $this->get(route($routeName))->assertOk()->assertSee('aria-label="My account"', false);
+            $response = $this->get(route($routeName))->assertOk()->assertSee('aria-label="Customer account"', false);
 
             if ($routeName === 'customer.dashboard') {
                 $response
-                    ->assertSee('aria-label="Primary"', false)
                     ->assertSee('href="'.route('home').'"', false)
-                    ->assertSee('BacklinkPro. All rights reserved.', false)
-                    ->assertSee('Find Publisher Websites by Country', false)
+                    ->assertDontSee('Find Publisher Websites by Country', false)
+                    ->assertDontSee('Browse by country', false)
+                    ->assertDontSee('class="site-footer"', false)
                     ->assertDontSee('Operations workspace', false);
             }
         }
