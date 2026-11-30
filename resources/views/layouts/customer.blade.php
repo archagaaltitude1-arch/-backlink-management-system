@@ -28,14 +28,17 @@
             >
                 Skip to content
             </a>
-            <div class="flex min-h-screen flex-col">
-                @include('components.public-navbar', ['classicBrand' => true])
-                @include('components.customer-account-nav')
-                <main id="account-content" class="mx-auto w-full max-w-[1600px] flex-1 px-4 pb-10 sm:px-6 lg:px-8">
-                    @yield('content')
-                </main>
-                <x-ui.country-browser centered />
-                @include('components.public-footer', ['classicBrand' => true])
+            <div class="min-h-screen bg-canvas">
+                <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-[#152029]/60 lg:hidden"></div>
+                @include('components.customer-sidebar')
+                <div class="flex min-h-screen min-w-0 flex-col lg:pl-64">
+                    @include('components.navbar')
+                    <main id="account-content" class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                        @yield('content')
+                    </main>
+                    <x-ui.country-browser centered />
+                    @include('components.public-footer', ['classicBrand' => true])
+                </div>
             </div>
             @include('components.public-cart-drawer')
         @else

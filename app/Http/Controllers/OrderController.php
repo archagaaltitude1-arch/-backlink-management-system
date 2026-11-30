@@ -11,6 +11,7 @@ use App\Rules\MaxKeywords;
 use App\Support\CheckoutItemRules;
 use App\Support\CouponCart;
 use App\Support\CustomerDiscounts;
+use App\Support\CustomerOrderTracking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -261,7 +262,7 @@ class OrderController extends Controller
         return view('orders.order-history', compact('orders'));
     }
 
-    public function show(Request $request, Order $order): View|JsonResponse
+    public function show(Request $request, Order $order, CustomerOrderTracking $orderTracking): View|JsonResponse
     {
         abort_unless($order->customer_id === $request->user()->id, 404);
 
@@ -269,7 +270,19 @@ class OrderController extends Controller
             return response()->json(['data' => $order->load('items', 'payments')]);
         }
 
-        return view('orders.order-detail', ['order' => $order->load('items', 'invoice', 'rewardCoupon')]);
+        $order->load([
+            'items.assignment',
+            'items.project',
+            'items.article',
+            'items.website',
+            'invoice',
+            'rewardCoupon',
+        ]);
+
+        return view('orders.order-detail', [
+            'order' => $order,
+            'tracking' => $orderTracking->present($order),
+        ]);
     }
 
     public function thanks(Request $request, Order $order): View|RedirectResponse

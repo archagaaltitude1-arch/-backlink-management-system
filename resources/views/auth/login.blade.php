@@ -43,15 +43,27 @@
         const button = document.getElementById('google-sign-in');
         const error = document.getElementById('google-sign-in-error');
         const sdk = Promise.all([
-            import('https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js'),
-            import('https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js'),
-        ]).then(([appSdk, authSdk]) => ({
-            ...authSdk,
-            auth: authSdk.initializeAuth(appSdk.initializeApp(@js(config('services.firebase'))), {
-                persistence: authSdk.inMemoryPersistence,
-                popupRedirectResolver: authSdk.browserPopupRedirectResolver,
-            }),
-        })).catch(() => null);
+            import('https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js'),
+        ]).then(([appSdk, authSdk]) => {
+            const app = appSdk.initializeApp(@js(config('services.firebase')));
+
+            import('https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js')
+                .then(async (analyticsSdk) => {
+                    if (await analyticsSdk.isSupported()) {
+                        analyticsSdk.getAnalytics(app);
+                    }
+                })
+                .catch(() => {});
+
+            return {
+                ...authSdk,
+                auth: authSdk.initializeAuth(app, {
+                    persistence: authSdk.inMemoryPersistence,
+                    popupRedirectResolver: authSdk.browserPopupRedirectResolver,
+                }),
+            };
+        }).catch(() => null);
 
         button.addEventListener('click', async () => {
             button.disabled = true;
