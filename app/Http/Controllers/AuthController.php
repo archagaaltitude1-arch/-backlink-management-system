@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -187,30 +188,37 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse|JsonResponse
     {
+        $request->merge([
+            'email' => mb_strtolower(trim((string) $request->input('email'))),
+        ]);
+
         $data = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
-        $key = mb_strtolower($data['email']).'|'.$request->ip();
+        $key = $data['email'].'|'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 6)) {
             return back()->withErrors(['email' => 'Too many login attempts. Please try again later.'])->onlyInput('email');
         }
 
         $previousSessionId = $request->session()->getId();
 
-        if (! Auth::attempt([
-            'email' => $data['email'],
-            'password' => $data['password'],
-            'role_id' => Role::query()->firstOrCreate(['role_name' => 'Customer'], ['permissions' => []])->id,
-            'status' => 'active',
-        ], $request->boolean('remember'))) {
+        $customerRoleId = Role::query()->firstOrCreate(['role_name' => 'Customer'], ['permissions' => []])->id;
+        $user = User::query()
+            ->whereRaw('LOWER(email) = ?', [$data['email']])
+            ->where('role_id', $customerRoleId)
+            ->where('status', 'active')
+            ->first();
+
+        if ($user === null || ! Hash::check($data['password'], $user->getAuthPassword())) {
             RateLimiter::hit($key, 60);
 
             return back()->withErrors(['email' => 'The provided credentials do not match our records.'])->onlyInput('email');
         }
 
         RateLimiter::clear($key);
+        Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
         $this->moveCart($previousSessionId, $request->session()->getId(), $request->user());
 
