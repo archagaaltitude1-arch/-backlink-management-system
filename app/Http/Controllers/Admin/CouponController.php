@@ -67,7 +67,7 @@ class CouponController extends Controller
             'customers' => $customers,
             'customerSearch' => $customerSearch,
             'loyalty' => $loyalty,
-            'campaigns' => DiscountCampaign::query()->orderBy('id')->get(),
+            'campaigns' => DiscountCampaign::query()->where('type', '!=', 'order_reward')->orderBy('id')->get(),
             'redemptions' => FirstOrderRedemption::query()->with('customer')->latest()->limit(12)->get(),
             'total' => Coupon::query()->where('code', 'not like', 'ORD-%')->count(),
             'activeCount' => Coupon::query()->where('code', 'not like', 'ORD-%')->where('is_active', true)->count(),
@@ -87,6 +87,8 @@ class CouponController extends Controller
 
     public function updateCampaign(Request $request, DiscountCampaign $campaign): RedirectResponse
     {
+        abort_if($campaign->type === 'order_reward', 404);
+
         $data = $request->validate([
             'is_enabled' => ['required', 'boolean'],
             'discount_type' => ['required', Rule::in(['percentage', 'fixed'])],

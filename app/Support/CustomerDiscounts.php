@@ -176,7 +176,6 @@ class CustomerDiscounts
         $customer = $order->customer;
 
         if ($customer instanceof User) {
-            $this->issueOrderReward($order, $customer);
             $this->issueLoyalty($customer);
         }
     }

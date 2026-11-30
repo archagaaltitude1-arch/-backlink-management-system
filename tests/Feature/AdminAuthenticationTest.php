@@ -160,7 +160,9 @@ class AdminAuthenticationTest extends TestCase
         $this->get('/admin/dashboard')
             ->assertOk()
             ->assertSee('Avery Admin')
-            ->assertSee('Roles & Permissions');
+            ->assertSee('Roles & Permissions')
+            ->assertSee('images/brand/backlinkpro-logo.png', false)
+            ->assertSee('max-w-64', false);
 
         $this->post('/admin/logout')->assertRedirect(route('login'));
         $this->get('/admin/dashboard')->assertRedirect(route('login'));

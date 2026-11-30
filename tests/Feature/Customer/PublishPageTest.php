@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Customer;
 
+use App\Models\Niche;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\PublisherReview;
@@ -54,6 +55,106 @@ class PublishPageTest extends TestCase
         $this->get('/publish/signaldesk-education.example')
             ->assertOk()
             ->assertSee('Publish a Guest Post on signaldesk-education.example');
+    }
+
+    public function test_and_niche_sample_publishers_open_the_publish_page(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Niche::query()->create([
+            'niche_name' => 'Software and IT',
+            'description' => 'Software development, IT services, and infrastructure.',
+        ]);
+
+        $page = $this->get('/niches/software-it');
+
+        $page->assertOk()
+            ->assertSee('signaldesk-software-and-it.example');
+
+        preg_match_all('#/publish/([a-z0-9.-]+\.example)#', $page->getContent(), $matches);
+        $domains = array_values(array_unique($matches[1]));
+
+        $this->assertNotEmpty($domains);
+
+        foreach ($domains as $domain) {
+            $this->get('/publish/'.$domain)
+                ->assertOk()
+                ->assertSee('Publish a Guest Post on '.$domain);
+        }
+
+        $this->get('/marketplace/signaldesk-software-and-it.example')
+            ->assertOk()
+            ->assertSee('href="'.route('publish.show', 'signaldesk-software-and-it.example').'"', false);
+
+        $this->withHeader('X-Backlink-Spa', '1')
+            ->get('/publish/signaldesk-software-and-it.example')
+            ->assertOk()
+            ->assertJsonPath('view', 'customer.publish.show')
+            ->assertJsonPath('data.offer.domain', 'signaldesk-software-and-it.example');
+    }
+
+    public function test_sample_publishers_on_a_live_niche_open_the_publish_page(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Niche::query()->create([
+            'niche_name' => 'Fashion and Beauty',
+            'description' => 'Apparel, style, and beauty products.',
+        ]);
+
+        $website = Website::query()->create([
+            'website_name' => 'Runway Note',
+            'domain' => 'runwaynote.example',
+            'url' => 'https://runwaynote.example',
+            'niche' => 'Fashion and Beauty',
+            'domain_rating' => 39,
+            'domain_authority' => 34,
+            'trust_flow' => 24,
+            'page_authority' => 22,
+            'monthly_traffic' => 22000,
+            'price' => 115,
+            'status' => 'active',
+        ]);
+
+        $page = $this->get('/niches/fashion-beauty');
+
+        $page->assertOk()
+            ->assertSee('runwaynote.example')
+            ->assertSee('signaldesk-fashion-and-beauty.example');
+
+        $this->get(route('publishers.index'))
+            ->assertOk()
+            ->assertSee('href="'.route('publish.show', 'signaldesk-fashion-and-beauty.example').'"', false);
+
+        $this->get('/publish/'.$website->id)
+            ->assertOk()
+            ->assertSee('Publish a Guest Post on runwaynote.example');
+
+        preg_match_all('#/publish/([a-z0-9.-]+\.example)#', $page->getContent(), $matches);
+
+        foreach (array_unique($matches[1]) as $domain) {
+            $this->get('/publish/'.$domain)
+                ->assertOk()
+                ->assertSee('Publish a Guest Post on '.$domain);
+        }
+    }
+
+    public function test_custom_niche_sample_publisher_opens_the_publish_page(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Niche::query()->create([
+            'niche_name' => 'Pets',
+            'description' => 'Animal care and pet products.',
+        ]);
+
+        $this->get('/niches/pets')
+            ->assertOk()
+            ->assertSee('signaldesk-pets.example');
+
+        $this->get('/publish/signaldesk-pets.example')
+            ->assertOk()
+            ->assertSee('Publish a Guest Post on signaldesk-pets.example');
     }
 
     public function test_live_publisher_opens_the_publish_page_by_domain(): void

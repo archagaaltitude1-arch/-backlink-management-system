@@ -268,7 +268,10 @@ class ShoppingController extends Controller
         session(['shopping_cart' => $items]);
 
         return redirect()
-            ->route('packages.show', $slug)
+            ->route('packages.websites', [
+                'slug' => $slug,
+                'backlinks' => $quote['quantity'],
+            ])
             ->with('shopping_status', $item['label'].' is ready. Choose '.$quote['quantity'].' websites next.');
     }
 
@@ -397,6 +400,39 @@ class ShoppingController extends Controller
         return redirect()
             ->route('packages.websites', $query)
             ->with('shopping_error', $message);
+    }
+
+    private function unfinishedWebsiteSelection(): ?RedirectResponse
+    {
+        foreach ($this->sessionItems() as $item) {
+            if (! is_array($item) || ($item['kind'] ?? '') !== 'package') {
+                continue;
+            }
+
+            $slug = (string) ($item['package_slug'] ?? $item['domain'] ?? '');
+
+            if ($slug === '' || PublicPackages::serviceKey($slug) === null) {
+                continue;
+            }
+
+            $needed = (int) ($item['backlinks'] ?? 0);
+            $chosen = is_array($item['websites'] ?? null) ? count($item['websites']) : 0;
+
+            if ($needed < 1 || $chosen === $needed) {
+                continue;
+            }
+
+            $word = $needed === 1 ? 'website' : 'websites';
+
+            return redirect()
+                ->route('packages.websites', [
+                    'slug' => $slug,
+                    'backlinks' => $needed,
+                ])
+                ->with('shopping_error', 'Choose '.$needed.' '.$word.' for this package before checkout.');
+        }
+
+        return null;
     }
 
     /**
@@ -562,6 +598,10 @@ class ShoppingController extends Controller
             return redirect()->route('shopping.index')->with('shopping_error', 'Add an item before checking out.');
         }
 
+        if ($blocked = $this->unfinishedWebsiteSelection()) {
+            return $blocked;
+        }
+
         if ($request->user() === null) {
             session()->put('url.intended', route('shopping.checkout'));
             $login = Route::has('auth.login') ? 'auth.login' : (Route::has('login') ? 'login' : null);
@@ -608,6 +648,10 @@ class ShoppingController extends Controller
 
         if ($sessionItems->isEmpty()) {
             return redirect()->route('shopping.index')->with('shopping_error', 'Add an item before checking out.');
+        }
+
+        if ($blocked = $this->unfinishedWebsiteSelection()) {
+            return $blocked;
         }
 
         if ($request->user() === null) {

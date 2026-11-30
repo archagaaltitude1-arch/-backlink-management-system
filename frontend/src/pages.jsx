@@ -1026,37 +1026,129 @@ function ThanksScreen({ page }) {
     const order = page.data.order || {};
     const paid = order.payment_status === 'paid';
     const invoiceId = order.invoice?.id;
+    const items = Array.isArray(order.items) ? order.items : [];
+    const awaiting = order.order_status === 'awaiting_approval';
+    const inProgress = order.order_status === 'processing';
+    const finished = order.order_status === 'completed';
+    const saved = Number(order.discount_amount || 0);
+    const steps = [
+        { label: 'Payment received', detail: 'Your payment is confirmed.', state: 'complete' },
+        { label: 'Approval', detail: awaiting ? 'A teammate reviews the order before work starts.' : 'The order has been accepted.', state: awaiting ? 'current' : 'complete' },
+        { label: 'Placement', detail: finished ? 'This order is complete.' : 'Backlinks are placed after approval.', state: finished ? 'complete' : (inProgress ? 'current' : 'upcoming') },
+    ];
 
     if (!paid) {
         return (
-            <div className="mx-auto max-w-3xl space-y-6 py-6">
-                <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy/10 sm:p-8">
-                    <p className="text-xs font-semibold tracking-wider text-brand uppercase">Payment</p>
-                    <h1 className="mt-2 text-3xl font-semibold">Waiting for confirmation</h1>
-                    <p className="mt-3 text-sm text-navy/70" role="status">Waiting for Stripe to confirm payment for {order.order_number}. Refresh this page in a moment.</p>
+            <div className="mx-auto max-w-3xl space-y-5 py-6">
+                <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-navy/10">
+                    <div className="flex gap-4 p-6 sm:p-8">
+                        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200" aria-hidden="true">
+                            <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8" /><path d="M12 8v5l3 2" /></svg>
+                        </span>
+                        <div className="min-w-0">
+                            <p className="text-xs font-semibold tracking-[0.14em] text-brand uppercase">Payment</p>
+                            <h1 className="mt-2 text-3xl font-semibold">Waiting for confirmation</h1>
+                            <p className="mt-3 text-sm leading-6 text-navy/70" role="status">Waiting for Stripe to confirm payment for {order.order_number}. Refresh this page in a moment.</p>
+                        </div>
+                    </div>
                 </section>
             </div>
         );
     }
 
     return (
-        <div className="mx-auto max-w-3xl space-y-6 py-6">
-            <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy/10 sm:p-8">
-                <p className="text-xs font-semibold tracking-wider text-brand uppercase">Payment complete</p>
-                <h1 className="mt-2 text-3xl font-semibold">Thank you</h1>
-                <p className="mt-3 text-sm text-navy/70">Your payment for {order.order_number} is confirmed. The order total is {money(order.total_amount)} and it is awaiting approval.</p>
-                <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mx-auto max-w-3xl space-y-5 py-6">
+            <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-navy/10">
+                <div className="flex gap-4 p-6 sm:p-8">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand text-white" aria-hidden="true">
+                        <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                    </span>
+                    <div className="min-w-0">
+                        <p className="text-xs font-semibold tracking-[0.14em] text-brand uppercase">Payment complete</p>
+                        <h1 className="mt-2 text-3xl font-semibold">Thank you</h1>
+                        <p className="mt-3 max-w-xl text-sm leading-6 text-navy/70">Your payment for {order.order_number} is confirmed. The order total is {money(order.total_amount)}{awaiting ? ' and it is awaiting approval.' : '.'}</p>
+                    </div>
+                </div>
+                <dl className="grid border-t border-navy/10 sm:grid-cols-3">
+                    <div className="px-6 py-4 sm:px-8">
+                        <dt className="text-xs font-medium text-navy/50">Order number</dt>
+                        <dd className="mt-1 break-all text-sm font-semibold">{order.order_number}</dd>
+                        {order.created_at ? <dd className="mt-1 text-xs text-navy/50">Placed {formatDay(order.created_at)}</dd> : null}
+                    </div>
+                    <div className="border-t border-navy/10 px-6 py-4 sm:border-t-0 sm:border-l sm:px-8">
+                        <dt className="text-xs font-medium text-navy/50">Amount paid</dt>
+                        <dd className="mt-1 text-sm font-semibold tabular-nums">{money(order.total_amount)}</dd>
+                        {saved > 0 ? <dd className="mt-1 text-xs text-emerald-700">Saved {money(saved)}</dd> : null}
+                    </div>
+                    <div className="border-t border-navy/10 px-6 py-4 sm:border-t-0 sm:border-l sm:px-8">
+                        <dt className="text-xs font-medium text-navy/50">Status</dt>
+                        <dd className="mt-1 inline-flex items-center gap-2 text-sm font-semibold">
+                            <span className={`h-2 w-2 rounded-full ${finished ? 'bg-emerald-500' : 'bg-brand'}`} aria-hidden="true" />
+                            {statusLabel(order.order_status)}
+                        </dd>
+                    </div>
+                </dl>
+                <div className="flex flex-wrap items-center gap-3 border-t border-navy/10 px-6 py-5 sm:px-8">
                     {invoiceId ? <a className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark" href={`/customer/invoices/${invoiceId}/download`}>Download invoice</a> : null}
                     <A href="/packages" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-navy px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1C1C1C]">Shop more</A>
+                    <A href={`/orders/${order.id}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-navy underline-offset-4 hover:underline sm:ml-auto">View order</A>
                 </div>
             </section>
             {page.flash?.success ? <p className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{page.flash.success}</p> : null}
+            {items.length > 0 ? (
+                <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy/10" aria-labelledby="thanks-items-heading">
+                    <h2 id="thanks-items-heading" className="text-base font-semibold">In this order</h2>
+                    <ul className="mt-4 flex flex-col gap-3">
+                        {items.map((item) => {
+                            const quantity = Math.max(1, Number(item.quantity) || 1);
+
+                            return (
+                                <li key={item.id || item.item_name} className="flex items-baseline justify-between gap-4 border-b border-navy/10 pb-3 last:border-b-0 last:pb-0">
+                                    <span className="min-w-0 text-sm">
+                                        <span className="font-medium">{item.item_name}</span>
+                                        {quantity > 1 ? <span className="text-navy/50"> × {quantity}</span> : null}
+                                    </span>
+                                    <span className="shrink-0 text-sm font-semibold tabular-nums">{money(Number(item.unit_price) * quantity)}</span>
+                                </li>
+                        );
+                    })}
+                        {saved > 0 ? (
+                            <li className="flex items-baseline justify-between gap-4 text-sm">
+                                <span className="text-navy/70">Discount</span>
+                                <span className="shrink-0 font-semibold text-emerald-700 tabular-nums">-{money(saved)}</span>
+                            </li>
+                        ) : null}
+                    </ul>
+                </section>
+            ) : null}
+            <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy/10" aria-labelledby="thanks-next-heading">
+                <h2 id="thanks-next-heading" className="text-base font-semibold">What happens next</h2>
+                <ol className="mt-5 flex flex-col gap-5">
+                    {steps.map((step, index) => (
+                        <li key={step.label} className="flex gap-3">
+                            <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-xs font-bold ${step.state === 'complete' ? 'border-brand bg-brand text-white' : step.state === 'current' ? 'border-brand bg-white text-brand ring-4 ring-brand/10' : 'border-navy/15 bg-white text-navy/40'}`}>
+                                {step.state === 'complete' ? (
+                                    <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                                ) : index + 1}
+                            </span>
+                            <span className="min-w-0 pt-0.5">
+                                <span className="block text-sm font-semibold">{step.label}</span>
+                                <span className="mt-0.5 block text-sm leading-5 text-navy/60">{step.detail}</span>
+                                <span className="sr-only">{step.state}</span>
+                            </span>
+                        </li>
+                    ))}
+                </ol>
+            </section>
             <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-navy/10">
                 <h2 className="font-semibold">Shop more to gain more discounts</h2>
-                <p className="mt-2 text-sm text-navy/70">{page.data.shopMore}</p>
+                <p className="mt-2 text-sm leading-6 text-navy/70">{page.data.shopMore}</p>
                 <a className="mt-4 inline-flex font-semibold text-brand hover:underline" href="/customer/coupons">View coupons</a>
             </section>
-            <a className="text-sm font-semibold text-navy hover:underline" href={`/orders/${order.id}`}>View order</a>
         </div>
     );
+}
+
+function statusLabel(value) {
+    return String(value || 'paid').split('_').filter(Boolean).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
 }

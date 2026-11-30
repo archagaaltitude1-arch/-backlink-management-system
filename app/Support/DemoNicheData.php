@@ -2,8 +2,11 @@
 
 namespace App\Support;
 
+use App\Models\Niche;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Throwable;
 
 class DemoNicheData
 {
@@ -143,8 +146,10 @@ class DemoNicheData
      */
     public static function find(string $domain): ?array
     {
+        $domain = mb_strtolower(trim($domain));
+
         foreach (self::rowsFor(self::names()[0]) as $row) {
-            if ($row['domain'] === $domain) {
+            if (mb_strtolower((string) $row['domain']) === $domain) {
                 return $row;
             }
         }
@@ -167,15 +172,14 @@ class DemoNicheData
             return null;
         }
 
-        $slug = $matches[2];
-        $name = self::nameForExtraSlug($slug);
+        $name = self::nameForExtraSlug($matches[2]);
 
         if ($name === null) {
             return null;
         }
 
         foreach (self::extraRows($name) as $row) {
-            if ($row['domain'] === $domain) {
+            if (mb_strtolower((string) $row['domain']) === $domain) {
                 return $row;
             }
         }
@@ -183,15 +187,58 @@ class DemoNicheData
         return null;
     }
 
+    /**
+     * The domain slug has to match the niche name that generated the row.
+     * "Software and IT" and "Software & IT" share menu slugs but not publisher domains.
+     */
     private static function nameForExtraSlug(string $slug): ?string
     {
-        foreach (array_unique([...self::names(), 'Software and IT', 'Fashion and Beauty', 'Legal']) as $name) {
-            if (in_array($slug, self::slugsFor($name), true)) {
+        foreach (self::candidateNames() as $name) {
+            if (Str::slug($name) === $slug) {
                 return $name;
             }
         }
 
         return null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function candidateNames(): array
+    {
+        return array_values(array_unique([
+            ...self::storedNames(),
+            ...self::names(),
+            'Software and IT',
+            'Fashion and Beauty',
+            'Legal',
+        ]));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function storedNames(): array
+    {
+        if (! class_exists(Niche::class) || ! Schema::hasTable('niches')) {
+            return [];
+        }
+
+        try {
+            $query = Niche::query();
+
+            if (Schema::hasColumn('niches', 'status')) {
+                $query->where('status', 'active');
+            }
+
+            return $query->pluck('niche_name')
+                ->filter(fn ($name) => is_string($name) && $name !== '')
+                ->values()
+                ->all();
+        } catch (Throwable) {
+            return [];
+        }
     }
 
     /**

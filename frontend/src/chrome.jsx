@@ -278,10 +278,12 @@ function CountBadge({ count }) {
     return count > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-dark px-1.5 text-[11px] font-bold text-white">{count}</span> : null;
 }
 
+const brandLogoSrc = '/images/brand/backlinkpro-logo.png';
+
 function BrandMark(props) {
     return (
         <A href="/home" className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark" aria-label="BacklinkPro home" {...props}>
-            <img src="/images/brand/backlinkpro-logo.png" alt="BacklinkPro" width="1451" height="316" className="h-8 w-auto sm:h-10" />
+            <img src={brandLogoSrc} alt="BacklinkPro" width="1451" height="316" className="h-8 w-auto sm:h-10" />
         </A>
     );
 }
@@ -564,12 +566,14 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
     }, [accountPage, settings]);
 
     return (
-        <div className={`min-h-screen ${accountPage ? 'bg-[#F5F6F8] bg-[radial-gradient(60%_40%_at_0%_0%,#FFEDE5_0%,transparent_70%),radial-gradient(50%_40%_at_100%_0%,#EAEFF7_0%,transparent_70%)] bg-no-repeat' : 'bg-white'}`}>
+        <div className={`min-h-screen ${accountPage ? 'bg-[#F4F6F8]' : 'bg-white'}`}>
+            {accountPage ? <AccountSidebar send={send} path={path} shell={shell} /> : null}
+            <div className={accountPage ? 'md:pl-[4.5rem] lg:pl-64' : undefined}>
             <header className={`sticky top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,border-color] duration-300 ${scrolled ? 'border-[#E3E5E8]/80 bg-white/80 shadow-[0_8px_30px_-12px_rgba(17,17,17,0.18)]' : 'border-transparent bg-white/95'}`}>
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-[#FF8A5C] to-[#111111]" aria-hidden="true" />
                 <div className={`mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 transition-[padding] duration-300 sm:px-6 lg:px-10 ${scrolled ? 'py-2.5' : 'py-3.5'}`}>
-                    <BrandMark />
-                    <div className="flex items-center gap-2 sm:gap-3">
+                    <div className={accountPage ? 'md:hidden' : undefined}><BrandMark /></div>
+                    <div className={`flex items-center gap-2 sm:gap-3 ${accountPage ? 'ml-auto' : ''}`}>
                         <button type="button" className={`group relative grid h-11 w-11 place-items-center rounded-full border border-[#E3E5E8] bg-white text-navy shadow-sm transition hover:-translate-y-0.5 hover:border-brand/40 hover:text-brand hover:shadow-md motion-reduce:hover:translate-y-0 ${focusRing}`} aria-label={`Cart, ${shell?.cartCount || 0} items`} onClick={() => setCartOpen(true)}>
                             <CartIcon />
                             {shell?.cartCount > 0 ? <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-dark px-1 text-[11px] font-bold text-white ring-2 ring-white">{shell.cartCount}</span> : null}
@@ -602,10 +606,11 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
             />
             {accountPage ? <AccountLayout send={send} path={path} view={view}>{children}</AccountLayout> : <main>{children}</main>}
             {view === 'customer.pages.contact' || accountPage || loginPage ? null : <Testimonials />}
-            {loginPage ? null : <CountryBrowser countries={shell?.countries || []} />}
-            {loginPage ? null : <SiteFooter shell={shell} classic={accountPage} />}
+            {loginPage || accountPage ? null : <CountryBrowser countries={shell?.countries || []} />}
+            {loginPage || accountPage ? null : <SiteFooter shell={shell} />}
             <CartDrawer open={cartOpen} shell={shell} send={send} onClose={() => setCartOpen(false)} />
             {accountPage && view !== 'orders.payment' ? <SavedCouponDialog popup={flash?.saved_coupon_popup} /> : null}
+            </div>
         </div>
     );
 }
@@ -861,52 +866,95 @@ function AccountIcon({ d }) {
 
 const logoutIcon = 'M10 4H4v16h6m4-12 4 4-4 4m4-4H8';
 
-// Icon tile used before every account menu label.
-function AccountTile({ d, active }) {
+function AccountTile({ d, active, tone = 'light' }) {
+    const dark = tone === 'dark';
+
     return (
-        <span className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors duration-200 ${active ? 'bg-white/20 text-white' : 'bg-[#F2F3F5] text-[#3A4048] group-hover:bg-white group-hover:text-brand-dark group-hover:shadow-sm'}`} aria-hidden="true">
+        <span className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors duration-200 ${dark
+            ? (active ? 'bg-[#FF4917] text-white' : 'bg-white/10 text-white/70 group-hover:bg-white/15 group-hover:text-white')
+            : (active ? 'bg-white/20 text-white' : 'bg-[#F2F3F5] text-[#3A4048] group-hover:bg-white group-hover:text-brand-dark group-hover:shadow-sm')
+        }`} aria-hidden="true">
             <AccountIcon d={d} />
         </span>
     );
 }
 
-// Shared classes for an account menu item. `compact` is the mobile tab style.
-function accountItemClass(active, compact) {
-    const base = 'group relative flex min-h-11 items-center gap-3 rounded-xl text-[14px] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark motion-reduce:transition-none';
-    const shape = compact ? 'shrink-0 whitespace-nowrap py-1.5 pr-4 pl-1.5' : 'w-full py-1.5 pr-3 pl-1.5 md:max-lg:justify-center md:max-lg:px-1.5 lg:justify-start';
-    const state = active
-        ? 'bg-gradient-to-r from-brand-dark to-[#A8300C] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(214,58,16,0.7)]'
-        : `font-medium text-[#2A2F35] hover:bg-[#FFF1EC] hover:text-[#A8300C] ${compact ? '' : 'lg:hover:translate-x-1 motion-reduce:lg:hover:translate-x-0'}`;
+function accountItemClass(active, compact, tone = 'light') {
+    const dark = tone === 'dark';
+    const base = `group relative flex min-h-11 items-center gap-3 rounded-xl text-[14px] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none ${dark ? 'focus-visible:outline-[#FF4917]' : 'focus-visible:outline-brand-dark'}`;
+    const shape = compact
+        ? 'shrink-0 whitespace-nowrap py-1.5 pr-4 pl-1.5'
+        : 'w-full py-1.5 pr-3 pl-1.5 md:max-lg:justify-center md:max-lg:px-1.5 lg:justify-start';
+    const state = dark
+        ? (active
+            ? 'bg-white/10 font-semibold text-white before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-[#FF4917]'
+            : 'font-medium text-white/75 hover:bg-white/10 hover:text-white')
+        : (active
+            ? 'bg-gradient-to-r from-brand-dark to-[#A8300C] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(214,58,16,0.7)]'
+            : `font-medium text-[#2A2F35] hover:bg-[#FFF1EC] hover:text-[#A8300C] ${compact ? '' : 'lg:hover:translate-x-1 motion-reduce:lg:hover:translate-x-0'}`);
 
     return `${base} ${shape} ${state}`;
 }
 
-function AccountLayout({ send, path, view, children }) {
-    const Heading = view === 'customer.dashboard' ? 'h1' : 'p';
-    const logout = (event) => {
+function accountLogout(send) {
+    return (event) => {
         event.preventDefault();
         send('/logout', 'POST', {});
     };
+}
+
+function AccountSidebar({ send, path, shell }) {
+    const userName = shell?.auth?.name || 'Customer';
+    const initial = userName.trim().charAt(0).toUpperCase() || 'C';
+    const logout = accountLogout(send);
 
     return (
-        <div className="mx-auto w-full max-w-[1600px] px-4 pt-5 pb-12 sm:px-6 lg:px-8">
-            {/* Header band: breadcrumb + title */}
-            <div className="relative mb-6 overflow-hidden rounded-2xl bg-[#111111] px-5 py-6 text-white shadow-[0_18px_40px_-20px_rgba(17,17,17,0.6)] sm:px-8 sm:py-7 lg:mb-8">
-                <div className="pointer-events-none absolute -top-20 -right-10 h-56 w-56 rounded-full bg-brand/30 blur-3xl" aria-hidden="true" />
-                <div className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-brand-dark/20 blur-3xl" aria-hidden="true" />
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1.2px)] bg-[size:18px_18px] [mask-image:linear-gradient(90deg,transparent,#000_60%)]" aria-hidden="true" />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-brand via-[#FF8A5C] to-transparent" aria-hidden="true" />
-                <div className="relative">
-                    <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-white/70">
-                        <A className="rounded hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" href="/customer/dashboard">Home</A>
-                        <span aria-hidden="true">›</span>
-                        <span className="text-white">My account</span>
-                    </nav>
-                    <Heading className="mt-2 font-display text-3xl font-extrabold text-white sm:text-[34px]">My account</Heading>
+        <aside className="fixed inset-y-0 left-0 z-[60] hidden w-[4.5rem] flex-col bg-[#152029] text-white lg:w-64 md:flex" aria-label="Customer navigation">
+            <A href="/home" className="flex h-16 shrink-0 items-center justify-center border-b border-[#E3E5E8] bg-white px-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF4917] lg:justify-start lg:px-4" aria-label="BacklinkPro home">
+                <img src={brandLogoSrc} alt="BacklinkPro" width="1451" height="316" className="h-9 w-9 object-cover object-left lg:h-9 lg:w-auto lg:max-w-[12.5rem] lg:object-contain" />
+            </A>
+            <nav aria-label="My account" className="min-h-0 flex-1 overflow-y-auto px-2 py-4 lg:px-3">
+                <p className="hidden px-3 pb-2 text-[11px] font-semibold tracking-wider text-white/45 uppercase lg:block">Your account</p>
+                <ul className="flex flex-col gap-1">
+                    {accountLinks.map(([label, href, icon]) => {
+                        const active = accountActive(href, path);
+
+                        return (
+                            <li key={label}>
+                                <A href={href} title={label} className={accountItemClass(active, false, 'dark')} aria-current={active ? 'page' : undefined}>
+                                    <AccountTile d={icon} active={active} tone="dark" />
+                                    <span className="truncate md:max-lg:sr-only">{label}</span>
+                                </A>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </nav>
+            <div className="shrink-0 border-t border-white/10 px-3 py-4 lg:px-5">
+                <div className="flex items-center gap-3">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 font-display text-sm font-semibold text-white" aria-hidden="true">{initial}</span>
+                    <span className="min-w-0 md:max-lg:hidden">
+                        <span className="block truncate text-sm font-semibold text-white">{userName}</span>
+                        <span className="mt-0.5 block text-xs text-white/55">Customer account</span>
+                    </span>
                 </div>
             </div>
+            <form onSubmit={logout} className="shrink-0 border-t border-white/10 p-2 lg:p-3">
+                <button type="submit" title="Logout" className={accountItemClass(false, false, 'dark')}>
+                    <AccountTile d={logoutIcon} active={false} tone="dark" />
+                    <span className="md:max-lg:sr-only">Logout</span>
+                </button>
+            </form>
+        </aside>
+    );
+}
 
-            {/* Mobile (<768px): horizontal scrollable tab bar with every item, Logout included */}
+function AccountLayout({ send, path, view, children }) {
+    const isDashboard = view === 'customer.dashboard';
+    const logout = accountLogout(send);
+
+    return (
+        <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 pb-12 sm:px-6 lg:px-8">
             <nav aria-label="My account" className="-mx-4 mb-5 md:hidden">
                 <ul className="flex snap-x gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:thin]">
                     {accountLinks.map(([label, href, icon]) => {
@@ -932,40 +980,13 @@ function AccountLayout({ send, path, view, children }) {
                 </ul>
             </nav>
 
-            <div className="md:grid md:grid-cols-[72px_minmax(0,1fr)] md:items-start md:gap-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-8">
-                {/* Tablet & desktop sidebar: icons only on tablet (labels as tooltips), full labels from 1024px */}
-                <aside className="hidden md:sticky md:top-24 md:block">
-                    <nav aria-label="My account" className="relative flex max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-2xl border border-white bg-white/90 shadow-[0_12px_32px_-14px_rgba(17,17,17,0.18)] backdrop-blur">
-                        <div className="h-1 shrink-0 bg-gradient-to-r from-brand to-brand-dark" aria-hidden="true" />
-                        <ul className="flex flex-col gap-1 overflow-y-auto p-2 lg:p-3">
-                            {accountLinks.map(([label, href, icon]) => {
-                                const active = accountActive(href, path);
-
-                                return (
-                                    <li key={label}>
-                                        <A href={href} title={label} className={accountItemClass(active, false)} aria-current={active ? 'page' : undefined}>
-                                            <AccountTile d={icon} active={active} />
-                                            <span className="truncate md:max-lg:sr-only">{label}</span>
-                                            {active ? <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-white lg:block" aria-hidden="true" /> : null}
-                                        </A>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                        <form onSubmit={logout} className="shrink-0 border-t border-[#EDEFF1] bg-[#FAFAFB] p-2 lg:p-3">
-                            <button type="submit" title="Logout" className={`${accountItemClass(false, false)} hover:!bg-[#FDECEC] hover:!text-[#B42318]`}>
-                                <AccountTile d={logoutIcon} active={false} />
-                                <span className="md:max-lg:sr-only">Logout</span>
-                            </button>
-                        </form>
-                    </nav>
-                </aside>
-
-                <main className="relative min-w-0 overflow-hidden rounded-2xl border border-white bg-white p-4 shadow-[0_12px_32px_-14px_rgba(17,17,17,0.18)] sm:p-6 lg:p-8">
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand/0 via-brand/60 to-brand/0" aria-hidden="true" />
+            {isDashboard ? (
+                <main className="min-w-0">{children}</main>
+            ) : (
+                <main className="relative min-w-0 overflow-hidden rounded-2xl border border-[#E8EAED] bg-white p-4 shadow-[0_12px_32px_-18px_rgba(21,32,41,0.18)] sm:p-6 lg:p-8">
                     {children}
                 </main>
-            </div>
+            )}
         </div>
     );
 }

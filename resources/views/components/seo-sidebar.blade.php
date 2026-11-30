@@ -18,17 +18,13 @@
 
 <aside
     id="app-sidebar"
-    class="fixed top-16 bottom-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-navy text-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:bottom-auto lg:h-screen lg:shrink-0 lg:translate-x-0 lg:self-start"
+    class="fixed top-16 bottom-0 left-0 z-40 flex w-64 max-w-64 -translate-x-full flex-col overflow-hidden bg-navy text-white transition-transform duration-200 ease-out lg:sticky lg:top-0 lg:bottom-auto lg:h-dvh lg:shrink-0 lg:translate-x-0 lg:self-start"
 >
-    <a href="{{ route('seo.dashboard') }}" class="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
-        <span class="grid h-10 w-10 place-items-center rounded-xl bg-brand font-display text-lg font-bold text-white">B</span>
-        <span>
-            <span class="block font-display text-sm font-semibold leading-tight">Backlink</span>
-            <span class="block text-xs text-white/55">SEO Team</span>
-        </span>
-    </a>
+    <div class="flex h-16 min-w-0 shrink-0 items-center overflow-hidden border-b border-[#E3E5E8] bg-white px-3">
+        <x-brand-logo :href="route('seo.dashboard')" />
+    </div>
 
-    <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="SEO team">
+    <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="SEO team">
         <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-white/40 uppercase">Work queue</p>
         @foreach ($navigation as $item)
             <a

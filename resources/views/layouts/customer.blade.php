@@ -36,8 +36,6 @@
                     <main id="account-content" class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
                         @yield('content')
                     </main>
-                    <x-ui.country-browser centered />
-                    @include('components.public-footer', ['classicBrand' => true])
                 </div>
             </div>
             @include('components.public-cart-drawer')
