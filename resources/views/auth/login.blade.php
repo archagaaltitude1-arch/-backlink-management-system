@@ -24,7 +24,10 @@
                     <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm">
                 </div>
                 <div>
-                    <label class="text-sm font-medium" for="password">Password</label>
+                    <div class="flex items-center justify-between gap-3">
+                        <label class="text-sm font-medium" for="password">Password</label>
+                        <a class="text-sm font-semibold text-brand-dark hover:underline" href="{{ route('password.request') }}">Forgot password?</a>
+                    </div>
                     <input id="password" name="password" type="password" autocomplete="current-password" required class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm">
                 </div>
                 <label class="flex items-center gap-2 text-sm">
