@@ -3,40 +3,9 @@
 @section('title', 'Sign In')
 
 @section('content')
-    <div class="mx-auto flex w-full max-w-[1180px] items-center py-3 sm:py-8 lg:py-12">
-        <section class="grid w-full overflow-hidden rounded-[1.75rem] bg-white shadow-lg ring-1 ring-[#152029]/10 lg:min-h-[650px] lg:grid-cols-[1.02fr_0.98fr]" aria-label="Customer sign in">
-            <div class="relative isolate flex min-h-[300px] flex-col justify-between overflow-hidden bg-[#152029] p-6 text-white sm:p-9 lg:p-12">
-                <div class="pointer-events-none absolute -top-24 -right-16 -z-10 size-72 rounded-full border border-white/10"></div>
-                <div class="pointer-events-none absolute top-10 -right-14 -z-10 size-52 rounded-full border border-[#FF4917]/35"></div>
-                <div class="pointer-events-none absolute -right-12 bottom-[-9rem] -z-10 size-72 rounded-full border border-white/10"></div>
-
-                <div class="flex items-center gap-3">
-                    <span class="grid size-11 place-items-center rounded-2xl bg-[#FF4917] shadow-[0_8px_24px_rgba(255,73,23,0.25)]" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" class="size-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 10.5a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 19.6l1.2-1.2"/></svg>
-                    </span>
-                    <span>
-                        <span class="block text-sm font-bold tracking-[0.12em]">BACKLINK MANAGEMENT</span>
-                        <span class="mt-0.5 block text-xs text-white/55">Customer workspace</span>
-                    </span>
-                </div>
-
-                <div class="relative max-w-lg py-9 lg:py-12">
-                    <p class="text-xs font-semibold tracking-[0.16em] text-[#ff9d7f] uppercase">Your customer dashboard</p>
-                    <h1 class="mt-4 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Your placements,<br class="hidden sm:block"> in motion.</h1>
-                    <p class="mt-4 max-w-md text-sm leading-6 text-white/65 sm:text-base">Sign in to follow every order from approval through publication and delivery.</p>
-
-                    <ul class="mt-7 space-y-3 text-sm text-white/80">
-                        <li class="flex items-center gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-[#FF4917]/15 text-[#ff9d7f]" aria-hidden="true">✓</span>Track each order milestone</li>
-                        <li class="flex items-center gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-[#FF4917]/15 text-[#ff9d7f]" aria-hidden="true">✓</span>Manage your wallet and invoices</li>
-                        <li class="flex items-center gap-3"><span class="grid size-6 shrink-0 place-items-center rounded-full bg-[#FF4917]/15 text-[#ff9d7f]" aria-hidden="true">✓</span>Keep your saved publishers close</li>
-                    </ul>
-                </div>
-
-                <p class="text-xs text-white/45">A clear view of every order, every milestone.</p>
-            </div>
-
-            <div class="flex items-center justify-center p-5 sm:p-9 lg:p-12">
-                <div class="w-full max-w-md">
+    <div class="mx-auto flex w-full max-w-[560px] items-center py-3 sm:py-8 lg:py-12">
+        <section class="w-full rounded-[1.75rem] bg-white p-6 shadow-sm ring-1 ring-[#152029]/10 sm:p-9 lg:p-10" aria-label="Customer sign in">
+                <div class="mx-auto w-full max-w-md">
                     <div class="mb-7">
                         <p class="text-xs font-semibold tracking-[0.14em] text-[#D63A10] uppercase">Customer access</p>
                         <h2 class="mt-2 font-display text-3xl font-bold tracking-tight text-[#152029]">Welcome back</h2>
@@ -80,7 +49,6 @@
 
                     <p class="mt-7 text-center text-sm text-slate-600">New to the workspace? <a class="font-semibold text-[#D63A10] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]" href="{{ route('auth.register') }}">Create an account</a></p>
                 </div>
-            </div>
         </section>
     </div>
 @endsection
