@@ -146,17 +146,27 @@ class AuthController extends Controller
         $email = Str::lower($email);
         $user = User::query()->where('google_subject', $subject)->first();
         if ($user === null) {
-            if (User::query()->whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                return $this->googleLoginError('An account already uses this email. Sign in with your password.');
-            }
+            $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
 
-            $user = User::query()->createOrFirst(['google_subject' => $subject], [
-                'name' => is_string($name) && trim($name) !== '' ? Str::limit($name, 255, '') : $email,
-                'email' => $email,
-                'password' => Str::random(64),
-                'account_type' => 'customer',
-                'status' => 'active',
-            ]);
+            if ($user !== null) {
+                if ($user->google_subject !== null && ! hash_equals($user->google_subject, $subject)) {
+                    return $this->googleLoginError('This email is linked to a different Google account.');
+                }
+
+                if ($user->status !== 'active' || $user->role?->role_name !== 'Customer') {
+                    return $this->googleLoginError('This account cannot sign in as a customer.');
+                }
+
+                $user->forceFill(['google_subject' => $subject])->save();
+            } else {
+                $user = User::query()->createOrFirst(['google_subject' => $subject], [
+                    'name' => is_string($name) && trim($name) !== '' ? Str::limit($name, 255, '') : $email,
+                    'email' => $email,
+                    'password' => Str::random(64),
+                    'account_type' => 'customer',
+                    'status' => 'active',
+                ]);
+            }
         }
 
         if ($user->status !== 'active' || $user->role?->role_name !== 'Customer') {
