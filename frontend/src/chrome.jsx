@@ -283,6 +283,7 @@ function CountBadge({ count }) {
 }
 
 const brandLogoSrc = '/images/brand/backlinkpro-logo.png';
+const footerLogoSrc = '/images/brand/backlinkpro-logo-on-dark.png';
 
 function BrandMark(props) {
     return (
@@ -647,9 +648,8 @@ function SiteFooter({ shell, classic = false }) {
                 <div className="w-full bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,73,23,0.16),transparent_34%)] px-4 pt-16 pb-12 lg:px-6 lg:pt-20">
                     <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[minmax(260px,340px)_repeat(3,minmax(0,1fr))] lg:gap-x-14">
                         <div>
-                            <A href="/home" className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                                <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-sm text-white" aria-hidden="true">↗</span>
-                                <span className="font-sans text-xl font-extrabold tracking-tight text-white">BacklinkPro</span>
+                            <A href="/home" className="inline-flex items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" aria-label="BacklinkPro home">
+                                <img src={footerLogoSrc} alt="BacklinkPro" width="1451" height="316" className="h-8 w-auto sm:h-10" />
                             </A>
                             <p className="mt-5 max-w-[32ch] text-[15px] leading-7 text-[#D5DCE3]">Backlinks on real publisher websites, placed and verified by our SEO team.</p>
                         </div>
@@ -729,9 +729,8 @@ function SiteFooter({ shell, classic = false }) {
             <div className="w-full bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,73,23,0.16),transparent_34%)] px-4 pt-16 pb-12 lg:px-6 lg:pt-20">
                 <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[minmax(260px,340px)_repeat(4,minmax(0,1fr))] lg:gap-x-10">
                     <div>
-                        <A href="/home" className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-                            {settings.logoUrl ? <img src={settings.logoUrl} alt="" className="h-10 w-auto max-w-[250px] object-contain" /> : <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand text-sm text-white" aria-hidden="true">↗</span>}
-                            <span className="font-sans text-xl font-extrabold tracking-tight text-white">{websiteName}</span>
+                        <A href="/home" className="inline-flex items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" aria-label="BacklinkPro home">
+                            <img src={footerLogoSrc} alt="BacklinkPro" width="1451" height="316" className="h-8 w-auto sm:h-10" />
                         </A>
                         <p className="mt-5 max-w-[32ch] text-[15px] leading-7 text-[#D5DCE3]">{settings.footerDescription || 'Backlinks on real publisher websites, placed and verified by our SEO team.'}</p>
                     </div>
