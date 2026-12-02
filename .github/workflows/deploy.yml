@@ -21,18 +21,30 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           port: ${{ secrets.FTP_PORT || 21 }}
-          protocol: ftps
-          security: loose
+          protocol: ftp
           local-dir: ./
           server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
           exclude: |
             **/.git*
             **/.git*/**
             .github/**
+            .claude/**
             .env
             .env.*
+            .editorconfig
+            .mailmap
+            .mcp.json
+            .npmrc
+            AGENTS.md
+            CLAUDE.md
+            README.md
+            boost.json
+            phpunit.xml
             **/node_modules/**
             vendor/**
+            mobile/**
+            tests/**
+            database/sql/**
             storage/logs/**
             storage/framework/**
             storage/app/**
