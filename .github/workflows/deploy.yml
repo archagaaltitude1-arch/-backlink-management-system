@@ -17,16 +17,25 @@ jobs:
         run: |
           mkdir -p ~/.ssh
 
-          printf '%s\n' '${{ secrets.CPANEL_SSH_KEY }}' > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-
           ssh-keyscan -p "${{ secrets.CPANEL_PORT }}" \
             "${{ secrets.CPANEL_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Start SSH Agent
+        uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.CPANEL_SSH_KEY }}
+          ssh-passphrase: ${{ secrets.CPANEL_SSH_PASSPHRASE }}
+
+      - name: Test SSH connection
+        run: |
+          ssh -p "${{ secrets.CPANEL_PORT }}" \
+            "${{ secrets.CPANEL_USER }}@${{ secrets.CPANEL_HOST }}" \
+            "echo 'SSH connection successful'"
 
       - name: Deploy files to cPanel
         run: |
           rsync -avz \
-            -e "ssh -i ~/.ssh/id_rsa -p ${{ secrets.CPANEL_PORT }}" \
+            -e "ssh -p ${{ secrets.CPANEL_PORT }}" \
             --exclude='.git/' \
             --exclude='.github/' \
             --exclude='.env' \
@@ -40,8 +49,7 @@ jobs:
 
       - name: Run Laravel deployment commands
         run: |
-          ssh -i ~/.ssh/id_rsa \
-            -p "${{ secrets.CPANEL_PORT }}" \
+          ssh -p "${{ secrets.CPANEL_PORT }}" \
             "${{ secrets.CPANEL_USER }}@${{ secrets.CPANEL_HOST }}" \
             "cd '${{ secrets.CPANEL_PATH }}' && \
              php artisan optimize:clear && \
