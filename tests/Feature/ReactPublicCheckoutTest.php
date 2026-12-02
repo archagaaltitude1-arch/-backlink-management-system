@@ -165,8 +165,8 @@ class ReactPublicCheckoutTest extends TestCase
         $this->get(route('shopping.checkout'))
             ->assertOk()
             ->assertSee('CHECKOUT10', false)
-            ->assertSee('Not now', false)
-            ->assertSee('Apply this coupon before you place the order, or leave it for later.', false);
+            ->assertDontSee('Not now', false)
+            ->assertSee('Apply this coupon before you place the order.', false);
 
         $this->withHeaders([
             'X-Backlink-Spa' => '1',

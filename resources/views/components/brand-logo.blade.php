@@ -1,6 +1,7 @@
 @props([
     'href',
     'compact' => false,
+    'onDark' => false,
 ])
 
 <a
@@ -9,7 +10,7 @@
     aria-label="BacklinkPro"
 >
     <img
-        src="{{ asset('images/brand/backlinkpro-logo.png') }}"
+        src="{{ asset($onDark ? 'images/brand/backlinkpro-logo-on-dark.png' : 'images/brand/backlinkpro-logo.png') }}"
         alt="BacklinkPro"
         @if ($compact)
             width="36"

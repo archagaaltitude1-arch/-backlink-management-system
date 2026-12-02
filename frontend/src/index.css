@@ -44,6 +44,17 @@
     }
 }
 
+@keyframes live-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .live-dot {
+        animation: none;
+    }
+}
+
 @layer components {
     .field {
         @apply min-h-12 w-full rounded-lg border border-[#E3E5E8] bg-canvas px-3 text-[15px] font-medium text-navy outline-none focus:border-brand focus:shadow-[0_0_0_3px_rgba(255,73,23,0.12)];
@@ -62,7 +73,11 @@
     }
 
     .panel {
-        @apply rounded-lg border border-[#E3E5E8] bg-white;
+        @apply rounded-2xl border border-white/80 bg-[#F7F8FA] shadow-[6px_6px_16px_rgba(21,32,41,0.08),-6px_-6px_16px_rgba(255,255,255,0.95),inset_0_1px_0_rgba(255,255,255,0.9)];
+    }
+
+    .live-dot {
+        animation: live-dot 1.6s ease-in-out infinite;
     }
 
     .badge {

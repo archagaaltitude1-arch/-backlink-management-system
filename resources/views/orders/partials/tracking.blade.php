@@ -2,7 +2,7 @@
     $order = $tracking['order'];
 @endphp
 
-<article class="overflow-hidden rounded-[1.5rem] border border-[#152029]/10 bg-white shadow-sm">
+<article class="panel overflow-hidden">
     <div class="border-b border-[#152029]/10 bg-[linear-gradient(115deg,#152029_0%,#1c2b36_68%,#263846_100%)] px-5 py-5 text-white sm:px-7 sm:py-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div class="min-w-0">

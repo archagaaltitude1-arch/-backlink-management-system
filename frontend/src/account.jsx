@@ -3,15 +3,15 @@ import { A, money } from './chrome';
 import { TargetUrlField } from './target-url';
 
 const addressFields = [
-    ['label', 'Label', true],
-    ['full_name', 'Full name', true],
-    ['company', 'Company', false],
-    ['address_line_1', 'Address line 1', true],
-    ['address_line_2', 'Address line 2', false],
-    ['city', 'City', true],
-    ['state', 'State / Province', false],
-    ['postal_code', 'Postal code', true],
-    ['country', 'Country code', true],
+    ['label', 'Label', true, 'Enter a label', ''],
+    ['full_name', 'Full name', true, 'Enter your name', ''],
+    ['company', 'Company', false, 'Enter company', 'col-span-2'],
+    ['address_line_1', 'Street', true, 'Enter street', 'col-span-2'],
+    ['address_line_2', 'Suite', false, 'Enter suite', 'col-span-2'],
+    ['city', 'City', true, 'Enter city', ''],
+    ['state', 'State', false, 'Enter state', ''],
+    ['postal_code', 'Postal code', true, 'Enter code', ''],
+    ['country', 'Country', true, 'Enter country', ''],
 ];
 
 const serviceStyles = {
@@ -46,7 +46,6 @@ export const accountScreens = {
 function DashboardScreen({ page, send }) {
     const data = page.data || {};
     const customer = data.customer || {};
-    const wallet = data.wallet || {};
     const orders = rows(data.recentOrders).length > 0 ? rows(data.recentOrders) : rows(data.orders);
     const projects = rows(data.projects);
     const coupons = rows(data.availableCoupons);
@@ -75,7 +74,7 @@ function DashboardScreen({ page, send }) {
                     <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 lg:min-w-52">
                         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#FF4917] text-xl font-bold" aria-hidden="true">{activeOrderCount}</span>
                         <span>
-                            <span className="block text-xs text-white/55">Orders moving</span>
+                            <span className="inline-flex items-center gap-2 text-xs text-white/55">{activeOrderCount > 0 ? <StatusDot color="orange" live /> : null}Orders moving</span>
                             <span className="mt-1 block font-display text-lg font-bold">{activeOrderCount === 1 ? 'One active order' : `${activeOrderCount} active orders`}</span>
                         </span>
                     </div>
@@ -83,7 +82,7 @@ function DashboardScreen({ page, send }) {
             </section>
 
             {actionRequiredCount > 0 ? (
-                <section className="rounded-2xl border border-[#FF4917]/20 bg-[#fff5f1] p-4 sm:p-5" aria-labelledby="attention-title">
+                <section className="rounded-2xl border border-white/70 bg-[#fff5f1] p-4 shadow-[6px_6px_16px_rgba(21,32,41,0.08),-6px_-6px_16px_rgba(255,255,255,0.9)] sm:p-5" aria-labelledby="attention-title">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
                             <p className="text-[11px] font-semibold tracking-[0.14em] text-[#D63A10] uppercase">Your next steps</p>
@@ -94,13 +93,13 @@ function DashboardScreen({ page, send }) {
                     <div className="mt-4 flex flex-wrap gap-3">
                         {paymentActionCount > 0 ? (
                             <A href="/orders" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-[#152029] ring-1 ring-[#152029]/10 transition hover:ring-[#FF4917]/50">
-                                <span className="h-2 w-2 rounded-full bg-[#FF4917]" aria-hidden="true" />
+                                <StatusDot color="amber" live />
                                 {paymentActionCount} {paymentActionCount === 1 ? 'payment' : 'payments'} to complete
                             </A>
                         ) : null}
                         {reviewActionCount > 0 ? (
                             <A href="/customer/backlinks" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-[#152029] ring-1 ring-[#152029]/10 transition hover:ring-[#FF4917]/50">
-                                <span className="h-2 w-2 rounded-full bg-[#FF4917]" aria-hidden="true" />
+                                <StatusDot color="orange" live />
                                 {reviewActionCount} {reviewActionCount === 1 ? 'placement' : 'placements'} to review
                             </A>
                         ) : null}
@@ -108,24 +107,16 @@ function DashboardScreen({ page, send }) {
                 </section>
             ) : null}
 
-            <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Account summary">
-                <StatCard href="/customer/wallet" label="Wallet balance" value={count(wallet.available_balance)} hint={`${count(wallet.reserved_balance)} reserved`} icon="$" />
+            <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3" aria-label="Account summary">
                 <StatCard href="/orders" label="Active orders" value={count(activeOrderCount)} hint={`${count(data.orderCount)} total orders`} icon="↗" />
                 <StatCard href={paymentActionCount > 0 ? '/orders' : '/customer/backlinks'} label="Needs your attention" value={count(actionRequiredCount)} hint={actionRequiredCount > 0 ? 'Review the items above' : 'You are all caught up'} icon={actionRequiredCount > 0 ? '!' : '✓'} alert={actionRequiredCount > 0} />
                 <StatCard href="/customer/saved-websites" label="Saved websites" value={count(data.savedWebsiteCount)} hint="Your publisher shortlist" icon="◎" />
             </section>
 
             <section className="space-y-4" aria-labelledby="tracking-title">
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                    <div>
-                        <p className="text-[11px] font-semibold tracking-[0.14em] text-[#D63A10] uppercase">Live tracking</p>
-                        <h2 id="tracking-title" className="mt-1 font-display text-2xl font-bold text-[#152029] sm:text-3xl">Every placement, accounted for.</h2>
-                        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Order progress rolls up from its placements. A live link never marks the whole order delivered on its own.</p>
-                    </div>
-                    <A href="/orders" className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#D63A10] transition hover:bg-[#fff0eb]">All orders <span aria-hidden="true">→</span></A>
-                </div>
+                <SectionBand eyebrow="Live tracking" title="Every placement, accounted for." text="Order progress rolls up from its placements. A live link never marks the whole order delivered on its own." id="tracking-title" live={tracking.length > 0 ? 'orange' : undefined} stat={tracking.length} statLabel={tracking.length === 1 ? 'Active order' : 'Active orders'} action={<A href="/orders" className={bandLinkClass()}>All orders</A>} />
                 {tracking.length === 0 ? (
-                    <div className="rounded-[1.5rem] border border-dashed border-[#152029]/20 bg-white px-5 py-10 text-center sm:px-8">
+                    <div className="panel px-5 py-10 text-center sm:px-8">
                         <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#fff0eb] text-xl text-[#D63A10]" aria-hidden="true">↗</span>
                         <h3 className="mt-4 font-display text-lg font-bold text-[#152029]">No active placements right now</h3>
                         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">New orders will appear here as soon as they are placed. Your completed orders are still available in order history.</p>
@@ -137,7 +128,7 @@ function DashboardScreen({ page, send }) {
             <ServiceCards services={data.linkServices || []} />
 
             {data.firstOrder ? (
-                <section className="rounded-2xl border border-[#FF4917]/15 bg-[#fff5f1] p-5 sm:p-6">
+                <section className="rounded-2xl border border-white/70 bg-[#fff5f1] p-5 shadow-[6px_6px_16px_rgba(21,32,41,0.08),-6px_-6px_16px_rgba(255,255,255,0.9)] sm:p-6">
                     <p className="eyebrow text-[#D63A10]">New customer offer</p>
                     <h2 className="mt-2 font-display text-lg font-bold text-[#152029]">{data.firstOrder.summary} on your first order</h2>
                     <p className="mt-2 text-sm leading-6 text-slate-600">This 10% offer is required on your first order. It is applied automatically at checkout and cannot be replaced.</p>
@@ -146,11 +137,9 @@ function DashboardScreen({ page, send }) {
             ) : null}
 
             {coupons.length > 0 ? (
-                <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#152029]/10">
-                    <div className="border-b border-[#152029]/10 px-5 py-4 sm:px-6">
-                        <p className="text-[11px] font-semibold tracking-[0.14em] text-slate-500 uppercase">Offers</p>
-                        <h2 className="mt-1 font-display text-lg font-bold text-[#152029]">Available coupons</h2>
-                    </div>
+                <>
+                <SectionBand eyebrow="Offers" title="Available coupons" text="Apply one of these on your next package or individual backlink." tone="teal" stat={coupons.length} statLabel="Ready to use" action={<A href="/customer/coupons" className={bandLinkClass()}>All coupons</A>} />
+                <section className="panel overflow-hidden">
                     <div className="divide-y divide-[#152029]/10">
                         {coupons.map((coupon) => (
                             <article key={coupon.id || coupon.code} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-6">
@@ -162,17 +151,13 @@ function DashboardScreen({ page, send }) {
                         ))}
                     </div>
                 </section>
+                </>
             ) : null}
 
-            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
-                <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#152029]/10">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#152029]/10 px-5 py-4 sm:px-6">
-                        <div>
-                            <p className="text-[11px] font-semibold tracking-[0.14em] text-slate-500 uppercase">History</p>
-                            <h2 className="mt-1 font-display text-lg font-bold text-[#152029]">Recent orders</h2>
-                        </div>
-                        <A href="/orders" className="text-sm font-semibold text-[#D63A10] hover:underline">All orders</A>
-                    </div>
+            <div className="space-y-6 sm:space-y-8">
+                <div className="space-y-4">
+                <SectionBand eyebrow="History" title="Recent orders" text="The latest orders on your account, from payment through delivery." stat={orders.length} statLabel={orders.length === 1 ? 'Shown here' : 'Shown here'} action={<A href="/orders" className={bandLinkClass()}>All orders</A>} />
+                <section className="panel overflow-hidden">
                     <div className="divide-y divide-[#152029]/10">
                         {orders.length === 0 ? <p className="px-5 py-8 text-center text-sm text-slate-500">No orders yet. Browse the marketplace to get started.</p> : orders.map((order) => (
                             <A key={order.id} href={`/orders/${order.id}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition hover:bg-slate-50 sm:px-6">
@@ -183,18 +168,19 @@ function DashboardScreen({ page, send }) {
                                 </div>
                                 <div className="text-right">
                                     <p className="font-semibold text-[#152029]">{money(order.total_amount)}</p>
-                                    <p className="mt-1 text-xs text-slate-500">{orderState(order)}</p>
+                                    <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-500"><StatusDot {...orderSignal(order)} />{orderState(order)}</p>
                                 </div>
                             </A>
                         ))}
                     </div>
                 </section>
+                </div>
 
                 <aside className="space-y-5">
-                    <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#152029]/10 sm:p-6">
-                        <p className="text-[11px] font-semibold tracking-[0.14em] text-slate-500 uppercase">Quick access</p>
-                        <h2 className="mt-1 font-display text-lg font-bold text-[#152029]">Your account tools</h2>
-                        <div className="mt-4 divide-y divide-[#152029]/10">
+                    <div className="space-y-4">
+                    <SectionBand eyebrow="Quick access" title="Your account tools" text="Payments, invoices, offers, and updates in one place." tone="teal" />
+                    <section className="panel p-5 sm:p-6">
+                        <div className="divide-y divide-[#152029]/10">
                             <A href="/customer/payment-methods" className="flex items-center justify-between gap-3 py-3 text-sm">
                                 <span>
                                     <span className="block font-semibold text-[#152029]">Payment methods</span>
@@ -207,15 +193,17 @@ function DashboardScreen({ page, send }) {
                             <A href="/customer/notifications" className="flex items-center justify-between gap-3 py-3 text-sm">
                                 <span>
                                     <span className="block font-semibold text-[#152029]">Notifications</span>
-                                    <span className="mt-1 block text-xs text-slate-500">{count(data.unreadNotificationCount)} unread</span>
+                                    <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-500">{Number(data.unreadNotificationCount) > 0 ? <StatusDot color="orange" live /> : null}{count(data.unreadNotificationCount)} unread</span>
                                 </span>
                                 <span className="text-[#D63A10]" aria-hidden="true">→</span>
                             </A>
                         </div>
                     </section>
+                    </div>
                     {projects.length > 0 ? (
-                        <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#152029]/10">
-                            <div className="border-b border-[#152029]/10 px-5 py-4"><h2 className="font-display text-lg font-bold text-[#152029]">Project progress</h2></div>
+                        <div className="space-y-4">
+                        <SectionBand eyebrow="Projects" title="Project progress" text="Each backlink order as it moves through publishing." stat={projects.length} statLabel={projects.length === 1 ? 'In progress' : 'In progress'} />
+                        <section className="panel overflow-hidden">
                             <div className="divide-y divide-[#152029]/10">
                                 {projects.map((project) => (
                                     <div key={project.id} className="px-5 py-4">
@@ -223,11 +211,12 @@ function DashboardScreen({ page, send }) {
                                             <p className="font-medium break-words">{project.name}</p>
                                             <span className="badge bg-orange-100 text-orange-800">{ucfirst(project.status)}</span>
                                         </div>
-                                        <p className="mt-2 text-xs text-navy/55">{project.verification_status === 'verified' ? 'Backlink verified' : 'Verification pending'}</p>
+                                        <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-navy/55"><StatusDot color={project.verification_status === 'verified' ? 'green' : 'amber'} />{project.verification_status === 'verified' ? 'Backlink verified' : 'Verification pending'}</p>
                                     </div>
                                 ))}
                             </div>
                         </section>
+                        </div>
                     ) : null}
                 </aside>
             </div>
@@ -235,11 +224,82 @@ function DashboardScreen({ page, send }) {
     );
 }
 
+function SectionBand({ eyebrow, title, text, stat, statLabel, action, id, heading = 'h2', tone = 'navy', live }) {
+    const Tag = heading;
+    const teal = tone === 'teal';
+    const surface = teal
+        ? 'bg-[linear-gradient(115deg,#12343C_0%,#184852_58%,#1A3C36_100%)]'
+        : 'bg-[linear-gradient(115deg,#152029_0%,#1C2C38_58%,#32261F_100%)]';
+
+    return (
+        <section className={`relative isolate overflow-hidden rounded-2xl px-5 py-5 text-white shadow-[0_16px_36px_-24px_rgba(21,32,41,0.7)] sm:px-6 ${surface}`}>
+            <div className={`pointer-events-none absolute inset-y-0 left-0 w-1 ${teal ? 'bg-[#5EEAD4]' : 'bg-[#FF4917]'}`} aria-hidden="true" />
+            <div className={`pointer-events-none absolute -bottom-16 -left-6 h-36 w-36 rounded-full blur-2xl ${teal ? 'bg-[#2DD4BF]/30' : 'bg-[#FF4917]/28'}`} aria-hidden="true" />
+            <div className="pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full border border-white/10" aria-hidden="true" />
+            <div className={`pointer-events-none absolute top-4 -right-3 h-20 w-20 rounded-full border ${teal ? 'border-[#5EEAD4]/35' : 'border-[#FF4917]/35'}`} aria-hidden="true" />
+            <div className="relative flex flex-wrap items-center justify-between gap-4">
+                <div className="min-w-0 max-w-2xl">
+                    <p className={`inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase ${teal ? 'text-[#99f6e4]' : 'text-[#ffb199]'}`}>{live ? <StatusDot color={live === true ? (teal ? 'teal' : 'orange') : live} live /> : null}{eyebrow}</p>
+                    <Tag id={id} className="mt-1.5 font-display text-2xl font-bold leading-tight">{title}</Tag>
+                    {text ? <p className="mt-1.5 text-sm leading-6 text-white/65">{text}</p> : null}
+                </div>
+                {stat !== undefined || action ? (
+                    <div className="flex flex-wrap items-center gap-3">
+                        {stat !== undefined ? (
+                            <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
+                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FF4917] text-sm font-bold">{stat}</span>
+                                {statLabel ? <span className="max-w-32 text-sm leading-5 font-semibold">{statLabel}</span> : null}
+                            </div>
+                        ) : null}
+                        {action}
+                    </div>
+                ) : null}
+            </div>
+        </section>
+    );
+}
+
+const statusColors = {
+    orange: 'bg-[#FF4917]',
+    green: 'bg-emerald-400',
+    amber: 'bg-amber-400',
+    teal: 'bg-[#2DD4BF]',
+    red: 'bg-[#F04438]',
+};
+
+function StatusDot({ color = 'orange', live = false }) {
+    return <span className={`inline-block h-2 w-2 shrink-0 rounded-full ${statusColors[color] || statusColors.orange} ${live ? 'live-dot' : ''}`} aria-hidden="true" />;
+}
+
+function orderSignal(order) {
+    if (order.payment_status === 'failed' || order.order_status === 'cancelled') {
+        return { color: 'red', live: false };
+    }
+
+    if (order.order_status === 'completed' && order.payment_status === 'paid') {
+        return { color: 'green', live: false };
+    }
+
+    if (order.payment_status !== 'paid' || order.order_status === 'pending') {
+        return { color: 'amber', live: true };
+    }
+
+    if (order.order_status === 'awaiting_approval') {
+        return { color: 'orange', live: true };
+    }
+
+    return { color: 'teal', live: false };
+}
+
+function bandLinkClass() {
+    return 'inline-flex min-h-10 items-center justify-center rounded-xl bg-white/10 px-3.5 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15';
+}
+
 function StatCard({ href, label, value, hint, icon, alert = false }) {
     return (
-        <A href={href} className="group rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#152029]/10 transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
+        <A href={href} className="group panel p-4 transition hover:-translate-y-0.5 hover:shadow-[8px_10px_20px_rgba(21,32,41,0.1),-6px_-6px_16px_#fff] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
             <span className="flex items-center justify-between gap-2 text-xs font-medium text-slate-500">
-                <span>{label}</span>
+                <span className="inline-flex items-center gap-2">{alert ? <StatusDot color="orange" live /> : null}{label}</span>
                 <span className={`grid h-8 w-8 place-items-center rounded-lg ${alert ? 'bg-[#FF4917] text-white' : icon === '✓' ? 'bg-emerald-50 text-emerald-700' : icon === '$' ? 'bg-[#152029] text-white' : 'bg-[#fff0eb] text-[#D63A10]'}`} aria-hidden="true">{icon}</span>
             </span>
             <span className="mt-3 block break-words font-display text-2xl font-bold tabular-nums text-[#152029] sm:text-3xl">{value}</span>
@@ -255,7 +315,7 @@ function TrackingCard({ tracking }) {
     const needsPayment = Boolean(tracking.needs_payment);
 
     return (
-        <article className="overflow-hidden rounded-[1.5rem] border border-[#152029]/10 bg-white shadow-sm">
+        <article className="panel overflow-hidden">
             <div className="flex flex-wrap items-start justify-between gap-4 bg-[#152029] px-5 py-5 text-white sm:px-7">
                 <div className="min-w-0">
                     <p className="text-[11px] font-semibold tracking-[0.16em] text-white/55 uppercase">Order tracker</p>
@@ -265,7 +325,7 @@ function TrackingCard({ tracking }) {
                     <p className="mt-1 text-sm text-white/65">Placed {day(order.created_at)} · {tracking.placement_count || 0} placement{(tracking.placement_count || 0) === 1 ? '' : 's'}</p>
                 </div>
                 <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold">
-                    <span className={`h-2 w-2 rounded-full ${tracking.current_step === 4 ? 'bg-emerald-400' : 'bg-[#FF4917]'}`} aria-hidden="true" />
+                    <StatusDot color={tracking.current_step === 4 ? 'green' : 'orange'} />
                     {tracking.label}
                 </span>
             </div>
@@ -300,7 +360,7 @@ function TrackingCard({ tracking }) {
 
 function ServiceCards({ services }) {
     return (
-        <section aria-labelledby="guest-posting-title" className="space-y-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#152029]/10 sm:space-y-5 sm:p-6 lg:p-7">
+        <section aria-labelledby="guest-posting-title" className="panel space-y-4 p-4 sm:space-y-5 sm:p-6 lg:p-7">
             <A href="/services" className="flex items-center gap-3 rounded-xl bg-orange-50 px-4 py-3 text-sm font-semibold text-navy hover:bg-orange-100">
                 <svg className="size-5 shrink-0 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></svg>
                 <span>Compare guest posts, niche edits, contextual links and text links before you order.</span>
@@ -327,11 +387,8 @@ function ProfileScreen({ page, send }) {
     const customer = page.data.customer || {};
 
     return (
-        <div className="mx-auto max-w-4xl space-y-6">
-            <div>
-                <p className="eyebrow text-brand">My account</p>
-                <h1 className="mt-2 text-3xl font-semibold">Account details</h1>
-            </div>
+        <div className="w-full space-y-6">
+            <SectionBand heading="h1" eyebrow="My account" title="Account details" text="Update the name, email, and phone used on your orders." />
             <Notices page={page} />
             <section className="panel p-6">
                 <h2 className="text-lg font-semibold">Personal information</h2>
@@ -363,7 +420,7 @@ function WalletScreen({ page, send, search }) {
     const stripe = Boolean(page.payments?.stripe);
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6">
+        <div className="w-full space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <p className="eyebrow text-brand">My account</p>
@@ -375,8 +432,8 @@ function WalletScreen({ page, send, search }) {
             <Notices page={page} />
             {search.includes('stripe=returned') ? <p className="rounded-xl bg-sky-50 p-4 text-sm text-sky-900" role="status">Credits appear in your wallet once Stripe confirms payment.</p> : null}
             <div className="grid gap-4 sm:grid-cols-2">
-                <section className="panel p-6"><p className="text-sm text-navy/55">Available credits</p><p className="mt-2 text-4xl font-semibold">{count(wallet.available_balance)}</p></section>
-                <section className="panel p-6"><p className="text-sm text-navy/55">Reserved credits</p><p className="mt-2 text-4xl font-semibold">{count(wallet.reserved_balance)}</p></section>
+                <section className="rounded-2xl bg-[#152029] p-6 text-white shadow-[0_16px_36px_-22px_rgba(21,32,41,0.7)]"><p className="text-sm text-white/65">Available credits</p><p className="mt-2 font-display text-4xl font-bold">{count(wallet.available_balance)}</p></section>
+                <section className="rounded-2xl bg-[#FFF4EF] p-6 text-[#152029] shadow-[0_16px_36px_-22px_rgba(214,58,16,0.45)] ring-1 ring-[#FF4917]/15"><p className="text-sm text-[#D63A10]">Reserved credits</p><p className="mt-2 font-display text-4xl font-bold">{count(wallet.reserved_balance)}</p></section>
             </div>
             <section id="credit-packages" className="space-y-4">
                 <h2 className="text-xl font-semibold">Credit packages</h2>
@@ -400,7 +457,7 @@ function WalletScreen({ page, send, search }) {
                 <div className="border-b border-navy/10 px-5 py-4"><h2 className="font-semibold">Credit transactions</h2></div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                        <thead className="bg-navy text-white"><tr><th className="px-5 py-3">Date</th><th className="px-5 py-3">Activity</th><th className="px-5 py-3">Credits</th></tr></thead>
+                        <thead className="bg-[#F6F7F9] text-[11px] font-semibold tracking-[0.12em] text-slate-500 uppercase"><tr><th className="px-5 py-3">Date</th><th className="px-5 py-3">Activity</th><th className="px-5 py-3">Credits</th></tr></thead>
                         <tbody>
                             {rows(transactions).length === 0 ? <tr><td colSpan="3" className="px-5 py-8 text-center text-navy/55">No credit activity yet.</td></tr> : rows(transactions).map((transaction) => {
                                 const credit = ['purchase', 'refund', 'release'].includes(transaction.transaction_type);
@@ -426,8 +483,8 @@ function PaymentMethodsScreen({ page, send }) {
     const methods = rows(page.data.paymentMethods);
 
     return (
-        <div className="mx-auto max-w-5xl space-y-6">
-            <div><p className="eyebrow text-brand">My account</p><h1 className="mt-2 text-3xl font-semibold">Payment methods</h1></div>
+        <div className="w-full space-y-6">
+            <SectionBand heading="h1" eyebrow="Billing" title="Payment methods" text="Saved cards are demo references. Full card numbers are never stored." stat={methods.length} statLabel={methods.length === 1 ? 'Saved card' : 'Saved cards'} />
             <div className="rounded-xl border border-orange-300 bg-orange-50 p-4 text-sm text-orange-950">Demo references only. The application never stores full card numbers or security codes.</div>
             <Notices page={page} />
             <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
@@ -497,43 +554,77 @@ function AddressesScreen({ page, send }) {
     const addresses = rows(page.data.addresses);
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6">
-            <div><p className="eyebrow text-brand">My account</p><h1 className="mt-2 text-3xl font-semibold">Billing addresses</h1></div>
+        <div className="w-full space-y-6">
+            <SectionBand heading="h1" eyebrow="Billing" title="Billing addresses" text="These addresses appear on invoices. Mark one as the default so it is used automatically." stat={addresses.length} statLabel="Saved" />
             <Notices page={page} />
-            <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-                <section className="space-y-3">
-                    {addresses.length === 0 ? <div className="panel p-8 text-center text-sm text-navy/55">No billing addresses saved.</div> : addresses.map((address) => (
-                        <article key={address.id} className="panel space-y-4 p-5">
-                            <div className="flex flex-wrap items-start justify-between gap-4">
-                                <div>
-                                    <div className="flex items-center gap-2"><h2 className="font-semibold">{address.label}</h2>{address.is_default ? <span className="badge bg-green-100 text-green-800">Default</span> : null}</div>
-                                    <p className="mt-2 text-sm">{address.full_name}<br />{address.address_line_1} {address.address_line_2}<br />{address.city} {address.state} {address.postal_code}<br />{address.country}</p>
+            <section className="panel overflow-hidden">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E8EB] px-5 py-4">
+                    <h2 className="text-lg font-semibold">Add a billing address</h2>
+                    <p className="text-sm text-navy/55">Shown on invoices</p>
+                </div>
+                <PostForm action="/customer/addresses" className="grid grid-cols-2 gap-3 p-5 lg:grid-cols-4" send={send}>
+                    {addressFields.map(([name, label, required, placeholder, span]) => (
+                        <Field key={name} label={label} name={name} id={`new-${name}`} defaultValue={old(page, name)} required={required} placeholder={placeholder} maxLength={name === 'country' ? 2 : undefined} className={span || undefined} />
+                    ))}
+                    <label className="col-span-2 flex items-center gap-2 text-sm"><input name="is_default" type="checkbox" value="1" className="rounded border-navy/30 text-brand" />Set as default</label>
+                    <div className="col-span-2 lg:text-right"><button className="btn-primary w-full sm:w-auto" type="submit">Save address</button></div>
+                </PostForm>
+            </section>
+            <section className="space-y-4" aria-label="Saved billing addresses">
+                    {addresses.length === 0 ? (
+                        <p className="rounded-2xl border border-dashed border-[#E6E8EB] bg-white/70 px-5 py-6 text-center text-sm text-navy/55">No billing addresses saved yet.</p>
+                    ) : addresses.map((address) => (
+                        <article key={address.id} className={`panel overflow-hidden ${address.is_default ? 'ring-2 ring-[#FF4917]/25' : ''}`}>
+                            <div className="flex items-start gap-4 p-5 sm:p-6">
+                                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${address.is_default ? 'bg-[#152029] text-white' : 'bg-[#FFF4EF] text-[#D63A10]'}`} aria-hidden="true">
+                                    <AddressPin />
+                                </span>
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <h2 className="text-lg font-semibold">{address.label}</h2>
+                                        {address.is_default ? <span className="rounded-full bg-[#FFF1EC] px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#D63A10] uppercase">Default</span> : null}
+                                    </div>
+                                    {address.company ? <p className="mt-1 text-sm text-navy/55">{address.company}</p> : null}
+                                    <p className="mt-3 text-sm leading-6 text-navy">
+                                        <span className="font-semibold">{address.full_name}</span><br />
+                                        {address.address_line_1}
+                                        {address.address_line_2 ? <><br />{address.address_line_2}</> : null}
+                                        <br />
+                                        {[address.city, address.state, address.postal_code].filter(Boolean).join(', ')}
+                                    </p>
+                                    {address.country ? <p className="mt-3 inline-flex rounded-full bg-[#F4F6F8] px-2.5 py-1 text-[11px] font-semibold tracking-[0.14em] text-navy/70 uppercase">{address.country}</p> : null}
                                 </div>
-                                <PostForm action={`/customer/addresses/${address.id}`} method="DELETE" send={send}><button className="rounded-xl px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50" type="submit">Remove</button></PostForm>
+                                <PostForm action={`/customer/addresses/${address.id}`} method="DELETE" send={send}>
+                                    <button className="rounded-full px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50" type="submit">Remove</button>
+                                </PostForm>
                             </div>
-                            <details className="border-t border-navy/10 pt-3">
-                                <summary className="cursor-pointer text-sm font-semibold text-brand">Edit address</summary>
-                                <PostForm action={`/customer/addresses/${address.id}`} method="PATCH" className="mt-4 grid gap-3 sm:grid-cols-2" send={send}>
-                                    {addressFields.map(([name, label, required]) => (
-                                        <Field key={name} label={label} name={name} id={`${name}-${address.id}`} defaultValue={address[name] || ''} required={required} maxLength={name === 'country' ? 2 : undefined} className={name.startsWith('address_line') ? 'sm:col-span-2' : undefined} />
+                            <details className="group border-t border-[#E6E8EB] bg-[#F8F9FB]">
+                                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-[#152029] sm:px-6 [&::-webkit-details-marker]:hidden">
+                                    <span>Edit address</span>
+                                    <span className="text-xs font-medium text-navy/45 group-open:hidden">Show form</span>
+                                    <span className="hidden text-xs font-medium text-navy/45 group-open:inline">Hide form</span>
+                                </summary>
+                                <PostForm action={`/customer/addresses/${address.id}`} method="PATCH" className="grid grid-cols-2 gap-3 px-5 pb-5 sm:px-6 lg:grid-cols-4" send={send}>
+                                    {addressFields.map(([name, label, required, placeholder, span]) => (
+                                        <Field key={name} label={label} name={name} id={`${name}-${address.id}`} defaultValue={address[name] || ''} required={required} placeholder={placeholder} maxLength={name === 'country' ? 2 : undefined} className={span || undefined} />
                                     ))}
-                                    <label className="flex items-center gap-2 text-sm sm:col-span-2"><input name="is_default" type="checkbox" value="1" defaultChecked={Boolean(address.is_default)} className="rounded border-navy/30 text-brand" />Set as default</label>
-                                    <div className="sm:col-span-2"><button className="btn-navy" type="submit">Save changes</button></div>
+                                    <label className="col-span-2 flex items-center gap-2 text-sm"><input name="is_default" type="checkbox" value="1" defaultChecked={Boolean(address.is_default)} className="rounded border-navy/30 text-brand" />Set as default</label>
+                                    <div className="col-span-2 lg:text-right"><button className="btn-navy" type="submit">Save changes</button></div>
                                 </PostForm>
                             </details>
                         </article>
                     ))}
-                </section>
-                <section className="panel h-fit p-5">
-                    <h2 className="font-semibold">Add an address</h2>
-                    <PostForm action="/customer/addresses" className="mt-4 space-y-3" send={send}>
-                        {addressFields.map(([name, label, required]) => <Field key={name} label={label} name={name} id={`new-${name}`} defaultValue={old(page, name)} required={required} maxLength={name === 'country' ? 2 : undefined} placeholder={name === 'country' ? 'US' : undefined} />)}
-                        <label className="flex items-center gap-2 text-sm"><input name="is_default" type="checkbox" value="1" className="rounded border-navy/30 text-brand" />Set as default</label>
-                        <button className="btn-primary w-full" type="submit">Save address</button>
-                    </PostForm>
-                </section>
-            </div>
+            </section>
         </div>
+    );
+}
+
+function AddressPin() {
+    return (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" strokeLinejoin="round" />
+            <circle cx="12" cy="10" r="2.4" />
+        </svg>
     );
 }
 
@@ -541,8 +632,8 @@ function SavedWebsitesScreen({ page, send }) {
     const websites = rows(page.data.websites);
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6">
-            <div><p className="eyebrow text-brand">My account</p><h1 className="mt-2 text-3xl font-semibold">Saved websites</h1></div>
+        <div className="w-full space-y-6">
+            <SectionBand heading="h1" eyebrow="Shortlist" title="Saved websites" text="Publishers you kept aside to compare before ordering." stat={websites.length} statLabel={websites.length === 1 ? 'Saved site' : 'Saved sites'} />
             <Notices page={page} />
             <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
                 <section className="grid gap-3">
@@ -582,8 +673,8 @@ function CouponsScreen({ page, send }) {
     ];
 
     return (
-        <div className="mx-auto max-w-5xl space-y-6">
-            <div><p className="eyebrow text-brand">My account</p><h1 className="mt-2 text-3xl font-semibold">Coupons</h1></div>
+        <div className="w-full space-y-6">
+            <SectionBand heading="h1" eyebrow="Offers" title="Coupons" text="Available, used, and expired offers for your next order." tone="teal" />
             <Notices page={page} />
             {data.firstOrder ? (
                 <section className="panel p-5">
@@ -628,27 +719,49 @@ function CouponsScreen({ page, send }) {
 
 function NotificationsScreen({ page, send }) {
     const notifications = page.data.notifications || {};
+    const items = rows(notifications);
+    const unread = Number(page.data.unreadNotificationCount ?? items.filter((item) => !item.read_at).length);
 
     return (
-        <div className="mx-auto max-w-5xl space-y-6">
-            <div><p className="eyebrow text-brand">My account</p><h1 className="mt-2 text-3xl font-semibold">Notifications</h1></div>
-            <section className="panel divide-y divide-navy/10">
-                {rows(notifications).length === 0 ? <p className="p-8 text-center text-sm text-navy/55">You’re all caught up.</p> : rows(notifications).map((notification) => {
-                    const data = noteData(notification);
+        <div className="w-full space-y-6">
+            <SectionBand heading="h1" eyebrow="Updates" title="Notifications" text={unread > 0 ? `${count(unread)} still waiting for you.` : 'You are all caught up.'} live={unread > 0 ? 'orange' : undefined} stat={unread} statLabel="Unread" action={unread > 0 ? <PostForm action="/customer/notifications/read" method="PATCH" send={send}><button className="inline-flex min-h-10 items-center rounded-xl bg-white px-3.5 text-sm font-semibold text-[#152029]" type="submit">Mark all read</button></PostForm> : null} />
+            {items.length === 0 ? <p className="rounded-2xl border border-dashed border-[#E6E8EB] bg-white/70 px-5 py-8 text-center text-sm text-navy/55">No notifications yet. Order and account updates will show up here.</p> : (
+                <div className="space-y-3">
+                    {items.map((notification) => {
+                        const data = noteData(notification);
+                        const href = notificationHref(notification, data);
+                        const fresh = !notification.read_at;
+                        const tone = notificationTone(data);
 
-                    return (
-                        <article key={notification.id} className="flex flex-wrap items-start justify-between gap-4 p-5">
-                            <div>
-                                <div className="flex items-center gap-2"><h2 className="font-semibold">{data.title || 'Account update'}</h2>{notification.read_at ? null : <span className="h-2 w-2 rounded-full bg-brand" aria-label="Unread" />}</div>
-                                <p className="mt-1 text-sm text-navy/65">{data.message || ''}</p>
-                                <p className="mt-2 text-xs text-navy/45">{ago(notification.created_at)}</p>
-                            </div>
-                            {notification.read_at ? null : <PostForm action={`/customer/notifications/${notification.id}/read`} method="PATCH" send={send}><button className="btn-navy" type="submit">Mark read</button></PostForm>}
-                        </article>
-                    );
-                })}
-                <div className="p-4"><Pager pager={notifications} /></div>
-            </section>
+                        return (
+                            <article key={notification.id} className="panel relative overflow-hidden">
+                                <span className={`absolute inset-y-0 left-0 w-1 ${fresh ? tone : 'bg-transparent'}`} aria-hidden="true" />
+                                <div className="flex flex-wrap items-start justify-between gap-4 p-5 pl-6">
+                                    <div className="min-w-0">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h2 className="font-semibold">{data.title || 'Account update'}</h2>
+                                            {fresh ? <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF1EC] px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[#D63A10] uppercase"><StatusDot color="orange" live />Unread</span> : null}
+                                        </div>
+                                        {data.message ? <p className="mt-1 text-sm leading-6 text-navy/70">{data.message}</p> : null}
+                                        <p className="mt-2 text-xs text-navy/45">{ago(notification.created_at)}</p>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        {href && fresh ? (
+                                            <PostForm action={`/customer/notifications/${notification.id}/read`} method="PATCH" send={send}>
+                                                <input type="hidden" name="open" value="1" />
+                                                <button className="btn-primary" type="submit">{href.startsWith('/orders/') ? 'Open order' : 'Open'}</button>
+                                            </PostForm>
+                                        ) : null}
+                                        {href && !fresh ? <A className="text-sm font-semibold text-brand hover:underline" href={href}>{href.startsWith('/orders/') ? 'Open order' : 'Open'}</A> : null}
+                                        {fresh ? <PostForm action={`/customer/notifications/${notification.id}/read`} method="PATCH" send={send}><button className="rounded-full px-3 py-1.5 text-sm font-semibold text-navy/70 hover:bg-[#F4F6F8]" type="submit">Mark read</button></PostForm> : null}
+                                    </div>
+                                </div>
+                            </article>
+                        );
+                    })}
+                </div>
+            )}
+            <Pager pager={notifications} />
         </div>
     );
 }
@@ -657,8 +770,8 @@ function ProjectsScreen({ page }) {
     const projects = page.data.projects || {};
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6">
-            <div><p className="eyebrow text-brand">My account</p><h1 className="mt-2 text-3xl font-semibold">Projects</h1><p className="mt-2 text-sm text-navy/60">Track each backlink order through publishing and verification.</p></div>
+        <div className="w-full space-y-6">
+            <SectionBand heading="h1" eyebrow="Delivery" title="Projects" text="Track each backlink order through publishing and verification." stat={rows(projects).length} statLabel="Projects" />
             <section className="grid gap-4">
                 {rows(projects).length === 0 ? <div className="panel p-8 text-center text-sm text-navy/55">Projects are created when an order payment succeeds.</div> : rows(projects).map((project) => (
                     <article key={project.id} className="panel p-5">
@@ -666,7 +779,7 @@ function ProjectsScreen({ page }) {
                         <div className="mt-5 grid gap-3 text-sm sm:grid-cols-3">
                             <div><p className="text-xs text-navy/50">Target URL</p><p className="mt-1 break-all">{project.target_url || 'Not set'}</p></div>
                             <div><p className="text-xs text-navy/50">Published URL</p><p className="mt-1 break-all">{project.published_url || 'Not published'}</p></div>
-                            <div><p className="text-xs text-navy/50">Verification</p><p className="mt-1">{ucfirst(project.verification_status)}</p></div>
+                            <div><p className="text-xs text-navy/50">Verification</p><p className="mt-1 inline-flex items-center gap-1.5"><StatusDot color={project.verification_status === 'verified' ? 'green' : 'amber'} />{ucfirst(project.verification_status)}</p></div>
                         </div>
                     </article>
                 ))}
@@ -678,19 +791,18 @@ function ProjectsScreen({ page }) {
 
 function BacklinksScreen({ page, send }) {
     const backlinks = page.data.backlinks || {};
+    const waiting = rows(backlinks).some((backlink) => backlink.verification_status !== 'approved');
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6">
+        <div className="w-full space-y-6">
             <div>
-                <p className="eyebrow text-brand">My account</p>
-                <h1 className="mt-2 text-3xl font-semibold">My backlinks</h1>
-                <p className="mt-2 text-sm text-navy/60">Review each published placement and approve it, or send it back to the assigned staff.</p>
+                <SectionBand heading="h1" eyebrow="Delivery" title="My backlinks" text="Review each published placement and approve it, or send it back to the assigned staff." live={waiting ? 'orange' : undefined} />
             </div>
             {page.flash?.success ? <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700" role="status">{page.flash.success}</p> : null}
             <section className="panel overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[760px] text-left text-sm">
-                        <thead className="bg-navy text-white"><tr>{['Project', 'Target URL', 'Published URL', 'Approval'].map((heading) => <th key={heading} className="px-5 py-4 font-semibold">{heading}</th>)}</tr></thead>
+                        <thead className="bg-[#F6F7F9] text-[11px] font-semibold tracking-[0.12em] text-slate-500 uppercase"><tr>{['Project', 'Target URL', 'Published URL', 'Approval'].map((heading) => <th key={heading} className="px-5 py-3.5 font-semibold">{heading}</th>)}</tr></thead>
                         <tbody>
                             {rows(backlinks).length === 0 ? <tr><td colSpan="4" className="px-5 py-8 text-center text-navy/55">Published backlinks will appear here for your approval.</td></tr> : rows(backlinks).map((backlink) => {
                                 const placement = backlink.order_item?.article?.published_url || backlink.published_url;
@@ -702,7 +814,7 @@ function BacklinksScreen({ page, send }) {
                                         <td className="max-w-xs px-5 py-4 break-all">{backlink.target_url}</td>
                                         <td className="max-w-xs px-5 py-4 break-all"><a className="text-brand hover:underline" href={placement} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{placement}</a></td>
                                         <td className="px-5 py-4">
-                                            <p className="font-medium">{ucfirst(String(backlink.verification_status || '').replaceAll('_', ' '))}</p>
+                                            <p className="inline-flex items-center gap-1.5 font-medium"><StatusDot color={backlink.verification_status === 'approved' ? 'green' : 'orange'} live={backlink.verification_status !== 'approved'} />{ucfirst(String(backlink.verification_status || '').replaceAll('_', ' '))}</p>
                                             {backlink.verification_status === 'approved' ? null : (
                                                 <PostForm action={`/customer/backlinks/${backlink.id}/decision`} className="mt-3 space-y-2" send={send}>
                                                     <label htmlFor={`feedback-${backlink.id}`} className="sr-only">Feedback</label>
@@ -730,8 +842,8 @@ function ReportsScreen({ page }) {
     const reports = page.data.reports || {};
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6">
-            <div><p className="eyebrow text-brand">My account</p><h1 className="mt-2 text-3xl font-semibold">SEO reports</h1><p className="mt-2 text-sm text-navy/60">Verification summaries and published backlink results.</p></div>
+        <div className="w-full space-y-6">
+            <SectionBand heading="h1" eyebrow="Delivery" title="SEO reports" text="Verification summaries and published backlink results." tone="teal" />
             <section className="grid gap-4">
                 {rows(reports).length === 0 ? <div className="panel p-8 text-center text-sm text-navy/55">Reports will appear after backlink verification is completed.</div> : rows(reports).map((report) => (
                     <article key={report.id} className="panel p-5">
@@ -752,15 +864,8 @@ function WebsitesScreen({ page, send, search }) {
     const params = new URLSearchParams(search);
 
     return (
-        <div className="mx-auto max-w-7xl space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <p className="eyebrow text-brand">Publisher marketplace</p>
-                    <h1 className="mt-2 text-3xl font-semibold">Browse websites</h1>
-                    <p className="mt-2 text-sm text-navy/65">{count(websites.total)} publishers available across {count(niches.length)} niches.</p>
-                </div>
-                <A className="btn-navy" href="/orders/cart">View cart</A>
-            </div>
+        <div className="w-full space-y-6">
+            <SectionBand heading="h1" eyebrow="Publisher marketplace" title="Browse websites" text={`${count(websites.total)} publishers available across ${count(niches.length)} niches.`} stat={count(websites.total)} statLabel="Publishers" action={<A className={bandLinkClass()} href="/orders/cart">View cart</A>} />
             <form method="GET" action="/customer/websites" className="panel grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_150px_180px_auto] lg:items-end">
                 <Field label="Search sites" name="search" type="search" defaultValue={filters.search || params.get('search') || ''} placeholder="Name or domain" />
                 <label className="block text-xs font-medium" htmlFor="niche">Niche
@@ -851,32 +956,71 @@ function CustomerServicesScreen() {
 
 function OrderHistoryScreen({ page }) {
     const orders = page.data.orders || {};
+    const list = rows(orders);
+    const total = Number(orders.total || list.length);
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6">
-            <h1 className="mt-2 text-3xl font-semibold">Order history</h1>
+        <div className="w-full space-y-6">
+            <SectionBand heading="h1" eyebrow="Service orders" title="Order history" text="Every order, from payment through delivery." stat={total} statLabel={total === 1 ? 'Order' : 'Orders'} action={<A href="/services" className={bandLinkClass()}>Explore services</A>} />
             <Notices page={page} />
             <section className="panel overflow-hidden">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-navy text-white"><tr>{['Order', 'Items', 'Total', 'Status', ''].map((heading) => <th key={heading || 'action'} className="px-5 py-4">{heading}</th>)}</tr></thead>
+                    <table className="w-full min-w-[720px] text-left text-sm">
+                        <thead className="bg-[#F6F7F9] text-[11px] font-semibold tracking-[0.12em] text-slate-500 uppercase">
+                            <tr>{['Order', 'Items', 'Total', 'Status', ''].map((heading) => <th key={heading || 'action'} className="px-5 py-3.5 font-semibold">{heading}</th>)}</tr>
+                        </thead>
                         <tbody>
-                            {rows(orders).length === 0 ? <tr><td className="px-5 py-8 text-center text-navy/60" colSpan="5">No orders yet.</td></tr> : rows(orders).map((order) => (
-                                <tr key={order.id} className="border-b border-navy/10">
-                                    <td className="px-5 py-4 font-semibold">{order.order_number}<div className="text-xs font-normal text-navy/50">{day(order.created_at)}</div></td>
-                                    <td className="px-5 py-4">{(order.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)}</td>
-                                    <td className="px-5 py-4">{money(order.total_amount)}{Number(order.discount_amount) > 0 ? <div className="text-xs font-normal text-navy/50">-{money(order.discount_amount)}{order.offer_type === 'first_order' ? ' · 10% new-customer offer' : ''}{order.coupon_code ? ` · ${order.coupon_code}` : ''}</div> : null}</td>
-                                    <td className="px-5 py-4"><span className="badge bg-orange-100 text-orange-800">{ucfirst(order.order_status)}</span></td>
-                                    <td className="px-5 py-4 text-right"><A className="font-semibold text-brand hover:underline" href={`/orders/${order.id}`}>View</A></td>
-                                </tr>
-                            ))}
+                            {list.length === 0 ? <tr><td className="px-5 py-12 text-center text-slate-500" colSpan="5">No orders yet. Browse services to place the first one.</td></tr> : list.map((order) => {
+                                const quantity = (order.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+                                const saved = Number(order.discount_amount) > 0;
+
+                                return (
+                                    <tr key={order.id} className="border-t border-[#152029]/8 transition hover:bg-[#FAFBFC]">
+                                        <td className="px-5 py-4">
+                                            <p className="font-semibold text-[#152029]">{order.order_number}</p>
+                                            <p className="mt-1 text-xs text-slate-500">{day(order.created_at)}</p>
+                                        </td>
+                                        <td className="px-5 py-4 text-[#152029]">{quantity} {quantity === 1 ? 'item' : 'items'}</td>
+                                        <td className="px-5 py-4">
+                                            <p className="font-semibold text-[#152029]">{money(order.total_amount)}</p>
+                                            {saved ? <p className="mt-1 text-xs text-emerald-700">Saved {money(order.discount_amount)}{order.offer_type === 'first_order' ? ' · 10% new-customer offer' : ''}{order.coupon_code ? ` · ${order.coupon_code}` : ''}</p> : null}
+                                        </td>
+                                        <td className="px-5 py-4"><span className={`inline-flex min-h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold ${orderStatusClass(order)}`}><StatusDot {...orderSignal(order)} />{orderState(order)}</span></td>
+                                        <td className="px-5 py-4 text-right"><A className="inline-flex min-h-9 items-center rounded-full border border-[#E3E5E8] px-3.5 text-sm font-semibold text-[#152029] transition hover:border-[#152029] hover:bg-[#152029] hover:text-white" href={`/orders/${order.id}`}>View</A></td>
+                                    </tr>
+                                );
+                            })}
                         </tbody>
                     </table>
                 </div>
-                <div className="p-4"><Pager pager={orders} /></div>
+                <div className="border-t border-[#152029]/8 p-4"><Pager pager={orders} /></div>
             </section>
         </div>
     );
+}
+
+function orderStatusClass(order) {
+    if (order.payment_status === 'failed' || order.order_status === 'cancelled') {
+        return 'bg-[#FDECEC] text-[#B42318]';
+    }
+
+    if (order.payment_status !== 'paid' || order.order_status === 'pending') {
+        return 'bg-[#FFF4EC] text-[#C45C12]';
+    }
+
+    if (order.order_status === 'awaiting_approval') {
+        return 'bg-[#FFF1EC] text-[#D63A10]';
+    }
+
+    if (order.order_status === 'processing') {
+        return 'bg-[#E8F1FB] text-[#1D4E89]';
+    }
+
+    if (order.order_status === 'completed') {
+        return 'bg-[#E7F6EE] text-[#157347]';
+    }
+
+    return 'bg-[#F2F4F7] text-[#344054]';
 }
 
 function OrderDetailScreen({ page, search }) {
@@ -884,12 +1028,12 @@ function OrderDetailScreen({ page, search }) {
     const unpaid = ['pending', 'failed'].includes(order.payment_status);
 
     return (
-        <div className="mx-auto max-w-5xl space-y-6">
+        <div className="w-full space-y-6">
             <div><h1 className="mt-2 text-3xl font-semibold">{order.order_number}</h1><p className="mt-2 text-sm text-navy/60">Placed {stamp(order.created_at)}</p></div>
             <section className="panel overflow-hidden">
                 <div className="grid gap-4 border-b border-navy/10 p-6 sm:grid-cols-3">
-                    <div><p className="text-xs text-navy/50 uppercase">Order status</p><p className="mt-1 font-semibold">{headline(order.order_status)}</p></div>
-                    <div><p className="text-xs text-navy/50 uppercase">Payment status</p><p className="mt-1 font-semibold">{ucfirst(order.payment_status)}</p></div>
+                    <div><p className="text-xs text-navy/50 uppercase">Order status</p><p className="mt-1 inline-flex items-center gap-2 font-semibold"><StatusDot {...orderSignal(order)} />{headline(order.order_status)}</p></div>
+                    <div><p className="text-xs text-navy/50 uppercase">Payment status</p><p className="mt-1 inline-flex items-center gap-2 font-semibold"><StatusDot color={order.payment_status === 'paid' ? 'green' : order.payment_status === 'failed' ? 'red' : 'amber'} live={!['paid', 'failed'].includes(order.payment_status)} />{ucfirst(order.payment_status)}</p></div>
                     <div><p className="text-xs text-navy/50 uppercase">Total</p><p className="mt-1 font-semibold">{money(order.total_amount)}</p>{Number(order.discount_amount) > 0 ? <p className="mt-1 text-xs text-navy/55">{money(order.discount_amount)} off{order.offer_type === 'first_order' ? ' · 10% new-customer offer' : ''}{order.coupon_code ? ` · ${order.coupon_code}` : ''}</p> : null}</div>
                 </div>
                 {(order.items || []).map((item) => (
@@ -921,7 +1065,7 @@ function OrderCartScreen({ page, send }) {
     const catalog = page.data.catalog || {};
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6">
+        <div className="w-full space-y-6">
             <div><h1 className="mt-2 text-3xl font-semibold">Shopping cart</h1><p className="mt-2 text-sm text-navy/70">Review your backlink services before adding the order details.</p></div>
             <Notices page={page} />
             <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -980,7 +1124,7 @@ function OrderCheckoutScreen({ page, send }) {
     const items = rows(page.data.cart?.items);
 
     return (
-        <div className="mx-auto max-w-5xl space-y-6">
+        <div className="w-full space-y-6">
             <div><h1 className="mt-2 text-3xl font-semibold">Checkout</h1><p className="mt-2 text-sm text-navy/70">Add the publishing details for each item in your cart.</p></div>
             {Object.keys(page.errors || {}).length > 0 ? <div className="rounded-xl bg-red-50 p-4 text-sm text-red-800">Please check the fields and try again.</div> : null}
             <PostForm action="/orders" className="space-y-6" send={send}>
@@ -1015,12 +1159,12 @@ function AccountTable({ title, headers, children, empty, pager }) {
     const list = Children.toArray(children).filter(Boolean);
 
     return (
-        <div className="mx-auto max-w-6xl space-y-6">
-            <div><p className="eyebrow text-brand">My account</p><h1 className="mt-2 text-3xl font-semibold">{title}</h1></div>
+        <div className="w-full space-y-6">
+            <SectionBand heading="h1" eyebrow="Billing" title={title} text={title === 'Invoices' ? 'Download an invoice after a payment succeeds.' : 'Every charge recorded on your account.'} />
             <section className="panel overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                        <thead className="bg-navy text-white"><tr>{headers.map((heading) => <th key={heading || 'action'} className="px-5 py-4">{heading}</th>)}</tr></thead>
+                        <thead className="bg-[#F6F7F9] text-[11px] font-semibold tracking-[0.12em] text-slate-500 uppercase"><tr>{headers.map((heading) => <th key={heading || 'action'} className="px-5 py-3.5 font-semibold">{heading}</th>)}</tr></thead>
                         <tbody>{list.length === 0 ? <tr><td colSpan={headers.length} className="px-5 py-8 text-center text-navy/55">{empty}</td></tr> : children}</tbody>
                     </table>
                 </div>
@@ -1215,6 +1359,36 @@ function firstError(errors) {
     const value = Object.values(errors || {})[0];
 
     return Array.isArray(value) ? value[0] : value || '';
+}
+
+function notificationHref(notification, data) {
+    if (data.order_id) {
+        return `/orders/${data.order_id}`;
+    }
+
+    if (String(notification.type || '').includes('Coupon')) {
+        return '/customer/coupons';
+    }
+
+    return '';
+}
+
+function notificationTone(data) {
+    const text = `${data.title || ''} ${data.message || ''}`.toLowerCase();
+
+    if (text.includes('fail') || text.includes('not completed') || text.includes('declin')) {
+        return 'bg-[#B42318]';
+    }
+
+    if (text.includes('verified') || text.includes('successful') || text.includes('confirmed')) {
+        return 'bg-[#157347]';
+    }
+
+    if (text.includes('coupon') || text.includes('offer')) {
+        return 'bg-[#FF4917]';
+    }
+
+    return 'bg-[#152029]';
 }
 
 function noteData(notification) {

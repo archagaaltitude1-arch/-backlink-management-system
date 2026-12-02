@@ -48,8 +48,8 @@
     data-sidebar-breakpoint="768"
     class="admin-sidebar fixed top-16 bottom-0 left-0 z-40 flex w-64 max-w-64 -translate-x-full flex-col overflow-hidden bg-navy text-white transition-transform duration-200 ease-out md:sticky md:top-0 md:bottom-auto md:h-dvh md:shrink-0 md:translate-x-0 md:self-start"
 >
-    <div class="flex h-16 min-w-0 shrink-0 items-center overflow-hidden border-b border-[#E3E5E8] bg-white px-3">
-        <x-brand-logo :href="route('admin.dashboard')" />
+    <div class="flex h-16 min-w-0 shrink-0 items-center overflow-hidden border-b border-white/10 px-3">
+        <x-brand-logo :href="route('admin.dashboard')" on-dark />
     </div>
 
     <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Admin">

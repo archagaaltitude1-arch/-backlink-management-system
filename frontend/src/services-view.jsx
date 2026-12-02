@@ -110,6 +110,39 @@ function highlighted(title, highlight) {
     return <>{text.slice(0, start)}<span className="text-brand">{mark}</span>{text.slice(start + mark.length)}</>;
 }
 
+const columnTones = {
+    'guest-post': {
+        head: 'bg-[#FF4917] text-white',
+        cell: 'bg-[#FFF4EF] text-[#3A2A24]',
+        price: 'bg-[#FFD9C8] text-[#9A2E0C]',
+    },
+    'niche-edit': {
+        head: 'bg-[#152029] text-white',
+        cell: 'bg-[#F2F5F8] text-[#243038]',
+        price: 'bg-[#D9E3EC] text-[#152029]',
+    },
+    'contextual-link': {
+        head: 'bg-[#0E7490] text-white',
+        cell: 'bg-[#F1F8FA] text-[#1C3338]',
+        price: 'bg-[#D3EEF3] text-[#0C4F61]',
+    },
+    'text-link': {
+        head: 'bg-[#B45309] text-white',
+        cell: 'bg-[#FBF6EE] text-[#3A2E1C]',
+        price: 'bg-[#F6E4C4] text-[#8A3E08]',
+    },
+};
+
+const fallbackTone = {
+    head: 'bg-[#F6F7F9] text-navy',
+    cell: 'bg-white text-[#4A5560]',
+    price: 'bg-[#F6F7F9] text-navy',
+};
+
+function columnTone(slug) {
+    return columnTones[slug] || fallbackTone;
+}
+
 function packageHref(service, tier) {
     const level = tierLevels[service]?.[tier];
 
@@ -136,15 +169,15 @@ export function ServicesOverview({ page }) {
             <section className="bg-[#F6F7F9] px-6 py-10 lg:px-14 lg:py-16" aria-label="Service list">
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {cards.map((card) => (
-                        <article key={card.slug} className="flex flex-col rounded-[20px] border border-[#E3E5E8] bg-white p-6 shadow-[0_10px_28px_rgba(17,17,17,0.05)]">
+                        <article key={card.slug} className="flex flex-col rounded-[20px] border border-white/80 bg-[#F7F8FA] p-6 shadow-[6px_6px_16px_rgba(21,32,41,0.08),-6px_-6px_16px_rgba(255,255,255,0.95),inset_0_1px_0_rgba(255,255,255,0.9)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[8px_10px_20px_rgba(21,32,41,0.1),-6px_-6px_16px_#fff] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
                             <div className="flex items-start justify-between gap-3">
-                                <span className="grid h-12 w-12 place-items-center rounded-[14px] bg-[#FFF1EC] text-brand"><Mark name={card.icon} /></span>
+                                <span className="grid h-12 w-12 place-items-center rounded-[14px] bg-[#FFF1EC] text-brand shadow-[inset_2px_2px_5px_rgba(214,58,16,0.12),inset_-2px_-2px_5px_rgba(255,255,255,0.85)]"><Mark name={card.icon} /></span>
                                 <p className="text-[15px] font-extrabold text-brand-dark">{card.price}</p>
                             </div>
                             <h2 className="mt-5 text-[22px] font-extrabold">{card.name}</h2>
                             <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">{card.menu}</p>
                             <p className="mt-4 flex items-center gap-2 text-[13px] font-bold before:h-1.5 before:w-1.5 before:rounded-full before:bg-brand before:content-['']">{card.turnaround}</p>
-                            <A href={`/services/${card.slug}`} className="mt-6 inline-flex min-h-11 items-center self-start rounded-full border border-navy px-4 text-sm font-extrabold hover:bg-navy hover:text-white">View {card.name}</A>
+                            <A href={`/services/${card.slug}`} className="mt-6 inline-flex min-h-11 items-center self-start rounded-full border border-[#D5D8DC] bg-[#F7F8FA] px-4 text-sm font-extrabold text-navy shadow-[3px_3px_8px_rgba(21,32,41,0.08),-2px_-2px_6px_#fff] transition hover:border-navy hover:bg-navy hover:text-white hover:shadow-none">View {card.name}</A>
                         </article>
                     ))}
                 </div>
@@ -159,16 +192,24 @@ export function ServicesOverview({ page }) {
                         <thead>
                             <tr>
                                 <th className="bg-[#F6F7F9] px-4 py-4" />
-                                {cards.map((card) => <th key={card.slug} className="bg-[#F6F7F9] px-4 py-4 text-[15px] font-extrabold">{card.name}</th>)}
+                                {cards.map((card) => <th key={card.slug} className={`${columnTone(card.slug).head} px-4 py-4 text-[15px] font-extrabold`}>{card.name}</th>)}
                             </tr>
                         </thead>
                         <tbody>
-                            {rows.map((row) => (
-                                <tr key={row.label} className={row.label === 'Price from' ? 'bg-[#FFF1EC] font-extrabold' : ''}>
-                                    <th className={`sticky left-0 px-4 py-4 text-sm font-extrabold ${row.label === 'Price from' ? 'bg-[#FFF1EC]' : 'bg-white'}`}>{row.label}</th>
-                                    {(row.cells || []).map((cell, index) => <td key={`${row.label}-${index}`} className="border-t border-[#E3E5E8] px-4 py-4 text-[15px] leading-6 text-[#4A5560] first:border-t-0">{cell}</td>)}
-                                </tr>
-                            ))}
+                            {rows.map((row) => {
+                                const price = row.label === 'Price from';
+
+                                return (
+                                    <tr key={row.label}>
+                                        <th className={`sticky left-0 px-4 py-4 text-sm font-extrabold text-navy ${price ? 'bg-[#F6F7F9]' : 'bg-white'}`}>{row.label}</th>
+                                        {(row.cells || []).map((cell, index) => {
+                                            const tone = columnTone(cards[index]?.slug);
+
+                                            return <td key={`${row.label}-${index}`} className={`border-t border-white px-4 py-4 text-[15px] leading-6 ${price ? `${tone.price} text-lg font-extrabold` : tone.cell}`}>{cell}</td>;
+                                        })}
+                                    </tr>
+                                );
+                            })}
                         </tbody>
                     </table>
                 </div>

@@ -118,6 +118,9 @@ class SpaShell
                 'email' => $user->email,
                 'dashboard' => $user->dashboardUrl(),
             ] : null,
+            'unreadNotifications' => $user instanceof User && $user->account_type === 'customer'
+                ? $user->unreadNotifications()->count()
+                : 0,
             'loginHref' => Route::has('auth.login') ? route('auth.login') : url('/login'),
             'accountHref' => Route::has('customer.dashboard') ? route('customer.dashboard') : url('/login'),
             'logoutHref' => Route::has('auth.logout') ? route('auth.logout') : null,

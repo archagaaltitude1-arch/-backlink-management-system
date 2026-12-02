@@ -25,6 +25,9 @@ use Illuminate\View\View;
 
 class PaymentController extends Controller
 {
+    /** @var array<string, true> */
+    private static array $paymentNoticesSent = [];
+
     public function showOrderPayment(Request $request, Order $order): View|RedirectResponse|JsonResponse
     {
         abort_unless($order->customer_id === $request->user()->id, 404);
@@ -198,7 +201,7 @@ class PaymentController extends Controller
         return back()->with('success', 'Coupon removed. Amount due is $'.number_format((float) $order->fresh()->total_amount, 2).'.');
     }
 
-    public function payOrder(Request $request, Order $order, StripeCheckout $checkout, OrderNotices $notices): RedirectResponse|JsonResponse
+    public function payOrder(Request $request, Order $order, StripeCheckout $checkout): RedirectResponse|JsonResponse
     {
         abort_unless($order->customer_id === $request->user()->id, 404);
         if (! StripeCheckout::usesDemo() || $request->input('payment_method') === 'stripe') {
@@ -251,10 +254,36 @@ class PaymentController extends Controller
             return $payment;
         });
 
-        if ($payment->wasRecentlyCreated && $payment->status === 'successful') {
-            $notices->paidOrderReceived($order->fresh());
-        } elseif ($payment->wasRecentlyCreated) {
-            rescue(fn () => $request->user()->notify(new OrderPlacedNotification($order->fresh(['rewardCoupon']), $payment)));
+        if ($payment->wasRecentlyCreated) {
+            $customer = $request->user();
+            $noticeOrderId = $order->id;
+            $noticeKey = $payment->transaction_id;
+            $successful = $payment->status === 'successful';
+
+            dispatch(function () use ($customer, $noticeOrderId, $noticeKey, $successful): void {
+                if (isset(self::$paymentNoticesSent[$noticeKey])) {
+                    return;
+                }
+
+                self::$paymentNoticesSent[$noticeKey] = true;
+                $fresh = Order::query()->find($noticeOrderId);
+
+                if (! $fresh instanceof Order) {
+                    return;
+                }
+
+                if ($successful) {
+                    app(OrderNotices::class)->paidOrderReceived($fresh);
+
+                    return;
+                }
+
+                $noticePayment = $fresh->payments()->latest('id')->first();
+
+                if ($noticePayment instanceof Payment) {
+                    rescue(fn () => $customer->notify(new OrderPlacedNotification($fresh->load('rewardCoupon'), $noticePayment)));
+                }
+            })->afterResponse();
         }
 
         if ($request->expectsJson()) {

@@ -53,23 +53,18 @@
             </section>
         @endif
 
-        <section class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4" aria-label="Account summary">
-            <a href="{{ route('customer.wallet') }}" class="group rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#152029]/10 transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
-                <span class="flex items-center justify-between gap-2 text-xs font-medium text-slate-500"><span>Wallet balance</span><span class="grid h-8 w-8 place-items-center rounded-lg bg-[#152029] text-white" aria-hidden="true">$</span></span>
-                <span class="mt-3 block break-words font-display text-2xl font-bold tabular-nums text-[#152029] sm:text-3xl">{{ number_format($wallet->available_balance) }}</span>
-                <span class="mt-1 block text-xs text-slate-500">{{ number_format($wallet->reserved_balance) }} reserved</span>
-            </a>
-            <a href="{{ route('orders.index') }}" class="group rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#152029]/10 transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
+        <section class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3" aria-label="Account summary">
+            <a href="{{ route('orders.index') }}" class="group panel p-4 transition hover:-translate-y-0.5 hover:shadow-[8px_10px_20px_rgba(21,32,41,0.1),-6px_-6px_16px_#fff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
                 <span class="flex items-center justify-between gap-2 text-xs font-medium text-slate-500"><span>Active orders</span><span class="grid h-8 w-8 place-items-center rounded-lg bg-[#fff0eb] text-[#D63A10]" aria-hidden="true">↗</span></span>
                 <span class="mt-3 block break-words font-display text-2xl font-bold tabular-nums text-[#152029] sm:text-3xl">{{ $activeOrderCount }}</span>
                 <span class="mt-1 block text-xs text-slate-500">{{ $orderCount }} total orders</span>
             </a>
-            <a href="{{ $paymentActionCount > 0 ? route('orders.index') : route('customer.backlinks') }}" class="group rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#152029]/10 transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
+            <a href="{{ $paymentActionCount > 0 ? route('orders.index') : route('customer.backlinks') }}" class="group panel p-4 transition hover:-translate-y-0.5 hover:shadow-[8px_10px_20px_rgba(21,32,41,0.1),-6px_-6px_16px_#fff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
                 <span class="flex items-center justify-between gap-2 text-xs font-medium text-slate-500"><span>Needs your attention</span><span class="grid h-8 w-8 place-items-center rounded-lg {{ $actionRequiredCount > 0 ? 'bg-[#FF4917] text-white' : 'bg-emerald-50 text-emerald-700' }}" aria-hidden="true">{{ $actionRequiredCount > 0 ? '!' : '✓' }}</span></span>
                 <span class="mt-3 block break-words font-display text-2xl font-bold tabular-nums text-[#152029] sm:text-3xl">{{ $actionRequiredCount }}</span>
                 <span class="mt-1 block text-xs text-slate-500">{{ $actionRequiredCount > 0 ? 'Review the items above' : 'You are all caught up' }}</span>
             </a>
-            <a href="{{ route('customer.saved-websites') }}" class="group rounded-2xl bg-white p-4 shadow-sm ring-1 ring-[#152029]/10 transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
+            <a href="{{ route('customer.saved-websites') }}" class="group panel p-4 transition hover:-translate-y-0.5 hover:shadow-[8px_10px_20px_rgba(21,32,41,0.1),-6px_-6px_16px_#fff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
                 <span class="flex items-center justify-between gap-2 text-xs font-medium text-slate-500"><span>Saved websites</span><span class="grid h-8 w-8 place-items-center rounded-lg bg-[#fff0eb] text-[#D63A10]" aria-hidden="true">◎</span></span>
                 <span class="mt-3 block break-words font-display text-2xl font-bold tabular-nums text-[#152029] sm:text-3xl">{{ $savedWebsiteCount }}</span>
                 <span class="mt-1 block text-xs text-slate-500">Your publisher shortlist</span>
@@ -89,7 +84,7 @@
             @forelse ($trackingOrders as $tracking)
                 @include('orders.partials.tracking', ['tracking' => $tracking])
             @empty
-                <div class="rounded-[1.5rem] border border-dashed border-[#152029]/20 bg-white px-5 py-10 text-center sm:px-8">
+                <div class="panel px-5 py-10 text-center sm:px-8">
                     <span class="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#fff0eb] text-xl text-[#D63A10]" aria-hidden="true">↗</span>
                     <h3 class="mt-4 font-display text-lg font-bold text-[#152029]">No active placements right now</h3>
                     <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">New orders will appear here as soon as they are placed. Your completed orders are still available in order history.</p>
@@ -98,8 +93,8 @@
             @endforelse
         </section>
 
-        <div class="grid gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
-            <section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#152029]/10" aria-labelledby="recent-orders-title">
+        <div class="space-y-6 sm:space-y-8">
+            <section class="panel overflow-hidden" aria-labelledby="recent-orders-title">
                 <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#152029]/10 px-5 py-4 sm:px-6">
                     <div>
                         <p class="text-[11px] font-semibold tracking-[0.14em] text-slate-500 uppercase">History</p>
@@ -127,7 +122,7 @@
             </section>
 
             <aside class="space-y-5">
-                <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-[#152029]/10 sm:p-6" aria-labelledby="account-tools-title">
+                <section class="panel p-5 sm:p-6" aria-labelledby="account-tools-title">
                     <p class="text-[11px] font-semibold tracking-[0.14em] text-slate-500 uppercase">Quick access</p>
                     <h2 id="account-tools-title" class="mt-1 font-display text-lg font-bold text-[#152029]">Your account tools</h2>
                     <div class="mt-4 divide-y divide-[#152029]/10">
@@ -151,7 +146,7 @@
         </div>
 
         @if ($availableCoupons->isNotEmpty())
-            <section class="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-[#152029]/10" aria-labelledby="available-coupons-title">
+            <section class="panel overflow-hidden" aria-labelledby="available-coupons-title">
                 <div class="border-b border-[#152029]/10 px-5 py-4 sm:px-6">
                     <p class="text-[11px] font-semibold tracking-[0.14em] text-slate-500 uppercase">Offers</p>
                     <h2 id="available-coupons-title" class="mt-1 font-display text-lg font-bold text-[#152029]">Available coupons</h2>
