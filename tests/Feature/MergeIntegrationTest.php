@@ -24,8 +24,8 @@ class MergeIntegrationTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertDatabaseCount('websites', 46);
-        $this->assertDatabaseCount('seo_metrics', 46);
+        $this->assertDatabaseCount('websites', 53);
+        $this->assertDatabaseCount('seo_metrics', 53);
         $this->assertDatabaseCount('users', 11);
         $this->assertDatabaseCount('orders', 8);
         $this->assertDatabaseCount('wallets', 1);

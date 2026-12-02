@@ -41,13 +41,23 @@ class ServicePagesTest extends TestCase
             }
 
             $response = $this->get('/services/'.$slug)->assertOk();
+            $usesTierTabs = in_array($slug, PublicPackages::tieredServices(), true);
 
             foreach (config('backlink_services.'.$slug.'.tiers') as $tier) {
                 $features = $tier['features'];
                 $this->assertGreaterThanOrEqual(6, count($features), $slug.' '.$tier['name']);
 
-                foreach ($features as $feature) {
-                    $response->assertSee($feature, false);
+                if (! $usesTierTabs) {
+                    foreach ($features as $feature) {
+                        $response->assertSee($feature, false);
+                    }
+                }
+            }
+
+            if ($usesTierTabs) {
+                foreach (PublicPackages::tabs($slug) as $tab) {
+                    $response->assertSee($tab['label'], false)
+                        ->assertSee($tab['summary'], false);
                 }
             }
         }
