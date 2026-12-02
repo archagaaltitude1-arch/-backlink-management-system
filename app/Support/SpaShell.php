@@ -13,6 +13,7 @@ class SpaShell
     public function __construct(
         private SiteSettings $settings,
         private NicheListingService $listings,
+        private CustomerDiscounts $discounts,
     ) {}
 
     /**
@@ -38,7 +39,9 @@ class SpaShell
         $user = $request->user();
         $cartCount = 0;
         $cartSubtotal = 0.0;
+        $packageDiscount = 0.0;
         $cartItems = [];
+        $sessionItems = [];
 
         foreach ($request->session()->get('shopping_cart', []) as $key => $item) {
             if (! is_array($item) || blank($item['domain'] ?? null)) {
@@ -54,6 +57,9 @@ class SpaShell
             if ($price !== null) {
                 $cartSubtotal += $price * $quantity;
             }
+
+            $packageDiscount += (float) ($item['package_discount'] ?? 0) * $quantity;
+            $sessionItems[] = $item;
 
             $cartItems[] = [
                 'line' => (string) ($item['line'] ?? $key),
@@ -81,6 +87,14 @@ class SpaShell
             }
         }
 
+        $quote = $this->discounts->quote(
+            $user instanceof User ? $user : null,
+            $cartSubtotal,
+            $packageDiscount,
+            CouponCart::fromShoppingItems($sessionItems),
+            is_string($request->session()->get('shopping_coupon')) ? $request->session()->get('shopping_coupon') : null,
+        );
+
         return [
             'services' => $services,
             'packages' => PublicPackages::groups(),
@@ -92,6 +106,9 @@ class SpaShell
             ], $niches),
             'cartCount' => $cartCount,
             'cartSubtotal' => round($cartSubtotal, 2),
+            'cartDiscount' => $quote['offer_discount'],
+            'cartOfferLabel' => $quote['offer_label'],
+            'cartTotal' => $quote['total'],
             'cartItems' => $cartItems,
             'countries' => BrowseCountries::all(),
             'wishlistCount' => $wishlistCount,

@@ -31,6 +31,10 @@ export function companyLines(settings = {}) {
 }
 
 export function A({ href, className, children, ...props }) {
+    if (typeof href === 'string' && href.startsWith('#')) {
+        return <a href={href} className={className} {...props}>{children}</a>;
+    }
+
     const path = pathOf(href);
 
     if (!path.startsWith('/') || path.includes('/download')) {
@@ -501,7 +505,11 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
     }, []);
 
     const accountPage = accountViews.has(view);
-    const loginPage = view === 'auth.login';
+    const authPage = view === 'auth.login' || view === 'auth.register' || view === 'auth.forgot-password' || view === 'auth.reset-password'
+        || path === '/login' || path === '/login/'
+        || path === '/register' || path === '/register/'
+        || path === '/forgot-password' || path === '/forgot-password/'
+        || path.startsWith('/reset-password/');
     const settings = shell?.settings || {};
     const websiteName = accountPage ? 'BacklinkPro' : (settings.websiteName || 'BacklinkPro');
 
@@ -605,9 +613,9 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
                 send={send}
             />
             {accountPage ? <AccountLayout send={send} path={path} view={view}>{children}</AccountLayout> : <main>{children}</main>}
-            {view === 'customer.pages.contact' || accountPage || loginPage ? null : <Testimonials />}
-            {loginPage || accountPage ? null : <CountryBrowser countries={shell?.countries || []} />}
-            {loginPage || accountPage ? null : <SiteFooter shell={shell} />}
+            {view === 'customer.pages.contact' || accountPage || authPage ? null : <Testimonials />}
+            {authPage || accountPage ? null : <CountryBrowser countries={shell?.countries || []} />}
+            {authPage || accountPage ? null : <SiteFooter shell={shell} />}
             <CartDrawer open={cartOpen} shell={shell} send={send} onClose={() => setCartOpen(false)} />
             {accountPage && view !== 'orders.payment' ? <SavedCouponDialog popup={flash?.saved_coupon_popup} /> : null}
             </div>
@@ -634,8 +642,6 @@ function SiteFooter({ shell, classic = false }) {
             ['SEO Tools', '/tools'],
             ['Browse by Country', '/#countries'],
         ];
-        const trust = ['White-hat only', 'Every link verified', 'Delivery in 3–14 days'];
-
         return (
             <footer className="border-t-4 border-brand bg-[#111111] text-white">
                 <div className="w-full bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,73,23,0.16),transparent_34%)] px-4 pt-16 pb-12 lg:px-6 lg:pt-20">
@@ -646,14 +652,6 @@ function SiteFooter({ shell, classic = false }) {
                                 <span className="font-sans text-xl font-extrabold tracking-tight text-white">BacklinkPro</span>
                             </A>
                             <p className="mt-5 max-w-[32ch] text-[15px] leading-7 text-[#D5DCE3]">Backlinks on real publisher websites, placed and verified by our SEO team.</p>
-                            <ul className="mt-6 space-y-2.5">
-                                {trust.map((item) => (
-                                    <li key={item} className="flex items-center gap-2.5 text-sm text-[#F2F4F6]">
-                                        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-[11px] font-bold text-white" aria-hidden="true">✓</span>
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
                         </div>
                         <nav aria-label="Services">
                             <h2 className="text-brand uppercase">Services</h2>
@@ -696,7 +694,6 @@ function SiteFooter({ shell, classic = false }) {
                 <div className="border-t border-white/10 px-4 py-5 lg:px-6">
                     <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#B8C2CC]">
                         <p>© {new Date().getFullYear()} BacklinkPro</p>
-                        <p>White-hat placements, verified before delivery</p>
                     </div>
                 </div>
             </footer>
@@ -724,7 +721,6 @@ function SiteFooter({ shell, classic = false }) {
         ['Terms & Conditions', '/terms-and-conditions'],
         ['Privacy Policy', '/privacy-policy'],
     ];
-    const trust = ['White-hat only', 'Every link verified', 'Delivery in 3–14 days'];
     const websiteName = settings.websiteName || 'BacklinkPro';
     const accent = settings.theme?.accent;
 
@@ -738,14 +734,6 @@ function SiteFooter({ shell, classic = false }) {
                             <span className="font-sans text-xl font-extrabold tracking-tight text-white">{websiteName}</span>
                         </A>
                         <p className="mt-5 max-w-[32ch] text-[15px] leading-7 text-[#D5DCE3]">{settings.footerDescription || 'Backlinks on real publisher websites, placed and verified by our SEO team.'}</p>
-                        <ul className="mt-6 space-y-2.5">
-                            {trust.map((item) => (
-                                <li key={item} className="flex items-center gap-2.5 text-sm text-[#F2F4F6]">
-                                    <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-[11px] font-bold text-white" aria-hidden="true">✓</span>
-                                    {item}
-                                </li>
-                            ))}
-                        </ul>
                     </div>
                     <nav aria-label="Services">
                         <h2 className="text-brand uppercase">Services</h2>
@@ -803,7 +791,7 @@ function SiteFooter({ shell, classic = false }) {
                                 <li key={item.url}><A href={item.url} className="hover:text-white" target={item.target === '_blank' ? '_blank' : undefined} rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}>{item.label}</A></li>
                             ))}
                         </ul>
-                    ) : <p>White-hat placements, verified before delivery</p>}
+                    ) : null}
                 </div>
             </div>
         </footer>
@@ -1146,7 +1134,9 @@ function CartDrawer({ open, shell, send, onClose }) {
                     )}
                 </div>
                 <div className="border-t border-[#E3E5E8] px-5 py-4">
-                    <p className="mb-3 flex justify-between text-[15px] font-extrabold"><span>Subtotal ({count} {count === 1 ? 'item' : 'items'})</span><span>${Number(shell?.cartSubtotal || 0).toFixed(2)}</span></p>
+                    <p className="mb-2 flex justify-between text-[15px]"><span>Subtotal ({count} {count === 1 ? 'item' : 'items'})</span><span>${Number(shell?.cartSubtotal || 0).toFixed(2)}</span></p>
+                    {Number(shell?.cartDiscount) > 0 ? <p className="mb-2 flex justify-between text-[15px] font-bold text-[#17663A]"><span>{shell.cartOfferLabel || '10% new-customer offer'}</span><span>-${Number(shell.cartDiscount).toFixed(2)}</span></p> : null}
+                    <p className="mb-3 flex justify-between text-[15px] font-extrabold"><span>Total</span><span>${Number(shell?.cartTotal ?? shell?.cartSubtotal ?? 0).toFixed(2)}</span></p>
                     <A href="/cart/checkout" className="btn-primary w-full uppercase" onClick={onClose}>Checkout</A>
                     <A href="/cart" className="mt-3 block text-center text-[15px] font-bold underline" onClick={onClose}>View Cart</A>
                 </div>

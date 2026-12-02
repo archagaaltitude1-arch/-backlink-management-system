@@ -202,6 +202,9 @@
             <form method="POST" action="{{ route('shopping.checkout.store') }}" class="ck-grid">
                 @csrf
                 <div>
+                    @if ($items->isEmpty())
+                        <p class="ck-note">The cart is empty. Add a publisher or a package first.</p>
+                    @endif
                     @foreach ($items as $index => $item)
                         @php
                             $line = (string) ($item['line'] ?? md5((string) $item['domain']));
@@ -298,8 +301,10 @@
                     </div>
 
                     <input type="hidden" name="coupon_code" value="{{ $coupon }}">
-                    <button class="ck-submit" type="submit">Place order</button>
-                    <p>After you place the order you can complete payment. Your target URL, anchor text and requirements stay with the order.</p>
+                    @if ($items->isNotEmpty())
+                        <button class="ck-submit" type="submit">Place order</button>
+                        <p>After you place the order you can complete payment. Your target URL, anchor text and requirements stay with the order.</p>
+                    @endif
                     <a class="ck-back" href="{{ route('shopping.index') }}">← Back to cart</a>
                 </aside>
             </form>

@@ -1,12 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { currentCustomer, login as loginRequest, logout as logoutRequest, prepareAuth, register as registerRequest, type Customer } from '../api/auth';
+import { confirmRegistration as confirmRegistrationRequest, currentCustomer, login as loginRequest, logout as logoutRequest, prepareAuth, register as registerRequest, type Customer } from '../api/auth';
 
 type AuthContextValue = {
     customer: Customer | null;
     ready: boolean;
     login: (email: string, password: string) => Promise<void>;
-    register: (name: string, email: string, password: string, passwordConfirmation: string) => Promise<void>;
+    register: (name: string, email: string, password: string, passwordConfirmation: string) => Promise<string>;
+    confirmRegistration: (code: string) => Promise<void>;
     logout: () => Promise<void>;
 };
 
@@ -49,7 +50,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setCustomer(await loginRequest(email, password));
         },
         async register(name, email, password, passwordConfirmation) {
-            setCustomer(await registerRequest(name, email, password, passwordConfirmation));
+            const pending = await registerRequest(name, email, password, passwordConfirmation);
+
+            return pending.email;
+        },
+        async confirmRegistration(code) {
+            setCustomer(await confirmRegistrationRequest(code));
         },
         async logout() {
             await logoutRequest();

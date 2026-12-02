@@ -136,7 +136,38 @@ class Coupon extends Model
             return 'Minimum order amount not reached.';
         }
 
+        if ($customer !== null && $this->duplicatesNewCustomerOffer($customer)) {
+            return 'The 10% new-customer offer is already on your first order.';
+        }
+
         return null;
+    }
+
+    private function duplicatesNewCustomerOffer(User $customer): bool
+    {
+        if ($this->customer_id !== null) {
+            return false;
+        }
+
+        $campaign = DiscountCampaign::findType('first_order');
+
+        if ($campaign === null || $this->discount_type !== $campaign->discount_type) {
+            return false;
+        }
+
+        if (round((float) $this->discount_value, 2) !== round((float) $campaign->discount_value, 2)) {
+            return false;
+        }
+
+        if (FirstOrderRedemption::query()->where('customer_id', $customer->id)->exists()) {
+            return true;
+        }
+
+        return Order::query()
+            ->where('customer_id', $customer->id)
+            ->where('offer_type', 'first_order')
+            ->whereNotIn('order_status', ['cancelled', 'refunded', 'failed'])
+            ->exists();
     }
 
     /**

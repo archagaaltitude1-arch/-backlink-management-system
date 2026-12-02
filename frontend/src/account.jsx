@@ -865,7 +865,7 @@ function OrderHistoryScreen({ page }) {
                                 <tr key={order.id} className="border-b border-navy/10">
                                     <td className="px-5 py-4 font-semibold">{order.order_number}<div className="text-xs font-normal text-navy/50">{day(order.created_at)}</div></td>
                                     <td className="px-5 py-4">{(order.items || []).reduce((sum, item) => sum + Number(item.quantity || 0), 0)}</td>
-                                    <td className="px-5 py-4">{money(order.total_amount)}{Number(order.discount_amount) > 0 ? <div className="text-xs font-normal text-navy/50">-{money(order.discount_amount)}{order.coupon_code ? ` · ${order.coupon_code}` : ''}</div> : null}</td>
+                                    <td className="px-5 py-4">{money(order.total_amount)}{Number(order.discount_amount) > 0 ? <div className="text-xs font-normal text-navy/50">-{money(order.discount_amount)}{order.offer_type === 'first_order' ? ' · 10% new-customer offer' : ''}{order.coupon_code ? ` · ${order.coupon_code}` : ''}</div> : null}</td>
                                     <td className="px-5 py-4"><span className="badge bg-orange-100 text-orange-800">{ucfirst(order.order_status)}</span></td>
                                     <td className="px-5 py-4 text-right"><A className="font-semibold text-brand hover:underline" href={`/orders/${order.id}`}>View</A></td>
                                 </tr>
@@ -890,7 +890,7 @@ function OrderDetailScreen({ page, search }) {
                 <div className="grid gap-4 border-b border-navy/10 p-6 sm:grid-cols-3">
                     <div><p className="text-xs text-navy/50 uppercase">Order status</p><p className="mt-1 font-semibold">{headline(order.order_status)}</p></div>
                     <div><p className="text-xs text-navy/50 uppercase">Payment status</p><p className="mt-1 font-semibold">{ucfirst(order.payment_status)}</p></div>
-                    <div><p className="text-xs text-navy/50 uppercase">Total</p><p className="mt-1 font-semibold">{money(order.total_amount)}</p>{Number(order.discount_amount) > 0 ? <p className="mt-1 text-xs text-navy/55">{money(order.discount_amount)} off{order.coupon_code ? ` · ${order.coupon_code}` : ''}</p> : null}</div>
+                    <div><p className="text-xs text-navy/50 uppercase">Total</p><p className="mt-1 font-semibold">{money(order.total_amount)}</p>{Number(order.discount_amount) > 0 ? <p className="mt-1 text-xs text-navy/55">{money(order.discount_amount)} off{order.offer_type === 'first_order' ? ' · 10% new-customer offer' : ''}{order.coupon_code ? ` · ${order.coupon_code}` : ''}</p> : null}</div>
                 </div>
                 {(order.items || []).map((item) => (
                     <div key={item.id} className="space-y-3 border-b border-navy/10 p-6">
@@ -906,7 +906,7 @@ function OrderDetailScreen({ page, search }) {
             </section>
             <A className="btn-navy" href="/orders">Back to orders</A>
             {search.includes('stripe=returned') && order.payment_status !== 'paid' ? <p className="rounded-xl bg-sky-50 p-4 text-sm text-sky-900" role="status">Waiting for Stripe to confirm payment. Refresh this page in a moment.</p> : null}
-            {order.order_status === 'awaiting_approval' ? <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Payment confirmed. Your order is awaiting admin approval.</p> : null}
+            {order.order_status === 'awaiting_approval' ? <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Payment confirmed. Your order is awaiting admin approval. The order confirmation email is sent after that approval.</p> : null}
             {order.invoice ? <a className="btn-primary" href={`/customer/invoices/${order.invoice.id}/download`}>Download invoice</a> : null}
             <Notices page={page} />
             {unpaid ? <A className="btn-primary" href={`/orders/${order.id}/payment`}>{order.payment_status === 'failed' ? 'Retry payment' : 'Complete payment'}</A> : null}

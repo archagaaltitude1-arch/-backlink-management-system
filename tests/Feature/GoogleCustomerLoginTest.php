@@ -39,16 +39,32 @@ class GoogleCustomerLoginTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
-    public function test_firebase_login_does_not_link_an_existing_account_by_email(): void
+    public function test_firebase_login_links_a_verified_google_account_to_the_existing_customer(): void
     {
-        User::factory()->create(['email' => 'firebase@example.test']);
+        $customer = User::factory()->create(['email' => 'firebase@example.test']);
+
+        $this->postJson(route('auth.google.firebase'), ['id_token' => $this->firebaseToken()])
+            ->assertOk()
+            ->assertJsonPath('redirect', route('customer.dashboard'));
+
+        $this->assertAuthenticatedAs($customer);
+        $this->assertSame('firebase-google-subject', $customer->fresh()->google_subject);
+        $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_firebase_login_rejects_an_email_already_linked_to_another_google_account(): void
+    {
+        $customer = User::factory()->create([
+            'email' => 'firebase@example.test',
+            'google_subject' => 'other-google-subject',
+        ]);
 
         $this->postJson(route('auth.google.firebase'), ['id_token' => $this->firebaseToken()])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('google');
 
         $this->assertGuest();
-        $this->assertDatabaseCount('users', 1);
+        $this->assertSame('other-google-subject', $customer->fresh()->google_subject);
     }
 
     private function firebaseToken(): string

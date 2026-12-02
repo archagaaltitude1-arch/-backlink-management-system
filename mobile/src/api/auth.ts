@@ -59,7 +59,7 @@ export async function login(email: string, password: string): Promise<Customer> 
     return customer;
 }
 
-export async function register(name: string, email: string, password: string, passwordConfirmation: string): Promise<Customer> {
+export async function register(name: string, email: string, password: string, passwordConfirmation: string): Promise<{ verificationRequired: true; email: string }> {
     const result = await apiRequest('/register', {
         method: 'POST',
         json: true,
@@ -69,6 +69,24 @@ export async function register(name: string, email: string, password: string, pa
             password,
             password_confirmation: passwordConfirmation,
         },
+    });
+    assertOk(result.status, result.body);
+
+    if (result.body.verification_required !== true) {
+        throw new Error('The verification code was not sent.');
+    }
+
+    return {
+        verificationRequired: true,
+        email: typeof result.body.email === 'string' ? result.body.email : email.trim(),
+    };
+}
+
+export async function confirmRegistration(code: string): Promise<Customer> {
+    const result = await apiRequest('/register/verify', {
+        method: 'POST',
+        json: true,
+        body: { code },
     });
     assertOk(result.status, result.body);
 

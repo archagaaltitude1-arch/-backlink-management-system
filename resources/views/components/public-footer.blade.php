@@ -70,21 +70,6 @@
         }
         .site-footer-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
         .site-footer-lead { max-width: 32ch; margin: 20px 0 0; color: #D5DCE3; font-size: 15px; line-height: 1.7; }
-        .site-footer-trust { margin: 24px 0 0; padding: 0; list-style: none; }
-        .site-footer-trust li { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: #F2F4F6; font-size: 14px; }
-        .site-footer-trust li::before {
-            content: "✓";
-            display: grid;
-            width: 20px;
-            height: 20px;
-            flex: 0 0 20px;
-            place-items: center;
-            border-radius: 999px;
-            background: {{ $accent }};
-            color: #fff;
-            font-size: 11px;
-            font-weight: 700;
-        }
         .site-footer h2 { margin: 0; color: {{ $accent }}; }
         .site-footer-links { margin: 16px 0 0; padding: 0; list-style: none; }
         .site-footer-links a, .site-footer-cats a {
@@ -185,11 +170,6 @@
                     <span class="site-footer-name font-sans">{{ $websiteName }}</span>
                 </a>
                 <p class="site-footer-lead">{{ $brand['footerDescription'] ?? 'Backlinks on real publisher websites, placed and verified by our SEO team.' }}</p>
-                <ul class="site-footer-trust">
-                    <li>White-hat only</li>
-                    <li>Every link verified</li>
-                    <li>Delivery in 3–14 days</li>
-                </ul>
             </div>
 
             <nav aria-label="Services">
@@ -267,8 +247,6 @@
                         </li>
                     @endforeach
                 </ul>
-            @elseif ($classicBrand)
-                <p>White-hat placements, verified before delivery</p>
             @endif
         </div>
     </div>

@@ -37,7 +37,7 @@
                     <div class="min-w-0">
                         <p class="text-xs font-semibold tracking-[0.14em] text-brand uppercase">Payment complete</p>
                         <h1 class="mt-2 text-3xl font-semibold">Thank you</h1>
-                        <p class="mt-3 max-w-xl text-sm leading-6 text-navy/70">Your payment for {{ $order->order_number }} is confirmed. The order total is ${{ number_format((float) $order->total_amount, 2) }}@if ($awaitingApproval) and it is awaiting approval.@else.@endif</p>
+                        <p class="mt-3 max-w-xl text-sm leading-6 text-navy/70">Your payment for {{ $order->order_number }} is confirmed. The order total is ${{ number_format((float) $order->total_amount, 2) }}@if ($awaitingApproval) and it is awaiting approval. The order confirmation email is sent after that approval.@else.@endif</p>
                     </div>
                 </div>
 

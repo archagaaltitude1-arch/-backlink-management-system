@@ -105,9 +105,6 @@ function Footer({ niches, onBrowseCountry }: { niches: Shell['niches']; onBrowse
         <View style={styles.footer}>
             <Text style={styles.brand}>BacklinkPro</Text>
             <Text style={styles.footerCopy}>Backlinks on real publisher websites, placed and verified by our SEO team.</Text>
-            <View style={styles.chips}>
-                {['White-hat only', 'Every link verified', 'Delivery in 3–14 days'].map((item) => <Text key={item} style={styles.chip}>{item}</Text>)}
-            </View>
             <Text style={styles.heading}>Services</Text>
             {footerServices.map(([label, slug]) => (
                 <Pressable key={slug} onPress={() => navigation.navigate('Service', { slug })}>
@@ -155,8 +152,6 @@ const styles = StyleSheet.create({
     footer: { borderTopWidth: 4, borderTopColor: colors.brand, backgroundColor: colors.navy, padding: 20, paddingBottom: 36 },
     brand: { color: colors.white, fontSize: 22, fontWeight: '800' },
     footerCopy: { marginTop: 12, color: '#D5DCE3', fontSize: 15, lineHeight: 24 },
-    chips: { marginTop: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-    chip: { overflow: 'hidden', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.1)', color: '#F2F4F6', fontSize: 13, fontWeight: '700', paddingHorizontal: 12, paddingVertical: 6 },
     heading: { marginTop: 22, color: colors.brand, fontSize: 12, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase' },
     link: { marginTop: 8, color: '#D5DCE3', fontSize: 15, fontWeight: '700', lineHeight: 28 },
     contactButton: { marginTop: 12, alignSelf: 'flex-start', overflow: 'hidden', borderRadius: 999, backgroundColor: colors.brand, color: colors.white, fontSize: 15, fontWeight: '800', paddingHorizontal: 16, paddingVertical: 12 },

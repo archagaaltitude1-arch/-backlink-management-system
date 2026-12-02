@@ -50,7 +50,9 @@
                 <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
                     @yield('content')
                 </main>
-                @include('components.footer')
+                @unless (request()->routeIs('auth.login'))
+                    @include('components.footer')
+                @endunless
             </div>
         </div>
         @endif

@@ -10,9 +10,9 @@
 @endphp
 
 <style>
-    .tier-cards { display: grid; gap: 12px; }
+    .tier-cards { display: grid; gap: 16px; padding: 16px; border-radius: 28px; background: #EEF1F4; box-shadow: inset 5px 5px 12px rgba(21, 32, 41, 0.08), inset -4px -4px 10px rgba(255, 255, 255, 0.85); }
     .tier-card {
-        border: 1px solid #E3E5E8;
+        border: 1px solid #D5DCE3;
         border-radius: 20px;
         background: #fff;
         padding: 16px;
@@ -20,9 +20,10 @@
         font: inherit;
         text-align: left;
         cursor: pointer;
+        box-shadow: 6px 6px 16px rgba(21, 32, 41, 0.14), -4px -4px 10px #fff;
     }
     .tier-card:hover { border-color: #152029; }
-    .tier-card.is-active { border-color: #FF4917; background: #FFF8F6; box-shadow: 0 14px 32px rgba(255, 73, 23, 0.14); }
+    .tier-card.is-active { border-color: #FF4917; background: #FFF8F6; box-shadow: 6px 6px 18px rgba(255, 73, 23, 0.22), -3px -3px 8px #fff; }
     .tier-card-top, .tier-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .tier-name { font-size: 15px; font-weight: 800; }
     .tier-best { border-radius: 999px; background: #FF4917; color: #fff; padding: 2px 8px; font-size: 11px; font-weight: 800; }

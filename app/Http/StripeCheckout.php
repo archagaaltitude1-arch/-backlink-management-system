@@ -8,7 +8,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
 use App\Models\Wallet;
-use App\Notifications\OrderPlacedNotification;
+use App\Support\OrderNotices;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -17,6 +17,8 @@ use Illuminate\Validation\ValidationException;
 
 class StripeCheckout
 {
+    public function __construct(private OrderNotices $orderNotices) {}
+
     public static function usesDemo(): bool
     {
         if (! app()->environment('local', 'testing')) {
@@ -183,10 +185,8 @@ class StripeCheckout
             return null;
         });
 
-        if ($confirmedPayment) {
-            rescue(fn () => $confirmedPayment->customer->notify(new OrderPlacedNotification(
-                $confirmedPayment->order->load('rewardCoupon'), $confirmedPayment,
-            )));
+        if ($confirmedPayment?->order !== null) {
+            $this->orderNotices->paidOrderReceived($confirmedPayment->order);
         }
     }
 

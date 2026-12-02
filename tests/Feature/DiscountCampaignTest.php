@@ -57,6 +57,94 @@ class DiscountCampaignTest extends TestCase
             ->assertSee('Expired coupons', false);
     }
 
+    public function test_the_new_customer_offer_stays_on_the_first_order(): void
+    {
+        $customer = User::factory()->create();
+        $this->actingAs($customer);
+        session(['shopping_cart' => [
+            'line-1' => [
+                'line' => 'line-1',
+                'domain' => 'brightcircuit-finance.example',
+                'display_name' => 'Bright Circuit',
+                'price' => 100,
+                'quantity' => 1,
+            ],
+        ]]);
+
+        $this->post(route('shopping.checkout.store'), [
+            'items' => [[
+                'line' => 'line-1',
+                'target_url' => 'https://customer.example.test/first',
+                'anchor_text' => 'starter campaign',
+                'article_topic' => 'First campaign',
+            ]],
+        ])->assertRedirect();
+
+        $first = Order::query()->where('customer_id', $customer->id)->firstOrFail();
+        $this->assertSame('first_order', $first->offer_type);
+        $this->assertSame('90.00', $first->total_amount);
+        $this->assertSame('10.00', $first->discount_amount);
+
+        session(['shopping_cart' => [
+            'line-2' => [
+                'line' => 'line-2',
+                'domain' => 'harborstack-software-and-it.example',
+                'display_name' => 'Harbor Stack',
+                'price' => 80,
+                'quantity' => 1,
+            ],
+        ]]);
+
+        $this->post(route('shopping.checkout.store'), [
+            'items' => [[
+                'line' => 'line-2',
+                'target_url' => 'https://customer.example.test/niche',
+                'anchor_text' => 'second campaign',
+                'article_topic' => 'Niche campaign',
+            ]],
+        ])->assertRedirect();
+
+        $second = Order::query()->where('customer_id', $customer->id)->whereKeyNot($first->id)->firstOrFail();
+        $this->assertNull($second->offer_type);
+        $this->assertSame('0.00', $second->discount_amount);
+        $this->assertSame('80.00', $second->total_amount);
+
+        Coupon::query()->create([
+            'code' => 'CHECKOUT10',
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+            'purchase_type' => 'both',
+            'usage_limit' => 200,
+            'expires_at' => now()->addMonth(),
+        ]);
+
+        $this->post(route('orders.payment.process', $first), [
+            'payment_method' => 'demo_card',
+            'demo_result' => 'success',
+        ])->assertRedirect();
+
+        session(['shopping_cart' => [
+            'line-3' => [
+                'line' => 'line-3',
+                'domain' => 'farmpulse.example',
+                'display_name' => 'Farm Pulse',
+                'price' => 50,
+                'quantity' => 1,
+            ],
+        ]]);
+
+        $this->withHeader('X-Backlink-Spa', '1')
+            ->getJson(route('shopping.checkout'))
+            ->assertOk()
+            ->assertJsonPath('data.firstOrderOnly', false)
+            ->assertJsonPath('data.couponOffer', null)
+            ->assertJsonPath('data.discount', 0);
+
+        $this->from(route('shopping.checkout'))
+            ->post(route('shopping.coupon'), ['coupon_code' => 'CHECKOUT10'])
+            ->assertSessionHasErrors('coupon_code');
+    }
+
     public function test_loyalty_and_comeback_coupons_are_issued_once_and_shown_on_the_dashboard(): void
     {
         Notification::fake();

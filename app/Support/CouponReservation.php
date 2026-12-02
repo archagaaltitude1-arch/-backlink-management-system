@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\Coupon;
+use App\Models\DiscountCampaign;
+use App\Models\FirstOrderRedemption;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,6 +36,10 @@ class CouponReservation
                 ->get();
 
             foreach ($reserved as $coupon) {
+                if ($this->duplicatesNewCustomerOffer($customer, $coupon)) {
+                    continue;
+                }
+
                 if ($coupon->rejectionFor($customer, $subtotal, $context) === null) {
                     return $coupon;
                 }
@@ -50,7 +56,7 @@ class CouponReservation
             foreach ($candidates as $candidate) {
                 $coupon = Coupon::query()->whereKey($candidate->id)->lockForUpdate()->first();
 
-                if ($coupon === null || $coupon->rejectionFor($customer, $subtotal, $context) !== null) {
+                if ($coupon === null || $this->duplicatesNewCustomerOffer($customer, $coupon) || $coupon->rejectionFor($customer, $subtotal, $context) !== null) {
                     continue;
                 }
 
@@ -204,6 +210,10 @@ class CouponReservation
             ->get();
 
         foreach ($coupons as $coupon) {
+            if ($this->duplicatesNewCustomerOffer($customer, $coupon)) {
+                continue;
+            }
+
             if ($coupon->usage_limit !== null && $coupon->usages()->count() >= (int) $coupon->usage_limit) {
                 continue;
             }
@@ -214,6 +224,36 @@ class CouponReservation
         }
 
         return null;
+    }
+
+    /**
+     * The checkout popup must not hand out a second copy of the new-customer offer.
+     */
+    private function duplicatesNewCustomerOffer(User $customer, Coupon $coupon): bool
+    {
+        if ($coupon->customer_id !== null) {
+            return false;
+        }
+
+        $campaign = DiscountCampaign::findType('first_order');
+
+        if ($campaign === null || $coupon->discount_type !== $campaign->discount_type) {
+            return false;
+        }
+
+        if (round((float) $coupon->discount_value, 2) !== round((float) $campaign->discount_value, 2)) {
+            return false;
+        }
+
+        if (FirstOrderRedemption::query()->where('customer_id', $customer->id)->exists()) {
+            return true;
+        }
+
+        return Order::query()
+            ->where('customer_id', $customer->id)
+            ->where('offer_type', 'first_order')
+            ->whereNotIn('order_status', ['cancelled', 'refunded', 'failed'])
+            ->exists();
     }
 
     private function needsOwnCode(Coupon $coupon, Order $order): bool

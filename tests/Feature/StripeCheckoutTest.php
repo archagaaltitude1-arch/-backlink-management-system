@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\CreditPackage;
 use App\Models\Payment;
+use App\Models\Role;
 use App\Models\User;
 use App\Notifications\OrderPlacedNotification;
+use App\Notifications\PaidOrderAwaitingApproval;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
@@ -35,6 +37,11 @@ class StripeCheckoutTest extends TestCase
     {
         Notification::fake();
         $customer = User::factory()->create();
+        $admin = User::factory()->create([
+            'role_id' => Role::query()->firstOrCreate(['role_name' => 'Admin'], ['permissions' => []])->id,
+            'status' => 'active',
+            'account_type' => 'admin',
+        ]);
         $order = $customer->orders()->create([
             'order_number' => 'BM-STRIPE-ORDER', 'session_id' => 'stripe-order',
             'total_amount' => 108, 'discount_amount' => 12,
@@ -70,11 +77,21 @@ class StripeCheckoutTest extends TestCase
             ->assertSee('Thank you', false)
             ->assertSee('Download invoice', false);
         $this->assertDatabaseMissing('coupons', ['reward_order_id' => $order->id]);
+        Notification::assertNotSentTo($customer, OrderPlacedNotification::class);
+        Notification::assertSentToTimes($admin, PaidOrderAwaitingApproval::class, 1);
+
+        $this->actingAs($admin)->post(route('admin.orders.approve', $order))->assertRedirect();
+        $this->post(route('admin.orders.approve', $order))->assertSessionHas('error');
+
         Notification::assertSentToTimes($customer, OrderPlacedNotification::class, 1);
         Notification::assertSentTo($customer, OrderPlacedNotification::class, function (OrderPlacedNotification $notice) use ($customer, $order, $payment): bool {
             $mail = $notice->toMail($customer);
-            $body = implode(' ', $mail->introLines);
+            $html = view($mail->view['html'], $mail->viewData)->render();
+            $text = view($mail->view['text'], $mail->viewData)->render();
+            $body = $html.' '.$text;
             $receipt = $mail->rawAttachments[0];
+
+            $this->assertStringNotContainsString('Laravel', $body);
 
             $this->assertStringNotContainsString('THANKYOU-', $body);
             $this->assertStringNotContainsString('ORDER-', $body);

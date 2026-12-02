@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\RegistrationCode;
 use App\Models\Cart;
 use App\Models\Niche;
 use App\Models\Role;
@@ -10,6 +11,7 @@ use App\Models\Website;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -136,12 +138,26 @@ class MergeIntegrationTest extends TestCase
 
     public function test_public_api_registration_cannot_assign_an_admin_role(): void
     {
+        Mail::fake();
         $adminRole = Role::query()->firstOrCreate(['role_name' => 'Admin']);
         $this->postJson(route('api.auth.register'), [
             'name' => 'New Customer', 'email' => 'new@example.test',
             'password' => 'CustomerPass123!', 'password_confirmation' => 'CustomerPass123!',
             'role_id' => $adminRole->id, 'account_type' => 'admin', 'role' => 'admin',
-        ])->assertCreated()->assertJsonPath('data.role', 'customer');
+        ])->assertOk()->assertJsonPath('verification_required', true);
+
+        $this->assertDatabaseMissing('users', ['email' => 'new@example.test']);
+
+        $code = '';
+        Mail::assertSent(RegistrationCode::class, function (RegistrationCode $mail) use (&$code): bool {
+            $code = $mail->code;
+
+            return $mail->hasTo('new@example.test');
+        });
+
+        $this->postJson(route('api.auth.register.verify'), ['code' => $code])
+            ->assertCreated()
+            ->assertJsonPath('data.role', 'customer');
 
         $user = User::query()->where('email', 'new@example.test')->firstOrFail();
         $this->assertSame('Customer', $user->role->role_name);

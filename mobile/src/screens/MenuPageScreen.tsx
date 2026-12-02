@@ -366,12 +366,6 @@ function NicheShow({ data, path, onOpen }: { data: Record<string, unknown>; path
                     ))}
                 </View>
             </View>
-            <View style={styles.request}>
-                <Text style={styles.h2}>Can't find the website you need?</Text>
-                <Text style={styles.copy}>Tell us the domain or niche you're after and our outreach team will try to add it.</Text>
-                <View style={styles.requestButton}><Text style={styles.primaryText}>Request a Website</Text></View>
-                <View style={styles.requestOutline}><Text style={styles.outlineText}>Add Your Website as a Publisher</Text></View>
-            </View>
             {rows(data.related).length > 0 ? (
                 <View style={styles.related}>
                     <Text style={styles.h2}>Related niches</Text>
@@ -1200,9 +1194,6 @@ function SiteShow({ data, shell, onOpen }: { data: Record<string, unknown>; shel
     const [sort, setSort] = useState('traffic');
     const [pageSize, setPageSize] = useState(25);
     const [page, setPage] = useState(1);
-    const [projectOpen, setProjectOpen] = useState(false);
-    const [project, setProject] = useState('');
-    const [projectNote, setProjectNote] = useState('');
     const [saved, setSaved] = useState<string[]>(shell?.wishlistDomains ?? []);
     const languages = useMemo(() => unique(flat.map((row) => text(row.language))), [flat]);
     const countries = useMemo(() => unique(flat.map((row) => countryCode(row))), [flat]);
@@ -1293,27 +1284,7 @@ function SiteShow({ data, shell, onOpen }: { data: Record<string, unknown>; shel
                 </View>
             ) : flat.length === 0 ? <Text style={styles.empty}>No publisher is listed for this yet.</Text> : (
                 <View style={styles.siteCard}>
-                    {marketplace ? (
-                        <>
-                            <Pressable style={styles.packageSample} onPress={() => { setSort('added'); setPage(1); }}><Text style={styles.packageSampleText}>SEE RECENTLY ADDED SITES</Text></Pressable>
-                            <View style={styles.pickBar}>
-                                <View style={styles.flexText}>
-                                    <Text style={styles.cardTitle}>Create project</Text>
-                                    <Text style={styles.copy}>Create your first project to organize the websites you choose.</Text>
-                                </View>
-                                <Pressable style={styles.pickSubmit} onPress={() => setProjectOpen((open) => !open)}><Text style={styles.primaryText}>Create project</Text></Pressable>
-                            </View>
-                            {projectOpen ? (
-                                <View>
-                                    <TextInput style={styles.field} value={project} onChangeText={setProject} placeholder="Project name" placeholderTextColor="#8B939C" maxLength={80} />
-                                    <Pressable style={styles.pickSubmit} onPress={() => { if (project.trim() !== '') { setProjectNote(`${project.trim()} is ready on this page. Choose publishers from the list below.`); } }}>
-                                        <Text style={styles.primaryText}>Save project</Text>
-                                    </Pressable>
-                                    {projectNote !== '' ? <Text style={styles.saved}>{projectNote}</Text> : null}
-                                </View>
-                            ) : null}
-                        </>
-                    ) : null}
+                    {marketplace ? <Pressable style={styles.packageSample} onPress={() => { setSort('added'); setPage(1); }}><Text style={styles.packageSampleText}>SEE RECENTLY ADDED SITES</Text></Pressable> : null}
                     <SiteFilters filters={filters} languages={languages} countries={countries} niches={niches} onChange={setFilter} />
                     <TextInput style={styles.field} value={query} onChangeText={(value) => { setQuery(value); setPage(1); }} placeholder="Search by website or niche" placeholderTextColor="#8B939C" autoCapitalize="none" />
                     <Text style={styles.showing}>{marketplace ? `Showing ${ordered.length === 0 ? 0 : start + 1}–${start + shown.length} of ${ordered.length} publishers` : `Showing ${ordered.length} of ${flat.length} publishers`}</Text>
@@ -1667,10 +1638,6 @@ const styles = StyleSheet.create({
     metric: { minWidth: 70 },
     metricLabel: { marginTop: 8, color: colors.muted, fontSize: 12, fontWeight: '700' },
     metricValue: { color: colors.navy, fontSize: 15, fontWeight: '800' },
-    request: { backgroundColor: colors.white, padding: 20 },
-    requestButton: { marginTop: 14, alignSelf: 'flex-start', minHeight: 44, borderRadius: 12, backgroundColor: colors.brandDark, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-    requestOutline: { marginTop: 10, alignSelf: 'flex-start', minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: colors.navy, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
-    outlineText: { color: colors.navy, fontSize: 15, fontWeight: '800' },
     related: { backgroundColor: colors.white, paddingHorizontal: 20, paddingBottom: 28 },
     modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(21,32,41,0.45)' },
     modalSheet: { maxHeight: '70%', borderTopLeftRadius: 20, borderTopRightRadius: 20, backgroundColor: colors.white, padding: 16 },

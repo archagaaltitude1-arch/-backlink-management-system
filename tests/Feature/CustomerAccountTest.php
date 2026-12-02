@@ -2,31 +2,97 @@
 
 namespace Tests\Feature;
 
+use App\Mail\RegistrationCode;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class CustomerAccountTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_registration_email_shows_the_code_without_a_local_link(): void
+    {
+        $mail = new RegistrationCode('123456', 'customer@example.test');
+
+        $mail->assertSeeInHtml('123456');
+        $mail->assertSeeInHtml('customer@example.test');
+        $mail->assertSeeInText('123456');
+        $mail->assertSeeInText('customer@example.test');
+        $mail->assertDontSeeInHtml('localhost');
+        $mail->assertDontSeeInText('localhost');
+    }
+
+    public function test_resending_replaces_the_registration_code(): void
+    {
+        $fields = [
+            'name' => 'Taylor Customer',
+            'email' => 'resend@example.test',
+            'password' => 'CustomerPass123!',
+            'password_confirmation' => 'CustomerPass123!',
+        ];
+        $first = $this->requestRegistrationCode($fields);
+
+        $this->post(route('auth.register.resend'))
+            ->assertRedirect(route('auth.register'));
+
+        $codes = [];
+        Mail::assertSent(RegistrationCode::class, function (RegistrationCode $mail) use (&$codes, $fields): bool {
+            $codes[] = $mail->code;
+
+            return $mail->hasTo($fields['email']) && $mail->email === $fields['email'];
+        });
+
+        $this->assertCount(2, $codes);
+        $this->assertNotSame($first, $codes[1]);
+        $this->post(route('auth.register.verify'), ['code' => $first])->assertSessionHasErrors('code');
+        $this->post(route('auth.register.verify'), ['code' => $codes[1]])
+            ->assertRedirect(route('customer.dashboard'));
+        $this->assertAuthenticated();
+    }
+
     public function test_registration_creates_and_authenticates_a_customer(): void
     {
-        $response = $this->post(route('auth.register.store'), [
+        $code = $this->requestRegistrationCode([
             'name' => 'Taylor Customer',
             'email' => 'taylor@example.test',
             'password' => 'CustomerPass123!',
             'password_confirmation' => 'CustomerPass123!',
         ]);
 
-        $response->assertRedirect(route('customer.dashboard'));
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'taylor@example.test']);
+
+        $this->post(route('auth.register.verify'), ['code' => $code])
+            ->assertRedirect(route('customer.dashboard'));
+
         $this->assertAuthenticated();
         $this->assertDatabaseHas('users', [
             'email' => 'taylor@example.test',
             'account_type' => 'customer',
             'status' => 'active',
         ]);
+        $this->assertNotNull(User::query()->where('email', 'taylor@example.test')->value('email_verified_at'));
+    }
+
+    public function test_a_wrong_registration_code_does_not_create_the_account(): void
+    {
+        $code = $this->requestRegistrationCode([
+            'name' => 'Taylor Customer',
+            'email' => 'taylor@example.test',
+            'password' => 'CustomerPass123!',
+            'password_confirmation' => 'CustomerPass123!',
+        ]);
+
+        $wrong = $code === '000000' ? '000001' : '000000';
+
+        $this->post(route('auth.register.verify'), ['code' => $wrong])
+            ->assertSessionHasErrors('code');
+
+        $this->assertGuest();
+        $this->assertDatabaseMissing('users', ['email' => 'taylor@example.test']);
     }
 
     public function test_guest_is_redirected_to_login_from_the_customer_dashboard(): void
@@ -75,7 +141,12 @@ class CustomerAccountTest extends TestCase
         $this->get(route('auth.login'))
             ->assertOk()
             ->assertDontSee('Dashboard')
-            ->assertDontSee('Open navigation');
+            ->assertDontSee('Open navigation')
+            ->assertDontSee('Testimonials', false)
+            ->assertDontSee('Browse by country', false)
+            ->assertDontSee('Browse by Country', false)
+            ->assertDontSee('Operations workspace', false)
+            ->assertDontSee('class="site-footer"', false);
     }
 
     public function test_customer_cannot_view_another_customers_order(): void
@@ -128,5 +199,25 @@ class CustomerAccountTest extends TestCase
                     ->assertDontSee('Operations workspace', false);
             }
         }
+    }
+
+    /**
+     * @param  array{name: string, email: string, password: string, password_confirmation: string}  $fields
+     */
+    private function requestRegistrationCode(array $fields): string
+    {
+        Mail::fake();
+
+        $this->post(route('auth.register.store'), $fields)
+            ->assertRedirect(route('auth.register'));
+
+        $code = '';
+        Mail::assertSent(RegistrationCode::class, function (RegistrationCode $mail) use (&$code, $fields): bool {
+            $code = $mail->code;
+
+            return $mail->hasTo($fields['email']) && $mail->email === $fields['email'];
+        });
+
+        return $code;
     }
 }

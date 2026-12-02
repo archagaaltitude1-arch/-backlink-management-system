@@ -301,7 +301,7 @@ export function CheckoutPage({ data, flash, onOpen }: { data: Record<string, unk
     return (
         <View>
             <Text style={styles.h1}>Checkout</Text>
-            <Text style={styles.copy}>Add your website URL, anchor text and target details for each item.</Text>
+            <Text style={styles.copy}>{items.length === 0 ? 'The cart is empty. Add a publisher or a package first.' : 'Add your website URL, anchor text and target details for each item.'}</Text>
             {problem !== '' ? <Text style={styles.error}>{problem}</Text> : null}
             {items.map((item, index) => (
                 <View key={text(item.line, String(index))} style={styles.card}>
