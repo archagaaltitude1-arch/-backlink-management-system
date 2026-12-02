@@ -168,6 +168,36 @@ class StripeCheckoutTest extends TestCase
         ]);
     }
 
+    public function test_a_live_site_offers_the_dummy_gateway_until_stripe_is_configured(): void
+    {
+        $this->app['env'] = 'production';
+        config([
+            'services.stripe.demo' => false,
+            'services.stripe.secret' => null,
+            'services.stripe.webhook_secret' => null,
+        ]);
+        $customer = User::factory()->create();
+        $order = $customer->orders()->create([
+            'order_number' => 'BM-LIVE-DUMMY',
+            'session_id' => 'live-dummy',
+            'total_amount' => 40,
+            'payment_status' => 'pending',
+            'order_status' => 'pending',
+        ]);
+
+        $this->actingAs($customer)->get(route('orders.payment', $order))
+            ->assertOk()
+            ->assertSee('Pay with dummy gateway')
+            ->assertDontSee('Stripe checkout is currently unavailable');
+
+        $this->withHeaders([
+            'X-Backlink-Spa' => '1',
+            'Accept' => 'text/html, application/json',
+        ])->get(route('orders.payment', $order))
+            ->assertOk()
+            ->assertJsonPath('payments.demo', true);
+    }
+
     public function test_customer_can_choose_stripe_while_demo_payments_are_enabled(): void
     {
         config(['services.stripe.demo' => true]);
