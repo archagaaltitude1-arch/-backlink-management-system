@@ -21,10 +21,6 @@ class StripeCheckout
 
     public static function usesDemo(): bool
     {
-        if (! app()->environment('local', 'testing')) {
-            return false;
-        }
-
         return (bool) config('services.stripe.demo') || ! self::isConfigured();
     }
 
