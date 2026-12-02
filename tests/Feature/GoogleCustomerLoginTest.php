@@ -11,6 +11,18 @@ class GoogleCustomerLoginTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_customer_login_page_sends_the_firebase_web_config(): void
+    {
+        $this->withHeader('X-Backlink-Spa', '1')
+            ->get(route('auth.login'))
+            ->assertOk()
+            ->assertJsonPath('view', 'auth.login')
+            ->assertJsonPath('firebase.apiKey', config('services.firebase.apiKey'))
+            ->assertJsonPath('firebase.authDomain', config('services.firebase.authDomain'))
+            ->assertJsonPath('firebase.projectId', config('services.firebase.projectId'))
+            ->assertJsonPath('firebase.appId', config('services.firebase.appId'));
+    }
+
     public function test_firebase_google_login_verifies_the_token_and_starts_a_customer_session(): void
     {
         $token = $this->firebaseToken();

@@ -11,6 +11,8 @@ import { ToolView } from './tools-view';
 import { accountScreens } from './account';
 import { PrivacyPolicyScreen, ReturnRefundPolicyScreen, TermsConditionsScreen } from './legal';
 import { TargetUrlField } from './target-url';
+import { submitForm } from './api';
+import { firebaseAuth, googleSignInMessage } from './firebase-auth';
 
 export function screenFor(view) {
     return screens[view] || MissingScreen;
@@ -955,12 +957,51 @@ function MarketplaceScreen({ page, send }) {
 function LoginScreen({ page, send }) {
     const { submit, pending, errors } = useSend(send);
     const [showPassword, setShowPassword] = useState(false);
+    const [googlePending, setGooglePending] = useState(false);
+    const [googleError, setGoogleError] = useState('');
     const merged = { ...page.errors, ...errors };
     const emailError = merged.email?.[0];
     const passwordError = merged.password?.[0];
     const rest = { ...merged };
     delete rest.email;
     delete rest.password;
+
+    async function continueWithGoogle() {
+        setGooglePending(true);
+        setGoogleError('');
+        let firebase;
+
+        try {
+            firebase = await firebaseAuth(page.firebase);
+
+            if (!firebase) {
+                setGoogleError('Google sign-in could not load. Please try again.');
+
+                return;
+            }
+
+            const result = await firebase.signInWithPopup(firebase.auth, new firebase.GoogleAuthProvider());
+            const response = await submitForm('/login/google/firebase', 'POST', {
+                id_token: await result.user.getIdToken(),
+            });
+
+            if (response.redirect) {
+                window.location.assign(response.redirect);
+
+                return;
+            }
+
+            setGoogleError(response.errors?.google?.[0] || response.message || 'Google sign-in failed. Please try again.');
+        } catch (failure) {
+            setGoogleError(failure.payload?.errors?.google?.[0] || failure.payload?.message || googleSignInMessage(failure.code));
+        } finally {
+            setGooglePending(false);
+
+            if (firebase?.auth?.currentUser) {
+                await firebase.signOut(firebase.auth).catch(() => {});
+            }
+        }
+    }
 
     return (
         <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[#F6F4F1] px-4 py-10 sm:px-6 lg:px-10 lg:py-14" aria-label="Customer sign in">
@@ -975,10 +1016,11 @@ function LoginScreen({ page, send }) {
                         data.forEach((value, key) => { payload[key] = value; });
                         submit('/login', 'POST', payload);
                     }}>
-                        <a href="/login/google" className="btn-outline w-full gap-3">
+                        <button type="button" className="btn-outline w-full gap-3" disabled={googlePending || pending} onClick={continueWithGoogle}>
                             <svg viewBox="0 0 48 48" className="size-5" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" transform="translate(0 4)" /><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.71 7.18l7.62 5.91c4.45-4.1 7.13-10.14 7.13-17.56Z" /><path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.98 23.98 0 0 0 0 21.56l7.98-6.19Z" transform="translate(0 1)" /><path fill="#34A853" d="M24 48c6.47 0 11.91-2.13 15.88-5.79l-7.62-5.91c-2.12 1.42-4.83 2.27-8.26 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" /></svg>
-                            Continue with Google
-                        </a>
+                            {googlePending ? 'Opening Google…' : 'Continue with Google'}
+                        </button>
+                        {googleError ? <p className="rounded-xl bg-[#FFF1EC] px-4 py-3 text-sm font-bold text-brand-dark" role="alert">{googleError}</p> : null}
                         <div className="flex items-center gap-4 text-[11px] font-semibold tracking-[0.14em] text-[#8B939C] uppercase">
                             <span className="h-px flex-1 bg-[#E3E5E8]" />
                             <span>or email</span>
