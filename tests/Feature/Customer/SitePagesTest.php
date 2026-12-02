@@ -30,9 +30,10 @@ class SitePagesTest extends TestCase
 
         $this->get(route('sites.show', 'link-insertions-niche-edits'))
             ->assertOk()
-            ->assertSee('>Preview</h2>', false)
-            ->assertSee('>Categories</h2>', false)
-            ->assertSee('Semrush<br>traffic', false);
+            ->assertDontSee('>Preview</h2>', false)
+            ->assertSee('Search by niche', false)
+            ->assertSee('Semrush traffic', false)
+            ->assertSee('Foreign lang. allowed?', false);
 
         $this->get(route('sites.show', 'favorite-websites'))
             ->assertOk()
