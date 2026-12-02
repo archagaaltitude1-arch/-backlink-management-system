@@ -141,7 +141,7 @@
         .site-footer-legal a:hover { color: #fff; }
         .site-footer-html { max-width: 62ch; margin-top: 28px; color: #D5DCE3; font-size: 14px; line-height: 1.7; }
         .site-footer-html a { color: #fff; }
-        .site-footer-logo { display: block; max-width: 250px; max-height: 80px; width: auto; height: auto; object-fit: contain; }
+        .site-footer-logo { display: block; height: 40px; width: auto; max-width: 250px; object-fit: contain; }
         @media (max-width: 1024px) {
             .site-footer-grid, .site-footer-cats ul { grid-template-columns: 1fr 1fr; }
             .site-footer-brand-col { grid-column: 1 / -1; }
@@ -161,13 +161,8 @@
     <div class="site-footer-main">
         <div class="site-footer-grid">
             <div class="site-footer-brand-col">
-                <a href="{{ route('home') }}" class="site-footer-brand">
-                    @if (! empty($brand['logoUrl']))
-                        <img src="{{ $brand['logoUrl'] }}" alt="" class="site-footer-logo">
-                    @else
-                        <span class="site-footer-mark" aria-hidden="true">↗</span>
-                    @endif
-                    <span class="site-footer-name font-sans">{{ $websiteName }}</span>
+                <a href="{{ route('home') }}" class="site-footer-brand" aria-label="BacklinkPro">
+                    <img src="{{ asset('images/brand/backlinkpro-logo-on-dark.png') }}" alt="BacklinkPro" width="1451" height="316" class="site-footer-logo">
                 </a>
                 <p class="site-footer-lead">{{ $brand['footerDescription'] ?? 'Backlinks on real publisher websites, placed and verified by our SEO team.' }}</p>
             </div>
