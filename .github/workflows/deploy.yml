@@ -62,16 +62,6 @@ jobs:
             --prefer-dist \
             --no-interaction
 
-      - name: Check Laravel Config & Routes
-        run: |
-          php artisan key:generate --force
-          php artisan config:cache
-          php artisan route:list > /dev/null
-          php artisan optimize:clear
-
-      - name: Run PHPUnit Tests
-        run: php artisan test --compact
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -87,6 +77,16 @@ jobs:
         run: |
           npm --prefix frontend ci
           npm --prefix frontend run build
+
+      - name: Check Laravel Config & Routes
+        run: |
+          php artisan key:generate --force
+          php artisan config:cache
+          php artisan route:list > /dev/null
+          php artisan optimize:clear
+
+      - name: Run PHPUnit Tests
+        run: php artisan test --compact
 
   deploy:
     name: Full Deploy to cPanel

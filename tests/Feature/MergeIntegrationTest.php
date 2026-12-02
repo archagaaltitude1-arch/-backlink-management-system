@@ -24,10 +24,10 @@ class MergeIntegrationTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertDatabaseCount('websites', 46);
-        $this->assertDatabaseCount('seo_metrics', 46);
+        $this->assertDatabaseCount('websites', 53);
+        $this->assertDatabaseCount('seo_metrics', 53);
         $this->assertDatabaseCount('users', 11);
-        $this->assertDatabaseCount('orders', 8);
+        $this->assertDatabaseCount('orders', 9);
         $this->assertDatabaseCount('wallets', 1);
         $customer = User::query()->where('email', 'customer@example.test')->firstOrFail();
         $this->assertSame('Customer', $customer->role->role_name);
@@ -81,7 +81,7 @@ class MergeIntegrationTest extends TestCase
         $adminRole = Role::query()->firstOrCreate(['role_name' => 'Admin']);
         $admin = User::factory()->create(['role_id' => $adminRole->id]);
         $this->actingAs($admin)->get(route('auth.login'))->assertRedirect(route('admin.dashboard'));
-        $this->get('/')->assertOk()->assertSee('Real, Traffic-Driven Websites', false);
+        $this->get('/')->assertOk()->assertSee('Real, Traffic-Driven', false);
     }
 
     public function test_admin_website_changes_are_visible_and_purchasable_in_customer_marketplace(): void

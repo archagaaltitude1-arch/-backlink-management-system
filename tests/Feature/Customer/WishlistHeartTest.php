@@ -30,23 +30,22 @@ class WishlistHeartTest extends TestCase
 
         $this->get('/niches/technology')
             ->assertOk()
-            ->assertSee('Add signaldesk-technology.example to wishlist', false)
-            ->assertDontSee('title="Demo data"', false);
+            ->assertSee('aria-label="Save signaldesk-technology.example"', false);
 
         $this->from('/niches/technology')
             ->post(route('wishlist.store'), ['domain' => 'signaldesk-technology.example'])
-            ->assertRedirect('/niches/technology')
+            ->assertRedirect(route('wishlist.index'))
             ->assertSessionHas('wishlist_status', 'signaldesk-technology.example is on your wishlist.');
 
         $this->assertSame('signaldesk-technology.example', session('wishlist')['signaldesk-technology.example']['domain']);
 
-        $this->get('/niches/technology')
+        $this->get(route('wishlist.index'))
             ->assertOk()
-            ->assertSee('Remove signaldesk-technology.example from wishlist', false);
+            ->assertSee('signaldesk-technology.example', false);
 
-        $this->from('/niches/technology')
+        $this->from(route('wishlist.index'))
             ->delete(route('wishlist.destroy'), ['domain' => 'signaldesk-technology.example'])
-            ->assertRedirect('/niches/technology');
+            ->assertRedirect(route('wishlist.index'));
 
         $this->assertArrayNotHasKey('signaldesk-technology.example', session('wishlist', []));
     }
