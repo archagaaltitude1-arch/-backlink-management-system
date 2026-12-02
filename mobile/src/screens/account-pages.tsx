@@ -683,7 +683,7 @@ function OrderDetail({ data, path, onOpen }: { data: Record<string, unknown>; pa
             ))}
             <Pressable style={styles.navy} onPress={() => onOpen('/orders')}><Text style={styles.primaryText}>Back to orders</Text></Pressable>
             {path.includes('stripe=returned') && text(order.payment_status) !== 'paid' ? <Text style={styles.note}>Waiting for Stripe to confirm payment. Refresh this page in a moment.</Text> : null}
-            {text(order.order_status) === 'awaiting_approval' ? <Text style={styles.note}>Payment confirmed. Your order is awaiting admin approval.</Text> : null}
+            {text(order.order_status) === 'awaiting_approval' ? <Text style={styles.note}>Payment confirmed. Your order is awaiting admin approval. The order confirmation email is sent after that approval.</Text> : null}
             {text(invoice.id) !== '' ? <Pressable onPress={() => { void Linking.openURL(`${apiUrl}/customer/invoices/${text(invoice.id)}/download`); }}><Text style={styles.link}>Download invoice</Text></Pressable> : null}
             {unpaid ? <Pressable style={styles.primary} onPress={() => onOpen(`/orders/${text(order.id)}/payment`)}><Text style={styles.primaryText}>{text(order.payment_status) === 'failed' ? 'Retry payment' : 'Complete payment'}</Text></Pressable> : null}
         </View>

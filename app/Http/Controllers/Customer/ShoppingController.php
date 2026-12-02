@@ -594,26 +594,25 @@ class ShoppingController extends Controller
             ->filter(fn ($item) => is_array($item) && filled($item['domain'] ?? null) && is_numeric($item['price'] ?? null))
             ->values();
 
-        if ($items->isEmpty()) {
-            return redirect()->route('shopping.index')->with('shopping_error', 'Add an item before checking out.');
+        if ($items->isNotEmpty()) {
+            if ($blocked = $this->unfinishedWebsiteSelection()) {
+                return $blocked;
+            }
+
+            if ($request->user() === null) {
+                session()->put('url.intended', route('shopping.checkout'));
+                $login = Route::has('auth.login') ? 'auth.login' : (Route::has('login') ? 'login' : null);
+
+                return $login
+                    ? redirect()->route($login)->with('status', 'Sign in to finish your order. Your cart is saved.')
+                    : redirect()->route('shopping.index')->with('shopping_error', 'Sign in to finish your order.');
+            }
         }
 
-        if ($blocked = $this->unfinishedWebsiteSelection()) {
-            return $blocked;
-        }
-
-        if ($request->user() === null) {
-            session()->put('url.intended', route('shopping.checkout'));
-            $login = Route::has('auth.login') ? 'auth.login' : (Route::has('login') ? 'login' : null);
-
-            return $login
-                ? redirect()->route($login)->with('status', 'Sign in to finish your order. Your cart is saved.')
-                : redirect()->route('shopping.index')->with('shopping_error', 'Sign in to finish your order.');
-        }
-
-        $quote = $this->pricedQuote($request->user());
+        $customer = $request->user();
+        $quote = $this->pricedQuote($customer);
         $firstOrderOnly = ($quote['offer_type'] ?? null) === 'first_order';
-        $choices = $firstOrderOnly ? collect() : $this->couponChoices($request->user(), (float) $quote['subtotal']);
+        $choices = $firstOrderOnly || $customer === null ? collect() : $this->couponChoices($customer, (float) $quote['subtotal']);
         $applied = $firstOrderOnly ? null : $quote['coupon_code'];
         $hasOpenChoice = $choices->contains(fn (Coupon $coupon): bool => $coupon->code !== $applied);
 
@@ -627,14 +626,14 @@ class ShoppingController extends Controller
             'total' => $quote['total'],
             'coupon' => $applied,
             'firstOrderOnly' => $firstOrderOnly,
-            'couponOffer' => $firstOrderOnly || $hasOpenChoice || $applied !== null
+            'couponOffer' => $firstOrderOnly || $hasOpenChoice || $applied !== null || $customer === null
                 ? null
                 : app(CouponReservation::class)->offer(
-                    $request->user(),
+                    $customer,
                     (float) $quote['subtotal'],
                     CouponCart::fromShoppingItems($this->sessionItems()),
                 ),
-            'orderRewards' => $firstOrderOnly ? collect() : app(CustomerDiscounts::class)->orderRewards($request->user()),
+            'orderRewards' => $firstOrderOnly || $customer === null ? collect() : app(CustomerDiscounts::class)->orderRewards($customer),
             'couponChoices' => $choices,
             'loginHref' => Route::has('auth.login') ? route('auth.login') : url('/login'),
         ]);
@@ -741,7 +740,7 @@ class ShoppingController extends Controller
                     $details = $detailsByLine->get($line);
                     $name = ($item['kind'] ?? '') === 'package'
                         ? (string) ($item['display_name'] ?? 'Backlink package')
-                        : 'Publish Guest Post on '.$item['domain'].' · '.($item['order_label'] ?? 'Write and publish for me').' · '.($item['content_topic'] ?? 'General');
+                        : 'Publish Guest Post on '.$item['domain'].' · '.($item['order_label'] ?? 'Guest Post').' · '.($item['content_topic'] ?? 'General');
 
                     $order->items()->create([
                         'website_id' => $item['website_id'] ?? null,
@@ -985,7 +984,7 @@ class ShoppingController extends Controller
             }
         }
 
-        return $all[0] ?? ['key' => 'write_and_publish', 'label' => 'Write and publish for me', 'help' => 'Our writers create the article, then we publish it.', 'product_key' => 'guest_post', 'addon' => false];
+        return $all[0] ?? ['key' => 'write_and_publish', 'label' => 'Guest Post', 'help' => 'Our team writes and publishes the article on this website.', 'product_key' => 'guest_post', 'addon' => false];
     }
 
     private function topic(?string $topic): string

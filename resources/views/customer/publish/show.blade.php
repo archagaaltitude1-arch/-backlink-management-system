@@ -129,8 +129,8 @@
     .pb-types, .pb-topics { margin: 0 0 16px; padding: 0; border: 0; }
     .pb-types legend, .pb-topics legend { margin-bottom: 8px; font-weight: 700; }
     .pb-choice { display: flex; gap: 10px; align-items: flex-start; width: 100%; margin-top: 8px; border: 1px solid #E3E5E8; border-radius: 12px; padding: 12px; }
-    .pb-choice:has(input:checked) { border-color: #3D7BC4; background: #EEF5FC; }
-    .pb-choice input { margin-top: 4px; width: 18px; height: 18px; accent-color: #3D7BC4; }
+    .pb-choice:has(input:checked) { border-color: #FF4917; background: #FFF1EC; }
+    .pb-choice input { margin-top: 4px; width: 18px; height: 18px; accent-color: #FF4917; }
     .pb-help { color: #4A5560; }
     .pb-topic-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
     .pb-topic { display: inline-flex; }
@@ -400,9 +400,7 @@
             order.querySelector('[data-type-label]').textContent = 'Order type – ' + (selected ? selected.getAttribute('data-label') : '');
             var typePrice = '—';
             var extra = 0;
-            if (addon && addonPrice === null) {
-                typePrice = '[PRICE]';
-            } else if (addon && addonPrice !== null) {
+            if (addon && addonPrice !== null) {
                 extra = addonPrice * qty;
                 typePrice = '+ ' + money(extra);
             }

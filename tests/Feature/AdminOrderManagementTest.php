@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class AdminOrderManagementTest extends TestCase
@@ -67,6 +68,7 @@ class AdminOrderManagementTest extends TestCase
 
     public function test_unpaid_orders_wait_for_payment_before_approval_and_assignment(): void
     {
+        Notification::fake();
         $customer = $this->customer();
         $order = $this->order($customer, 'BM-ADMIN-UNPAID', 'pending', 'pending', ['total_amount' => 35.10]);
         $order->items()->create([
@@ -91,6 +93,7 @@ class AdminOrderManagementTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertSame('pending', $order->fresh()->order_status);
+        Notification::assertNothingSent();
     }
 
     public function test_paid_orders_are_approved_before_seo_staff_can_be_assigned(): void

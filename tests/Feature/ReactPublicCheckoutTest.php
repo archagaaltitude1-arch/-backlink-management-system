@@ -239,4 +239,21 @@ class ReactPublicCheckoutTest extends TestCase
             ->assertJsonPath('data.couponOffer', null)
             ->assertJsonPath('data.couponChoices.0.code', 'ORDER-NEW');
     }
+
+    public function test_empty_cart_opens_checkout(): void
+    {
+        $this->get(route('shopping.checkout'))
+            ->assertOk()
+            ->assertSee('Checkout', false)
+            ->assertSee('The cart is empty. Add a publisher or a package first.', false)
+            ->assertDontSee('Place order', false);
+
+        $this->withHeaders([
+            'X-Backlink-Spa' => '1',
+            'Accept' => 'text/html, application/json',
+        ])->get('/cart/checkout')
+            ->assertOk()
+            ->assertJsonPath('view', 'customer.shopping.checkout')
+            ->assertJsonPath('data.quantity', 0);
+    }
 }

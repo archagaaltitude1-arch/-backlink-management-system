@@ -43,7 +43,6 @@
         'title' => 'Select Backlink Websites',
         'lead' => $lead,
         'breadcrumb' => $choice,
-        'showProject' => false,
         'selectable' => true,
         'selectionForm' => 'site-selection',
         'selectionLimit' => $limit,

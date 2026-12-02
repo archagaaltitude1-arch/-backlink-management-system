@@ -6,9 +6,11 @@ use App\Models\Coupon;
 use App\Models\CreditPackage;
 use App\Models\CreditReservation;
 use App\Models\Order;
+use App\Models\Role;
 use App\Models\User;
 use App\Models\Wallet;
 use App\Notifications\OrderPlacedNotification;
+use App\Notifications\PaidOrderAwaitingApproval;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -21,8 +23,19 @@ class CustomerPurchaseTest extends TestCase
     {
         Notification::fake();
         $customer = User::factory()->create();
+        $adminRole = Role::query()->firstOrCreate(['role_name' => 'Admin'], ['permissions' => []]);
+        $admin = User::factory()->create([
+            'role_id' => $adminRole->id,
+            'status' => 'active',
+            'account_type' => 'admin',
+        ]);
+        $inactiveAdmin = User::factory()->create([
+            'role_id' => $adminRole->id,
+            'status' => 'inactive',
+            'account_type' => 'admin',
+        ]);
 
-        $this->actingAs($customer)->get(route('orders.cart'))->assertOk()->assertSee('aria-label="My account"', false);
+        $this->actingAs($customer)->get(route('orders.cart'))->assertOk()->assertSee('aria-label="Customer account"', false);
         $this->post(route('orders.cart.items.store'), [
             'product_key' => 'guest_post',
             'quantity' => 1,
@@ -31,7 +44,7 @@ class CustomerPurchaseTest extends TestCase
 
         $this->assertDatabaseHas('cart_items', ['item_name' => 'Guest Post Placement', 'unit_price' => 120]);
 
-        $this->get(route('orders.checkout'))->assertOk()->assertSee('aria-label="My account"', false);
+        $this->get(route('orders.checkout'))->assertOk()->assertSee('aria-label="Customer account"', false);
 
         $this->post(route('orders.store'), [
             'items' => [[
@@ -47,7 +60,7 @@ class CustomerPurchaseTest extends TestCase
         $this->assertMatchesRegularExpression('/^BM-\d{8}-[A-Z0-9]{6}$/', $order->order_number);
         foreach (['orders.payment', 'orders.index', 'orders.show'] as $routeName) {
             $url = $routeName === 'orders.index' ? route($routeName) : route($routeName, $order);
-            $this->get($url)->assertOk()->assertSee('aria-label="My account"', false)->assertSee($order->order_number);
+            $this->get($url)->assertOk()->assertSee('aria-label="Customer account"', false)->assertSee($order->order_number);
         }
 
         $this->assertSame('108.00', $order->total_amount);
@@ -69,6 +82,7 @@ class CustomerPurchaseTest extends TestCase
         $this->get(route('orders.thanks', $order))
             ->assertOk()
             ->assertSee('Thank you', false)
+            ->assertSee('The order confirmation email is sent after that approval.', false)
             ->assertSee('Download invoice', false);
 
         $this->assertDatabaseHas('payments', ['order_id' => $order->id, 'status' => 'successful', 'gateway' => 'demo']);
@@ -78,9 +92,36 @@ class CustomerPurchaseTest extends TestCase
         $this->assertSame('first_order', $order->fresh()->offer_type);
         $this->assertDatabaseHas('first_order_redemptions', ['customer_id' => $customer->id, 'order_id' => $order->id]);
         $invoice = $order->invoice;
-        Notification::assertSentTo($customer, OrderPlacedNotification::class, function (OrderPlacedNotification $notice) use ($customer, $invoice): bool {
-            $receipt = $notice->toMail($customer)->rawAttachments[0];
+        Notification::assertNotSentTo($customer, OrderPlacedNotification::class);
+        Notification::assertNotSentTo($inactiveAdmin, PaidOrderAwaitingApproval::class);
+        Notification::assertSentTo($admin, PaidOrderAwaitingApproval::class, function (PaidOrderAwaitingApproval $notice) use ($admin, $customer, $order): bool {
+            $mail = $notice->toMail($admin);
+            $html = view($mail->view['html'], $mail->viewData)->render();
+            $text = view($mail->view['text'], $mail->viewData)->render();
 
+            $this->assertStringContainsString($order->order_number, $html);
+            $this->assertStringContainsString($customer->email, $html);
+            $this->assertStringContainsString('The BacklinkPro team', $html);
+            $this->assertStringNotContainsString('Laravel', $html);
+            $this->assertStringNotContainsString('Laravel', $text);
+
+            return true;
+        });
+
+        $this->actingAs($admin)->post(route('admin.orders.approve', $order))->assertRedirect();
+        $this->actingAs($customer);
+
+        Notification::assertSentTo($customer, OrderPlacedNotification::class, function (OrderPlacedNotification $notice) use ($customer, $invoice): bool {
+            $mail = $notice->toMail($customer);
+            $html = view($mail->view['html'], $mail->viewData)->render();
+            $text = view($mail->view['text'], $mail->viewData)->render();
+            $receipt = $mail->rawAttachments[0];
+
+            $this->assertStringContainsString('Your order is confirmed', $html);
+            $this->assertStringContainsString('The BacklinkPro team', $html);
+            $this->assertStringNotContainsString('awaiting admin approval', $html);
+            $this->assertStringNotContainsString('Laravel', $html);
+            $this->assertStringNotContainsString('Laravel', $text);
             $this->assertSame($invoice->invoice_number.'.pdf', $receipt['name']);
             $this->assertSame('application/pdf', $receipt['options']['mime']);
             $this->assertStringStartsWith('%PDF', $receipt['data']);
@@ -100,6 +141,8 @@ class CustomerPurchaseTest extends TestCase
             'demo_result' => 'success',
         ])->assertRedirect();
         $this->assertDatabaseCount('payments', 1);
+        Notification::assertSentToTimes($customer, OrderPlacedNotification::class, 1);
+        Notification::assertSentToTimes($admin, PaidOrderAwaitingApproval::class, 1);
         $this->assertDatabaseCount('first_order_redemptions', 1);
 
         $this->post(route('orders.cart.items.store'), ['product_key' => 'guest_post', 'quantity' => 1])->assertRedirect();
@@ -116,6 +159,8 @@ class CustomerPurchaseTest extends TestCase
             'payment_method' => 'demo_card',
             'demo_result' => 'success',
         ])->assertOk()->assertJsonPath('data.payment.amount', '120.00');
+        Notification::assertSentToTimes($customer, OrderPlacedNotification::class, 1);
+        Notification::assertSentToTimes($admin, PaidOrderAwaitingApproval::class, 2);
     }
 
     public function test_coupon_discount_is_calculated_by_the_server(): void

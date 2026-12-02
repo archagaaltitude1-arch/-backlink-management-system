@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import { loadPage, submitForm } from './api';
 import { PublicChrome } from './chrome';
@@ -19,6 +19,7 @@ function Shell() {
     const [shownPath, setShownPath] = useState('');
     const [error, setError] = useState('');
     const [nonce, setNonce] = useState(0);
+    const carried = useRef(null);
     const path = `${location.pathname}${location.search}`;
 
     useEffect(() => {
@@ -62,6 +63,16 @@ function Shell() {
                 return;
             }
 
+            const note = carried.current;
+            if (note?.path === path) {
+                payload = {
+                    ...payload,
+                    flash: { ...(payload.flash || {}), ...(note.flash || {}) },
+                    errors: { ...(payload.errors || {}), ...(note.errors || {}) },
+                };
+            }
+            carried.current = null;
+
             setPage(payload);
             setShownPath(path);
         }).catch((reason) => {
@@ -81,6 +92,14 @@ function Shell() {
         if (result.redirect) {
             const destination = result.redirect.split('#')[0];
 
+            if (!result.external) {
+                carried.current = {
+                    path: destination,
+                    flash: isMessageBag(result.flash) ? result.flash : {},
+                    errors: isMessageBag(result.errors) ? result.errors : {},
+                };
+            }
+
             if (result.external) {
                 window.location.assign(result.redirect);
             } else if (destination === path) {
@@ -98,11 +117,14 @@ function Shell() {
         return result;
     }
 
+    const freshAuth = /^\/(login|forgot-password|reset-password)(\/|$)/.test(location.pathname);
+    const pageReady = Boolean(page?.view) && shownPath === path;
+
     if (error) {
         return <p className="p-8 text-sm font-bold text-brand-dark" role="alert">{error}</p>;
     }
 
-    if (!page?.view) {
+    if (!pageReady && (freshAuth || !page?.view)) {
         return <p className="p-8 text-sm text-navy/60">Loading…</p>;
     }
 
@@ -113,6 +135,10 @@ function Shell() {
             <Screen page={page} path={location.pathname} search={location.search} send={send} />
         </PublicChrome>
     );
+}
+
+function isMessageBag(value) {
+    return Boolean(value) && !Array.isArray(value) && typeof value === 'object';
 }
 
 function follow(payload, navigate) {
@@ -131,7 +157,7 @@ function follow(payload, navigate) {
         return;
     }
 
-    const react = /^\/($|home|contact|login|register|services|packages|publishers|niches|sites|tools|wishlist|cart|marketplace|publish)/.test(path)
+    const react = /^\/($|home|contact|login|register|forgot-password|reset-password|services|packages|publishers|niches|sites|tools|wishlist|cart|marketplace|publish)/.test(path)
         || /^\/customer(\/|$|\?)/.test(path)
         || /^\/orders(\/|$|\?)/.test(path);
 

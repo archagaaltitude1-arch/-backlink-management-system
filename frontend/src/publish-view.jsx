@@ -15,31 +15,27 @@ function figure(value, places = 0) {
 export function PublishView({ page, send }) {
     const offer = page.data.offer || {};
     const groups = offer.order_types || {};
-    const placement = groups.content_placement || [];
-    const insertion = groups.link_insertion || [];
+    const catalog = [...(groups.content_placement || []), ...(groups.link_insertion || [])];
+    const types = ['write_and_publish', 'niche_edit', 'contextual_link', 'text_link']
+        .map((key) => catalog.find((type) => type.key === key))
+        .filter(Boolean);
     const topics = offer.content_topics || ['General'];
     const metrics = offer.metrics || {};
-    const [service, setService] = useState('content_placement');
-    const types = service === 'link_insertion' ? insertion : placement;
-    const [choice, setChoice] = useState(placement[0]?.key || insertion[0]?.key || '');
+    const [choice, setChoice] = useState(types[0]?.key || 'write_and_publish');
     const [topic, setTopic] = useState(topics.includes('General') ? 'General' : (topics[0] || 'General'));
     const [quantity, setQuantity] = useState(1);
     const [panel, setPanel] = useState('description');
     const [pending, setPending] = useState(false);
     const [error, setError] = useState('');
-    const selected = [...placement, ...insertion].find((type) => type.key === choice) || types[0] || {};
+    const selected = types.find((type) => type.key === choice) || types[0] || {};
     const unit = Number.isFinite(Number(offer.price)) ? Number(offer.price) : null;
-    const addonPrice = Number.isFinite(Number(offer.writing_addon_price)) ? Number(offer.writing_addon_price) : null;
+    const addonPrice = offer.writing_addon_price === null || offer.writing_addon_price === undefined || offer.writing_addon_price === '' || !Number.isFinite(Number(offer.writing_addon_price))
+        ? null
+        : Number(offer.writing_addon_price);
     const addon = Boolean(selected.addon);
     const extra = addon && addonPrice !== null ? addonPrice * quantity : 0;
     const line = unit === null ? null : unit * quantity;
     const subtotal = line === null ? null : line + extra;
-
-    function chooseService(next) {
-        setService(next);
-        const list = next === 'link_insertion' ? insertion : placement;
-        setChoice(list[0]?.key || '');
-    }
 
     async function add(event) {
         event.preventDefault();
@@ -88,11 +84,7 @@ export function PublishView({ page, send }) {
                                 {offer.premium ? <span className="inline-flex min-h-8 items-center rounded-full bg-brand px-3 text-sm font-bold text-white">Premium publisher</span> : null}
                                 <span className="inline-flex min-h-8 items-center rounded-full border border-[#E3E5E8] px-3 text-sm font-bold">Site ID: {offer.site_id}</span>
                             </div>
-                            <div className="mt-4 flex flex-wrap items-center gap-3 border-b border-[#E3E5E8] pb-4">
-                                <p className="font-sans text-4xl font-extrabold">{offer.price_label || '—'}</p>
-                                <button type="button" className={`min-h-11 rounded-xl border px-3 text-sm font-bold ${service === 'content_placement' ? 'border-brand bg-[#FFF1EC] text-brand-dark' : 'border-[#E3E5E8]'}`} aria-pressed={service === 'content_placement'} onClick={() => chooseService('content_placement')}>Content placement</button>
-                                <button type="button" className={`min-h-11 rounded-xl border px-3 text-sm font-bold ${service === 'link_insertion' ? 'border-brand bg-[#FFF1EC] text-brand-dark' : 'border-[#E3E5E8]'}`} aria-pressed={service === 'link_insertion'} onClick={() => chooseService('link_insertion')}>Link insertion</button>
-                            </div>
+                            <p className="mt-4 border-b border-[#E3E5E8] pb-4 font-sans text-4xl font-extrabold">{offer.price_label || '—'}</p>
                         </header>
                         <Metrics metrics={metrics} trends={offer.trends || {}} domain={offer.domain} />
                         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -108,19 +100,26 @@ export function PublishView({ page, send }) {
                             <fieldset>
                                 <legend className="font-bold">Order type *</legend>
                                 <div className="mt-2 space-y-2">
-                                    {types.map((type) => (
-                                        <label key={type.key} className={`flex gap-3 rounded-xl border p-3 ${choice === type.key ? 'border-[#3D7BC4] bg-[#EEF5FC]' : 'border-[#E3E5E8]'}`}>
-                                            <input className="mt-1" type="radio" name="order_choice" checked={choice === type.key} onChange={() => setChoice(type.key)} />
-                                            <span><strong>{type.label}</strong> <span className="text-[#4A5560]">({type.help})</span></span>
-                                        </label>
-                                    ))}
+                                    {types.map((type) => {
+                                        const on = choice === type.key;
+
+                                        return (
+                                            <label key={type.key} className={`flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 ${on ? 'border-brand bg-[#FFF1EC]' : 'border-[#E6E8EB] bg-white'}`}>
+                                                <input className="mt-1 size-4 accent-brand" type="radio" name="order_choice" checked={on} onChange={() => setChoice(type.key)} />
+                                                <span>
+                                                    <span className="block font-extrabold">{type.label}</span>
+                                                    <span className="mt-0.5 block text-sm text-[#4A5560]">{type.help}</span>
+                                                </span>
+                                            </label>
+                                        );
+                                    })}
                                 </div>
                             </fieldset>
                             <fieldset className="mt-4">
                                 <legend className="font-bold">Your article topic *</legend>
                                 <div className="mt-2 flex flex-wrap gap-2">
                                     {topics.slice(0, 6).map((item) => (
-                                        <label key={item} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm font-bold ${topic === item ? 'border-[#3D7BC4] bg-[#EEF5FC]' : 'border-[#E3E5E8]'}`}>
+                                        <label key={item} className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-3 text-sm font-bold ${topic === item ? 'border-brand bg-[#FFF1EC] text-brand-dark' : 'border-[#E3E5E8]'}`}>
                                             <input className="sr-only" type="radio" name="topic_choice" checked={topic === item} onChange={() => setTopic(item)} />{item}
                                         </label>
                                     ))}
@@ -130,7 +129,7 @@ export function PublishView({ page, send }) {
                                         <summary className="cursor-pointer font-bold text-brand-dark">More topics</summary>
                                         <div className="mt-2 flex flex-wrap gap-2">
                                             {topics.slice(6).map((item) => (
-                                                <label key={item} className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm font-bold ${topic === item ? 'border-[#3D7BC4] bg-[#EEF5FC]' : 'border-[#E3E5E8]'}`}>
+                                                <label key={item} className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-3 text-sm font-bold ${topic === item ? 'border-brand bg-[#FFF1EC] text-brand-dark' : 'border-[#E3E5E8]'}`}>
                                                     <input className="sr-only" type="radio" name="topic_choice" checked={topic === item} onChange={() => setTopic(item)} />{item}
                                                 </label>
                                             ))}
@@ -148,7 +147,7 @@ export function PublishView({ page, send }) {
                             </div>
                             <div className="mt-4 space-y-2 border-t border-[#E3E5E8] pt-3 text-sm">
                                 <p className="flex justify-between gap-3"><span>{quantity}× Publish on {offer.display_name} – {offer.link_type} link</span><span>{line === null ? '—' : money(line)}</span></p>
-                                <p className="flex justify-between gap-3"><span>Order type – {selected.label}</span><span>{addon ? (addonPrice === null ? '[PRICE]' : `+ ${money(extra)}`) : '—'}</span></p>
+                                <p className="flex justify-between gap-3"><span>Order type – {selected.label}</span><span>{addon && addonPrice !== null ? `+ ${money(extra)}` : '—'}</span></p>
                                 <p className="flex justify-between gap-3"><span>Article topic – {topic}</span><span>—</span></p>
                                 <p className="flex items-center justify-between border-t border-[#E3E5E8] pt-3 text-base"><span>Subtotal</span><strong className="text-2xl">{subtotal === null ? '—' : money(subtotal)}</strong></p>
                             </div>

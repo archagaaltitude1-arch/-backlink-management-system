@@ -33,7 +33,6 @@
     $insertionPrice = (bool) ($insertionPrice ?? false);
     $currentSlug = $currentSlug ?? null;
     $paidLabel = $paidLabel ?? '';
-    $showProject = (bool) ($showProject ?? true);
     $selectable = (bool) ($selectable ?? false);
     $selectionForm = $selectionForm ?? '';
     $selectionLimit = $selectionLimit ?? null;
@@ -55,16 +54,13 @@
     .pub-note { margin: 12px 0 0; color: #C0340D; font-size: 14px; font-weight: 700; }
     .pub-status { margin: 0 0 16px; border-radius: 12px; background: #FFF1EC; padding: 12px 14px; color: #C0340D; font-size: 14px; font-weight: 700; line-height: 1.5; }
     .pub-check { margin-top: 22px; }
-    .pub-check h2, .pub-project h2 { margin: 0; font-family: var(--font-sans), sans-serif; font-size: 16px; font-weight: 800; }
+    .pub-check h2 { margin: 0; font-family: var(--font-sans), sans-serif; font-size: 16px; font-weight: 800; }
     .pub-options { display: grid; gap: 8px 24px; margin: 12px 0 0; padding: 0; list-style: none; }
     .pub-options a { color: #C0340D; font-weight: 700; text-decoration: none; }
     .pub-options a:hover { text-decoration: underline; }
-    .pub-project { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; border: 1px solid #E3E5E8; border-radius: 16px; background: #fff; padding: 16px; }
-    .pub-project p { margin: 4px 0 0; color: #4A5560; }
-    .pub-panel { margin-top: 12px; border: 1px solid #E3E5E8; border-radius: 16px; background: #fff; padding: 16px; }
     .pub-filters, .pub-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .pub-filters { margin-top: 16px; }
-    .pub-filters select, .pub-tools select, .pub-tools input, .pub-panel input { min-height: 44px; border: 1px solid #E3E5E8; border-radius: 10px; background: #fff; color: #152029; font: inherit; font-size: 14px; font-weight: 700; }
+    .pub-filters select, .pub-tools select, .pub-tools input { min-height: 44px; border: 1px solid #E3E5E8; border-radius: 10px; background: #fff; color: #152029; font: inherit; font-size: 14px; font-weight: 700; }
     .pub-filters select, .pub-tools select { padding: 0 28px 0 12px; }
     .pub-tools { margin-top: 14px; justify-content: space-between; }
     .pub-tools input { width: min(100%, 320px); padding: 0 12px; font-weight: 500; }
@@ -132,26 +128,6 @@
                 </div>
             @endif
         @endunless
-
-        @if ($showProject)
-        <div class="pub-project">
-            <div>
-                <h2>Create project</h2>
-                <p>Create your first project to organize the websites you choose.</p>
-            </div>
-            <button class="pub-create" type="button" id="create-project" aria-expanded="false" aria-controls="create-project-panel">Create project</button>
-        </div>
-        <div id="create-project-panel" class="pub-panel" hidden>
-            <form id="create-project-form" class="pub-tools">
-                <label class="min-w-0 flex-1">
-                    <span class="sr-only">Project name</span>
-                    <input id="project-name" name="project_name" type="text" required maxlength="80" placeholder="Project name">
-                </label>
-                <button class="pub-apply" type="submit">Save project</button>
-            </form>
-            <p id="create-project-status" class="pub-note" role="status"></p>
-        </div>
-        @endif
 
         @if ($total === 0)
             <p class="pub-empty">No publisher is listed yet.</p>
@@ -273,28 +249,6 @@
         });
     }
     paint();
-})();
-
-(function () {
-    var button = document.getElementById('create-project');
-    var panel = document.getElementById('create-project-panel');
-    var form = document.getElementById('create-project-form');
-    var status = document.getElementById('create-project-status');
-    if (!button || !panel) return;
-    button.addEventListener('click', function () {
-        var open = panel.hasAttribute('hidden');
-        if (open) panel.removeAttribute('hidden');
-        else panel.setAttribute('hidden', '');
-        button.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (open) document.getElementById('project-name').focus();
-    });
-    if (form) {
-        form.addEventListener('submit', function (event) {
-            event.preventDefault();
-            var name = document.getElementById('project-name').value.trim();
-            status.textContent = name + ' is ready on this page. Choose publishers from the list below.';
-        });
-    }
 })();
 </script>
 @endpush

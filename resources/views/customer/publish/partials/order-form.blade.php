@@ -2,7 +2,7 @@
     $placement = $offer['order_types']['content_placement'] ?? [];
     $insertion = $offer['order_types']['link_insertion'] ?? [];
     $topics = $offer['content_topics'] ?? [];
-    $defaultType = $placement[0] ?? ['key' => 'publish_only', 'label' => 'Publish my article', 'product_key' => 'guest_post', 'addon' => false];
+    $defaultType = $placement[0] ?? ['key' => 'write_and_publish', 'label' => 'Guest Post', 'product_key' => 'guest_post', 'addon' => false];
     $unit = is_numeric($offer['price']) ? (float) $offer['price'] : null;
     $line = $unit === null ? '—' : '$'.number_format($unit, 2);
     $cartPost = \Illuminate\Support\Facades\Route::has('shopping.store') ? route('shopping.store') : null;
@@ -33,7 +33,7 @@
                 @foreach ($placement as $type)
                     <label class="pb-choice">
                         <input type="radio" name="order_choice" value="{{ $type['key'] }}" data-product="{{ $type['product_key'] }}" data-addon="{{ ! empty($type['addon']) ? '1' : '0' }}" data-label="{{ $type['label'] }}" @checked($loop->first)>
-                        <span><strong>{{ $type['label'] }}</strong> <span class="pb-help">({{ $type['help'] }})</span></span>
+                        <span><strong>{{ $type['label'] }}</strong> <span class="pb-help">{{ $type['help'] }}</span></span>
                     </label>
                 @endforeach
             </div>
@@ -41,7 +41,7 @@
                 @foreach ($insertion as $type)
                     <label class="pb-choice">
                         <input type="radio" name="order_choice" value="{{ $type['key'] }}" data-product="{{ $type['product_key'] }}" data-addon="{{ ! empty($type['addon']) ? '1' : '0' }}" data-label="{{ $type['label'] }}">
-                        <span><strong>{{ $type['label'] }}</strong> <span class="pb-help">({{ $type['help'] }})</span></span>
+                        <span><strong>{{ $type['label'] }}</strong> <span class="pb-help">{{ $type['help'] }}</span></span>
                     </label>
                 @endforeach
             </div>

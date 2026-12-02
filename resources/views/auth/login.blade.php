@@ -38,7 +38,10 @@
                                 <label class="text-sm font-semibold text-[#152029]" for="password">Password</label>
                                 <a class="text-sm font-semibold text-[#D63A10] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]" href="{{ route('password.request') }}">Forgot password?</a>
                             </div>
-                            <input id="password" name="password" type="password" autocomplete="current-password" required class="mt-2 min-h-12 w-full rounded-xl border border-[#152029]/15 bg-white px-4 py-3 text-sm text-[#152029] outline-none transition focus:border-[#FF4917] focus:ring-4 focus:ring-[#FF4917]/10">
+                            <div class="relative mt-2">
+                                <input id="password" name="password" type="password" autocomplete="current-password" required class="min-h-12 w-full rounded-xl border border-[#152029]/15 bg-white px-4 py-3 pr-16 text-sm text-[#152029] outline-none transition focus:border-[#FF4917] focus:ring-4 focus:ring-[#FF4917]/10">
+                                <button class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-slate-600" type="button" aria-pressed="false" onclick="const input=document.getElementById('password'); const shown=input.type==='text'; input.type=shown?'password':'text'; this.textContent=shown?'Show':'Hide'; this.setAttribute('aria-pressed', shown?'false':'true');">Show</button>
+                            </div>
                         </div>
                         <label class="flex min-h-6 items-center gap-2.5 text-sm text-slate-600">
                             <input type="checkbox" name="remember" value="1" class="size-4 rounded border-[#152029]/25 text-[#FF4917] focus:ring-[#FF4917]">

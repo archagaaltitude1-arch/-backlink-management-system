@@ -40,10 +40,17 @@ Route::get('/', [PageController::class, 'home']);
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('auth.register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('auth.register.store');
+    Route::post('/register/verify', [AuthController::class, 'verifyRegistration'])->middleware('throttle:6,1')->name('auth.register.verify');
+    Route::post('/register/resend', [AuthController::class, 'resendRegistration'])->middleware('throttle:6,1')->name('auth.register.resend');
+    Route::post('/register/cancel', [AuthController::class, 'cancelRegistration'])->name('auth.register.cancel');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('auth.login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('auth.authenticate');
     Route::get('/forgot-password', [PasswordResetController::class, 'create'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'store'])->middleware('throttle:6,1')->name('password.email');
+    Route::post('/forgot-password/verify', [PasswordResetController::class, 'verify'])->middleware('throttle:6,1')->name('password.verify');
+    Route::post('/forgot-password/resend', [PasswordResetController::class, 'resend'])->middleware('throttle:6,1')->name('password.resend');
+    Route::post('/forgot-password/cancel', [PasswordResetController::class, 'cancel'])->name('password.cancel');
+    Route::post('/forgot-password/password', [PasswordResetController::class, 'save'])->middleware('throttle:6,1')->name('password.save');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
     Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
     Route::get('/login/google', [AuthController::class, 'redirectToGoogle'])->middleware('throttle:10,1')->name('auth.google');
@@ -53,6 +60,8 @@ Route::middleware('guest')->group(function () {
 
 Route::prefix('/api/auth')->name('api.auth.')->middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('register');
+    Route::post('/register/verify', [AuthController::class, 'verifyRegistration'])->middleware('throttle:6,1')->name('register.verify');
+    Route::post('/register/resend', [AuthController::class, 'resendRegistration'])->middleware('throttle:6,1')->name('register.resend');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login');
 });
 

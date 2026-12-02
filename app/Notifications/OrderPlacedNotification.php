@@ -31,28 +31,50 @@ class OrderPlacedNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $successful = $this->payment->status === 'successful';
+        $invoice = $successful ? $this->order->invoice : null;
         $message = (new MailMessage)
             ->subject('Order '.$this->order->order_number.($successful ? ' confirmation' : ' payment update'))
-            ->greeting('Hello '.$notifiable->name.'!')
-            ->line('Payment status: '.ucfirst($this->payment->status).'.')
-            ->line('Order total: $'.number_format((float) $this->payment->amount, 2).'.');
+            ->view([
+                'html' => 'mail.order-notice',
+                'text' => 'mail.order-notice-text',
+            ], $successful ? [
+                'eyebrow' => 'Order confirmed',
+                'heading' => 'Your order is confirmed',
+                'name' => $notifiable->name,
+                'intro' => $invoice
+                    ? 'Thank you for your order. Payment is complete, and the placement work can begin. Your invoice is attached to this email.'
+                    : 'Thank you for your order. Payment is complete, and the placement work can begin.',
+                'rows' => [
+                    'Order number' => $this->order->order_number,
+                    'Amount paid' => '$'.number_format((float) $this->payment->amount, 2),
+                    'Payment method' => $this->payment->payment_method,
+                    'Payment reference' => $this->payment->transaction_id,
+                ],
+                'actionLabel' => 'View your order',
+                'actionUrl' => route('orders.show', $this->order),
+            ] : [
+                'eyebrow' => 'Payment update',
+                'heading' => 'Your payment was not completed',
+                'name' => $notifiable->name,
+                'intro' => 'We could not confirm payment for this order. You can try again from your order page.',
+                'rows' => [
+                    'Order number' => $this->order->order_number,
+                    'Amount' => '$'.number_format((float) $this->payment->amount, 2),
+                    'Payment status' => ucfirst($this->payment->status),
+                ],
+                'actionLabel' => 'View your order',
+                'actionUrl' => route('orders.show', $this->order),
+            ]);
 
-        if ($successful) {
-            $message->line('Your payment is confirmed. Your order is awaiting admin approval.')
-                ->line('Payment method: '.$this->payment->payment_method.'.')
-                ->line('Payment reference: '.$this->payment->transaction_id.'.');
-
-            if ($invoice = $this->order->invoice) {
-                $message->attachData(
-                    InvoiceDocument::render($invoice, $this->payment),
-                    InvoiceDocument::filename($invoice),
-                    ['mime' => 'application/pdf'],
-                );
-            }
-
+        if ($invoice) {
+            $message->attachData(
+                InvoiceDocument::render($invoice, $this->payment),
+                InvoiceDocument::filename($invoice),
+                ['mime' => 'application/pdf'],
+            );
         }
 
-        return $message->action($successful ? 'View order and invoice' : 'View order', route('orders.show', $this->order));
+        return $message;
     }
 
     /**

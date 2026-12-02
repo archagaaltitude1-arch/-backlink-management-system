@@ -11,7 +11,6 @@ use App\Services\Customer\NicheListingService;
 use App\Support\PublicPackages;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Throwable;
@@ -85,9 +84,7 @@ class ServicePageController extends Controller
                 ->map(fn (string $name) => ['name' => $name, 'count' => null])
                 ->all();
         }
-        $page['start_href'] = auth()->check()
-            ? url('/marketplace?service='.$slug)
-            : (Route::has('auth.register') ? route('auth.register') : url('/register'));
+        $page['start_href'] = $slug === 'niche-edit' ? '#publishers' : '#packages';
         $publishers = null;
 
         if ($slug === 'niche-edit') {

@@ -60,16 +60,6 @@
                     <x-ui.button variant="primary" :href="route('customer.dashboard')">Start Building Links</x-ui.button>
                     <x-ui.button variant="outline" :href="$publisherListHref">See the publisher list</x-ui.button>
                 </div>
-                <ul class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2">
-                    @foreach ([$publishers.' Checked Publishers', 'White-Hat Placements Only', 'Delivered in 3–14 Days', 'Every Link Verified'] as $trust)
-                        <li class="flex min-h-11 items-center gap-2 text-[15px] font-bold text-white">
-                            <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#FFF1EC] text-[#D63A10]">
-                                <x-ui.icon name="check" class="h-3.5 w-3.5" />
-                            </span>
-                            <span>{{ $trust }}</span>
-                        </li>
-                    @endforeach
-                </ul>
             </div>
         </div>
     </section>
@@ -481,15 +471,6 @@
         </div>
 
                 <div class="control-foot">
-                    <ul class="flex flex-wrap justify-center gap-2">
-                        @foreach (['Verified Websites', 'Metrics Updated Regularly', 'White-Hat Only'] as $chip)
-                            <li class="inline-flex min-h-11 items-center gap-2 rounded-full border border-navy bg-white px-4 text-[14px] font-bold text-navy">
-                                <x-ui.icon name="check" class="h-4 w-4 text-[#D63A10]" />
-                                {{ $chip }}
-                            </li>
-                        @endforeach
-                    </ul>
-
                     {{-- Confirm this offer with the team before turning it on. Leave marketing.promo_code empty until then. --}}
                     @if (filled(config('marketing.promo_code')))
                         <p class="mt-6 text-base font-bold text-navy">New customer? Use code {{ config('marketing.promo_code') }} at checkout for {{ config('marketing.promo_percent') }}% off your first order.</p>

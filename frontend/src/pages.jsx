@@ -42,6 +42,8 @@ const screens = {
     'customer.marketplace.show': MarketplaceScreen,
     'auth.login': LoginScreen,
     'auth.register': RegisterScreen,
+    'auth.forgot-password': ForgotPasswordScreen,
+    'auth.reset-password': ResetPasswordScreen,
     'orders.payment': PaymentScreen,
     'orders.thanks': ThanksScreen,
     ...accountScreens,
@@ -74,31 +76,139 @@ function HomeScreen({ page }) {
     return <HomePage page={page} />;
 }
 
+const contactTopics = ['General question', 'Guest post', 'Niche edit', 'Packages', 'Custom campaign'];
+
+function ContactMark({ name }) {
+    const paths = {
+        mail: ['M4 7h16v10H4Z', 'm4 8 8 6 8-6'],
+        phone: ['M8 3h3l1 4-2 1a12 12 0 0 0 6 6l1-2 4 1v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2h2Z'],
+        pin: ['M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11Z', 'M12 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z'],
+    };
+
+    return (
+        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {(paths[name] || paths.mail).map((path) => <path key={path} d={path} />)}
+        </svg>
+    );
+}
+
 function ContactScreen({ page }) {
-    const company = companyLines(page?.shell?.settings);
+    const settings = page?.shell?.settings || {};
+    const company = companyLines(settings);
+    const email = settings.companyEmail || settings.supportEmail || '';
+    const phone = settings.phoneNumber || '';
+    const office = [company.name, company.postal].filter(Boolean).join('. ');
+    const channels = [
+        email ? { label: 'Email', value: email, href: `mailto:${email}`, icon: 'mail' } : null,
+        phone ? { label: 'Phone', value: phone, href: `tel:${phone.replace(/\s+/g, '')}`, icon: 'phone' } : null,
+        office ? { label: 'Office', value: office, icon: 'pin' } : null,
+    ].filter(Boolean);
+    const [topic, setTopic] = useState(contactTopics[0]);
     const [body, setBody] = useState({ name: '', email: '', message: '' });
+    const [note, setNote] = useState('');
 
     function sendMail(event) {
         event.preventDefault();
-        const subject = encodeURIComponent(`BacklinkPro enquiry from ${body.name || 'a visitor'}`);
-        const text = encodeURIComponent(`${body.message}\n\n${body.name}\n${body.email}`);
-        window.location.href = `mailto:?subject=${subject}&body=${text}`;
+
+        if (!body.name.trim() || !body.email.trim() || !body.message.trim()) {
+            setNote('Please fill in your name, email, and message.');
+
+            return;
+        }
+
+        const subject = encodeURIComponent(`BacklinkPro contact: ${topic}`);
+        const text = encodeURIComponent(`Name: ${body.name.trim()}\nEmail: ${body.email.trim()}\nTopic: ${topic}\n\n${body.message.trim()}`);
+        window.location.href = `mailto:${email}?subject=${subject}&body=${text}`;
+        setNote('');
     }
 
     return (
-        <section className="mx-auto grid w-full gap-8 px-4 py-16 lg:grid-cols-2">
-            <div>
-                <p className="eyebrow text-brand">Contact</p>
-                <h1 className="mt-3 text-4xl font-extrabold">Let’s plan your next backlink campaign</h1>
-                <p className="mt-4 text-navy/70">{[company.name, company.postal].filter(Boolean).join('. ')}</p>
-            </div>
-            <form className="panel space-y-4 p-6" onSubmit={sendMail}>
-                <input className="field" required placeholder="Name" value={body.name} onChange={(event) => setBody({ ...body, name: event.target.value })} />
-                <input className="field" type="email" required placeholder="Email" value={body.email} onChange={(event) => setBody({ ...body, email: event.target.value })} />
-                <textarea className="field min-h-32" required placeholder="How can we help?" value={body.message} onChange={(event) => setBody({ ...body, message: event.target.value })} />
-                <button className="btn-primary" type="submit">Send message</button>
-            </form>
-        </section>
+        <div className="overflow-hidden bg-[#F4F6F8] text-navy">
+            <section className="relative bg-[linear-gradient(145deg,#152029_0%,#1E303C_48%,#243844_100%)] px-6 pt-8 pb-24 text-white lg:px-14 lg:pt-10 lg:pb-28" aria-labelledby="contact-heading">
+                <span className="pointer-events-none absolute -top-20 right-[-4rem] h-80 w-80 rounded-full bg-brand" aria-hidden="true" />
+                <div className="relative mx-auto w-full max-w-[1120px]">
+                    <nav className="text-sm font-bold text-white/70" aria-label="Breadcrumb">
+                        <A href="/" className="hover:text-white">Home</A>
+                        <span aria-hidden="true"> / </span>
+                        <span>Contact</span>
+                    </nav>
+                    <p className="mt-7 text-xs font-extrabold! tracking-[0.1em] text-[#FFB399] uppercase">BacklinkPro support</p>
+                    <h1 id="contact-heading" className="mt-3 max-w-[14ch] text-4xl font-extrabold! tracking-tight text-white lg:text-6xl">Let’s plan your next backlink campaign</h1>
+                    <p className="mt-4 max-w-xl text-base leading-7 text-white/80">Ask about guest posts, niche edits, packages, or a custom order. Our SEO team replies within one business day.</p>
+                    <ul className="mt-7 flex flex-wrap gap-2.5">
+                        {['Real publisher placements', 'Verified live URLs', 'Agency-ready reports'].map((item) => (
+                            <li key={item} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 text-sm font-bold">
+                                <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_0_3px_rgba(255,73,23,0.28)]" aria-hidden="true" />
+                                {item}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+            <section className="relative z-10 -mt-14 px-6 pb-16 lg:px-14" aria-label="Contact details and form">
+                <div className="mx-auto grid w-full max-w-[1120px] items-start gap-5 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+                    <aside className="rounded-3xl border border-[#E3E5E8] bg-white p-6 shadow-[0_18px_40px_rgba(21,32,41,0.08)] lg:p-7">
+                        <h2 className="text-xl font-extrabold!">Reach us directly</h2>
+                        <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">Prefer email or a call? Use the details below, or send a message beside them.</p>
+                        <ul className="mt-5 grid gap-3">
+                            {channels.map((channel) => {
+                                const inner = (
+                                    <>
+                                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FFF1EC] text-brand-dark"><ContactMark name={channel.icon} /></span>
+                                        <span>
+                                            <span className="block text-xs font-extrabold! tracking-[0.06em] text-[#4A5560] uppercase">{channel.label}</span>
+                                            <span className="mt-1 block text-[15px] leading-6 font-bold text-navy">{channel.value}</span>
+                                        </span>
+                                    </>
+                                );
+
+                                return (
+                                    <li key={channel.label}>
+                                        {channel.href ? (
+                                            <a href={channel.href} className="flex items-start gap-3.5 rounded-2xl border border-[#E3E5E8] bg-[#F7F8FA] p-4 hover:border-brand hover:bg-[#FFF8F6]">{inner}</a>
+                                        ) : (
+                                            <div className="flex items-start gap-3.5 rounded-2xl border border-[#E3E5E8] bg-[#F7F8FA] p-4">{inner}</div>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                        <div className="mt-5 rounded-2xl bg-[linear-gradient(135deg,#152029,#243844)] p-5 text-white">
+                            <p className="text-xs font-extrabold! tracking-[0.08em] text-[#FFB399] uppercase">Response time</p>
+                            <p className="mt-2 text-sm leading-6 text-white/80">We reply within one business day, Monday to Friday. Questions about an active campaign are answered first.</p>
+                        </div>
+                    </aside>
+                    <div className="rounded-3xl border border-[#E3E5E8] bg-white p-6 shadow-[0_18px_40px_rgba(21,32,41,0.08)] lg:p-8">
+                        <h2 className="text-xl font-extrabold!">Send a message</h2>
+                        <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">Tell us what you need. We will follow up with the next step.</p>
+                        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Quick topics">
+                            {contactTopics.map((item) => (
+                                <button key={item} type="button" className={`min-h-10 rounded-full border px-3.5 text-sm font-extrabold! ${item === topic ? 'border-brand bg-[#FFF1EC] text-brand-dark' : 'border-[#E3E5E8] bg-white text-navy hover:border-brand'}`} aria-pressed={item === topic} onClick={() => setTopic(item)}>{item}</button>
+                            ))}
+                        </div>
+                        <form className="mt-5 grid gap-4" onSubmit={sendMail}>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <label className="grid gap-1.5 text-sm font-extrabold!">
+                                    Name
+                                    <input className="min-h-12 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-3.5 text-[15px] font-medium focus:border-brand focus:bg-white focus:shadow-[0_0_0_4px_rgba(255,73,23,0.12)] focus:outline-none" required maxLength={80} autoComplete="name" placeholder="Your name" value={body.name} onChange={(event) => setBody({ ...body, name: event.target.value })} />
+                                </label>
+                                <label className="grid gap-1.5 text-sm font-extrabold!">
+                                    Email
+                                    <input className="min-h-12 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-3.5 text-[15px] font-medium focus:border-brand focus:bg-white focus:shadow-[0_0_0_4px_rgba(255,73,23,0.12)] focus:outline-none" type="email" required maxLength={120} autoComplete="email" placeholder="you@company.com" value={body.email} onChange={(event) => setBody({ ...body, email: event.target.value })} />
+                                </label>
+                            </div>
+                            <label className="grid gap-1.5 text-sm font-extrabold!">
+                                Message
+                                <textarea className="min-h-36 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-3.5 py-3 text-[15px] font-medium focus:border-brand focus:bg-white focus:shadow-[0_0_0_4px_rgba(255,73,23,0.12)] focus:outline-none" required maxLength={2000} placeholder="Share your niche, target pages, budget, or timeline" value={body.message} onChange={(event) => setBody({ ...body, message: event.target.value })} />
+                            </label>
+                            <button className="inline-flex min-h-[52px] items-center justify-center rounded-xl bg-brand-dark px-6 text-[15px] font-extrabold! text-white hover:bg-brand" type="submit">Send message</button>
+                        </form>
+                        {note ? <p className="mt-3 text-sm font-bold text-brand-dark" role="status">{note}</p> : null}
+                        <p className="mt-3 text-sm leading-6 text-[#4A5560]">Your message opens in your email app so you can send it straight to our team.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
     );
 }
 
@@ -480,18 +590,6 @@ function NicheScreen({ page, search, send }) {
                     </div>
                 </div>
             </section>
-            <section className="bg-white px-4 py-8 sm:px-6">
-                <div className="grid items-center gap-6 rounded-3xl bg-[#F2F2F2] px-6 py-8 md:grid-cols-[minmax(0,1fr)_auto] md:px-10">
-                    <div>
-                        <h2 className="text-2xl font-extrabold">Can't find the website you need?</h2>
-                        <p className="mt-2 max-w-xl text-base leading-7 text-[#4A5560]">Tell us the domain or niche you're after and our outreach team will try to add it.</p>
-                    </div>
-                    <div className="flex flex-col gap-3 sm:flex-row">
-                        <A href="/contact" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-brand-dark px-5 font-bold text-white hover:bg-brand">Request a Website</A>
-                        <A href="/contact" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-navy bg-white px-5 font-bold">Add Your Website as a Publisher</A>
-                    </div>
-                </div>
-            </section>
             {(page.data.related || []).length ? (
                 <section className="bg-white px-4 pb-14 sm:px-6" aria-labelledby="related-heading">
                     <h2 id="related-heading" className="text-3xl font-extrabold">Related niches</h2>
@@ -771,7 +869,7 @@ function CheckoutScreen({ page, send }) {
                 <div className="mt-4"><Flash flash={page.flash} errors={{ ...page.errors, ...errors }} /></div>
                 <form className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]" onSubmit={place}>
                     <div className="space-y-4">
-                        {items.map((item, index) => <CheckoutItem key={item.line || index} item={item} index={index} page={page} />)}
+                        {items.length === 0 ? <p className="panel p-8 text-sm text-navy/60">The cart is empty. Add a publisher or a package first.</p> : items.map((item, index) => <CheckoutItem key={item.line || index} item={item} index={index} page={page} />)}
                     </div>
                     <aside className="panel h-fit space-y-3 p-5">
                         <h2 className="text-lg font-extrabold">Order summary</h2>
@@ -781,7 +879,7 @@ function CheckoutScreen({ page, send }) {
                         {page.data.discount > 0 ? <p className="flex justify-between"><span>{page.data.offerLabel || 'Discount'} {page.data.coupon}</span><strong>-{money(page.data.discount)}</strong></p> : null}
                         <p className="flex justify-between border-t border-[#E3E5E8] pt-3 text-lg font-extrabold"><span>Total</span><span>{money(page.data.total)}</span></p>
                         {page.data.firstOrderOnly ? <p className="text-sm text-navy/70">The 10% first-order offer is included. Other coupons can be used after this order is paid.</p> : <CouponBox coupon={page.data.coupon} send={send} />}
-                        <button className="btn-primary w-full uppercase" type="submit" disabled={pending}>{pending ? 'Placing…' : 'Place order'}</button>
+                        {items.length === 0 ? null : <button className="btn-primary w-full uppercase" type="submit" disabled={pending}>{pending ? 'Placing…' : 'Place order'}</button>}
                         <A href="/cart" className="inline-flex text-sm font-extrabold text-brand-dark">Back to cart</A>
                     </aside>
                 </form>
@@ -855,15 +953,259 @@ function MarketplaceScreen({ page, send }) {
 }
 
 function LoginScreen({ page, send }) {
-    return <AuthForm page={page} send={send} title="Sign in" action="/login" submit="Sign in" extra={<><a href="/login/google" className="btn-outline w-full">Continue with Google</a><label className="flex items-center gap-2 text-sm"><input name="remember" type="checkbox" value="1" /> Remember me</label></>} footer={<A href="/register" className="font-extrabold text-brand-dark">Create an account</A>} />;
+    const { submit, pending, errors } = useSend(send);
+    const [showPassword, setShowPassword] = useState(false);
+    const merged = { ...page.errors, ...errors };
+    const emailError = merged.email?.[0];
+    const passwordError = merged.password?.[0];
+    const rest = { ...merged };
+    delete rest.email;
+    delete rest.password;
+
+    return (
+        <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[#F6F4F1] px-4 py-10 sm:px-6 lg:px-10 lg:py-14" aria-label="Customer sign in">
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(42%_50%_at_0%_0%,#FFE4D8_0%,transparent_70%),radial-gradient(36%_42%_at_100%_8%,#E3E8F6_0%,transparent_68%)]" aria-hidden="true" />
+            <div className="relative mx-auto w-full max-w-md">
+                <div className="flex flex-col gap-6 rounded-[28px] bg-white p-6 shadow-[0_24px_60px_-28px_rgba(17,17,17,0.45)] ring-1 ring-[#111111]/8 sm:p-8">
+                    <Flash flash={page.flash} errors={rest} />
+                    <form className="flex flex-col gap-5" onSubmit={(event) => {
+                        event.preventDefault();
+                        const data = new FormData(event.currentTarget);
+                        const payload = {};
+                        data.forEach((value, key) => { payload[key] = value; });
+                        submit('/login', 'POST', payload);
+                    }}>
+                        <a href="/login/google" className="btn-outline w-full gap-3">
+                            <svg viewBox="0 0 48 48" className="size-5" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" transform="translate(0 4)" /><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.71 7.18l7.62 5.91c4.45-4.1 7.13-10.14 7.13-17.56Z" /><path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.98 23.98 0 0 0 0 21.56l7.98-6.19Z" transform="translate(0 1)" /><path fill="#34A853" d="M24 48c6.47 0 11.91-2.13 15.88-5.79l-7.62-5.91c-2.12 1.42-4.83 2.27-8.26 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" /></svg>
+                            Continue with Google
+                        </a>
+                        <div className="flex items-center gap-4 text-[11px] font-semibold tracking-[0.14em] text-[#8B939C] uppercase">
+                            <span className="h-px flex-1 bg-[#E3E5E8]" />
+                            <span>or email</span>
+                            <span className="h-px flex-1 bg-[#E3E5E8]" />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <label className="text-sm font-semibold text-navy" htmlFor="email">Email address</label>
+                            <input id="email" className="field aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required defaultValue={page.old?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
+                            {emailError ? <p id="email-error" className="text-sm font-semibold text-brand-dark" role="alert">{emailError}</p> : null}
+                        </div>
+                        <div className="flex flex-col gap-2">
+                            <div className="flex items-center justify-between gap-3">
+                                <label className="text-sm font-semibold text-navy" htmlFor="password">Password</label>
+                                <a className="text-sm font-semibold text-brand-dark hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="/forgot-password">Forgot password?</a>
+                            </div>
+                            <div className="relative">
+                                <input id="password" className="field pr-16 aria-invalid:border-brand-dark" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required aria-invalid={passwordError ? 'true' : undefined} aria-describedby={passwordError ? 'password-error' : undefined} />
+                                <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 rounded px-1 text-xs font-semibold text-[#4A5560] hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
+                            </div>
+                            {passwordError ? <p id="password-error" className="text-sm font-semibold text-brand-dark" role="alert">{passwordError}</p> : null}
+                        </div>
+                        <label className="flex min-h-6 cursor-pointer items-center gap-2.5 text-sm text-[#4A5560]">
+                            <input name="remember" type="checkbox" value="1" defaultChecked={Boolean(page.old?.remember)} className="size-4 rounded border-[#E3E5E8] accent-brand" />
+                            Remember me
+                        </label>
+                        <button className="btn-primary w-full" type="submit" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</button>
+                    </form>
+                    <p className="text-center text-sm text-[#4A5560]">New to BacklinkPro? <A href="/register" className="font-bold text-brand-dark hover:underline">Create an account</A></p>
+                </div>
+            </div>
+        </section>
+    );
+}
+
+function PasswordField({ id, name, label, error, autoComplete }) {
+    const [shown, setShown] = useState(false);
+
+    return (
+        <div className="flex flex-col gap-2">
+            <label className="text-sm font-semibold text-navy" htmlFor={id}>{label}</label>
+            <div className="relative">
+                <input id={id} className="field pr-16 aria-invalid:border-brand-dark" name={name} type={shown ? 'text' : 'password'} autoComplete={autoComplete} required minLength={12} aria-invalid={error ? 'true' : undefined} aria-describedby={error ? `${id}-error` : undefined} />
+                <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded px-1 text-xs font-semibold text-[#4A5560] hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" aria-pressed={shown} onClick={() => setShown((value) => !value)}>{shown ? 'Hide' : 'Show'}</button>
+            </div>
+            {error ? <p id={`${id}-error`} className="text-sm font-semibold text-brand-dark" role="alert">{error}</p> : null}
+        </div>
+    );
+}
+
+function ForgotPasswordScreen({ page, send }) {
+    const { submit, pending, errors } = useSend(send);
+    const [action, setAction] = useState('');
+    const reset = page.data?.reset;
+    const merged = { ...page.errors, ...errors };
+    const emailError = merged.email?.[0];
+    const codeError = merged.code?.[0];
+    const passwordError = merged.password?.[0];
+    const rest = { ...merged };
+    delete rest.email;
+    delete rest.code;
+    delete rest.password;
+    const stage = reset?.stage;
+
+    return (
+        <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[#F6F4F1] px-4 py-10 sm:px-6 lg:px-10 lg:py-14" aria-labelledby="reset-request-heading">
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(42%_50%_at_0%_0%,#FFE4D8_0%,transparent_70%),radial-gradient(36%_42%_at_100%_8%,#E3E8F6_0%,transparent_68%)]" aria-hidden="true" />
+            <div className="mx-auto w-full max-w-md rounded-[28px] bg-white p-6 shadow-[0_24px_60px_-28px_rgba(17,17,17,0.45)] ring-1 ring-[#111111]/8 sm:p-8">
+                <p className="eyebrow text-brand-dark">Customer access</p>
+                <h1 id="reset-request-heading" className="mt-3 text-3xl text-navy">{stage === 'password' ? 'Choose a new password' : stage === 'code' ? 'Enter your reset code' : 'Reset your password'}</h1>
+                <p className="mt-2 text-sm leading-6 text-[#4A5560]">
+                    {stage === 'password'
+                        ? 'Use at least 12 characters with uppercase and lowercase letters, a number, and a symbol.'
+                        : stage === 'code'
+                            ? <>If an account matches <strong className="text-navy">{reset.email}</strong>, we sent a 6-digit code. Open that inbox, including spam. The code expires in 10 minutes.</>
+                            : 'Enter your account email. If it matches an account, we will send a 6-digit code to that inbox.'}
+                </p>
+                <div className="mt-6"><Flash flash={page.flash} errors={rest} /></div>
+                {stage === 'password' ? (
+                    <form className="mt-6 flex flex-col gap-5" onSubmit={(event) => {
+                        event.preventDefault();
+                        const data = new FormData(event.currentTarget);
+                        submit('/forgot-password/password', 'POST', {
+                            password: data.get('password'),
+                            password_confirmation: data.get('password_confirmation'),
+                        });
+                    }}>
+                        <PasswordField id="password" name="password" label="New password" error={passwordError} autoComplete="new-password" />
+                        <PasswordField id="password_confirmation" name="password_confirmation" label="Confirm new password" autoComplete="new-password" />
+                        <button className="btn-primary w-full" type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save new password'}</button>
+                    </form>
+                ) : stage === 'code' ? (
+                    <form className="mt-6 flex flex-col gap-5" onSubmit={(event) => {
+                        event.preventDefault();
+                        const data = new FormData(event.currentTarget);
+                        submit('/forgot-password/verify', 'POST', { code: data.get('code') });
+                    }}>
+                        <div className="flex flex-col gap-2">
+                            <label className="text-sm font-semibold text-navy" htmlFor="code">Reset code</label>
+                            <input id="code" className="field tracking-[0.3em] aria-invalid:border-brand-dark" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required aria-invalid={codeError ? 'true' : undefined} aria-describedby={codeError ? 'code-error' : undefined} />
+                            {codeError ? <p id="code-error" className="text-sm font-semibold text-brand-dark" role="alert">{codeError}</p> : null}
+                        </div>
+                        <button className="btn-primary w-full" type="submit" disabled={pending}>{pending && action === '' ? 'Checking…' : 'Confirm code'}</button>
+                        <div className="flex flex-col items-start gap-1">
+                            <button className="inline-flex min-h-11 cursor-pointer items-center text-sm font-extrabold text-brand underline decoration-2 underline-offset-4 hover:text-brand-dark disabled:cursor-wait disabled:opacity-60" type="button" disabled={pending} onClick={() => { setAction('resend'); submit('/forgot-password/resend', 'POST', {}); }}>{pending && action === 'resend' ? 'Sending the code…' : 'Send the code again'}</button>
+                            <button className="inline-flex min-h-11 cursor-pointer items-center text-sm font-extrabold text-brand underline decoration-2 underline-offset-4 hover:text-brand-dark disabled:cursor-wait disabled:opacity-60" type="button" disabled={pending} onClick={() => { setAction('cancel'); submit('/forgot-password/cancel', 'POST', {}); }}>{pending && action === 'cancel' ? 'Please wait…' : 'Use a different email'}</button>
+                        </div>
+                    </form>
+                ) : (
+                    <form className="mt-6 flex flex-col gap-5" onSubmit={(event) => {
+                        event.preventDefault();
+                        const data = new FormData(event.currentTarget);
+                        submit('/forgot-password', 'POST', { email: data.get('email') });
+                    }}>
+                        <div className="flex flex-col gap-2">
+                            <label className="text-sm font-semibold text-navy" htmlFor="email">Email</label>
+                            <input id="email" className="field aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required defaultValue={page.old?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
+                            {emailError ? <p id="email-error" className="text-sm font-semibold text-brand-dark" role="alert">{emailError}</p> : null}
+                        </div>
+                        <button className="btn-primary w-full" type="submit" disabled={pending}>{pending ? 'Sending…' : 'Email me a reset code'}</button>
+                    </form>
+                )}
+                <p className="mt-6 text-center text-sm text-[#4A5560]"><A href="/login" className="font-bold text-brand-dark hover:underline">Back to sign in</A></p>
+            </div>
+        </section>
+    );
+}
+
+function ResetPasswordScreen({ page, send }) {
+    const { submit, pending, errors } = useSend(send);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmation, setShowConfirmation] = useState(false);
+    const merged = { ...page.errors, ...errors };
+    const emailError = merged.email?.[0];
+    const passwordError = merged.password?.[0];
+    const rest = { ...merged };
+    delete rest.email;
+    delete rest.password;
+
+    return (
+        <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[#F6F4F1] px-4 py-10 sm:px-6 lg:px-10 lg:py-14" aria-labelledby="reset-password-heading">
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(42%_50%_at_0%_0%,#FFE4D8_0%,transparent_70%),radial-gradient(36%_42%_at_100%_8%,#E3E8F6_0%,transparent_68%)]" aria-hidden="true" />
+            <div className="mx-auto w-full max-w-md rounded-[28px] bg-white p-6 shadow-[0_24px_60px_-28px_rgba(17,17,17,0.45)] ring-1 ring-[#111111]/8 sm:p-8">
+                <p className="eyebrow text-brand-dark">Customer access</p>
+                <h1 id="reset-password-heading" className="mt-3 text-3xl text-navy">Choose a new password</h1>
+                <p className="mt-2 text-sm leading-6 text-[#4A5560]">Use at least 12 characters with uppercase and lowercase letters, a number, and a symbol.</p>
+                <div className="mt-6"><Flash flash={page.flash} errors={rest} /></div>
+                <form className="mt-6 flex flex-col gap-5" onSubmit={(event) => {
+                    event.preventDefault();
+                    const data = new FormData(event.currentTarget);
+                    submit('/reset-password', 'POST', {
+                        token: page.data?.token || '',
+                        email: data.get('email'),
+                        password: data.get('password'),
+                        password_confirmation: data.get('password_confirmation'),
+                    });
+                }}>
+                    <div className="flex flex-col gap-2">
+                        <label className="text-sm font-semibold text-navy" htmlFor="email">Email</label>
+                        <input id="email" className="field aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required defaultValue={page.old?.email || page.data?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
+                        {emailError ? <p id="email-error" className="text-sm font-semibold text-brand-dark" role="alert">{emailError}</p> : null}
+                    </div>
+                    <div className="flex flex-col gap-2">
+                        <label className="text-sm font-semibold text-navy" htmlFor="password">New password</label>
+                        <div className="relative">
+                            <input id="password" className="field pr-16 aria-invalid:border-brand-dark" name="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" required aria-invalid={passwordError ? 'true' : undefined} aria-describedby={passwordError ? 'password-error' : undefined} />
+                            <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded px-1 text-xs font-semibold text-[#4A5560] hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
+                        </div>
+                        {passwordError ? <p id="password-error" className="text-sm font-semibold text-brand-dark" role="alert">{passwordError}</p> : null}
+                    </div>
+                    <div className="flex flex-col gap-2">
+                        <label className="text-sm font-semibold text-navy" htmlFor="password_confirmation">Confirm new password</label>
+                        <div className="relative">
+                            <input id="password_confirmation" className="field pr-16" name="password_confirmation" type={showConfirmation ? 'text' : 'password'} autoComplete="new-password" required />
+                            <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded px-1 text-xs font-semibold text-[#4A5560] hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" aria-pressed={showConfirmation} onClick={() => setShowConfirmation((value) => !value)}>{showConfirmation ? 'Hide' : 'Show'}</button>
+                        </div>
+                    </div>
+                    <button className="btn-primary w-full" type="submit" disabled={pending}>{pending ? 'Saving…' : 'Save new password'}</button>
+                </form>
+            </div>
+        </section>
+    );
+}
+
+function VerificationActions({ pending, post }) {
+    const [action, setAction] = useState('');
+
+    function run(path) {
+        setAction(path);
+        post(path, 'POST', {});
+    }
+
+    return (
+        <div className="flex flex-col items-start gap-1">
+            <button className="inline-flex min-h-11 cursor-pointer items-center text-sm font-extrabold text-brand underline decoration-2 underline-offset-4 hover:text-brand-dark disabled:cursor-wait disabled:opacity-60" type="button" disabled={pending} onClick={() => run('/register/resend')}>{pending && action === '/register/resend' ? 'Sending the code…' : 'Send the code again'}</button>
+            <button className="inline-flex min-h-11 cursor-pointer items-center text-sm font-extrabold text-brand underline decoration-2 underline-offset-4 hover:text-brand-dark disabled:cursor-wait disabled:opacity-60" type="button" disabled={pending} onClick={() => run('/register/cancel')}>{pending && action === '/register/cancel' ? 'Please wait…' : 'Use a different email'}</button>
+        </div>
+    );
 }
 
 function RegisterScreen({ page, send }) {
-    return <AuthForm page={page} send={send} title="Create your account" action="/register" submit="Create account" fields={['name', 'email', 'password', 'password_confirmation']} footer={<A href="/login" className="font-extrabold text-brand">Sign in</A>} />;
+    const verification = page.data?.verification;
+    const footer = <A href="/login" className="font-extrabold text-brand">Sign in</A>;
+
+    if (verification?.email) {
+        return (
+            <AuthForm
+                page={page}
+                send={send}
+                title="Enter your verification code"
+                action="/register/verify"
+                submit="Verify and create account"
+                fields={['code']}
+                extra={(
+                    <p className="text-sm leading-6 text-navy/70">We sent a 6-digit code to <strong className="text-navy">{verification.email}</strong>. Open that inbox, including spam. The code is sent only to that address.</p>
+                )}
+                aside={({ pending, post }) => <VerificationActions pending={pending} post={post} />}
+                footer={footer}
+            />
+        );
+    }
+
+    return <AuthForm page={page} send={send} title="Create your account" action="/register" submit="Send verification code" fields={['name', 'email', 'password', 'password_confirmation']} footer={footer} />;
 }
 
-function AuthForm({ page, send, title, action, submit, fields = ['email', 'password'], extra, footer }) {
+function AuthForm({ page, send, title, action, submit, fields = ['email', 'password'], extra, aside, footer }) {
     const { submit: post, pending, errors } = useSend(send);
+    const [visible, setVisible] = useState({});
 
     return (
         <section className="mx-auto max-w-xl space-y-5 px-4 py-16">
@@ -877,9 +1219,33 @@ function AuthForm({ page, send, title, action, submit, fields = ['email', 'passw
                 post(action, 'POST', payload);
             }}>
                 {extra}
-                {fields.map((field) => <input key={field} className="field" name={field} type={field.includes('password') ? 'password' : field === 'email' ? 'email' : 'text'} required placeholder={field.replaceAll('_', ' ')} />)}
-                <button className="btn-primary w-full" type="submit" disabled={pending}>{submit}</button>
+                {fields.map((field) => {
+                    const isPassword = field.includes('password');
+                    const shown = Boolean(visible[field]);
+
+                    return (
+                        <div key={field} className={isPassword ? 'relative' : undefined}>
+                            <input
+                                className={isPassword ? 'field pr-16' : 'field'}
+                                name={field}
+                                type={isPassword ? (shown ? 'text' : 'password') : field === 'email' ? 'email' : 'text'}
+                                inputMode={field === 'code' ? 'numeric' : undefined}
+                                autoComplete={field === 'code' ? 'one-time-code' : isPassword ? 'new-password' : undefined}
+                                minLength={field === 'code' ? 6 : undefined}
+                                maxLength={field === 'code' ? 6 : undefined}
+                                pattern={field === 'code' ? '[0-9]{6}' : undefined}
+                                required
+                                placeholder={field === 'code' ? '6-digit code' : field.replaceAll('_', ' ')}
+                            />
+                            {isPassword ? (
+                                <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded px-1 text-xs font-semibold text-[#4A5560] hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" aria-pressed={shown} onClick={() => setVisible((current) => ({ ...current, [field]: !current[field] }))}>{shown ? 'Hide' : 'Show'}</button>
+                            ) : null}
+                        </div>
+                    );
+                })}
+                <button className="btn-primary w-full" type="submit" disabled={pending}>{pending ? 'Please wait…' : submit}</button>
             </form>
+            {typeof aside === 'function' ? aside({ pending, post }) : aside}
             {footer ? <p className="text-center text-sm">{footer}</p> : null}
         </section>
     );
@@ -1066,7 +1432,7 @@ function ThanksScreen({ page }) {
                     <div className="min-w-0">
                         <p className="text-xs font-semibold tracking-[0.14em] text-brand uppercase">Payment complete</p>
                         <h1 className="mt-2 text-3xl font-semibold">Thank you</h1>
-                        <p className="mt-3 max-w-xl text-sm leading-6 text-navy/70">Your payment for {order.order_number} is confirmed. The order total is {money(order.total_amount)}{awaiting ? ' and it is awaiting approval.' : '.'}</p>
+                        <p className="mt-3 max-w-xl text-sm leading-6 text-navy/70">Your payment for {order.order_number} is confirmed. The order total is {money(order.total_amount)}{awaiting ? ' and it is awaiting approval. The order confirmation email is sent after that approval.' : '.'}</p>
                     </div>
                 </div>
                 <dl className="grid border-t border-navy/10 sm:grid-cols-3">

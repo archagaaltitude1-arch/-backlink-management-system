@@ -171,11 +171,6 @@ export function HomePage({ page }) {
                             <A href={dashboardHref} className="btn-primary">Start Building Links</A>
                             <A href="/publishers" className="btn-outline">See the publisher list</A>
                         </div>
-                        <ul className="mt-8 grid max-w-xl grid-cols-1 gap-3 text-left sm:mx-auto sm:grid-cols-2 lg:mx-0">
-                            {[`${publishers} Checked Publishers`, 'White-Hat Placements Only', 'Delivered in 3–14 Days', 'Every Link Verified'].map((item) => (
-                                <li key={item} className="flex items-center gap-2.5 text-[15px] font-bold text-[#111111]"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#FFF1EC] text-brand-dark" aria-hidden="true">✓</span>{item}</li>
-                            ))}
-                        </ul>
                     </div>
 
                     <div className="relative mx-auto w-full max-w-[560px]">
@@ -315,9 +310,6 @@ export function HomePage({ page }) {
                             </table>
                         </div>
                     </div>
-                    <ul className="mt-6 flex flex-wrap justify-center gap-2">
-                        {['Verified Websites', 'Metrics Updated Regularly', 'White-Hat Only'].map((chip) => <li key={chip} className="inline-flex min-h-11 items-center rounded-full border border-navy px-4 text-sm font-bold">{chip}</li>)}
-                    </ul>
                     <div className="mt-6"><A href="/publishers#all-publishers" className="btn-primary">See the publisher list</A></div>
                 </div>
             </section>

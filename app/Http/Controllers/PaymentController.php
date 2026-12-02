@@ -14,6 +14,7 @@ use App\Models\Wallet;
 use App\Notifications\OrderPlacedNotification;
 use App\Support\CouponCart;
 use App\Support\CustomerDiscounts;
+use App\Support\OrderNotices;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,6 +51,8 @@ class PaymentController extends Controller
                 $this->orderSubtotal($order),
                 (float) $order->package_discount_amount,
                 $context,
+                null,
+                $order,
             );
             $order->update([
                 'coupon_code' => $quote['coupon_code'],
@@ -167,6 +170,7 @@ class PaymentController extends Controller
                 (float) $order->package_discount_amount,
                 $context,
                 null,
+                $order,
             );
             $order->update([
                 'coupon_code' => $quote['coupon_code'],
@@ -194,7 +198,7 @@ class PaymentController extends Controller
         return back()->with('success', 'Coupon removed. Amount due is $'.number_format((float) $order->fresh()->total_amount, 2).'.');
     }
 
-    public function payOrder(Request $request, Order $order, StripeCheckout $checkout): RedirectResponse|JsonResponse
+    public function payOrder(Request $request, Order $order, StripeCheckout $checkout, OrderNotices $notices): RedirectResponse|JsonResponse
     {
         abort_unless($order->customer_id === $request->user()->id, 404);
         if (! StripeCheckout::usesDemo() || $request->input('payment_method') === 'stripe') {
@@ -247,7 +251,9 @@ class PaymentController extends Controller
             return $payment;
         });
 
-        if ($payment->wasRecentlyCreated) {
+        if ($payment->wasRecentlyCreated && $payment->status === 'successful') {
+            $notices->paidOrderReceived($order->fresh());
+        } elseif ($payment->wasRecentlyCreated) {
             rescue(fn () => $request->user()->notify(new OrderPlacedNotification($order->fresh(['rewardCoupon']), $payment)));
         }
 

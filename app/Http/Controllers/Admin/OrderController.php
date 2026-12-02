@@ -10,6 +10,7 @@ use App\Models\OrderAssignment;
 use App\Models\OrderItem;
 use App\Models\User;
 use App\Support\CouponCart;
+use App\Support\OrderNotices;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -130,7 +131,7 @@ class OrderController extends Controller
         return back()->with('success', 'Coupon '.$coupon->code.' will appear in a popup on '.$order->customer->name.'\'s checkout page.');
     }
 
-    public function approve(Order $order): RedirectResponse
+    public function approve(Order $order, OrderNotices $notices): RedirectResponse
     {
         $approved = DB::transaction(function () use ($order): bool {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
@@ -146,6 +147,8 @@ class OrderController extends Controller
         if (! $approved) {
             return back()->with('error', 'Only paid orders awaiting approval can be approved.');
         }
+
+        $notices->orderConfirmed($order->fresh());
 
         return redirect()
             ->route('admin.orders.show', $order)
