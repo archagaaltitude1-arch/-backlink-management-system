@@ -1,36 +1,169 @@
-name: Deploy Laravel to cPanel (FTP)
+name: CI & Deploy Backlink Management (main)
 
 on:
   push:
     branches:
       - main
+      - development
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: backlink-main-deployment
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Deploy via FTP
+  test:
+    name: Lint, Build & Test
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Sync files via FTP
+      - name: Check for Unresolved Git Merge Conflicts
+        run: |
+          if git grep -nE '^(<{7} |={7}$|>{7} )' -- ':!.github/**'; then
+            echo "Unresolved Git merge conflict markers found!"
+            exit 1
+          fi
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, bcmath, ctype, curl, dom, fileinfo, gd, intl, pdo_mysql, pdo_sqlite, sqlite3, tokenizer, xml, zip
+          coverage: none
+
+      - name: PHP Syntax Check
+        run: find app bootstrap config database routes tests -name "*.php" -print0 | xargs -0 -n1 -P4 php -l
+
+      - name: Validate Composer Files
+        run: composer validate --strict
+
+      - name: Prepare Laravel Directories & Env
+        run: |
+          mkdir -p bootstrap/cache
+          mkdir -p storage/framework/cache/data
+          mkdir -p storage/framework/sessions
+          mkdir -p storage/framework/views
+          mkdir -p storage/logs
+          if [ -f .env.example ]; then
+            cp .env.example .env
+          else
+            printf "APP_NAME=Laravel\nAPP_ENV=testing\nAPP_KEY=\nAPP_DEBUG=true\nDB_CONNECTION=sqlite\nDB_DATABASE=:memory:\n" > .env
+          fi
+
+      - name: Install Composer Dependencies (with dev)
+        run: |
+          composer install \
+            --prefer-dist \
+            --no-interaction
+
+      - name: Check Laravel Config & Routes
+        run: |
+          php artisan key:generate --force
+          php artisan config:cache
+          php artisan route:list > /dev/null
+          php artisan optimize:clear
+
+      - name: Run PHPUnit Tests
+        run: php artisan test --compact
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build Laravel Vite Assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build React Frontend Assets
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend run build
+
+  deploy:
+    name: Full Deploy to cPanel
+    needs: test
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, bcmath, ctype, curl, dom, fileinfo, gd, intl, pdo_mysql, tokenizer, xml, zip
+          coverage: none
+
+      - name: Prepare Laravel Directories
+        run: |
+          mkdir -p bootstrap/cache
+          mkdir -p storage/framework/cache/data
+          mkdir -p storage/framework/sessions
+          mkdir -p storage/framework/views
+          mkdir -p storage/logs
+
+      - name: Install Production Composer Dependencies
+        run: |
+          composer install \
+            --no-dev \
+            --prefer-dist \
+            --optimize-autoloader \
+            --no-interaction
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Build Laravel Vite Assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build React Frontend Assets
+        run: |
+          npm --prefix frontend ci
+          npm --prefix frontend run build
+
+      - name: Deploy to cPanel via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          port: ${{ secrets.FTP_PORT || 21 }}
           protocol: ftp
+          port: ${{ secrets.FTP_PORT || 21 }}
           local-dir: ./
           server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          state-name: .ftp-deploy-backlink-state.json
+          dry-run: false
+          dangerous-clean-slate: false
           exclude: |
             **/.git*
             **/.git*/**
-            .github/**
-            .claude/**
-            .env
-            .env.*
+            **/.github/**
+            **/.claude/**
+            **/node_modules/**
+            **/storage/**
+            public/storage
+            frontend/**
+            mobile/**
+            tests/**
+            database/sql/**
+            **/.env
+            **/.env.*
             .editorconfig
             .mailmap
             .mcp.json
@@ -40,15 +173,7 @@ jobs:
             README.md
             boost.json
             phpunit.xml
-            **/node_modules/**
-            vendor/**
-            mobile/**
-            tests/**
-            database/sql/**
-            storage/logs/**
-            storage/framework/**
-            storage/app/**
-            public/storage
-            public/storage/**
-            bootstrap/cache/*.php
             Backlink_management.rar
+            **/*.zip
+            **/*.sql
+            **/*.sql.gz
