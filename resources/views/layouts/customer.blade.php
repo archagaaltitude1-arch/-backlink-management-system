@@ -28,10 +28,10 @@
             >
                 Skip to content
             </a>
-            <div class="min-h-screen bg-canvas">
+            <div class="min-h-screen bg-[#D5DCE3]">
                 <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-[#152029]/60 lg:hidden"></div>
                 @include('components.customer-sidebar')
-                <div class="flex min-h-screen min-w-0 flex-col lg:pl-64">
+                <div class="flex min-h-screen min-w-0 flex-col bg-[#EEF1F4] shadow-[inset_8px_8px_18px_rgba(21,32,41,0.06),inset_-8px_-8px_18px_rgba(255,255,255,0.75)] lg:pl-64">
                     @include('components.navbar')
                     <main id="account-content" class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
                         @yield('content')

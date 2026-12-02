@@ -214,6 +214,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/customer/coupons/{coupon}/apply', [CustomerAccountController::class, 'applyCoupon'])->name('customer.coupons.apply');
     Route::post('/customer/coupons/{coupon}/save', [CustomerAccountController::class, 'saveCoupon'])->name('customer.coupons.save');
     Route::get('/customer/notifications', [CustomerAccountController::class, 'notifications'])->name('customer.notifications');
+    Route::patch('/customer/notifications/read', [CustomerAccountController::class, 'markNotificationsRead'])->name('customer.notifications.read-all');
     Route::patch('/customer/notifications/{notification}/read', [CustomerAccountController::class, 'markNotificationRead'])->name('customer.notifications.read');
     Route::get('/customer/projects', [CustomerAccountController::class, 'projects'])->name('customer.projects');
     Route::get('/customer/backlinks', [CustomerAccountController::class, 'backlinks'])->name('customer.backlinks');

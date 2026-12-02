@@ -31,7 +31,6 @@ export function MenuPageScreen() {
     const [shell, setShell] = useState<Shell | null>(null);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(true);
-    const [closedOffer, setClosedOffer] = useState('');
     const [couponPending, setCouponPending] = useState(false);
     const [couponProblem, setCouponProblem] = useState('');
     const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -134,7 +133,6 @@ export function MenuPageScreen() {
 
     const nichePage = page?.view === 'customer.niches.index' || page?.view === 'customer.niches.show';
     const offer = page ? couponOffer(page.view, page.data, page.flash) : null;
-    const offerKey = offer ? `${route.params.path.split('?')[0]}:${offer.coupons.map((coupon) => text(coupon.code)).join(',')}` : '';
 
     async function applyOffer(code: string) {
         if (!page || !offer) {
@@ -215,7 +213,7 @@ export function MenuPageScreen() {
                 </View>
             ) : null}
             </ScrollView>
-            {offer && closedOffer !== offerKey ? (
+            {offer ? (
                 <CouponOverlay
                     coupons={offer.coupons}
                     pending={couponPending}
@@ -223,7 +221,6 @@ export function MenuPageScreen() {
                     title={offer.title}
                     copy={offer.copy}
                     onApply={(code) => { void applyOffer(code); }}
-                    onClose={() => { setCouponProblem(''); setClosedOffer(offerKey); }}
                 />
             ) : null}
         </View>

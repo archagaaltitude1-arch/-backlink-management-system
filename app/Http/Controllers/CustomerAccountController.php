@@ -385,17 +385,36 @@ class CustomerAccountController extends Controller
 
     public function notifications(Request $request): View
     {
-        $notifications = $request->user()->notifications()->paginate(15);
+        $customer = $request->user();
 
-        return view('customer.notifications', compact('notifications'));
+        return view('customer.notifications', [
+            'notifications' => $customer->notifications()->latest()->paginate(15),
+            'unreadNotificationCount' => $customer->unreadNotifications()->count(),
+        ]);
+    }
+
+    public function markNotificationsRead(Request $request): RedirectResponse
+    {
+        $request->user()->unreadNotifications->markAsRead();
+
+        return back();
     }
 
     public function markNotificationRead(Request $request, string $notification): RedirectResponse
     {
         $record = $request->user()->notifications()->whereKey($notification)->firstOrFail();
         $record->markAsRead();
+        $orderId = data_get($record->data, 'order_id');
 
-        return back()->with('success', 'Notification marked as read.');
+        if ($request->boolean('open') && is_numeric($orderId)) {
+            return redirect()->route('orders.show', $orderId);
+        }
+
+        if ($request->boolean('open') && str_contains((string) $record->type, 'Coupon')) {
+            return redirect()->route('customer.coupons');
+        }
+
+        return back();
     }
 
     public function projects(Request $request): View

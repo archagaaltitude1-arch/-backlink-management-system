@@ -125,6 +125,10 @@ body:not(.portal-staff) .site-footer h2 {
         @apply rounded-lg bg-white shadow-sm ring-1 ring-navy/10;
     }
 
+    body:not(.portal-staff) .panel {
+        @apply rounded-2xl border border-white/80 bg-[#F7F8FA] shadow-[6px_6px_16px_rgba(21,32,41,0.08),-6px_-6px_16px_rgba(255,255,255,0.95),inset_0_1px_0_rgba(255,255,255,0.9)] ring-0;
+    }
+
     .btn {
         @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
     }

@@ -224,7 +224,7 @@ class CustomerDiscounts
 
         $customer->notify(new CouponNotice(
             'A '.$coupon->discountSummary().' coupon is ready',
-            'Use '.$coupon->code.' on your next order for '.$coupon->discountSummary().'. Apply it at checkout, or choose Not now. It expires '.$coupon->expires_at?->format('M j, Y').'.',
+            'Use '.$coupon->code.' on your next order for '.$coupon->discountSummary().'. Apply it at checkout. It expires '.$coupon->expires_at?->format('M j, Y').'.',
         ));
     }
 

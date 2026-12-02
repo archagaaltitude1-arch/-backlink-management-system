@@ -398,8 +398,8 @@ export function couponOffer(view: string, data: Record<string, unknown>, flash?:
             coupons,
             title: 'Your 2% coupon',
             copy: coupons.length === 1
-                ? 'Apply this coupon before you pay, or leave it for a later order.'
-                : 'Choose one of these coupons before you pay, or leave them for a later order.',
+                ? 'Apply this coupon before you pay.'
+                : 'Choose one of these coupons before you pay.',
         };
     }
 
@@ -421,22 +421,21 @@ export function couponOffer(view: string, data: Record<string, unknown>, flash?:
             coupons,
             title: coupons.every((coupon) => isOrderReward(coupon)) ? 'Your 2% coupon' : 'Select your saved coupon',
             copy: coupons.length === 1
-                ? 'Apply this coupon before you pay, or leave it for a later order.'
-                : 'Choose one of these coupons before you pay, or leave them for a later order.',
+                ? 'Apply this coupon before you pay.'
+                : 'Choose one of these coupons before you pay.',
         };
     }
 
     return null;
 }
 
-export function CouponOverlay({ coupons, pending, problem, title, copy, onApply, onClose }: {
+export function CouponOverlay({ coupons, pending, problem, title, copy, onApply }: {
     coupons: Record<string, unknown>[];
     pending: boolean;
     problem: string;
     title: string;
     copy: string;
     onApply: (code: string) => void;
-    onClose: () => void;
 }) {
     return (
         <View style={styles.popupWrap}>
@@ -451,7 +450,6 @@ export function CouponOverlay({ coupons, pending, problem, title, copy, onApply,
                         <Pressable style={styles.primary} disabled={pending} onPress={() => onApply(text(coupon.code))}><Text style={styles.primaryText}>{pending ? 'Applying…' : 'Apply'}</Text></Pressable>
                     </View>
                 ))}
-                <Pressable style={styles.navy} disabled={pending} onPress={onClose}><Text style={styles.primaryText}>Not now</Text></Pressable>
             </View>
         </View>
     );

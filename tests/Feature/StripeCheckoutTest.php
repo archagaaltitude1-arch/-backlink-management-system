@@ -151,10 +151,15 @@ class StripeCheckoutTest extends TestCase
             ->assertSee('Pay with dummy gateway')
             ->assertDontSee('Stripe checkout is currently unavailable');
 
-        $this->post(route('orders.payment.process', $order), [
+        $this->withHeaders([
+            'X-Backlink-Spa' => '1',
+            'Accept' => 'text/html, application/json',
+        ])->post(route('orders.payment.process', $order), [
             'payment_method' => 'demo_card',
             'demo_result' => 'success',
-        ])->assertRedirect();
+        ])->assertOk()
+            ->assertJsonPath('external', false)
+            ->assertJsonPath('redirect', '/orders/'.$order->id.'/thanks');
 
         $this->assertDatabaseHas('orders', [
             'id' => $order->id,

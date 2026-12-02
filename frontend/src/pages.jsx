@@ -818,10 +818,6 @@ function newestOpenCoupon(choices, applied) {
         .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')) || Number(b.id || 0) - Number(a.id || 0))[0] || null;
 }
 
-function popupDismissed(code) {
-    return Boolean(code) && window.sessionStorage.getItem(`checkout-coupon-popup:${code}`) === '1';
-}
-
 function CheckoutScreen({ page, send }) {
     const items = page.data.items || [];
     const applied = page.data.coupon;
@@ -830,8 +826,7 @@ function CheckoutScreen({ page, send }) {
         page.data.couponChoices?.length ? page.data.couponChoices : page.data.orderRewards,
         applied,
     ) || offered;
-    const [dismissedCode, setDismissedCode] = useState('');
-    const showCouponChoice = !page.data.firstOrderOnly && Boolean(reward) && dismissedCode !== reward.code && !popupDismissed(reward?.code) && !page.flash?.saved_coupon_popup;
+    const showCouponChoice = !page.data.firstOrderOnly && Boolean(reward) && !page.flash?.saved_coupon_popup;
     const { submit, pending } = useSend(send);
     const couponAction = useSend(send);
     const errors = couponAction.errors;
@@ -855,12 +850,11 @@ function CheckoutScreen({ page, send }) {
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-navy/45 p-4" role="dialog" aria-modal="true" aria-labelledby="saved-coupon-select-title">
                     <div className="w-full max-w-md rounded-2xl border border-navy/10 bg-white p-6">
                         <h2 id="saved-coupon-select-title" className="font-display text-2xl font-semibold">Your new coupon</h2>
-                        <p className="mt-2 text-sm leading-6 text-navy/70">{reward.discount_summary} on a package or an individual backlink. Apply this coupon before you place the order, or leave it for later.</p>
+                        <p className="mt-2 text-sm leading-6 text-navy/70">{reward.discount_summary} on a package or an individual backlink. Apply this coupon before you place the order.</p>
                         <p className="mt-4 rounded-xl bg-[#f2f2f2] px-4 py-3 text-center font-sans text-2xl font-semibold tracking-wide">{reward.code}</p>
                         {Object.values(errors).flat().slice(0, 1).map((message) => <p key={message} className="mt-3 text-sm text-red-800" role="alert">{message}</p>)}
-                        <div className="mt-4 flex gap-2">
-                            <button className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark" type="button" disabled={couponAction.pending} onClick={() => couponAction.submit('/cart/coupon', 'POST', { coupon_code: reward.code })}>Apply</button>
-                            <button className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-navy px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1C1C1C]" type="button" onClick={() => { window.sessionStorage.setItem(`checkout-coupon-popup:${reward.code}`, '1'); setDismissedCode(reward.code); }}>Not now</button>
+                        <div className="mt-4">
+                            <button className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark" type="button" disabled={couponAction.pending} onClick={() => couponAction.submit('/cart/coupon', 'POST', { coupon_code: reward.code })}>Apply</button>
                         </div>
                     </div>
                 </div>
@@ -1302,8 +1296,20 @@ function PaymentScreen({ page, send }) {
     const available = page.data.availableCoupons || [];
     const { submit, pending, errors } = useSend(send);
     const [agreed, setAgreed] = useState({ refund: false, terms: false, privacy: false });
+    const [problem, setProblem] = useState('');
     const allAgreed = agreed.refund && agreed.terms && agreed.privacy;
-    const alert = Object.values({ ...page.errors, ...errors }).flat().find(Boolean);
+    const alert = problem || Object.values({ ...page.errors, ...errors }).flat().find(Boolean);
+
+    async function pay(body) {
+        setProblem('');
+
+        try {
+            await submit(`/orders/${order.id}/payment`, 'POST', body);
+        } catch (failure) {
+            const payload = failure?.payload;
+            setProblem(payload?.errors?.payment?.[0] || payload?.message || failure?.message || 'Payment could not be completed. Please try again.');
+        }
+    }
 
     return (
         <div className="mx-auto max-w-3xl space-y-6">
@@ -1391,16 +1397,17 @@ function PaymentScreen({ page, send }) {
                         </label>
                     ))}
                 </div>
-                {page.payments?.stripe ? <button className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50" type="button" disabled={pending || !allAgreed} onClick={() => submit(`/orders/${order.id}/payment`, 'POST', { payment_method: 'stripe' })}>Pay with Stripe</button> : null}
+                {page.payments?.stripe ? <button className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50" type="button" disabled={pending} onClick={() => { if (!allAgreed) { setProblem('Accept the three policies above to pay.'); return; } void pay({ payment_method: 'stripe' }); }}>{pending ? 'Paying…' : 'Pay with Stripe'}</button> : null}
                 {page.payments?.demo ? (
-                    <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); if (!allAgreed) return; submit(`/orders/${order.id}/payment`, 'POST', { payment_method: 'demo_card', demo_result: new FormData(event.currentTarget).get('demo_result') }); }}>
+                    <form className="space-y-4" onSubmit={(event) => { event.preventDefault(); if (pending) return; if (!allAgreed) { setProblem('Accept the three policies above to pay.'); return; } const result = new FormData(event.currentTarget).get('demo_result'); void pay({ payment_method: 'demo_card', demo_result: typeof result === 'string' && result !== '' ? result : 'success' }); }}>
                         <p className="text-sm text-navy/65">Dummy payment gateway. No money is charged. Use this until Stripe is connected.</p>
                         <label className="block text-sm font-medium" htmlFor="demo_result">Payment result</label>
                         <select id="demo_result" name="demo_result" className="w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm" defaultValue="success">
                             <option value="success">Successful payment</option>
                             <option value="declined">Declined payment</option>
                         </select>
-                        <button className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50" type="submit" disabled={pending || !allAgreed}>Pay with dummy gateway</button>
+                        <button className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50" type="submit" disabled={pending}>{pending ? 'Paying…' : 'Pay with dummy gateway'}</button>
+                        {!allAgreed ? <p className="text-sm text-navy/60">Accept the three policies above to pay.</p> : null}
                     </form>
                 ) : null}
                 {!page.payments?.stripe && !page.payments?.demo ? <p className="text-sm text-navy/65" role="status">Stripe checkout is currently unavailable.</p> : null}

@@ -10,7 +10,6 @@
 
     $accountLinks = [
         ['Dashboard', 'customer.dashboard', 'M3 12a9 9 0 1 1 18 0v6H3z M12 12l4-4'],
-        ['Wallet', 'customer.wallet', 'M3 6h16v13H3z M19 10h3v5h-7v-5z'],
         ['Invoices', 'customer.invoices', 'M6 3h9l4 4v14H6z M9 12h7m-7 4h7'],
         ['Service orders', 'orders.index', 'M3 8h18v13H3z M7 8l2-5h6l2 5m-5 0v5'],
         ['Available coupons', 'customer.coupons', 'M4 7h16v10H4z M8 7v10 M4 12h4'],

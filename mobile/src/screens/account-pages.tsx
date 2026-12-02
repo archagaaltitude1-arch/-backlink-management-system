@@ -12,7 +12,6 @@ import { colors } from '../theme';
 
 const accountLinks: [string, string][] = [
     ['Dashboard', '/customer/dashboard'],
-    ['Wallet', '/customer/wallet'],
     ['Invoices', '/customer/invoices'],
     ['Service orders', '/orders'],
     ['Available coupons', '/customer/coupons'],
@@ -24,16 +23,16 @@ const accountLinks: [string, string][] = [
     ['Security settings', '/customer/profile#security-settings'],
 ];
 
-const addressFields: [string, string, boolean][] = [
-    ['label', 'Label', true],
-    ['full_name', 'Full name', true],
-    ['company', 'Company', false],
-    ['address_line_1', 'Address line 1', true],
-    ['address_line_2', 'Address line 2', false],
-    ['city', 'City', true],
-    ['state', 'State / Province', false],
-    ['postal_code', 'Postal code', true],
-    ['country', 'Country code', true],
+const addressFields: [string, string, boolean, string][] = [
+    ['label', 'Label', true, 'Enter a label'],
+    ['full_name', 'Full name', true, 'Enter your name'],
+    ['company', 'Company', false, 'Enter company'],
+    ['address_line_1', 'Street', true, 'Enter street'],
+    ['address_line_2', 'Suite', false, 'Enter suite'],
+    ['city', 'City', true, 'Enter city'],
+    ['state', 'State', false, 'Enter state'],
+    ['postal_code', 'Postal code', true, 'Enter code'],
+    ['country', 'Country', true, 'Enter country'],
 ];
 
 const accountViews = new Set([
@@ -191,7 +190,6 @@ export function AccountFlow({ view, data, flash, errors, payments, path, onOpen,
 }
 
 function Dashboard({ data, onOpen, send }: { data: Record<string, unknown>; onOpen: Open; send: Send }) {
-    const wallet = record(data.wallet);
     const orders = rows(data.orders);
     const projects = rows(data.projects);
     const coupons = rows(data.availableCoupons);
@@ -246,7 +244,6 @@ function Dashboard({ data, onOpen, send }: { data: Record<string, unknown>; onOp
                 <Pressable onPress={() => onOpen('/customer/payment-methods')}><Text style={styles.link}>Manage payment methods</Text></Pressable>
             </View>
             <View style={styles.grid}>
-                <Stat label="Available credits" value={count(wallet.available_balance)} note={`${count(wallet.reserved_balance)} reserved`} onPress={() => onOpen('/customer/wallet')} />
                 <Stat label="Orders" value={count(data.orderCount)} note="View order progress" onPress={() => onOpen('/orders')} />
                 <Stat label="Saved websites" value={count(data.savedWebsiteCount)} note="Your marketplace shortlist" onPress={() => onOpen('/customer/saved-websites')} />
                 <Stat label="Unread notifications" value={count(data.unreadNotificationCount)} note="Order and account updates" onPress={() => onOpen('/customer/notifications')} />
@@ -450,7 +447,7 @@ function Addresses({ data, send }: { data: Record<string, unknown>; send: Send }
             ))}
             <View style={styles.card}>
                 <Text style={styles.cardTitle}>Add an address</Text>
-                {addressFields.map(([name, label]) => <Field key={name} label={label} value={fresh[name] ?? ''} onChangeText={(value) => setFresh((current) => ({ ...current, [name]: value }))} />)}
+                {addressFields.map(([name, label, , placeholder]) => <Field key={name} label={label} placeholder={placeholder} value={fresh[name] ?? ''} onChangeText={(value) => setFresh((current) => ({ ...current, [name]: value }))} />)}
                 <Pressable onPress={() => setIsDefault((value) => !value)}><Text style={styles.body}>{isDefault ? '☑' : '☐'} Set as default</Text></Pressable>
                 <Pressable style={styles.primary} onPress={() => { void send('/customer/addresses', 'POST', { ...fresh, is_default: isDefault }); }}>
                     <Text style={styles.primaryText}>Save address</Text>
@@ -476,7 +473,7 @@ function AddressCard({ address, send }: { address: Record<string, unknown>; send
             <Pressable onPress={() => setEditing((value) => !value)}><Text style={styles.link}>Edit address</Text></Pressable>
             {editing ? (
                 <View>
-                    {addressFields.map(([name, label]) => <Field key={name} label={label} value={fields[name] ?? ''} onChangeText={(value) => setFields((current) => ({ ...current, [name]: value }))} />)}
+                    {addressFields.map(([name, label, , placeholder]) => <Field key={name} label={label} placeholder={placeholder} value={fields[name] ?? ''} onChangeText={(value) => setFields((current) => ({ ...current, [name]: value }))} />)}
                     <Pressable onPress={() => setIsDefault((value) => !value)}><Text style={styles.body}>{isDefault ? '☑' : '☐'} Set as default</Text></Pressable>
                     <Pressable style={styles.navy} onPress={() => { void send(`/customer/addresses/${text(address.id)}`, 'PATCH', { ...fields, is_default: isDefault }); }}>
                         <Text style={styles.primaryText}>Save changes</Text>
@@ -587,20 +584,26 @@ function Coupons({ data, send }: { data: Record<string, unknown>; send: Send }) 
 function Notifications({ data, onOpen, send }: { data: Record<string, unknown>; onOpen: Open; send: Send }) {
     const notifications = record(data.notifications);
     const list = rows(notifications);
+    const unread = Number(data.unreadNotificationCount ?? list.filter((item) => text(item.read_at) === '').length);
 
     return (
         <View>
             <Text style={styles.kicker}>My account</Text>
             <Text style={styles.h2}>Notifications</Text>
-            {list.length === 0 ? <Text style={styles.muted}>You’re all caught up.</Text> : list.map((notification) => {
+            <Text style={styles.muted}>{unread > 0 ? `${count(unread)} unread` : 'You are all caught up.'}</Text>
+            {unread > 0 ? <Pressable style={styles.navy} onPress={() => { void send('/customer/notifications/read', 'PATCH', {}); }}><Text style={styles.primaryText}>Mark all read</Text></Pressable> : null}
+            {list.length === 0 ? <Text style={styles.muted}>No notifications yet. Order and account updates will show up here.</Text> : list.map((notification) => {
                 const payload = noteData(notification);
+                const orderId = text(payload.order_id);
+                const fresh = text(notification.read_at) === '';
 
                 return (
                     <View key={text(notification.id)} style={styles.card}>
-                        <Text style={styles.cardTitle}>{text(payload.title, 'Account update')}{text(notification.read_at) === '' ? ' · Unread' : ''}</Text>
+                        <Text style={styles.cardTitle}>{text(payload.title, 'Account update')}{fresh ? ' · Unread' : ''}</Text>
                         <Text style={styles.muted}>{text(payload.message)}</Text>
                         <Text style={styles.muted}>{ago(notification.created_at)}</Text>
-                        {text(notification.read_at) === '' ? <Pressable style={styles.navy} onPress={() => { void send(`/customer/notifications/${text(notification.id)}/read`, 'PATCH', {}); }}><Text style={styles.primaryText}>Mark read</Text></Pressable> : null}
+                        {orderId !== '' ? <Pressable onPress={() => { if (fresh) { void send(`/customer/notifications/${text(notification.id)}/read`, 'PATCH', {}); } onOpen(`/orders/${orderId}`); }}><Text style={styles.link}>Open order</Text></Pressable> : null}
+                        {fresh ? <Pressable style={styles.navy} onPress={() => { void send(`/customer/notifications/${text(notification.id)}/read`, 'PATCH', {}); }}><Text style={styles.primaryText}>Mark read</Text></Pressable> : null}
                     </View>
                 );
             })}
@@ -700,17 +703,18 @@ function Stat({ label, value, note, onPress }: { label: string; value: string; n
     );
 }
 
-function Field({ label, value, onChangeText, secure = false, keyboard = 'default' }: {
+function Field({ label, value, onChangeText, secure = false, keyboard = 'default', placeholder }: {
     label: string;
     value: string;
     onChangeText: (value: string) => void;
     secure?: boolean;
     keyboard?: 'default' | 'email-address' | 'phone-pad' | 'number-pad' | 'decimal-pad';
+    placeholder?: string;
 }) {
     return (
         <View>
             <Text style={styles.label}>{label}</Text>
-            <TextInput style={styles.input} value={value} onChangeText={onChangeText} secureTextEntry={secure} keyboardType={keyboard} autoCapitalize="none" placeholderTextColor="#8B939C" />
+            <TextInput style={styles.input} value={value} onChangeText={onChangeText} secureTextEntry={secure} keyboardType={keyboard} autoCapitalize="none" placeholder={placeholder} placeholderTextColor="#8B939C" />
         </View>
     );
 }

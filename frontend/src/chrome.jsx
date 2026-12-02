@@ -575,9 +575,9 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
     }, [accountPage, settings]);
 
     return (
-        <div className={`min-h-screen ${accountPage ? 'bg-[#F4F6F8]' : 'bg-white'}`}>
+        <div className={`min-h-screen ${accountPage ? 'bg-[#D5DCE3]' : 'bg-white'}`}>
             {accountPage ? <AccountSidebar send={send} path={path} shell={shell} /> : null}
-            <div className={accountPage ? 'md:pl-[4.5rem] lg:pl-64' : undefined}>
+            <div className={accountPage ? 'min-h-screen bg-[#EEF1F4] shadow-[inset_8px_8px_18px_rgba(21,32,41,0.06),inset_-8px_-8px_18px_rgba(255,255,255,0.75)] md:pl-[4.5rem] lg:pl-64' : undefined}>
             <header className={`sticky top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,border-color] duration-300 ${scrolled ? 'border-[#E3E5E8]/80 bg-white/80 shadow-[0_8px_30px_-12px_rgba(17,17,17,0.18)]' : 'border-transparent bg-white/95'}`}>
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-[#FF8A5C] to-[#111111]" aria-hidden="true" />
                 <div className={`mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 transition-[padding] duration-300 sm:px-6 lg:px-10 ${scrolled ? 'py-2.5' : 'py-3.5'}`}>
@@ -613,7 +613,7 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
                 path={path}
                 send={send}
             />
-            {accountPage ? <AccountLayout send={send} path={path} view={view}>{children}</AccountLayout> : <main>{children}</main>}
+            {accountPage ? <AccountLayout send={send} path={path} shell={shell}>{children}</AccountLayout> : <main>{children}</main>}
             {view === 'customer.pages.contact' || accountPage || authPage ? null : <Testimonials />}
             {authPage || accountPage ? null : <CountryBrowser countries={shell?.countries || []} />}
             {authPage || accountPage ? null : <SiteFooter shell={shell} />}
@@ -823,7 +823,6 @@ const accountViews = new Set([
 
 const accountLinks = [
     ['Dashboard', '/customer/dashboard', 'M3 12a9 9 0 1 1 18 0v6H3z M12 12l4-4'],
-    ['Wallet', '/customer/wallet', 'M3 6h16v13H3z M19 10h3v5h-7v-5z'],
     ['Invoices', '/customer/invoices', 'M6 3h9l4 4v14H6z M9 12h7m-7 4h7'],
     ['Service orders', '/orders', 'M3 8h18v13H3z M7 8l2-5h6l2 5m-5 0v5'],
     ['Available coupons', '/customer/coupons', 'M4 7h16v10H4z M8 7v10 M4 12h4'],
@@ -883,6 +882,20 @@ function accountItemClass(active, compact, tone = 'light') {
     return `${base} ${shape} ${state}`;
 }
 
+function unreadNotifications(shell) {
+    const count = Number(shell?.unreadNotifications || 0);
+
+    return Number.isFinite(count) && count > 0 ? count : 0;
+}
+
+function NotificationCount({ count, compact = false }) {
+    const label = count > 99 ? '99+' : String(count);
+
+    return (
+        <span className={`inline-flex min-w-5 items-center justify-center rounded-full bg-[#FF4917] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white ${compact ? '' : 'ml-auto md:max-lg:absolute md:max-lg:top-1.5 md:max-lg:right-1.5'}`} aria-label={`${count} unread notifications`}>{label}</span>
+    );
+}
+
 function accountLogout(send) {
     return (event) => {
         event.preventDefault();
@@ -894,11 +907,12 @@ function AccountSidebar({ send, path, shell }) {
     const userName = shell?.auth?.name || 'Customer';
     const initial = userName.trim().charAt(0).toUpperCase() || 'C';
     const logout = accountLogout(send);
+    const unread = unreadNotifications(shell);
 
     return (
         <aside className="fixed inset-y-0 left-0 z-[60] hidden w-[4.5rem] flex-col bg-[#152029] text-white lg:w-64 md:flex" aria-label="Customer navigation">
-            <A href="/home" className="flex h-16 shrink-0 items-center justify-center border-b border-[#E3E5E8] bg-white px-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF4917] lg:justify-start lg:px-4" aria-label="BacklinkPro home">
-                <img src={brandLogoSrc} alt="BacklinkPro" width="1451" height="316" className="h-9 w-9 object-cover object-left lg:h-9 lg:w-auto lg:max-w-[12.5rem] lg:object-contain" />
+            <A href="/home" className="flex h-16 shrink-0 items-center justify-center border-b border-white/10 px-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF4917] lg:justify-start lg:px-4" aria-label="BacklinkPro home">
+                <img src={footerLogoSrc} alt="BacklinkPro" width="1451" height="316" className="h-9 w-9 object-cover object-left lg:h-9 lg:w-auto lg:max-w-[12.5rem] lg:object-contain" />
             </A>
             <nav aria-label="My account" className="min-h-0 flex-1 overflow-y-auto px-2 py-4 lg:px-3">
                 <p className="hidden px-3 pb-2 text-[11px] font-semibold tracking-wider text-white/45 uppercase lg:block">Your account</p>
@@ -911,6 +925,7 @@ function AccountSidebar({ send, path, shell }) {
                                 <A href={href} title={label} className={accountItemClass(active, false, 'dark')} aria-current={active ? 'page' : undefined}>
                                     <AccountTile d={icon} active={active} tone="dark" />
                                     <span className="truncate md:max-lg:sr-only">{label}</span>
+                                    {label === 'Notifications' && unread > 0 ? <NotificationCount count={unread} /> : null}
                                 </A>
                             </li>
                         );
@@ -936,30 +951,32 @@ function AccountSidebar({ send, path, shell }) {
     );
 }
 
-function AccountLayout({ send, path, view, children }) {
-    const isDashboard = view === 'customer.dashboard';
+function AccountLayout({ send, path, shell, children }) {
     const logout = accountLogout(send);
+    const unread = unreadNotifications(shell);
 
     return (
-        <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 pb-12 sm:px-6 lg:px-8">
-            <nav aria-label="My account" className="-mx-4 mb-5 md:hidden">
-                <ul className="flex snap-x gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:thin]">
+        <div className="relative mx-auto w-full max-w-[1440px] px-4 pt-6 pb-14 sm:px-6 lg:px-8">
+            <div className="pointer-events-none absolute inset-x-4 top-0 h-64 rounded-b-[2rem] bg-[radial-gradient(ellipse_at_12%_0%,rgba(255,73,23,0.16),transparent_52%),radial-gradient(ellipse_at_88%_0%,rgba(14,116,144,0.12),transparent_48%)] sm:inset-x-6" aria-hidden="true" />
+            <nav aria-label="My account" className="relative -mx-4 mb-5 bg-[#152029] text-white md:hidden">
+                <ul className="flex snap-x gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:thin]">
                     {accountLinks.map(([label, href, icon]) => {
                         const active = accountActive(href, path);
 
                         return (
                             <li key={label} className="snap-start">
-                                <A href={href} className={`${accountItemClass(active, true)} ${active ? '' : 'border border-[#E6E8EB] bg-white shadow-sm'}`} aria-current={active ? 'page' : undefined}>
-                                    <AccountTile d={icon} active={active} />
+                                <A href={href} className={accountItemClass(active, true, 'dark')} aria-current={active ? 'page' : undefined}>
+                                    <AccountTile d={icon} active={active} tone="dark" />
                                     {label}
+                                    {label === 'Notifications' && unread > 0 ? <NotificationCount count={unread} compact /> : null}
                                 </A>
                             </li>
                         );
                     })}
                     <li className="snap-start">
                         <form onSubmit={logout}>
-                            <button type="submit" className={`${accountItemClass(false, true)} border border-[#E6E8EB] bg-white shadow-sm`}>
-                                <AccountTile d={logoutIcon} active={false} />
+                            <button type="submit" className={accountItemClass(false, true, 'dark')}>
+                                <AccountTile d={logoutIcon} active={false} tone="dark" />
                                 Logout
                             </button>
                         </form>
@@ -967,13 +984,7 @@ function AccountLayout({ send, path, view, children }) {
                 </ul>
             </nav>
 
-            {isDashboard ? (
-                <main className="min-w-0">{children}</main>
-            ) : (
-                <main className="relative min-w-0 overflow-hidden rounded-2xl border border-[#E8EAED] bg-white p-4 shadow-[0_12px_32px_-18px_rgba(21,32,41,0.18)] sm:p-6 lg:p-8">
-                    {children}
-                </main>
-            )}
+            <main className="relative min-w-0">{children}</main>
         </div>
     );
 }

@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class CustomerAccountTest extends TestCase
@@ -163,6 +164,53 @@ class CustomerAccountTest extends TestCase
         $this->actingAs($otherCustomer)
             ->get(route('orders.show', $order))
             ->assertNotFound();
+    }
+
+    public function test_a_customer_can_open_and_clear_only_their_notifications(): void
+    {
+        $customer = User::factory()->create();
+        $other = User::factory()->create();
+        $order = Order::create([
+            'order_number' => 'BM-NOTE-0001',
+            'customer_id' => $customer->id,
+            'session_id' => 'notification-session',
+            'total_amount' => 90,
+        ]);
+        $own = $customer->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => 'demo.order.update',
+            'data' => ['title' => 'Backlink verified', 'message' => 'Your placement is live.', 'order_id' => $order->id],
+        ]);
+        $customer->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => 'demo.order.update',
+            'data' => ['title' => 'Order in progress', 'message' => 'The placement is being prepared.'],
+        ]);
+        $foreign = $other->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => 'demo.order.update',
+            'data' => ['title' => 'Private update', 'message' => 'This belongs to someone else.'],
+        ]);
+
+        $this->actingAs($customer)
+            ->get(route('customer.notifications'))
+            ->assertOk()
+            ->assertSee('Backlink verified')
+            ->assertSee('Mark all read')
+            ->assertDontSee('Private update');
+
+        $this->patch(route('customer.notifications.read', $foreign->id))
+            ->assertNotFound();
+        $this->assertNull($foreign->fresh()->read_at);
+
+        $this->patch(route('customer.notifications.read', $own->id), ['open' => '1'])
+            ->assertRedirect(route('orders.show', $order));
+        $this->assertNotNull($own->fresh()->read_at);
+
+        $this->patch(route('customer.notifications.read-all'))
+            ->assertRedirect();
+        $this->assertSame(0, $customer->fresh()->unreadNotifications()->count());
+        $this->assertNull($foreign->fresh()->read_at);
     }
 
     public function test_customer_account_pages_render_for_an_authenticated_customer(): void

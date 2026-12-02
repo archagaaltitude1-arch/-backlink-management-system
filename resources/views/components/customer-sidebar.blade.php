@@ -3,7 +3,6 @@
         'dashboard' => ['M4 4h7v7H4z', 'M13 4h7v7h-7z', 'M4 13h7v7H4z', 'M13 13h7v7h-7z'],
         'orders' => ['M9 3h6v4H9z', 'M8 5H6v15h12V5h-2', 'M9 12h6', 'M9 16h4'],
         'services' => ['M8 7V5h8v2', 'M4 7h16v12H4z', 'M4 12h16'],
-        'wallet' => ['M3 6h16v13H3z', 'M19 10h3v5h-7v-5z', 'M7 11h.01'],
         'invoices' => ['M6 3h9l4 4v14H6z', 'M14 3v5h5', 'M9 13h7', 'M9 17h7'],
         'coupons' => ['M4 8h16v8H4z', 'M8 8v8', 'M12 10v4'],
         'websites' => ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18', 'M3 12h18', 'M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 3 12 3'],
@@ -18,7 +17,6 @@
         ['label' => 'Dashboard', 'route' => 'customer.dashboard', 'icon' => 'dashboard'],
         ['label' => 'My orders', 'route' => 'orders.index', 'icon' => 'orders'],
         ['label' => 'Explore services', 'route' => 'customer.services', 'icon' => 'services'],
-        ['label' => 'Wallet', 'route' => 'customer.wallet', 'icon' => 'wallet'],
         ['label' => 'Invoices', 'route' => 'customer.invoices', 'icon' => 'invoices'],
         ['label' => 'Coupons', 'route' => 'customer.coupons', 'icon' => 'coupons'],
         ['label' => 'Saved websites', 'route' => 'customer.saved-websites', 'icon' => 'websites'],
@@ -39,9 +37,9 @@
     class="fixed inset-y-0 left-0 z-[60] flex h-dvh w-72 max-w-[85vw] -translate-x-full flex-col overflow-hidden bg-[#152029] text-white shadow-2xl transition-transform duration-200 ease-out lg:w-64 lg:max-w-64 lg:translate-x-0 lg:shadow-none"
     aria-label="Customer navigation"
 >
-    <div class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[#E3E5E8] bg-white px-4">
-        <x-brand-logo :href="route('home')" />
-        <button type="button" id="sidebar-close" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-navy/70 hover:bg-[#F4F5F7] hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] lg:hidden" aria-label="Close menu">
+    <div class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4">
+        <x-brand-logo :href="route('home')" on-dark />
+        <button type="button" id="sidebar-close" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] lg:hidden" aria-label="Close menu">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
     </div>

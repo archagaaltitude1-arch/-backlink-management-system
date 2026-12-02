@@ -163,7 +163,7 @@
         <div class="ck-popup" data-coupon-popup role="dialog" aria-modal="true" aria-labelledby="coupon-popup-title">
             <div class="ck-popup-card">
                 <h2 id="coupon-popup-title">Your coupon code</h2>
-                <p>{{ $couponOffer->discountSummary() }} on a package or an individual backlink. Apply this coupon before you place the order, or leave it for later.</p>
+                <p>{{ $couponOffer->discountSummary() }} on a package or an individual backlink. Apply this coupon before you place the order.</p>
                 <p class="ck-popup-code">{{ $couponOffer->code }}</p>
                 <div class="ck-popup-actions">
                     <form method="POST" action="{{ route('shopping.coupon') }}">
@@ -171,7 +171,6 @@
                         <input type="hidden" name="coupon_code" value="{{ $couponOffer->code }}">
                         <button class="ck-apply" type="submit">Apply</button>
                     </form>
-                    <button class="ck-remove" type="button" onclick="this.closest('[data-coupon-popup]').remove()">Not now</button>
                 </div>
             </div>
         </div>
