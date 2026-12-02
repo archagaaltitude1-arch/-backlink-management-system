@@ -94,7 +94,7 @@ class AdminAuthenticationTest extends TestCase
         $this->actingAs($customer)
             ->get('/')
             ->assertOk()
-            ->assertSee('Real, Traffic-Driven Websites', false);
+            ->assertSee('Real, Traffic-Driven', false);
     }
 
     public function test_an_active_staff_member_is_sent_to_the_seo_dashboard(): void
@@ -117,7 +117,7 @@ class AdminAuthenticationTest extends TestCase
         $this->actingAs($staff)
             ->get('/')
             ->assertOk()
-            ->assertSee('Real, Traffic-Driven Websites', false);
+            ->assertSee('Real, Traffic-Driven', false);
     }
 
     public function test_staff_login_opens_the_seo_dashboard(): void

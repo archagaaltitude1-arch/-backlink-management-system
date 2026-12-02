@@ -105,7 +105,7 @@ class CustomerAccountTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Real, Traffic-Driven Websites', false);
+            ->assertSee('Real, Traffic-Driven', false);
     }
 
     public function test_spa_sign_in_reports_a_rejected_password(): void

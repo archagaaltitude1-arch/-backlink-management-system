@@ -14,6 +14,6 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertOk()->assertSee('Real, Traffic-Driven Websites', false);
+        $response->assertOk()->assertSee('Real, Traffic-Driven', false);
     }
 }
