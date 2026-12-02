@@ -96,6 +96,10 @@ class NegotiateSpaResponse
             ];
         }
 
+        if ($view->name() === 'auth.login') {
+            $payload['firebase'] = $this->firebaseWebConfig();
+        }
+
         return response()->json($payload);
     }
 
@@ -205,6 +209,24 @@ class NegotiateSpaResponse
         }
 
         return $cards;
+    }
+
+    /**
+     * Public Firebase web config for the customer Google sign-in button.
+     *
+     * @return array<string, string>
+     */
+    private function firebaseWebConfig(): array
+    {
+        $config = [];
+
+        foreach (config('services.firebase', []) as $key => $value) {
+            if (is_string($key) && is_string($value) && $value !== '') {
+                $config[$key] = $value;
+            }
+        }
+
+        return $config;
     }
 
     private function withCookies(Response $response, JsonResponse $json): JsonResponse
