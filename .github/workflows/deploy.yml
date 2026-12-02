@@ -1,4 +1,4 @@
-name: Deploy Laravel to cPanel
+name: Deploy Laravel to cPanel (FTP)
 
 on:
   push:
@@ -7,52 +7,36 @@ on:
 
 jobs:
   deploy:
+    name: Deploy via FTP
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Configure SSH
-        run: |
-          mkdir -p ~/.ssh
-
-          ssh-keyscan -p "${{ secrets.CPANEL_PORT }}" \
-            "${{ secrets.CPANEL_HOST }}" >> ~/.ssh/known_hosts
-
-      - name: Start SSH Agent
-        uses: webfactory/ssh-agent@v0.9.1
+      - name: Sync files via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:
-          ssh-private-key: ${{ secrets.CPANEL_SSH_KEY }}
-          ssh-passphrase: ${{ secrets.CPANEL_SSH_PASSPHRASE }}
-
-      - name: Test SSH connection
-        run: |
-          ssh -p "${{ secrets.CPANEL_PORT }}" \
-            "${{ secrets.CPANEL_USER }}@${{ secrets.CPANEL_HOST }}" \
-            "echo 'SSH connection successful'"
-
-      - name: Deploy files to cPanel
-        run: |
-          rsync -avz \
-            -e "ssh -p ${{ secrets.CPANEL_PORT }}" \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='.env' \
-            --exclude='.env.*' \
-            --exclude='node_modules/' \
-            --exclude='vendor/' \
-            --exclude='storage/logs/' \
-            --exclude='Backlink_management.rar' \
-            ./ \
-            ${{ secrets.CPANEL_USER }}@${{ secrets.CPANEL_HOST }}:${{ secrets.CPANEL_PATH }}/
-
-      - name: Run Laravel deployment commands
-        run: |
-          ssh -p "${{ secrets.CPANEL_PORT }}" \
-            "${{ secrets.CPANEL_USER }}@${{ secrets.CPANEL_HOST }}" \
-            "cd '${{ secrets.CPANEL_PATH }}' && \
-             php artisan optimize:clear && \
-             php artisan config:cache && \
-             php artisan route:cache && \
-             php artisan view:cache"
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT || 21 }}
+          protocol: ftps
+          security: loose
+          local-dir: ./
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .env
+            .env.*
+            **/node_modules/**
+            vendor/**
+            storage/logs/**
+            storage/framework/**
+            storage/app/**
+            public/storage
+            public/storage/**
+            bootstrap/cache/*.php
+            Backlink_management.rar
