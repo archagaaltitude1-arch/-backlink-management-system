@@ -5,6 +5,7 @@ namespace App\Services\Customer;
 use App\Models\Niche;
 use App\Models\Website;
 use App\Support\DemoNicheData;
+use App\Support\PublisherFacts;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -475,9 +476,15 @@ class NicheListingService
      */
     private function sampleMetrics(array $row): array
     {
-        $seed = abs(crc32((string) ($row['domain'] !== '' ? $row['domain'] : $row['id'])));
+        $domainKey = (string) ($row['domain'] !== '' ? $row['domain'] : $row['id']);
+        $seed = abs(crc32($domainKey));
         $filled = false;
-        $languages = ['English', 'Spanish', 'German', 'French', 'Portuguese', 'Dutch', 'Italian'];
+        $facts = PublisherFacts::complete(
+            filled($row['language'] ?? null) ? (string) $row['language'] : null,
+            is_bool($row['google_news'] ?? null) ? $row['google_news'] : null,
+            is_bool($row['foreign_language'] ?? null) ? $row['foreign_language'] : null,
+            $domainKey,
+        );
         $types = ['Guest post', 'Niche edit', 'Contextual', 'Text link'];
         $validity = ['Permanent', '12 months', '6 months'];
         $countries = [
@@ -492,7 +499,7 @@ class NicheListingService
         ];
 
         if (! filled($row['language'] ?? null)) {
-            $row['language'] = $languages[$seed % count($languages)];
+            $row['language'] = $facts['language'];
             $filled = true;
         }
 
@@ -563,13 +570,13 @@ class NicheListingService
 
         foreach (['sports_allowed', 'pharmacy_allowed', 'crypto_allowed', 'google_news', 'sponsored'] as $offset => $field) {
             if (! is_bool($row[$field] ?? null)) {
-                $row[$field] = (($seed >> $offset) & 1) === 1;
+                $row[$field] = $field === 'google_news' ? $facts['google_news'] : (($seed >> $offset) & 1) === 1;
                 $filled = true;
             }
         }
 
         if (! is_bool($row['foreign_language'] ?? null)) {
-            $row['foreign_language'] = $row['language'] !== 'English';
+            $row['foreign_language'] = $facts['foreign_language_accepted'];
             $filled = true;
         }
 

@@ -237,7 +237,77 @@ class ReactPublicCheckoutTest extends TestCase
         ])->get('/cart/checkout')
             ->assertOk()
             ->assertJsonPath('data.couponOffer', null)
-            ->assertJsonPath('data.couponChoices.0.code', 'ORDER-NEW');
+            ->assertJsonPath('data.couponChoices.0.code', 'ORDER-NEW')
+            ->assertJsonPath('data.couponPopup.code', 'ORDER-NEW');
+    }
+
+    public function test_checkout_does_not_keep_offering_coupons(): void
+    {
+        $customer = User::factory()->create();
+        $customer->orders()->create([
+            'order_number' => 'BM-PAID-'.$customer->id,
+            'session_id' => 'paid-'.$customer->id,
+            'total_amount' => 20,
+            'payment_status' => 'paid',
+            'order_status' => 'completed',
+        ]);
+        $loyal = Coupon::query()->create([
+            'code' => 'LOYAL-KEEP',
+            'discount_type' => 'percentage',
+            'discount_value' => 20,
+            'purchase_type' => 'both',
+            'customer_id' => $customer->id,
+            'expires_at' => now()->addMonth(),
+        ]);
+        $loyal->created_at = now()->subMinute();
+        $loyal->save();
+        $thankYou = Coupon::query()->create([
+            'code' => 'THANKYOU-ONCE',
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+            'purchase_type' => 'both',
+            'customer_id' => $customer->id,
+            'expires_at' => now()->addMonth(),
+        ]);
+        $thankYou->created_at = now();
+        $thankYou->save();
+        $this->actingAs($customer);
+        session(['shopping_cart' => [
+            'line-1' => [
+                'line' => 'line-1',
+                'domain' => 'farmpulse.example',
+                'display_name' => 'Farm Pulse',
+                'price' => 80,
+                'quantity' => 1,
+            ],
+        ], 'shopping_coupon' => 'LOYAL-KEEP']);
+
+        $this->get(route('shopping.checkout'))
+            ->assertOk()
+            ->assertSee('LOYAL-KEEP', false)
+            ->assertDontSee('Your new coupon', false)
+            ->assertDontSee('THANKYOU-ONCE', false);
+
+        $this->withHeaders([
+            'X-Backlink-Spa' => '1',
+            'Accept' => 'text/html, application/json',
+        ])->get('/cart/checkout')
+            ->assertOk()
+            ->assertJsonPath('data.coupon', 'LOYAL-KEEP')
+            ->assertJsonPath('data.couponPopup', null);
+
+        $this->flushHeaders();
+        session()->forget('shopping_coupon');
+
+        $this->get(route('shopping.checkout'))
+            ->assertOk()
+            ->assertSee('Your new coupon', false)
+            ->assertSee('THANKYOU-ONCE', false);
+
+        $this->get(route('shopping.checkout'))
+            ->assertOk()
+            ->assertDontSee('Your new coupon', false)
+            ->assertDontSee('THANKYOU-ONCE', false);
     }
 
     public function test_empty_cart_opens_checkout(): void

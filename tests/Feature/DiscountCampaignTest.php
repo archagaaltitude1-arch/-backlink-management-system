@@ -10,10 +10,12 @@ use App\Notifications\CouponNotice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Notification;
+use Tests\Concerns\PaysWithStripe;
 use Tests\TestCase;
 
 class DiscountCampaignTest extends TestCase
 {
+    use PaysWithStripe;
     use RefreshDatabase;
 
     public function test_first_order_discount_is_automatic_and_only_recorded_after_payment(): void
@@ -37,16 +39,10 @@ class DiscountCampaignTest extends TestCase
         $this->assertSame('first_order', $order->offer_type);
         $this->assertDatabaseCount('first_order_redemptions', 0);
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'declined',
-        ])->assertRedirect();
+        $this->abandonStripePayment($order);
         $this->assertDatabaseCount('first_order_redemptions', 0);
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect();
+        $this->payOrderThroughStripe($order);
         $this->assertDatabaseHas('first_order_redemptions', ['customer_id' => $customer->id, 'order_id' => $order->id]);
 
         $this->get(route('customer.coupons'))
@@ -118,10 +114,7 @@ class DiscountCampaignTest extends TestCase
             'expires_at' => now()->addMonth(),
         ]);
 
-        $this->post(route('orders.payment.process', $first), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect();
+        $this->payOrderThroughStripe($first);
 
         session(['shopping_cart' => [
             'line-3' => [
@@ -313,16 +306,10 @@ class DiscountCampaignTest extends TestCase
         $this->assertSame('8.00', $order->fresh()->discount_amount);
         $this->assertSame(0, Coupon::query()->count());
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'declined',
-        ])->assertRedirect();
+        $this->abandonStripePayment($order);
         $this->assertSame(0, Coupon::query()->count());
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect();
+        $this->payOrderThroughStripe($order);
 
         $this->assertSame(0, Coupon::query()->where('type', 'order_reward')->count());
         $this->assertFalse(DiscountCampaign::findType('order_reward')?->is_enabled);

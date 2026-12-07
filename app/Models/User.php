@@ -13,8 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'account_type', 'role_id', 'status', 'phone', 'google_subject'])]
-#[Hidden(['password', 'remember_token', 'google_subject'])]
+#[Fillable(['name', 'email', 'password', 'account_type', 'role_id', 'status', 'phone', 'google_subject', 'stripe_customer_id'])]
+#[Hidden(['password', 'remember_token', 'google_subject', 'stripe_customer_id'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -60,6 +60,11 @@ class User extends Authenticatable
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class, 'customer_id');
+    }
+
+    public function paymentMethods(): HasMany
+    {
+        return $this->hasMany(PaymentMethod::class, 'customer_id');
     }
 
     public function couponUsages(): HasMany

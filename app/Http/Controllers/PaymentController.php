@@ -9,12 +9,9 @@ use App\Models\CreditReservation;
 use App\Models\CreditTransaction;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Payment;
 use App\Models\Wallet;
-use App\Notifications\OrderPlacedNotification;
 use App\Support\CouponCart;
 use App\Support\CustomerDiscounts;
-use App\Support\OrderNotices;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,9 +22,6 @@ use Illuminate\View\View;
 
 class PaymentController extends Controller
 {
-    /** @var array<string, true> */
-    private static array $paymentNoticesSent = [];
-
     public function showOrderPayment(Request $request, Order $order): View|RedirectResponse|JsonResponse
     {
         abort_unless($order->customer_id === $request->user()->id, 404);
@@ -41,7 +35,7 @@ class PaymentController extends Controller
         }
 
         if ($request->expectsJson()) {
-            return response()->json(['data' => ['order_number' => $order->order_number, 'amount' => $order->total_amount, 'gateway' => StripeCheckout::usesDemo() ? 'demo' : 'stripe']]);
+            return response()->json(['data' => ['order_number' => $order->order_number, 'amount' => $order->total_amount, 'gateway' => StripeCheckout::isConfigured() ? 'stripe' : null]]);
         }
 
         $discounts = app(CustomerDiscounts::class);
@@ -66,14 +60,14 @@ class PaymentController extends Controller
             ]);
 
             return view('orders.payment', [
-                'order' => $order->fresh(),
+                'order' => $order->fresh()->load('items'),
                 'couponOffer' => null,
                 'appliedCoupons' => collect(),
                 'availableCoupons' => collect(),
             ]);
         }
 
-        $order = $order->fresh();
+        $order = $order->fresh()->load('items');
         $subtotal = $this->orderSubtotal($order);
         $rewards = $discounts->orderRewards($request->user())
             ->filter(fn (Coupon $coupon): bool => $coupon->rejectionFor($request->user(), $subtotal, $context) === null)
@@ -204,98 +198,45 @@ class PaymentController extends Controller
     public function payOrder(Request $request, Order $order, StripeCheckout $checkout): RedirectResponse|JsonResponse
     {
         abort_unless($order->customer_id === $request->user()->id, 404);
-        if (! StripeCheckout::usesDemo() || $request->input('payment_method') === 'stripe') {
-            $url = $checkout->start($request->user(), $order);
 
-            return $this->stripeRedirect($request, $url, route('orders.thanks', $order));
-        }
+        $url = $checkout->start($request->user(), $order);
 
-        $data = $request->validate([
-            'payment_method' => ['required', 'in:demo_card'],
-            'demo_result' => ['required', 'in:success,declined'],
-        ]);
+        return $this->stripeRedirect($request, $url, route('orders.thanks', $order));
+    }
 
-        $payment = DB::transaction(function () use ($request, $order, $data): Payment {
-            $lockedOrder = $request->user()->orders()->whereKey($order->id)->lockForUpdate()->firstOrFail();
-            if ($lockedOrder->payment_status === 'paid') {
-                return $lockedOrder->payments()->latest()->firstOrFail();
-            }
-
-            if ($lockedOrder->payments()->where('gateway', 'stripe')->where('status', 'pending')->exists()) {
-                throw ValidationException::withMessages(['payment' => 'A Stripe checkout is pending for this order. Complete it or wait for it to expire.']);
-            }
-
-            $isSuccessful = $data['demo_result'] === 'success';
-            if ($isSuccessful) {
-                $lockedOrder->reservePaymentCoupon($request->user());
-            }
-
-            $payment = Payment::create([
-                'customer_id' => $request->user()->id,
-                'order_id' => $lockedOrder->id,
-                'transaction_id' => 'DEMO-'.Str::upper(Str::random(12)),
-                'amount' => $lockedOrder->total_amount,
-                'payment_method' => 'Demo card',
-                'gateway' => 'demo',
-                'status' => $isSuccessful ? 'successful' : 'failed',
-                'metadata' => ['mode' => 'simulation'],
-                'paid_at' => $isSuccessful ? now() : null,
-            ]);
-
-            if ($isSuccessful) {
-                $lockedOrder->confirmPayment();
-            } else {
-                $lockedOrder->update(['payment_status' => 'failed', 'order_status' => 'pending']);
-                if ($lockedOrder->coupon_code) {
-                    $request->user()->couponUsages()->where('order_id', $lockedOrder->id)->delete();
-                }
-            }
-
-            return $payment;
-        });
-
-        if ($payment->wasRecentlyCreated) {
-            $customer = $request->user();
-            $noticeOrderId = $order->id;
-            $noticeKey = $payment->transaction_id;
-            $successful = $payment->status === 'successful';
-
-            dispatch(function () use ($customer, $noticeOrderId, $noticeKey, $successful): void {
-                if (isset(self::$paymentNoticesSent[$noticeKey])) {
-                    return;
-                }
-
-                self::$paymentNoticesSent[$noticeKey] = true;
-                $fresh = Order::query()->find($noticeOrderId);
-
-                if (! $fresh instanceof Order) {
-                    return;
-                }
-
-                if ($successful) {
-                    app(OrderNotices::class)->paidOrderReceived($fresh);
-
-                    return;
-                }
-
-                $noticePayment = $fresh->payments()->latest('id')->first();
-
-                if ($noticePayment instanceof Payment) {
-                    rescue(fn () => $customer->notify(new OrderPlacedNotification($fresh->load('rewardCoupon'), $noticePayment)));
-                }
-            })->afterResponse();
-        }
-
-        if ($request->expectsJson()) {
-            return response()->json(['data' => ['payment' => $payment, 'order' => $order->fresh()]], $payment->status === 'successful' ? 200 : 422);
+    public function returned(Request $request, StripeCheckout $checkout): RedirectResponse
+    {
+        try {
+            $payment = $checkout->confirmReturn($request->user(), $request->string('session_id')->toString());
+        } catch (ValidationException $exception) {
+            return redirect()->route('orders.index')->withErrors($exception->errors());
         }
 
         if ($payment->status !== 'successful') {
-            return redirect()->route('orders.show', $order)
-                ->with('error', 'Demo payment declined. You can try again.');
+            $target = $payment->order_id !== null
+                ? route('orders.payment', $payment->order_id)
+                : route('customer.wallet');
+
+            return redirect()->to($target)->withErrors(['payment' => 'Stripe has not confirmed this payment.']);
         }
 
-        return $this->afterPayment($order);
+        if ($payment->order_id !== null) {
+            return redirect()->route('orders.thanks', $payment->order_id);
+        }
+
+        return redirect()->route('customer.wallet')
+            ->with('success', ((int) ($payment->metadata['credits'] ?? 0)).' credits added to your wallet.');
+    }
+
+    public function cardReturned(Request $request, StripeCheckout $checkout): RedirectResponse
+    {
+        try {
+            $checkout->confirmCardSetup($request->user(), $request->string('session_id')->toString());
+        } catch (ValidationException $exception) {
+            return redirect()->route('customer.payment-methods')->withErrors($exception->errors());
+        }
+
+        return redirect()->route('customer.payment-methods')->with('success', 'Card saved with Stripe.');
     }
 
     private function afterPayment(Order $order): RedirectResponse
@@ -318,42 +259,9 @@ class PaymentController extends Controller
     {
         abort_unless($creditPackage->is_active, 404);
 
-        if (! StripeCheckout::usesDemo() || $request->input('payment_method') === 'stripe') {
-            $url = $checkout->start($request->user(), $creditPackage);
+        $url = $checkout->start($request->user(), $creditPackage);
 
-            return $this->stripeRedirect($request, $url, route('customer.wallet'));
-        }
-
-        $payment = DB::transaction(function () use ($request, $creditPackage): Payment {
-            $payment = Payment::create([
-                'customer_id' => $request->user()->id,
-                'credit_package_id' => $creditPackage->id,
-                'transaction_id' => 'DEMO-'.Str::upper(Str::random(12)),
-                'amount' => $creditPackage->price,
-                'payment_method' => 'Demo card',
-                'gateway' => 'demo',
-                'status' => 'successful',
-                'metadata' => ['mode' => 'simulation'],
-                'paid_at' => now(),
-            ]);
-            $wallet = Wallet::firstOrCreate(['customer_id' => $request->user()->id]);
-            $wallet->increment('available_balance', $creditPackage->credits);
-            CreditTransaction::create([
-                'wallet_id' => $wallet->id,
-                'payment_id' => $payment->id,
-                'transaction_type' => 'purchase',
-                'amount' => $creditPackage->credits,
-                'description' => $creditPackage->name.' credit package purchased',
-            ]);
-
-            return $payment;
-        });
-
-        if ($request->expectsJson()) {
-            return response()->json(['data' => ['payment' => $payment, 'wallet' => $request->user()->wallet()->first()]], 201);
-        }
-
-        return redirect()->route('customer.wallet')->with('success', $creditPackage->credits.' credits added to your wallet.');
+        return $this->stripeRedirect($request, $url, route('customer.wallet'));
     }
 
     private function stripeRedirect(Request $request, ?string $url, string $fallback): JsonResponse|RedirectResponse

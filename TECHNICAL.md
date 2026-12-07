@@ -37,7 +37,7 @@ The business loop is:
 | Admin and staff UI | Blade, Tailwind CSS 4, Vite 8 | Repo-root `package.json` and `resources/` |
 | Mobile | Expo SDK 58, React Native 0.88, React Navigation 7 | Lives in `mobile/` |
 | PDF invoices | dompdf | Customer invoice download |
-| Payments | Stripe Checkout | `PAYMENTS_DEMO=true` skips real charges in local and testing |
+| Payments | Stripe Checkout | Orders and credit packages redirect to Stripe. Laravel reads the Checkout Session from Stripe before marking a payment successful |
 | Login | Email and password, Google OAuth, Firebase Google sign-in | Registration and password reset use emailed codes |
 | SEO metrics | DataForSEO | Optional. Used by `publishers:refresh-backlinks` |
 | Mail | Laravel mail | Default local mailer is `log`, so messages go to `storage/logs` |
@@ -164,7 +164,7 @@ php artisan route:list
 php artisan migrate
 ```
 
-Tests force `FRONTEND_SERVE=false`, `PAYMENTS_DEMO=true`, and an in-memory SQLite database. They do not touch the MySQL database in `.env`.
+Tests force `FRONTEND_SERVE=false` and an in-memory SQLite database. They do not touch the MySQL database in `.env`. Payment tests fake Stripe Checkout. A signed webhook can confirm the same payment later.
 
 ### 4.6 Mobile app
 
@@ -198,14 +198,13 @@ Copy from `.env.example`. Values that matter for this product:
 | `MARKETPLACE_HIDE_URLS` | Hides publisher URLs in the marketplace |
 | `MAIL_MAILER` | `log` writes mail to the log. Use `smtp` (or another real mailer) to receive registration and reset codes |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google OAuth. Callback route is `auth.google.callback` (`/login/google/callback`) |
-| `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` | Live Stripe Checkout. Webhook route is `POST /api/stripe/webhook` |
-| `PAYMENTS_DEMO` | In `local` or `testing`, demo checkout when true, or when Stripe keys are missing |
+| `STRIPE_SECRET` | Required for Stripe Checkout. The return URL reads the Checkout Session from Stripe before a payment is marked successful |
 | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` | Paid API for refreshing one publisher’s metrics |
 | `FIREBASE_*` | Optional overrides for the Firebase web client used by Google sign-in |
 
 Queues default to `sync`. Cache and sessions default to the filesystem. Nothing extra has to be running for a basic local checkout.
 
-Stripe webhooks need a public URL (for example the Stripe CLI forwarding to `/api/stripe/webhook`). Without that, use `PAYMENTS_DEMO=true` locally.
+`STRIPE_WEBHOOK_SECRET` is optional for this phase. The signed webhook route remains `POST /api/stripe/webhook` so the same fulfillment can run from Stripe later. Checkout stays unavailable until `STRIPE_SECRET` is set.
 
 ## 6. How a page request works
 
@@ -329,7 +328,7 @@ Follow the existing shape of the neighbouring controller, model, or Blade view. 
 
 - Set `APP_ENV=production`, `APP_DEBUG=false`, and a real `APP_KEY`.
 - Use a real `APP_URL`, MySQL credentials, and `MAIL_MAILER`.
-- Set Stripe keys and point the Stripe webhook at `POST /api/stripe/webhook`. Leave `PAYMENTS_DEMO` unset or false. Demo checkout is ignored outside `local` and `testing`.
+- Set `STRIPE_SECRET`. The return URL `GET /stripe/checkout/return` verifies the Checkout Session with Stripe. `STRIPE_WEBHOOK_SECRET` and `POST /api/stripe/webhook` can be added later without changing fulfillment.
 - Build `frontend/` so `public/app/index.html` is deployed with the app. Also build the root Vite assets if admin or SEO pages depend on them.
 - Run migrations. Do not run the demo seeders on production.
 - Create the first admin with `php artisan admin:create`.

@@ -94,6 +94,11 @@ class MergeIntegrationTest extends TestCase
             'website_name' => 'Integrated Publisher', 'domain' => 'integrated.example', 'url' => 'https://integrated.example',
             'price' => 125, 'credit_cost' => 14, 'status' => 'active', 'niche_ids' => [$technology->id, $business->id],
             'DR' => 62, 'DA' => 50, 'TF' => 30, 'CF' => 32, 'traffic' => 42000, 'spam_score' => 2, 'backlinks' => 9000,
+            'language' => 'English', 'google_news' => '1', 'foreign_language' => '0',
+            'countries' => [
+                ['code' => 'US', 'percent' => 70],
+                ['code' => 'UK', 'percent' => 20],
+            ],
         ];
         $this->actingAs($admin)->post(route('admin.websites.store'), $data)->assertSessionHasNoErrors()->assertRedirect();
         $website = Website::query()->where('domain', 'integrated.example')->firstOrFail();

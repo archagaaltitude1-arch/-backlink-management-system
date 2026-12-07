@@ -44,6 +44,38 @@
                 @endforelse
             </div>
         </section>
+        <section class="panel p-5 sm:p-6">
+            <h2 class="text-lg font-semibold">Publisher facts</h2>
+            <div class="mt-4 grid gap-4 sm:grid-cols-3">
+                <article class="rounded-xl bg-canvas px-4 py-4">
+                    <p class="text-sm text-navy/60">Language</p>
+                    <p class="mt-2 font-semibold">{{ $website->language ?: '—' }}</p>
+                </article>
+                <article class="rounded-xl bg-canvas px-4 py-4">
+                    <p class="text-sm text-navy/60">Foreign-language anchors</p>
+                    <p class="mt-2 font-semibold">{{ $website->foreign_language === null ? '—' : ($website->foreign_language ? 'Accepted' : 'Not accepted') }}</p>
+                </article>
+                <article class="rounded-xl bg-canvas px-4 py-4">
+                    <p class="text-sm text-navy/60">Google News</p>
+                    <p class="mt-2 font-semibold">{{ $website->google_news === null ? '—' : ($website->google_news ? 'Included' : 'Not included') }}</p>
+                </article>
+            </div>
+            <h3 class="mt-6 text-sm font-medium">Top countries</h3>
+            <ul class="mt-3 space-y-2">
+                @forelse ($website->top_countries ?? [] as $country)
+                    @php
+                        $code = is_array($country) ? (string) ($country[0] ?? '') : '';
+                        $listed = \App\Support\BrowseCountries::find($code);
+                    @endphp
+                    <li class="flex items-center justify-between gap-3 text-sm">
+                        <span class="font-medium">{{ $listed['label'] ?? $code }}</span>
+                        <span class="tabular-nums">{{ is_array($country) ? number_format((float) ($country[1] ?? 0), 2) : '' }}%</span>
+                    </li>
+                @empty
+                    <li class="text-sm text-navy/60">No countries are saved.</li>
+                @endforelse
+            </ul>
+        </section>
         <section class="panel overflow-hidden">
             <div class="border-b border-navy/10 px-5 py-4 sm:px-6">
                 <h2 class="text-lg font-semibold">SEO metrics</h2>

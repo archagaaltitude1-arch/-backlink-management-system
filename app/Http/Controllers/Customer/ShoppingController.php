@@ -615,6 +615,13 @@ class ShoppingController extends Controller
         $choices = $firstOrderOnly || $customer === null ? collect() : $this->couponChoices($customer, (float) $quote['subtotal']);
         $applied = $firstOrderOnly ? null : $quote['coupon_code'];
         $hasOpenChoice = $choices->contains(fn (Coupon $coupon): bool => $coupon->code !== $applied);
+        $couponOffer = $firstOrderOnly || $hasOpenChoice || $applied !== null || $customer === null
+            ? null
+            : app(CouponReservation::class)->offer(
+                $customer,
+                (float) $quote['subtotal'],
+                CouponCart::fromShoppingItems($this->sessionItems()),
+            );
 
         return view('customer.shopping.checkout', [
             'items' => $items,
@@ -626,13 +633,8 @@ class ShoppingController extends Controller
             'total' => $quote['total'],
             'coupon' => $applied,
             'firstOrderOnly' => $firstOrderOnly,
-            'couponOffer' => $firstOrderOnly || $hasOpenChoice || $applied !== null || $customer === null
-                ? null
-                : app(CouponReservation::class)->offer(
-                    $customer,
-                    (float) $quote['subtotal'],
-                    CouponCart::fromShoppingItems($this->sessionItems()),
-                ),
+            'couponOffer' => $couponOffer,
+            'couponPopup' => $this->checkoutCouponPopup($firstOrderOnly, $applied, $choices, $couponOffer),
             'orderRewards' => $firstOrderOnly || $customer === null ? collect() : app(CustomerDiscounts::class)->orderRewards($customer),
             'couponChoices' => $choices,
             'loginHref' => Route::has('auth.login') ? route('auth.login') : url('/login'),
@@ -1030,6 +1032,39 @@ class ShoppingController extends Controller
         }
 
         return null;
+    }
+
+    /**
+     * One checkout popup. A coupon already on the order suppresses it, and each code is shown only once.
+     *
+     * @param  Collection<int, Coupon>  $choices
+     */
+    private function checkoutCouponPopup(bool $firstOrderOnly, ?string $applied, Collection $choices, ?Coupon $offer): ?Coupon
+    {
+        if ($firstOrderOnly || filled($applied)) {
+            return null;
+        }
+
+        $candidate = $choices
+            ->sortByDesc(fn (Coupon $coupon): int => $coupon->created_at?->getTimestamp() ?? 0)
+            ->first() ?? $offer;
+
+        if (! $candidate instanceof Coupon || ! filled($candidate->code)) {
+            return null;
+        }
+
+        $seen = array_values(array_filter(
+            (array) session('checkout_coupon_popups', []),
+            fn (mixed $code): bool => is_string($code) && $code !== '',
+        ));
+
+        if (in_array($candidate->code, $seen, true)) {
+            return null;
+        }
+
+        session(['checkout_coupon_popups' => [...$seen, $candidate->code]]);
+
+        return $candidate;
     }
 
     /**

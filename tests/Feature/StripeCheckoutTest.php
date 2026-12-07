@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\OrderPlacedNotification;
 use App\Notifications\PaidOrderAwaitingApproval;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
@@ -22,18 +23,26 @@ class StripeCheckoutTest extends TestCase
     {
         parent::setUp();
         config([
-            'services.stripe.demo' => false,
             'services.stripe.secret' => 'sk_test_fake',
             'services.stripe.webhook_secret' => 'whsec_test_fake',
         ]);
-        Http::preventStrayRequests();
-        Http::fake(['https://api.stripe.com/v1/checkout/sessions' => Http::response([
+        $this->fakeStripeSessions(['https://api.stripe.com/v1/checkout/sessions' => Http::response([
             'id' => 'cs_test_order',
             'url' => 'https://checkout.stripe.com/c/pay/cs_test_order',
         ])]);
     }
 
-    public function test_paid_stripe_order_is_confirmed_only_once_after_a_valid_webhook(): void
+    /**
+     * @param  array<string, mixed>  $stubs
+     */
+    private function fakeStripeSessions(array $stubs): void
+    {
+        Http::swap(new Factory);
+        Http::preventStrayRequests();
+        Http::fake($stubs);
+    }
+
+    public function test_paid_checkout_is_confirmed_only_after_stripe_verifies_the_session(): void
     {
         Notification::fake();
         $customer = User::factory()->create();
@@ -47,28 +56,67 @@ class StripeCheckoutTest extends TestCase
             'total_amount' => 108, 'discount_amount' => 12,
         ]);
 
-        $this->actingAs($customer)->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card', 'demo_result' => 'success', 'amount' => 1,
-        ])->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_order');
+        $this->actingAs($customer)->post(route('orders.payment.process', $order))
+            ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_order');
 
         $payment = $order->payments()->firstOrFail();
-        $this->assertSame(route('orders.thanks', $order).'?stripe=returned', $payment->metadata['success_url']);
+        $this->assertSame(route('stripe.checkout.return').'?session_id={CHECKOUT_SESSION_ID}', $payment->metadata['success_url']);
+        $this->assertSame('cs_test_order', $payment->metadata['stripe_session_id']);
         $this->post(route('orders.payment.process', $order))->assertRedirect();
         $this->assertDatabaseCount('payments', 1);
         Http::assertSent(fn ($request) => $request['line_items'][0]['price_data']['unit_amount'] === 10800
+            && $request['success_url'] === route('stripe.checkout.return').'?session_id={CHECKOUT_SESSION_ID}'
             && $request->hasHeader('Idempotency-Key', $payment->transaction_id));
-        $this->get(route('orders.thanks', [$order, 'stripe' => 'returned']))
-            ->assertOk()
-            ->assertSee('Waiting for Stripe to confirm payment', false)
-            ->assertDontSee('Download invoice', false);
+        $this->get(route('orders.thanks', $order))->assertRedirect(route('orders.payment', $order));
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'pending']);
         $this->assertDatabaseCount('invoices', 0);
 
-        $this->webhook($payment, 10800, false)->assertBadRequest();
-        $this->webhook($payment, 1)->assertUnprocessable();
+        $this->fakeStripeSessions([
+            'https://api.stripe.com/v1/checkout/sessions/cs_test_order' => Http::response([
+                'id' => 'cs_test_order',
+                'client_reference_id' => $payment->transaction_id,
+                'mode' => 'payment',
+                'status' => 'open',
+                'payment_status' => 'unpaid',
+                'currency' => 'usd',
+                'amount_total' => 10800,
+            ]),
+        ]);
+        $this->get(route('stripe.checkout.return', ['session_id' => 'cs_test_order']))
+            ->assertRedirect(route('orders.payment', $order))
+            ->assertSessionHasErrors('payment');
         $this->assertDatabaseHas('payments', ['id' => $payment->id, 'status' => 'pending']);
-        $this->webhook($payment, 10800)->assertNoContent();
-        $this->webhook($payment, 10800)->assertNoContent();
+
+        $this->fakeStripeSessions([
+            'https://api.stripe.com/v1/checkout/sessions/cs_test_order' => Http::response([
+                'id' => 'cs_test_order',
+                'client_reference_id' => $payment->transaction_id,
+                'mode' => 'payment',
+                'status' => 'complete',
+                'payment_status' => 'paid',
+                'currency' => 'usd',
+                'amount_total' => 1,
+            ]),
+        ]);
+        $this->get(route('stripe.checkout.return', ['session_id' => 'cs_test_order']))->assertUnprocessable();
+        $this->assertDatabaseHas('payments', ['id' => $payment->id, 'status' => 'pending']);
+
+        $this->fakeStripeSessions([
+            'https://api.stripe.com/v1/checkout/sessions/cs_test_order' => Http::response([
+                'id' => 'cs_test_order',
+                'client_reference_id' => $payment->transaction_id,
+                'mode' => 'payment',
+                'status' => 'complete',
+                'payment_status' => 'paid',
+                'currency' => 'usd',
+                'amount_total' => 10800,
+                'payment_intent' => 'pi_test_order',
+            ]),
+        ]);
+        $this->get(route('stripe.checkout.return', ['session_id' => 'cs_test_order']))
+            ->assertRedirect(route('orders.thanks', $order));
+        $this->get(route('stripe.checkout.return', ['session_id' => 'cs_test_order']))
+            ->assertRedirect(route('orders.thanks', $order));
 
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'paid', 'order_status' => 'awaiting_approval']);
         $this->assertDatabaseCount('invoices', 1);
@@ -92,6 +140,7 @@ class StripeCheckoutTest extends TestCase
             $receipt = $mail->rawAttachments[0];
 
             $this->assertStringNotContainsString('Laravel', $body);
+            $this->assertStringNotContainsString('View your order', $body);
 
             $this->assertStringNotContainsString('THANKYOU-', $body);
             $this->assertStringNotContainsString('ORDER-', $body);
@@ -123,24 +172,59 @@ class StripeCheckoutTest extends TestCase
         $payment = $customer->payments()->firstOrFail();
         $this->assertDatabaseCount('credit_transactions', 0);
 
-        $this->webhook($payment, 2900)->assertNoContent();
-        $this->webhook($payment, 2900)->assertNoContent();
+        $this->fakeStripeSessions([
+            'https://api.stripe.com/v1/checkout/sessions/cs_test_order' => Http::response([
+                'id' => 'cs_test_order',
+                'client_reference_id' => $payment->transaction_id,
+                'mode' => 'payment',
+                'status' => 'complete',
+                'payment_status' => 'paid',
+                'currency' => 'usd',
+                'amount_total' => 2900,
+                'payment_intent' => 'pi_test_credits',
+            ]),
+        ]);
+        $this->get(route('stripe.checkout.return', ['session_id' => 'cs_test_order']))
+            ->assertRedirect(route('customer.wallet'));
+        $this->get(route('stripe.checkout.return', ['session_id' => 'cs_test_order']))
+            ->assertRedirect(route('customer.wallet'));
 
         $this->assertDatabaseHas('wallets', ['customer_id' => $customer->id, 'available_balance' => 100]);
         $this->assertDatabaseCount('credit_transactions', 1);
     }
 
-    public function test_dummy_gateway_completes_an_order_until_stripe_is_configured(): void
+    public function test_a_signed_webhook_can_confirm_the_same_checkout_later(): void
+    {
+        Notification::fake();
+        $customer = User::factory()->create();
+        $order = $customer->orders()->create([
+            'order_number' => 'BM-STRIPE-HOOK',
+            'session_id' => 'stripe-hook',
+            'total_amount' => 40,
+        ]);
+
+        $this->actingAs($customer)->post(route('orders.payment.process', $order))->assertRedirect();
+        $payment = $order->payments()->firstOrFail();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'pending']);
+
+        $this->webhook($payment, 4000)->assertNoContent();
+        $this->webhook($payment, 4000)->assertNoContent();
+
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'paid', 'order_status' => 'awaiting_approval']);
+        $this->assertDatabaseCount('invoices', 1);
+        $this->assertDatabaseCount('payments', 1);
+    }
+
+    public function test_checkout_stays_unpaid_until_stripe_is_configured(): void
     {
         config([
-            'services.stripe.demo' => false,
             'services.stripe.secret' => null,
             'services.stripe.webhook_secret' => null,
         ]);
         $customer = User::factory()->create();
         $order = $customer->orders()->create([
-            'order_number' => 'BM-DUMMY-0001',
-            'session_id' => 'dummy-gateway',
+            'order_number' => 'BM-NO-STRIPE',
+            'session_id' => 'no-stripe',
             'total_amount' => 35.10,
             'payment_status' => 'pending',
             'order_status' => 'pending',
@@ -148,48 +232,90 @@ class StripeCheckoutTest extends TestCase
 
         $this->actingAs($customer)->get(route('orders.payment', $order))
             ->assertOk()
-            ->assertSee('Pay with dummy gateway')
-            ->assertDontSee('Stripe checkout is currently unavailable');
+            ->assertSee('Stripe checkout is currently unavailable')
+            ->assertDontSee('Pay with dummy gateway')
+            ->assertDontSee('Pay with Stripe');
+
+        $this->post(route('orders.payment.process', $order))
+            ->assertSessionHasErrors('payment');
+
+        $this->assertDatabaseHas('orders', [
+            'id' => $order->id,
+            'payment_status' => 'pending',
+        ]);
+        $this->assertDatabaseCount('payments', 0);
+    }
+
+    public function test_a_live_site_does_not_offer_a_dummy_gateway_when_stripe_is_missing(): void
+    {
+        $this->app['env'] = 'production';
+        config([
+            'services.stripe.secret' => null,
+            'services.stripe.webhook_secret' => null,
+        ]);
+        $customer = User::factory()->create();
+        $order = $customer->orders()->create([
+            'order_number' => 'BM-LIVE-STRIPE',
+            'session_id' => 'live-stripe',
+            'total_amount' => 40,
+            'payment_status' => 'pending',
+            'order_status' => 'pending',
+        ]);
+
+        $this->actingAs($customer)->get(route('orders.payment', $order))
+            ->assertOk()
+            ->assertSee('Stripe checkout is currently unavailable')
+            ->assertDontSee('Pay with dummy gateway');
 
         $this->withHeaders([
             'X-Backlink-Spa' => '1',
             'Accept' => 'text/html, application/json',
-        ])->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertOk()
-            ->assertJsonPath('external', false)
-            ->assertJsonPath('redirect', '/orders/'.$order->id.'/thanks');
-
-        $this->assertDatabaseHas('orders', [
-            'id' => $order->id,
-            'payment_status' => 'paid',
-            'order_status' => 'awaiting_approval',
-        ]);
+        ])->get(route('orders.payment', $order))
+            ->assertOk()
+            ->assertJsonPath('payments.stripe', false)
+            ->assertJsonMissingPath('payments.demo');
     }
 
-    public function test_customer_can_choose_stripe_while_demo_payments_are_enabled(): void
+    public function test_a_charge_below_fifty_cents_stays_pending_and_explains_the_minimum(): void
     {
-        config(['services.stripe.demo' => true]);
         $customer = User::factory()->create();
         $order = $customer->orders()->create([
-            'order_number' => 'BM-STRIPE-CHOICE', 'session_id' => 'stripe-choice', 'total_amount' => 100,
+            'order_number' => 'BM-STRIPE-SMALL',
+            'session_id' => 'stripe-small',
+            'total_amount' => 0.01,
+        ]);
+
+        $this->actingAs($customer)
+            ->from(route('orders.payment', $order))
+            ->post(route('orders.payment.process', $order))
+            ->assertRedirect(route('orders.payment', $order))
+            ->assertSessionHasErrors([
+                'payment' => 'Stripe requires a payment of at least $0.50 USD. This charge is $0.01.',
+            ]);
+
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'pending']);
+        $this->assertDatabaseMissing('payments', ['order_id' => $order->id, 'status' => 'successful']);
+    }
+
+    public function test_payment_pages_offer_only_stripe_checkout(): void
+    {
+        config(['services.stripe.webhook_secret' => null]);
+        $customer = User::factory()->create();
+        $order = $customer->orders()->create([
+            'order_number' => 'BM-STRIPE-ONLY', 'session_id' => 'stripe-only', 'total_amount' => 100,
         ]);
         $package = CreditPackage::create(['name' => 'Starter credits', 'credits' => 100, 'price' => 29, 'is_active' => true]);
 
         $this->actingAs($customer)->get(route('orders.payment', $order))
-            ->assertOk()->assertSee('Pay with Stripe')->assertSee('Pay with dummy gateway');
+            ->assertOk()->assertSee('Pay with Stripe')->assertDontSee('Pay with dummy gateway');
         $this->get(route('customer.wallet'))
-            ->assertOk()->assertSee('Buy with Stripe')->assertSee('Buy with dummy gateway');
+            ->assertOk()->assertSee('Buy with Stripe')->assertDontSee('Buy with dummy gateway');
 
-        $this->post(route('orders.payment.process', $order), ['payment_method' => 'stripe'])
+        $this->post(route('orders.payment.process', $order))
             ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_order');
-        $this->postJson(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card', 'demo_result' => 'success',
-        ])->assertUnprocessable()->assertJsonValidationErrors('payment');
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'pending']);
 
-        $this->post(route('customer.wallet.purchase', $package), ['payment_method' => 'stripe'])
+        $this->post(route('customer.wallet.purchase', $package))
             ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_order');
         $this->assertDatabaseHas('payments', [
             'customer_id' => $customer->id, 'credit_package_id' => $package->id, 'gateway' => 'stripe', 'status' => 'pending',

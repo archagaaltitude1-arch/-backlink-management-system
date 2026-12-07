@@ -6,6 +6,11 @@ use App\Http\StripeCheckout;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Accepts a signed Stripe webhook. Checkout confirmation does not depend on this
+ * route; the return URL reads the Checkout Session from Stripe. This endpoint
+ * stays so the same fulfillment can run from a webhook later.
+ */
 class StripeWebhookController extends Controller
 {
     public function __invoke(Request $request, StripeCheckout $checkout): Response

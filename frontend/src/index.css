@@ -57,7 +57,7 @@
 
 @layer components {
     .field {
-        @apply min-h-12 w-full rounded-lg border border-[#E3E5E8] bg-canvas px-3 text-[15px] font-medium text-navy outline-none focus:border-brand focus:shadow-[0_0_0_3px_rgba(255,73,23,0.12)];
+        @apply min-h-12 w-full rounded-lg border border-[#E3E5E8] bg-canvas px-3 text-[15px] font-medium text-navy outline-none placeholder:font-normal placeholder:text-[#8B939C] focus:border-brand focus:shadow-[0_0_0_3px_rgba(255,73,23,0.12)];
     }
 
     .btn-primary {

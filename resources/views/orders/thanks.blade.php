@@ -13,7 +13,7 @@
                     <div class="min-w-0">
                         <p class="text-xs font-semibold tracking-[0.14em] text-brand uppercase">Payment</p>
                         <h1 class="mt-2 text-3xl font-semibold">Waiting for confirmation</h1>
-                        <p class="mt-3 text-sm leading-6 text-navy/70" role="status">Waiting for Stripe to confirm payment for {{ $order->order_number }}. Refresh this page in a moment.</p>
+                        <p class="mt-3 text-sm leading-6 text-navy/70" role="status">Stripe has not confirmed payment for {{ $order->order_number }}.</p>
                     </div>
                 </div>
             </section>
