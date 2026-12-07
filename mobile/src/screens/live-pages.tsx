@@ -331,7 +331,6 @@ export function PaymentPage({ data, flash, payments, onOpen }: { data: Record<st
     const order = record(data.order);
     const [pending, setPending] = useState(false);
     const [problem, setProblem] = useState('');
-    const [result, setResult] = useState('success');
 
     async function pay(body: Record<string, unknown>) {
         setPending(true);
@@ -353,18 +352,7 @@ export function PaymentPage({ data, flash, payments, onOpen }: { data: Record<st
             {problem !== '' ? <Text style={styles.error}>{problem}</Text> : null}
             <Text style={styles.copy}>Order {text(order.order_number)}</Text>
             <Text style={styles.price}>Amount due {money(order.total_amount)}</Text>
-            {payments?.stripe === true ? <Pressable style={styles.primary} disabled={pending} onPress={() => { void pay({ payment_method: 'stripe' }); }}><Text style={styles.primaryText}>Pay with Stripe</Text></Pressable> : null}
-            {payments?.demo === true ? (
-                <View>
-                    <Text style={styles.copy}>Dummy payment gateway. No money is charged.</Text>
-                    <View style={styles.wrap}>
-                        <Pressable style={[styles.chip, result === 'success' && styles.chipOn]} onPress={() => setResult('success')}><Text style={styles.chipText}>Successful payment</Text></Pressable>
-                        <Pressable style={[styles.chip, result === 'declined' && styles.chipOn]} onPress={() => setResult('declined')}><Text style={styles.chipText}>Declined payment</Text></Pressable>
-                    </View>
-                    <Pressable style={styles.primary} disabled={pending} onPress={() => { void pay({ payment_method: 'demo_card', demo_result: result }); }}><Text style={styles.primaryText}>Pay with dummy gateway</Text></Pressable>
-                </View>
-            ) : null}
-            {payments?.stripe !== true && payments?.demo !== true ? <Text style={styles.copy}>Stripe checkout is currently unavailable.</Text> : null}
+            {payments?.stripe === true ? <Pressable style={styles.primary} disabled={pending} onPress={() => { void pay({ payment_method: 'stripe' }); }}><Text style={styles.primaryText}>Pay with Stripe</Text></Pressable> : <Text style={styles.copy}>Stripe checkout is currently unavailable.</Text>}
         </View>
     );
 }

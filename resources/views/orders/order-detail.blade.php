@@ -16,9 +16,6 @@
             @endif
         </header>
 
-        @if (request()->query('stripe') === 'returned' && $order->payment_status !== 'paid')
-            <p class="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900" role="status">Waiting for Stripe to confirm payment. Refresh this page in a moment.</p>
-        @endif
         @if ($order->order_status === 'awaiting_approval')
             <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Payment confirmed. Your order is awaiting admin approval. The order confirmation email is sent after that approval.</p>
         @endif

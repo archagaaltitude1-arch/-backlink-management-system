@@ -13,13 +13,15 @@ use App\Notifications\OrderPlacedNotification;
 use App\Notifications\PaidOrderAwaitingApproval;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Tests\Concerns\PaysWithStripe;
 use Tests\TestCase;
 
 class CustomerPurchaseTest extends TestCase
 {
+    use PaysWithStripe;
     use RefreshDatabase;
 
-    public function test_customer_can_create_order_and_complete_demo_payment(): void
+    public function test_customer_can_create_order_and_complete_stripe_payment(): void
     {
         Notification::fake();
         $customer = User::factory()->create();
@@ -74,10 +76,7 @@ class CustomerPurchaseTest extends TestCase
             'requirements' => 'Include a concise introduction.',
         ]);
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect(route('orders.thanks', $order));
+        $this->payOrderThroughStripe($order);
 
         $this->get(route('orders.thanks', $order))
             ->assertOk()
@@ -85,7 +84,7 @@ class CustomerPurchaseTest extends TestCase
             ->assertSee('The order confirmation email is sent after that approval.', false)
             ->assertSee('Download invoice', false);
 
-        $this->assertDatabaseHas('payments', ['order_id' => $order->id, 'status' => 'successful', 'gateway' => 'demo']);
+        $this->assertDatabaseHas('payments', ['order_id' => $order->id, 'status' => 'successful', 'gateway' => 'stripe']);
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'paid', 'order_status' => 'awaiting_approval']);
         $this->assertDatabaseHas('invoices', ['order_id' => $order->id, 'customer_id' => $customer->id]);
         $this->assertSame('108.00', $order->fresh()->total_amount);
@@ -119,6 +118,8 @@ class CustomerPurchaseTest extends TestCase
 
             $this->assertStringContainsString('Your order is confirmed', $html);
             $this->assertStringContainsString('The BacklinkPro team', $html);
+            $this->assertStringNotContainsString('View your order', $html);
+            $this->assertStringNotContainsString('View your order', $text);
             $this->assertStringNotContainsString('awaiting admin approval', $html);
             $this->assertStringNotContainsString('Laravel', $html);
             $this->assertStringNotContainsString('Laravel', $text);
@@ -136,10 +137,7 @@ class CustomerPurchaseTest extends TestCase
         $this->assertStringContainsString('45, Kandy Road, Colombo 07, Sri Lanka', $document);
         $this->assertStringContainsString('Colombo, Western Province, 00700', $document);
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect();
+        $this->post(route('orders.payment.process', $order))->assertRedirect(route('orders.thanks', $order));
         $this->assertDatabaseCount('payments', 1);
         Notification::assertSentToTimes($customer, OrderPlacedNotification::class, 1);
         Notification::assertSentToTimes($admin, PaidOrderAwaitingApproval::class, 1);
@@ -155,10 +153,13 @@ class CustomerPurchaseTest extends TestCase
         ])->assertRedirect();
         $nextOrder = $customer->orders()->where('id', '!=', $order->id)->firstOrFail();
         $this->assertSame('120.00', $nextOrder->total_amount);
-        $this->postJson(route('api.payments.orders.store', $nextOrder), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertOk()->assertJsonPath('data.payment.amount', '120.00');
+        $this->prepareStripeCheckout();
+        $this->postJson(route('api.payments.orders.store', $nextOrder))
+            ->assertOk()
+            ->assertJsonPath('data.checkout_url', 'https://checkout.stripe.com/c/pay/cs_test_order');
+        $this->confirmStripePayment($nextOrder->payments()->firstOrFail())
+            ->assertRedirect(route('orders.thanks', $nextOrder));
+        $this->assertDatabaseHas('payments', ['order_id' => $nextOrder->id, 'status' => 'successful', 'amount' => '120.00', 'gateway' => 'stripe']);
         Notification::assertSentToTimes($customer, OrderPlacedNotification::class, 1);
         Notification::assertSentToTimes($admin, PaidOrderAwaitingApproval::class, 2);
     }
@@ -200,10 +201,7 @@ class CustomerPurchaseTest extends TestCase
         $this->assertSame('12.00', $order->discount_amount);
         $this->assertDatabaseMissing('coupon_usages', ['order_id' => $order->id]);
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect(route('orders.thanks', $order));
+        $this->payOrderThroughStripe($order);
 
         $this->assertDatabaseHas('coupon_usages', ['coupon_id' => Coupon::where('code', 'SAVE10')->value('id'), 'customer_id' => $customer->id, 'order_id' => $order->id]);
     }
@@ -230,10 +228,7 @@ class CustomerPurchaseTest extends TestCase
         ]]]);
         $order = Order::query()->where('customer_id', $customer->id)->firstOrFail();
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'declined',
-        ])->assertRedirect(route('orders.show', $order));
+        $this->abandonStripePayment($order);
 
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'failed']);
         $this->assertDatabaseMissing('invoices', ['order_id' => $order->id]);
@@ -287,16 +282,19 @@ class CustomerPurchaseTest extends TestCase
             'is_active' => true,
         ]);
 
+        $this->prepareStripeCheckout();
         $this->actingAs($customer)
             ->postJson(route('api.wallet.purchase', $package))
-            ->assertCreated()
-            ->assertJsonPath('data.wallet.available_balance', 100);
+            ->assertOk()
+            ->assertJsonPath('data.checkout_url', 'https://checkout.stripe.com/c/pay/cs_test_order');
+        $this->confirmStripePayment($customer->payments()->firstOrFail())
+            ->assertRedirect(route('customer.wallet'));
 
         $this->assertDatabaseHas('payments', [
             'customer_id' => $customer->id,
             'credit_package_id' => $package->id,
             'status' => 'successful',
-            'gateway' => 'demo',
+            'gateway' => 'stripe',
         ]);
         $this->assertDatabaseHas('credit_transactions', [
             'transaction_type' => 'purchase',
@@ -344,7 +342,7 @@ class CustomerPurchaseTest extends TestCase
         ]);
 
         $this->actingAs($customer)
-            ->post(route('orders.payment.process', $order), ['payment_method' => 'demo_card', 'demo_result' => 'success'])
+            ->post(route('orders.payment.process', $order))
             ->assertNotFound();
 
         $this->assertDatabaseMissing('payments', ['order_id' => $order->id]);

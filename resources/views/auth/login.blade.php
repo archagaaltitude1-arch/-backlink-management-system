@@ -31,7 +31,7 @@
                         @csrf
                         <div>
                             <label class="text-sm font-semibold text-[#152029]" for="email">Email address</label>
-                            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required class="mt-2 min-h-12 w-full rounded-xl border border-[#152029]/15 bg-white px-4 py-3 text-sm text-[#152029] outline-none transition placeholder:text-slate-400 focus:border-[#FF4917] focus:ring-4 focus:ring-[#FF4917]/10">
+                            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required placeholder="Enter your email" class="mt-2 min-h-12 w-full rounded-xl border border-[#152029]/15 bg-white px-4 py-3 text-sm text-[#152029] outline-none transition placeholder:text-slate-400 focus:border-[#FF4917] focus:ring-4 focus:ring-[#FF4917]/10">
                         </div>
                         <div>
                             <div class="flex items-center justify-between gap-3">
@@ -39,7 +39,7 @@
                                 <a class="text-sm font-semibold text-[#D63A10] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]" href="{{ route('password.request') }}">Forgot password?</a>
                             </div>
                             <div class="relative mt-2">
-                                <input id="password" name="password" type="password" autocomplete="current-password" required class="min-h-12 w-full rounded-xl border border-[#152029]/15 bg-white px-4 py-3 pr-16 text-sm text-[#152029] outline-none transition focus:border-[#FF4917] focus:ring-4 focus:ring-[#FF4917]/10">
+                                <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password" class="min-h-12 w-full rounded-xl border border-[#152029]/15 bg-white px-4 py-3 pr-16 text-sm text-[#152029] outline-none transition placeholder:text-slate-400 focus:border-[#FF4917] focus:ring-4 focus:ring-[#FF4917]/10">
                                 <button class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-slate-600" type="button" aria-pressed="false" onclick="const input=document.getElementById('password'); const shown=input.type==='text'; input.type=shown?'password':'text'; this.textContent=shown?'Show':'Hide'; this.setAttribute('aria-pressed', shown?'false':'true');">Show</button>
                             </div>
                         </div>

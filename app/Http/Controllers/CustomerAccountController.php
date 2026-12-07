@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\StripeCheckout;
 use App\Models\BillingAddress;
 use App\Models\Coupon;
 use App\Models\CreditPackage;
@@ -21,7 +22,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -110,41 +110,34 @@ class CustomerAccountController extends Controller
         return view('customer.wallet', compact('wallet', 'transactions', 'packages'));
     }
 
-    public function paymentMethods(Request $request): View
+    public function paymentMethods(Request $request, StripeCheckout $checkout): View
     {
-        $paymentMethods = $request->user()->hasMany(PaymentMethod::class, 'customer_id')->latest()->get();
-
-        return view('customer.payment-methods', compact('paymentMethods'));
-    }
-
-    public function storePaymentMethod(Request $request): RedirectResponse
-    {
-        $data = $request->validate([
-            'brand' => ['required', 'string', Rule::in(['Visa', 'Mastercard', 'American Express'])],
-            'last_four' => ['required', 'digits:4'],
-            'is_default' => ['sometimes', 'boolean'],
-        ]);
         $customer = $request->user();
-
-        if ($request->boolean('is_default')) {
-            $customer->hasMany(PaymentMethod::class, 'customer_id')->update(['is_default' => false]);
+        if (StripeCheckout::isConfigured()) {
+            $checkout->syncCards($customer);
         }
 
-        $customer->hasMany(PaymentMethod::class, 'customer_id')->create([
-            'label' => $data['brand'].' ending in '.$data['last_four'],
-            'brand' => $data['brand'],
-            'last_four' => $data['last_four'],
-            'token_reference' => 'demo_'.Str::random(32),
-            'is_default' => $request->boolean('is_default'),
+        return view('customer.payment-methods', [
+            'paymentMethods' => $customer->paymentMethods()->latest()->get(),
+            'stripeReady' => StripeCheckout::isConfigured(),
         ]);
-
-        return back()->with('success', 'Demo payment method saved. No card number was stored.');
     }
 
-    public function destroyPaymentMethod(Request $request, PaymentMethod $paymentMethod): RedirectResponse
+    public function storePaymentMethod(Request $request, StripeCheckout $checkout): RedirectResponse
     {
-        abort_unless($paymentMethod->customer_id === $request->user()->id, 404);
-        $paymentMethod->delete();
+        return redirect()->away($checkout->startCardSetup($request->user()));
+    }
+
+    public function defaultPaymentMethod(Request $request, PaymentMethod $paymentMethod, StripeCheckout $checkout): RedirectResponse
+    {
+        $checkout->makeDefault($request->user(), $paymentMethod);
+
+        return back()->with('success', 'Default card updated.');
+    }
+
+    public function destroyPaymentMethod(Request $request, PaymentMethod $paymentMethod, StripeCheckout $checkout): RedirectResponse
+    {
+        $checkout->detachCard($request->user(), $paymentMethod);
 
         return back()->with('success', 'Payment method removed.');
     }

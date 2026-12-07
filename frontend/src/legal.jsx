@@ -23,10 +23,7 @@ export function ReturnRefundPolicyScreen({ page }) {
     return (
         <LegalLayout title="Return and Refund Policy" updated="November 25, 2026">
             <p>Thank you for shopping at Linkora.</p>
-            <p>
-                If, for any reason, You are not completely satisfied with a purchase We invite You to review our policy on refunds and returns. This Return and Refund Policy has been created with the help of the{' '}
-                <a href="https://www.termsfeed.com/return-refund-policy-generator/" target="_blank" rel="noreferrer">TermsFeed Return and Refund Policy Generator</a>.
-            </p>
+            <p>If, for any reason, You are not completely satisfied with a purchase We invite You to review our policy on refunds and returns.</p>
             <p>The following terms are applicable for any products that You purchased with Us.</p>
 
             <h2>Interpretation and Definitions</h2>
@@ -115,10 +112,7 @@ export function TermsConditionsScreen({ page }) {
                 <li><strong>Company</strong> (referred to as either &quot;the Company&quot;, &quot;We&quot;, &quot;Us&quot; or &quot;Our&quot; in these Terms and Conditions) refers to {company.name}, {company.postal}.</li>
                 <li><strong>Device</strong> means any device that can access the Service such as a computer, a cell phone or a digital tablet.</li>
                 <li><strong>Service</strong> refers to the Website.</li>
-                <li>
-                    <strong>Terms and Conditions</strong> (also referred to as &quot;Terms&quot;) means these Terms and Conditions, including any documents expressly incorporated by reference, which govern Your access to and use of the Service and form the entire agreement between You and the Company regarding the Service. These Terms and Conditions have been created with the help of the{' '}
-                    <a href="https://www.termsfeed.com/terms-conditions-generator/" target="_blank" rel="noreferrer">TermsFeed Terms and Conditions Generator</a>.
-                </li>
+                <li><strong>Terms and Conditions</strong> (also referred to as &quot;Terms&quot;) means these Terms and Conditions, including any documents expressly incorporated by reference, which govern Your access to and use of the Service and form the entire agreement between You and the Company regarding the Service.</li>
                 <li><strong>Third-Party Social Media Service</strong> means any services or content (including data, information, products or services) provided by a third party that is displayed, included, made available, or linked to through the Service.</li>
                 <li><strong>Website</strong> refers to linkora, accessible from <a href="https://linkora.example" rel="external nofollow noopener noreferrer" target="_blank">https://linkora.example</a></li>
                 <li><strong>You</strong> means the individual accessing or using the Service, or the company, or other legal entity on behalf of which such individual is accessing or using the Service, as applicable.</li>
@@ -196,10 +190,7 @@ export function PrivacyPolicyScreen({ page }) {
     return (
         <LegalLayout title="Privacy Policy" updated="November 25, 2026">
             <p>This Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your information when You use the Service and tells You about Your privacy rights and how the law protects You.</p>
-            <p>
-                We use Your Personal Data to provide and improve the Service. We collect, use, and disclose Your information as described in this Privacy Policy and, where required by applicable law, only where We have a valid legal basis to do so, including Your consent (where consent is required). This Privacy Policy has been created with the help of the{' '}
-                <a href="https://www.termsfeed.com/privacy-policy-generator/" target="_blank" rel="noreferrer">Privacy Policy Generator</a>.
-            </p>
+            <p>We use Your Personal Data to provide and improve the Service. We collect, use, and disclose Your information as described in this Privacy Policy and, where required by applicable law, only where We have a valid legal basis to do so, including Your consent (where consent is required).</p>
 
             <h2>Interpretation and Definitions</h2>
             <h3>Interpretation</h3>

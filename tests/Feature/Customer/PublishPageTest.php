@@ -180,6 +180,37 @@ class PublishPageTest extends TestCase
             ->assertSee('Publish a Guest Post on classdesk.example');
     }
 
+    public function test_added_website_shows_language_and_publisher_flags(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Website::query()->create([
+            'website_name' => 'Added Site',
+            'domain' => 'added-site.example',
+            'url' => 'https://added-site.example',
+            'niche' => 'Technology',
+            'domain_rating' => 45,
+            'domain_authority' => 38,
+            'trust_flow' => 22,
+            'page_authority' => 30,
+            'monthly_traffic' => 12500,
+            'price' => 0.50,
+            'status' => 'active',
+        ]);
+
+        $this->get('/publish/added-site.example')
+            ->assertSeeInOrder([
+                'Technology',
+                'Primary category',
+                'Dutch',
+                'Language',
+                'Accepted',
+                'Foreign-language anchors',
+                'Included',
+                'Google News',
+            ]);
+    }
+
     public function test_guest_review_redirects_to_login(): void
     {
         $this->post('/publish/farmpulse.example/reviews', [

@@ -4,7 +4,6 @@
 
 @section('content')
     @php
-        $demo = \App\Http\StripeCheckout::usesDemo();
         $stripe = \App\Http\StripeCheckout::isConfigured();
     @endphp
     <div class="mx-auto max-w-3xl space-y-6">
@@ -95,21 +94,7 @@
                     <input type="hidden" name="payment_method" value="stripe">
                     <button class="btn-primary w-full" type="submit">Pay with Stripe</button>
                 </form>
-            @endif
-            @if ($demo)
-                <form method="POST" action="{{ route('orders.payment.process', $order) }}" class="space-y-4">
-                    @csrf
-                    <p class="text-sm text-navy/65">Dummy payment gateway. No money is charged. Use this until Stripe is connected.</p>
-                    <label class="block text-sm font-medium" for="demo_result">Payment result</label>
-                    <select id="demo_result" name="demo_result" class="w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm">
-                        <option value="success">Successful payment</option>
-                        <option value="declined">Declined payment</option>
-                    </select>
-                    <input type="hidden" name="payment_method" value="demo_card">
-                    <button class="btn-primary w-full" type="submit">Pay with dummy gateway</button>
-                </form>
-            @endif
-            @if (! $stripe && ! $demo)
+            @else
                 <p class="text-sm text-navy/65" role="status">Stripe checkout is currently unavailable.</p>
             @endif
         </section>

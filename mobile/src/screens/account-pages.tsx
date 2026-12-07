@@ -310,7 +310,6 @@ function Wallet({ data, payments, path, onOpen, send }: { data: Record<string, u
     const wallet = record(data.wallet);
     const packages = rows(data.packages);
     const transactions = rows(record(data.transactions).data ?? data.transactions);
-    const demo = payments?.demo === true;
     const stripe = payments?.stripe === true;
 
     return (
@@ -319,21 +318,18 @@ function Wallet({ data, payments, path, onOpen, send }: { data: Record<string, u
             <Text style={styles.h2}>Credit wallet</Text>
             <Text style={styles.muted}>Credits are reserved at submission, charged after verified publication, and released when publishing fails.</Text>
             <Pressable onPress={() => onOpen('/customer/payment-methods')}><Text style={styles.link}>Payment methods</Text></Pressable>
-            {path.includes('stripe=returned') ? <Text style={styles.note}>Credits appear in your wallet once Stripe confirms payment.</Text> : null}
             <View style={styles.grid}>
                 <Stat label="Available credits" value={count(wallet.available_balance)} note="" onPress={() => undefined} />
                 <Stat label="Reserved credits" value={count(wallet.reserved_balance)} note="" onPress={() => undefined} />
             </View>
             <Text style={styles.h2}>Credit packages</Text>
-            {demo ? <Text style={styles.muted}>Dummy payment gateway. No money is charged. Use this until Stripe is connected.</Text> : null}
-            {!stripe && !demo ? <Text style={styles.muted}>Stripe checkout is currently unavailable.</Text> : null}
+            {!stripe ? <Text style={styles.muted}>Stripe checkout is currently unavailable.</Text> : null}
             {packages.length === 0 ? <Text style={styles.muted}>No active credit packages.</Text> : packages.map((item) => (
                 <View key={text(item.id)} style={styles.card}>
                     <Text style={styles.cardTitle}>{text(item.name)}</Text>
                     <Text style={styles.price}>{count(item.credits)} credits</Text>
                     <Text style={styles.price}>{money(item.price)}</Text>
                     {stripe ? <Pressable style={styles.primary} onPress={() => { void send(`/customer/wallet/packages/${text(item.id)}/purchase`, 'POST', { payment_method: 'stripe' }); }}><Text style={styles.primaryText}>Buy with Stripe</Text></Pressable> : null}
-                    {demo ? <Pressable style={styles.primary} onPress={() => { void send(`/customer/wallet/packages/${text(item.id)}/purchase`, 'POST', {}); }}><Text style={styles.primaryText}>Buy with dummy gateway</Text></Pressable> : null}
                 </View>
             ))}
             <Text style={styles.h2}>Credit transactions</Text>
@@ -685,7 +681,6 @@ function OrderDetail({ data, path, onOpen }: { data: Record<string, unknown>; pa
                 </View>
             ))}
             <Pressable style={styles.navy} onPress={() => onOpen('/orders')}><Text style={styles.primaryText}>Back to orders</Text></Pressable>
-            {path.includes('stripe=returned') && text(order.payment_status) !== 'paid' ? <Text style={styles.note}>Waiting for Stripe to confirm payment. Refresh this page in a moment.</Text> : null}
             {text(order.order_status) === 'awaiting_approval' ? <Text style={styles.note}>Payment confirmed. Your order is awaiting admin approval. The order confirmation email is sent after that approval.</Text> : null}
             {text(invoice.id) !== '' ? <Pressable onPress={() => { void Linking.openURL(`${apiUrl}/customer/invoices/${text(invoice.id)}/download`); }}><Text style={styles.link}>Download invoice</Text></Pressable> : null}
             {unpaid ? <Pressable style={styles.primary} onPress={() => onOpen(`/orders/${text(order.id)}/payment`)}><Text style={styles.primaryText}>{text(order.payment_status) === 'failed' ? 'Retry payment' : 'Complete payment'}</Text></Pressable> : null}

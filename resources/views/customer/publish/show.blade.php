@@ -257,6 +257,7 @@
         <div class="pb-left">
             @include('customer.publish.partials.gallery')
             @include('customer.publish.partials.facts')
+            @include('customer.publish.partials.countries')
         </div>
         <div class="pb-right">
             <div class="pb-head">

@@ -50,8 +50,6 @@ class OrderPlacedNotification extends Notification
                     'Payment method' => $this->payment->payment_method,
                     'Payment reference' => $this->payment->transaction_id,
                 ],
-                'actionLabel' => 'View your order',
-                'actionUrl' => route('orders.show', $this->order),
             ] : [
                 'eyebrow' => 'Payment update',
                 'heading' => 'Your payment was not completed',
@@ -62,8 +60,6 @@ class OrderPlacedNotification extends Notification
                     'Amount' => '$'.number_format((float) $this->payment->amount, 2),
                     'Payment status' => ucfirst($this->payment->status),
                 ],
-                'actionLabel' => 'View your order',
-                'actionUrl' => route('orders.show', $this->order),
             ]);
 
         if ($invoice) {

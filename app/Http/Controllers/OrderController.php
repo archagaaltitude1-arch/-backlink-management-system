@@ -289,7 +289,7 @@ class OrderController extends Controller
     {
         abort_unless($order->customer_id === $request->user()->id, 404);
 
-        if ($order->payment_status !== 'paid' && $request->query('stripe') !== 'returned') {
+        if ($order->payment_status !== 'paid') {
             return redirect()->route('orders.payment', $order);
         }
 

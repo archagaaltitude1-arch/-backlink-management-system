@@ -506,6 +506,7 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
     }, []);
 
     const accountPage = accountViews.has(view);
+    const registerPage = view === 'auth.register' || path === '/register' || path === '/register/';
     const authPage = view === 'auth.login' || view === 'auth.register' || view === 'auth.forgot-password' || view === 'auth.reset-password'
         || path === '/login' || path === '/login/'
         || path === '/register' || path === '/register/'
@@ -575,7 +576,7 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
     }, [accountPage, settings]);
 
     return (
-        <div className={`min-h-screen ${accountPage ? 'bg-[#D5DCE3]' : 'bg-white'}`}>
+        <div className={`${registerPage ? 'h-dvh overflow-hidden' : 'min-h-screen'} ${accountPage ? 'bg-[#D5DCE3]' : 'bg-white'}`}>
             {accountPage ? <AccountSidebar send={send} path={path} shell={shell} /> : null}
             <div className={accountPage ? 'min-h-screen bg-[#EEF1F4] shadow-[inset_8px_8px_18px_rgba(21,32,41,0.06),inset_-8px_-8px_18px_rgba(255,255,255,0.75)] md:pl-[4.5rem] lg:pl-64' : undefined}>
             <header className={`sticky top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,border-color] duration-300 ${scrolled ? 'border-[#E3E5E8]/80 bg-white/80 shadow-[0_8px_30px_-12px_rgba(17,17,17,0.18)]' : 'border-transparent bg-white/95'}`}>
@@ -826,7 +827,6 @@ const accountLinks = [
     ['Invoices', '/customer/invoices', 'M6 3h9l4 4v14H6z M9 12h7m-7 4h7'],
     ['Service orders', '/orders', 'M3 8h18v13H3z M7 8l2-5h6l2 5m-5 0v5'],
     ['Available coupons', '/customer/coupons', 'M4 7h16v10H4z M8 7v10 M4 12h4'],
-    ['Projects', '/customer/projects', 'M3 6h7l2 2h9v12H3z'],
     ['Addresses', '/customer/addresses', 'M3 10l9-7 9 7v11H3z M9 21v-7h6v7'],
     ['Notifications', '/customer/notifications', 'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5z M10 21h4'],
     ['Payment methods', '/customer/payment-methods', 'M3 5h18v14H3z M3 10h18 M6 15h4'],

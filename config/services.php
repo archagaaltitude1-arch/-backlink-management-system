@@ -4,7 +4,6 @@ return [
     'stripe' => [
         'secret' => env('STRIPE_SECRET'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
-        'demo' => env('PAYMENTS_DEMO', false),
     ],
     'google' => [
         'client_id' => env('GOOGLE_CLIENT_ID'),

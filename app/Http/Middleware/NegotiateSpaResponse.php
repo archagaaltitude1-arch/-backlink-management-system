@@ -89,9 +89,8 @@ class NegotiateSpaResponse
             $payload['data']['linkServices'] = $this->linkServices();
         }
 
-        if (in_array($view->name(), ['orders.payment', 'customer.wallet'], true)) {
+        if (in_array($view->name(), ['orders.payment', 'customer.wallet', 'customer.payment-methods'], true)) {
             $payload['payments'] = [
-                'demo' => StripeCheckout::usesDemo(),
                 'stripe' => StripeCheckout::isConfigured(),
             ];
         }

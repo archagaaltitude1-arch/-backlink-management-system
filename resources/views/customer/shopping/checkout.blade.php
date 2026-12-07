@@ -155,26 +155,10 @@
     </style>
 
     @include('customer.coupons.select-saved-popup', [
-        'savedRewards' => $couponChoices ?? [],
+        'couponPopup' => $couponPopup ?? null,
+        'couponPopupTitle' => ($couponOffer ?? null) && ($couponPopup ?? null) && $couponOffer->code === $couponPopup->code ? 'Your coupon code' : 'Your new coupon',
         'applyUrl' => route('shopping.coupon'),
-        'appliedCode' => $coupon,
     ])
-    @if ($couponOffer)
-        <div class="ck-popup" data-coupon-popup role="dialog" aria-modal="true" aria-labelledby="coupon-popup-title">
-            <div class="ck-popup-card">
-                <h2 id="coupon-popup-title">Your coupon code</h2>
-                <p>{{ $couponOffer->discountSummary() }} on a package or an individual backlink. Apply this coupon before you place the order.</p>
-                <p class="ck-popup-code">{{ $couponOffer->code }}</p>
-                <div class="ck-popup-actions">
-                    <form method="POST" action="{{ route('shopping.coupon') }}">
-                        @csrf
-                        <input type="hidden" name="coupon_code" value="{{ $couponOffer->code }}">
-                        <button class="ck-apply" type="submit">Apply</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    @endif
     <section class="ck">
         <div class="ck-wrap">
             <nav class="ck-crumb" aria-label="Breadcrumb">

@@ -224,7 +224,7 @@ function DashboardScreen({ page, send }) {
     );
 }
 
-function SectionBand({ eyebrow, title, text, stat, statLabel, action, id, heading = 'h2', tone = 'navy', live }) {
+function SectionBand({ eyebrow, title, text, stat, statLabel, action, id, heading = 'h2', tone = 'navy', live, stats }) {
     const Tag = heading;
     const teal = tone === 'teal';
     const surface = teal
@@ -243,7 +243,16 @@ function SectionBand({ eyebrow, title, text, stat, statLabel, action, id, headin
                     <Tag id={id} className="mt-1.5 font-display text-2xl font-bold leading-tight">{title}</Tag>
                     {text ? <p className="mt-1.5 text-sm leading-6 text-white/65">{text}</p> : null}
                 </div>
-                {stat !== undefined || action ? (
+                {Array.isArray(stats) && stats.length > 0 ? (
+                    <div className="grid grid-cols-3 gap-2 sm:min-w-64">
+                        {stats.map((item) => (
+                            <a key={item.label} href={item.href} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-center transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                                <span className="block font-display text-xl font-bold tabular-nums">{item.value}</span>
+                                <span className="mt-0.5 block text-[11px] text-white/55">{item.label}</span>
+                            </a>
+                        ))}
+                    </div>
+                ) : stat !== undefined || action ? (
                     <div className="flex flex-wrap items-center gap-3">
                         {stat !== undefined ? (
                             <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
@@ -412,11 +421,10 @@ function ProfileScreen({ page, send }) {
     );
 }
 
-function WalletScreen({ page, send, search }) {
+function WalletScreen({ page, send }) {
     const wallet = page.data.wallet || {};
     const packages = rows(page.data.packages);
     const transactions = page.data.transactions || {};
-    const demo = Boolean(page.payments?.demo);
     const stripe = Boolean(page.payments?.stripe);
 
     return (
@@ -430,15 +438,13 @@ function WalletScreen({ page, send, search }) {
                 <A className="text-sm font-semibold text-brand hover:underline" href="/customer/payment-methods">Payment methods</A>
             </div>
             <Notices page={page} />
-            {search.includes('stripe=returned') ? <p className="rounded-xl bg-sky-50 p-4 text-sm text-sky-900" role="status">Credits appear in your wallet once Stripe confirms payment.</p> : null}
             <div className="grid gap-4 sm:grid-cols-2">
                 <section className="rounded-2xl bg-[#152029] p-6 text-white shadow-[0_16px_36px_-22px_rgba(21,32,41,0.7)]"><p className="text-sm text-white/65">Available credits</p><p className="mt-2 font-display text-4xl font-bold">{count(wallet.available_balance)}</p></section>
                 <section className="rounded-2xl bg-[#FFF4EF] p-6 text-[#152029] shadow-[0_16px_36px_-22px_rgba(214,58,16,0.45)] ring-1 ring-[#FF4917]/15"><p className="text-sm text-[#D63A10]">Reserved credits</p><p className="mt-2 font-display text-4xl font-bold">{count(wallet.reserved_balance)}</p></section>
             </div>
             <section id="credit-packages" className="space-y-4">
                 <h2 className="text-xl font-semibold">Credit packages</h2>
-                {demo ? <p className="text-sm text-navy/65">Dummy payment gateway. No money is charged. Use this until Stripe is connected.</p> : null}
-                {!stripe && !demo ? <p className="text-sm text-navy/65" role="status">Stripe checkout is currently unavailable.</p> : null}
+                {!stripe ? <p className="text-sm text-navy/65" role="status">Stripe checkout is currently unavailable.</p> : null}
                 <div className="grid gap-4 md:grid-cols-3">
                     {packages.length === 0 ? <p className="text-sm text-navy/55">No active credit packages.</p> : packages.map((item) => (
                         <article key={item.id} className="panel p-5">
@@ -447,7 +453,6 @@ function WalletScreen({ page, send, search }) {
                             <p className="mt-4 text-2xl font-semibold">{money(item.price)}</p>
                             <div className="mt-4 space-y-2">
                                 {stripe ? <PostForm action={`/customer/wallet/packages/${item.id}/purchase`} send={send}><input type="hidden" name="payment_method" value="stripe" /><button className="btn-primary w-full" type="submit">Buy with Stripe</button></PostForm> : null}
-                                {demo ? <PostForm action={`/customer/wallet/packages/${item.id}/purchase`} send={send}><button className="btn-primary w-full" type="submit">Buy with dummy gateway</button></PostForm> : null}
                             </div>
                         </article>
                     ))}
@@ -479,36 +484,94 @@ function WalletScreen({ page, send, search }) {
     );
 }
 
+function cardBrand(brand) {
+    const names = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', discover: 'Discover', jcb: 'JCB', diners: 'Diners Club', unionpay: 'UnionPay' };
+
+    return names[brand] || headline(brand || 'Card');
+}
+
+function cardExpiry(method) {
+    if (!method.exp_month || !method.exp_year) {
+        return null;
+    }
+
+    return `${String(method.exp_month).padStart(2, '0')}/${String(method.exp_year).slice(-2)}`;
+}
+
+function WalletCard({ method, stripe, send }) {
+    const expiry = cardExpiry(method);
+    const brand = cardBrand(method.brand);
+    const featured = Boolean(method.is_default);
+
+    return (
+        <article className="flex min-w-0 flex-col gap-3">
+            <div className={`relative flex aspect-[1.7/1] flex-col overflow-hidden rounded-[1.35rem] p-5 text-white shadow-[0_18px_40px_-24px_rgba(21,32,41,0.85)] ${featured ? 'bg-[linear-gradient(145deg,#152029_0%,#1d3a45_58%,#3a241c_100%)]' : 'bg-[linear-gradient(145deg,#2a3b46_0%,#1a2830_100%)]'}`}>
+                <div className="pointer-events-none absolute -top-12 -right-8 h-36 w-36 rounded-full border border-white/10" aria-hidden="true" />
+                <div className={`pointer-events-none absolute top-5 -right-3 h-16 w-16 rounded-full border ${featured ? 'border-[#FF4917]/45' : 'border-white/10'}`} aria-hidden="true" />
+                <div className="relative flex items-start justify-between gap-3">
+                    <span className="grid h-8 w-11 place-items-center rounded-md bg-gradient-to-br from-[#f6e2b3] to-[#c9a15b] shadow-inner" aria-hidden="true">
+                        <span className="h-4 w-7 rounded-[3px] border border-[#152029]/20 bg-[#152029]/10" />
+                    </span>
+                    <span className="text-right">
+                        <span className="block text-sm font-semibold tracking-wide">{brand}</span>
+                        {featured ? <span className="mt-1 inline-flex rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold tracking-[0.14em] uppercase">Default</span> : null}
+                    </span>
+                </div>
+                <p className="relative mt-6 flex items-center gap-2 font-display text-base tracking-[0.16em] sm:gap-3 sm:text-lg">
+                    <span>••••</span>
+                    <span>••••</span>
+                    <span>••••</span>
+                    <span>{method.last_four}</span>
+                </p>
+                <div className="relative mt-auto flex items-end justify-between gap-3 pt-4 text-xs text-white/70">
+                    <span className="min-w-0 truncate">{method.label || `${brand} ending in ${method.last_four}`}</span>
+                    <span className="shrink-0">{expiry ? `Exp ${expiry}` : 'Saved reference'}</span>
+                </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 px-1">
+                {stripe && !featured ? (
+                    <PostForm action={`/customer/payment-methods/${method.id}/default`} send={send}>
+                        <button className="btn-outline" type="submit">Set as default</button>
+                    </PostForm>
+                ) : <span className="text-xs font-medium text-[#152029]/45">{featured ? 'Used at checkout' : 'Saved card'}</span>}
+                <PostForm action={`/customer/payment-methods/${method.id}`} method="DELETE" className="ml-auto" send={send}>
+                    <button className="rounded-full px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50" type="submit">Remove</button>
+                </PostForm>
+            </div>
+        </article>
+    );
+}
+
 function PaymentMethodsScreen({ page, send }) {
     const methods = rows(page.data.paymentMethods);
+    const stripe = Boolean(page.payments?.stripe);
 
     return (
         <div className="w-full space-y-6">
-            <SectionBand heading="h1" eyebrow="Billing" title="Payment methods" text="Saved cards are demo references. Full card numbers are never stored." stat={methods.length} statLabel={methods.length === 1 ? 'Saved card' : 'Saved cards'} />
-            <div className="rounded-xl border border-orange-300 bg-orange-50 p-4 text-sm text-orange-950">Demo references only. The application never stores full card numbers or security codes.</div>
+            <SectionBand heading="h1" eyebrow="Billing" title="Payment methods" text={stripe ? 'Cards are saved with Stripe and offered the next time you check out.' : 'Stripe checkout is currently unavailable.'} stat={methods.length} statLabel={methods.length === 1 ? 'Saved card' : 'Saved cards'} />
+            {!stripe ? <p className="rounded-2xl border border-orange-300 bg-orange-50 px-5 py-4 text-sm text-orange-950" role="status">Stripe checkout is currently unavailable.</p> : null}
             <Notices page={page} />
-            <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-                <section className="space-y-3">
-                    {methods.length === 0 ? <div className="panel p-8 text-center text-sm text-navy/55">No saved payment methods.</div> : methods.map((method) => (
-                        <article key={method.id} className="panel flex items-center justify-between gap-4 p-5">
-                            <div>
-                                <div className="flex items-center gap-2"><h2 className="font-semibold">{method.label}</h2>{method.is_default ? <span className="badge bg-green-100 text-green-800">Default</span> : null}</div>
-                                <p className="mt-1 text-sm text-navy/55">Saved demo token</p>
+            <section className="space-y-4" aria-labelledby="saved-cards-title">
+                <h2 id="saved-cards-title" className="px-1 text-lg font-bold text-[#152029]">Saved cards</h2>
+                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    {methods.map((method) => <WalletCard key={method.id} method={method} stripe={stripe} send={send} />)}
+                    {stripe ? (
+                        <article className={`flex min-w-0 flex-col gap-3 ${methods.length === 0 ? 'sm:col-span-2' : ''}`}>
+                            <div className={`flex justify-between gap-6 rounded-[1.35rem] border border-dashed border-[#152029]/20 bg-white/80 shadow-[6px_6px_16px_rgba(21,32,41,0.05)] ${methods.length === 0 ? 'min-h-56 flex-col p-6 sm:flex-row sm:items-end sm:p-8' : 'aspect-[1.7/1] flex-col p-5'}`}>
+                                <div>
+                                    <p className="text-[11px] font-semibold tracking-[0.16em] text-[#D63A10] uppercase">Stripe</p>
+                                    <h2 id="add-card-title" className="mt-2 text-xl font-bold text-[#152029]">Add a card</h2>
+                                    <p className="mt-2 max-w-md text-sm leading-6 text-[#152029]/65">{methods.length === 0 ? 'No saved cards yet. ' : ''}You will enter the card on Stripe. It can be used the next time you pay for an order or credits.</p>
+                                </div>
+                                <PostForm action="/customer/payment-methods" className={methods.length === 0 ? 'sm:w-56 sm:shrink-0' : ''} send={send}>
+                                    <button className="btn-primary w-full" type="submit">Continue to Stripe</button>
+                                </PostForm>
                             </div>
-                            <PostForm action={`/customer/payment-methods/${method.id}`} method="DELETE" send={send}><button className="rounded-xl px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50" type="submit">Remove</button></PostForm>
+                            <p className="px-1 text-xs leading-5 text-[#152029]/50">Stripe collects the card. This account keeps only the brand, last four digits, and expiry.</p>
                         </article>
-                    ))}
-                </section>
-                <section className="panel p-5">
-                    <h2 className="font-semibold">Add demo method</h2>
-                    <PostForm action="/customer/payment-methods" className="mt-4 space-y-4" send={send}>
-                        <label className="block text-sm font-medium" htmlFor="brand">Card brand<select id="brand" name="brand" className="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2 text-sm"><option>Visa</option><option>Mastercard</option><option>American Express</option></select></label>
-                        <Field label="Last four digits" name="last_four" inputMode="numeric" pattern="[0-9]{4}" maxLength="4" required />
-                        <label className="flex items-center gap-2 text-sm"><input name="is_default" type="checkbox" value="1" className="rounded border-navy/30 text-brand" />Set as default</label>
-                        <button className="btn-primary w-full" type="submit">Save reference</button>
-                    </PostForm>
-                </section>
-            </div>
+                    ) : methods.length === 0 ? <p className="rounded-2xl border border-dashed border-[#152029]/15 bg-white/60 px-5 py-8 text-center text-sm text-[#152029]/55 sm:col-span-2">No saved cards yet.</p> : null}
+                </div>
+            </section>
         </div>
     );
 }
@@ -664,53 +727,86 @@ function SavedWebsitesScreen({ page, send }) {
     );
 }
 
+function couponFigure(coupon) {
+    const value = Number(coupon?.discount_value || 0);
+    const trimmed = Number.isInteger(value) ? String(value) : String(Math.round(value * 100) / 100);
+
+    return coupon?.discount_type === 'percentage' ? `${trimmed}%` : `$${Number(trimmed).toLocaleString('en-US')}`;
+}
+
 function CouponsScreen({ page, send }) {
     const data = page.data || {};
     const groups = [
-        ['Available coupons', rows(data.available), 'Available'],
-        ['Used coupons', rows(data.used), 'Used'],
-        ['Expired coupons', rows(data.expired), 'Expired'],
+        { id: 'coupon-available', heading: 'Available coupons', coupons: rows(data.available), badge: 'Available', empty: 'No coupons to use right now. Offers you earn will show up here.', rail: 'bg-[#fff5f1] text-[#D63A10]', chip: 'bg-[#FFF1EC] text-[#D63A10]' },
+        { id: 'coupon-used', heading: 'Used coupons', coupons: rows(data.used), badge: 'Used', empty: 'Coupons you redeem will be listed here.', rail: 'bg-[#EEF1F4] text-[#152029]/70', chip: 'bg-[#EEF1F4] text-[#152029]/70' },
+        { id: 'coupon-expired', heading: 'Expired coupons', coupons: rows(data.expired), badge: 'Expired', empty: 'Expired offers will show up here.', rail: 'bg-[#EEF1F4] text-[#152029]/40', chip: 'bg-[#EEF1F4] text-[#152029]/45' },
     ];
 
     return (
         <div className="w-full space-y-6">
-            <SectionBand heading="h1" eyebrow="Offers" title="Coupons" text="Available, used, and expired offers for your next order." tone="teal" />
+            <SectionBand heading="h1" eyebrow="Offers" title="Coupons" text="Available, used, and expired offers for your next order." tone="teal" stats={groups.map((group) => ({ href: `#${group.id}`, value: group.coupons.length, label: group.badge }))} />
             <Notices page={page} />
             {data.firstOrder ? (
-                <section className="panel p-5">
-                    <p className="eyebrow text-brand">First order</p>
-                    <h2 className="mt-2 text-xl font-semibold">{data.firstOrder.summary} on your first purchase</h2>
-                    <p className="mt-2 text-sm text-navy/70">This 10% offer is the only discount on your first order. It is applied automatically at checkout. {Number(data.firstOrder.minimum_order_amount) > 0 ? `Minimum purchase ${money(data.firstOrder.minimum_order_amount)}. ` : ''}Other offers are available after this order is paid.</p>
+                <section className="overflow-hidden rounded-2xl border border-[#FF4917]/15 bg-[#fff5f1]" aria-labelledby="first-order-offer">
+                    <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
+                        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[#FF4917] px-1 text-center text-white">
+                            <span className="font-display text-lg font-bold leading-none">{couponFigure(data.firstOrder)}</span>
+                        </div>
+                        <div className="min-w-0">
+                            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#D63A10] uppercase">First order</p>
+                            <h2 id="first-order-offer" className="mt-1 text-xl font-bold text-[#152029]">{data.firstOrder.summary} on your first purchase</h2>
+                            <p className="mt-2 text-sm leading-6 text-[#152029]/70">This 10% offer is the only discount on your first order. It is applied automatically at checkout. {Number(data.firstOrder.minimum_order_amount) > 0 ? `Minimum purchase ${money(data.firstOrder.minimum_order_amount)}. ` : ''}Other offers are available after this order is paid.</p>
+                        </div>
+                    </div>
                 </section>
             ) : data.redeemedFirstOrder ? (
-                <section className="panel p-5">
-                    <h2 className="font-semibold">First-order discount used</h2>
-                    <p className="mt-2 text-sm text-navy/70">You saved {money(data.redeemedFirstOrder.discount_amount)} on your first paid order.</p>
+                <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4" aria-labelledby="first-order-used">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-emerald-600 text-white" aria-hidden="true">
+                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5L20 7" /></svg>
+                    </span>
+                    <div className="min-w-0">
+                        <h2 id="first-order-used" className="font-semibold text-[#152029]">First-order discount used</h2>
+                        <p className="mt-1 text-sm text-[#152029]/70">You saved {money(data.redeemedFirstOrder.discount_amount)} on your first paid order.</p>
+                    </div>
+                    <p className="font-display text-2xl font-bold text-emerald-700 sm:ml-auto">{money(data.redeemedFirstOrder.discount_amount)}</p>
                 </section>
             ) : null}
-            {groups.map(([heading, group, badge]) => (
-                <section key={heading} className="panel overflow-hidden">
-                    <div className="border-b border-navy/10 px-5 py-4"><h2 className="font-semibold">{heading}</h2></div>
-                    <div className="divide-y divide-navy/10">
-                        {group.length === 0 ? <p className="p-6 text-sm text-navy/55">None in this list.</p> : group.map((coupon) => (
-                            <article key={coupon.id || coupon.code} className="flex flex-wrap items-start justify-between gap-4 px-5 py-4">
-                                <div>
-                                    <p className="font-semibold">{coupon.code}</p>
-                                    <p className="mt-1 text-sm text-navy/70">{coupon.discount_summary} · {headline(coupon.type || 'promotional')}</p>
-                                    <p className="mt-1 text-sm text-navy/70">{coupon.package_label} · Minimum {money(coupon.minimum_order_amount)}</p>
-                                    <p className="mt-1 text-xs text-navy/55">{coupon.expires_at ? `Expires ${day(coupon.expires_at)}` : 'No expiry date'}</p>
-                                </div>
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <span className="badge bg-orange-100 text-orange-800">{badge}</span>
-                                    {heading === 'Available coupons' && coupon.type === 'order_reward' ? <RewardCopy coupon={coupon} compact actions send={send} /> : null}
-                                    {heading === 'Available coupons' && coupon.type !== 'order_reward' && coupon.customer_id ? (
-                                        <PostForm action={`/customer/coupons/${coupon.id}/apply`} send={send}><button className="btn-primary" type="submit">Apply</button></PostForm>
-                                    ) : null}
-                                    {heading === 'Available coupons' && coupon.type !== 'order_reward' ? <CopyCode code={coupon.code} /> : null}
-                                </div>
-                            </article>
-                        ))}
+            {groups.map((group) => (
+                <section key={group.id} id={group.id} className="scroll-mt-24 space-y-3" aria-labelledby={`${group.id}-title`}>
+                    <div className="flex items-baseline justify-between gap-3 px-1">
+                        <h2 id={`${group.id}-title`} className="text-lg font-bold text-[#152029]">{group.heading}</h2>
+                        <p className="text-xs font-medium text-[#152029]/45">{group.coupons.length}</p>
                     </div>
+                    {group.coupons.length === 0 ? <p className="rounded-2xl border border-dashed border-[#152029]/15 bg-white/60 px-5 py-6 text-sm text-[#152029]/55">{group.empty}</p> : group.coupons.map((coupon) => (
+                        <article key={coupon.id || coupon.code} className={`panel overflow-hidden ${group.badge === 'Expired' ? 'opacity-80' : ''}`}>
+                            <div className="flex flex-col sm:flex-row sm:items-stretch">
+                                <div className={`flex items-baseline justify-start gap-2 px-5 py-4 sm:w-36 sm:flex-col sm:items-center sm:justify-center sm:gap-1 sm:border-r sm:border-dashed sm:border-[#152029]/15 sm:px-4 ${group.rail}`}>
+                                    <p className="font-display text-3xl font-bold leading-none tabular-nums">{couponFigure(coupon)}</p>
+                                    <p className="text-[11px] font-semibold tracking-[0.14em] uppercase">off</p>
+                                </div>
+                                <div className="flex flex-1 flex-wrap items-center justify-between gap-4 px-5 py-4">
+                                    <div className="min-w-0">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <p className="font-semibold tracking-wide text-[#152029]">{coupon.code}</p>
+                                            <span className={`badge ${group.chip}`}>{group.badge}</span>
+                                        </div>
+                                        <p className="mt-1.5 text-sm text-[#152029]/70">{coupon.discount_summary} · {headline(coupon.type || 'promotional')}</p>
+                                        <p className="mt-1 text-sm text-[#152029]/70">{coupon.package_label} · Minimum {money(coupon.minimum_order_amount)}</p>
+                                        <p className="mt-1 text-xs text-[#152029]/45">{coupon.expires_at ? `Expires ${day(coupon.expires_at)}` : 'No expiry date'}</p>
+                                    </div>
+                                    {group.badge === 'Available' ? (
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {coupon.type === 'order_reward' ? <RewardCopy coupon={coupon} compact actions send={send} /> : null}
+                                            {coupon.type !== 'order_reward' && coupon.customer_id ? (
+                                                <PostForm action={`/customer/coupons/${coupon.id}/apply`} send={send}><button className="btn-primary" type="submit">Apply</button></PostForm>
+                                            ) : null}
+                                            {coupon.type !== 'order_reward' ? <CopyCode code={coupon.code} className="btn-outline" /> : null}
+                                        </div>
+                                    ) : null}
+                                </div>
+                            </div>
+                        </article>
+                    ))}
                 </section>
             ))}
         </div>
@@ -1023,7 +1119,7 @@ function orderStatusClass(order) {
     return 'bg-[#F2F4F7] text-[#344054]';
 }
 
-function OrderDetailScreen({ page, search }) {
+function OrderDetailScreen({ page }) {
     const order = page.data.order || {};
     const unpaid = ['pending', 'failed'].includes(order.payment_status);
 
@@ -1049,7 +1145,6 @@ function OrderDetailScreen({ page, search }) {
                 ))}
             </section>
             <A className="btn-navy" href="/orders">Back to orders</A>
-            {search.includes('stripe=returned') && order.payment_status !== 'paid' ? <p className="rounded-xl bg-sky-50 p-4 text-sm text-sky-900" role="status">Waiting for Stripe to confirm payment. Refresh this page in a moment.</p> : null}
             {order.order_status === 'awaiting_approval' ? <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Payment confirmed. Your order is awaiting admin approval. The order confirmation email is sent after that approval.</p> : null}
             {order.invoice ? <a className="btn-primary" href={`/customer/invoices/${order.invoice.id}/download`}>Download invoice</a> : null}
             <Notices page={page} />
@@ -1194,10 +1289,22 @@ function RewardCopy({ coupon, compact = false, actions = false, send }) {
     );
 }
 
-function CopyCode({ code }) {
+function CopyCode({ code, className = 'btn-navy' }) {
     const [label, setLabel] = useState('Copy code');
 
-    return <button className="btn-navy" type="button" onClick={() => { navigator.clipboard?.writeText(code); setLabel('Copied'); }}>{label}</button>;
+    return (
+        <button
+            className={className}
+            type="button"
+            onClick={() => {
+                navigator.clipboard?.writeText(code);
+                setLabel('Copied');
+                window.setTimeout(() => setLabel('Copy code'), 1600);
+            }}
+        >
+            {label}
+        </button>
+    );
 }
 
 function KeywordField({ index, defaultValue, error }) {

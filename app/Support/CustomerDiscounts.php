@@ -90,6 +90,17 @@ class CustomerDiscounts
         return $campaign;
     }
 
+    public function assertPayable(Order $order, User $customer): void
+    {
+        if ($order->offer_type === 'first_order') {
+            $this->assertFirstOrderPayable($order, $customer);
+
+            return;
+        }
+
+        $this->payableCoupons($order, $customer);
+    }
+
     public function redeem(Order $order, User $customer): void
     {
         if ($order->offer_type === 'first_order') {
@@ -98,10 +109,26 @@ class CustomerDiscounts
             return;
         }
 
+        $subtotal = round((float) $order->total_amount + (float) $order->discount_amount, 2);
+
+        foreach ($this->payableCoupons($order, $customer) as $coupon) {
+            $customer->couponUsages()->create([
+                'coupon_id' => $coupon->id,
+                'order_id' => $order->id,
+                'discount_amount' => $coupon->discountAmount($subtotal),
+            ]);
+        }
+    }
+
+    /**
+     * @return list<Coupon>
+     */
+    private function payableCoupons(Order $order, User $customer): array
+    {
         $codes = $order->appliedCouponCodes();
 
         if ($codes === [] || $customer->couponUsages()->where('order_id', $order->id)->exists()) {
-            return;
+            return [];
         }
 
         $subtotal = round((float) $order->total_amount + (float) $order->discount_amount, 2);
@@ -132,13 +159,7 @@ class CustomerDiscounts
             ]);
         }
 
-        foreach ($coupons as $coupon) {
-            $customer->couponUsages()->create([
-                'coupon_id' => $coupon->id,
-                'order_id' => $order->id,
-                'discount_amount' => $coupon->discountAmount($subtotal),
-            ]);
-        }
+        return $coupons;
     }
 
     /**
@@ -477,7 +498,7 @@ class CustomerDiscounts
             ->whereNotIn('order_status', ['cancelled', 'refunded', 'failed']);
     }
 
-    private function redeemFirstOrder(Order $order, User $customer): void
+    private function assertFirstOrderPayable(Order $order, User $customer): void
     {
         if (FirstOrderRedemption::query()->where('customer_id', $customer->id)->lockForUpdate()->exists()) {
             throw ValidationException::withMessages([
@@ -501,6 +522,11 @@ class CustomerDiscounts
                 'coupon_code' => 'The first-order discount is no longer available.',
             ]);
         }
+    }
+
+    private function redeemFirstOrder(Order $order, User $customer): void
+    {
+        $this->assertFirstOrderPayable($order, $customer);
 
         try {
             FirstOrderRedemption::query()->create([

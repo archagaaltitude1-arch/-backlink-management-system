@@ -199,6 +199,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/customer/wallet', [CustomerAccountController::class, 'wallet'])->name('customer.wallet');
     Route::get('/customer/payment-methods', [CustomerAccountController::class, 'paymentMethods'])->name('customer.payment-methods');
     Route::post('/customer/payment-methods', [CustomerAccountController::class, 'storePaymentMethod'])->name('customer.payment-methods.store');
+    Route::post('/customer/payment-methods/{paymentMethod}/default', [CustomerAccountController::class, 'defaultPaymentMethod'])->name('customer.payment-methods.default');
     Route::delete('/customer/payment-methods/{paymentMethod}', [CustomerAccountController::class, 'destroyPaymentMethod'])->name('customer.payment-methods.destroy');
     Route::get('/customer/payment-history', [PaymentController::class, 'history'])->name('customer.payment-history');
     Route::get('/customer/invoices', [CustomerAccountController::class, 'invoices'])->name('customer.invoices');
@@ -235,6 +236,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/orders/{order}/coupon', [PaymentController::class, 'applyCoupon'])->name('orders.payment.coupon');
     Route::delete('/orders/{order}/coupon', [PaymentController::class, 'removeCoupon'])->name('orders.payment.coupon.destroy');
     Route::post('/orders/{order}/payment', [PaymentController::class, 'payOrder'])->name('orders.payment.process');
+    Route::get('/stripe/checkout/return', [PaymentController::class, 'returned'])
+        ->middleware('throttle:30,1')
+        ->name('stripe.checkout.return');
+    Route::get('/stripe/setup/return', [PaymentController::class, 'cardReturned'])
+        ->middleware('throttle:30,1')
+        ->name('stripe.setup.return');
     Route::get('/orders/{order}/thanks', [OrderController::class, 'thanks'])->name('orders.thanks');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
 

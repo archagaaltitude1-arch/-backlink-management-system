@@ -11,11 +11,12 @@ use App\Notifications\CouponNotice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Testing\TestResponse;
+use Tests\Concerns\PaysWithStripe;
 use Tests\TestCase;
 
 class AdminCouponManagementTest extends TestCase
 {
+    use PaysWithStripe;
     use RefreshDatabase;
 
     public function test_admin_sees_paid_orders_and_can_issue_the_third_order_coupon(): void
@@ -308,22 +309,13 @@ class AdminCouponManagementTest extends TestCase
         $this->post(route('shopping.checkout.store'), $this->checkoutPayload($line))->assertRedirect();
         $failed = Order::query()->where('coupon_code', 'BACKLINK10')->firstOrFail();
 
-        $this->post(route('orders.payment.process', $failed), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'declined',
-        ])->assertRedirect();
+        $this->abandonStripePayment($failed);
 
         $this->assertDatabaseHas('orders', ['id' => $failed->id, 'payment_status' => 'failed']);
         $this->assertDatabaseMissing('coupon_usages', ['coupon_id' => $coupon->id]);
 
-        $this->post(route('orders.payment.process', $failed), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect();
-        $this->post(route('orders.payment.process', $failed), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect();
+        $this->payOrderThroughStripe($failed);
+        $this->post(route('orders.payment.process', $failed))->assertRedirect(route('orders.thanks', $failed));
 
         $this->assertSame(1, CouponUsage::query()->where('coupon_id', $coupon->id)->count());
         $this->assertDatabaseHas('coupon_usages', [
@@ -345,7 +337,6 @@ class AdminCouponManagementTest extends TestCase
     public function test_a_repeated_payment_webhook_redeems_the_coupon_once(): void
     {
         config([
-            'services.stripe.demo' => false,
             'services.stripe.secret' => 'sk_test_fake',
             'services.stripe.webhook_secret' => 'whsec_test_fake',
         ]);
@@ -374,8 +365,8 @@ class AdminCouponManagementTest extends TestCase
         $this->assertDatabaseMissing('coupon_usages', ['coupon_id' => $coupon->id]);
 
         $payment = Payment::query()->where('order_id', $order->id)->firstOrFail();
-        $this->webhook($payment, 4410)->assertNoContent();
-        $this->webhook($payment, 4410)->assertNoContent();
+        $this->confirmStripePayment($payment)->assertRedirect(route('orders.thanks', $order));
+        $this->confirmStripePayment($payment)->assertRedirect(route('orders.thanks', $order));
 
         $this->assertSame(1, CouponUsage::query()->where('coupon_id', $coupon->id)->count());
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'paid', 'total_amount' => 44.10]);
@@ -407,15 +398,11 @@ class AdminCouponManagementTest extends TestCase
         $firstOrder = Order::query()->where('customer_id', $first->id)->where('payment_status', 'pending')->firstOrFail();
         $secondOrder = Order::query()->where('customer_id', $second->id)->where('payment_status', 'pending')->firstOrFail();
 
-        $this->actingAs($first)->post(route('orders.payment.process', $firstOrder), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect();
+        $this->actingAs($first);
+        $this->payOrderThroughStripe($firstOrder);
 
-        $this->actingAs($second)->post(route('orders.payment.process', $secondOrder), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertSessionHasErrors('coupon_code');
+        $this->actingAs($second)->post(route('orders.payment.process', $secondOrder))
+            ->assertSessionHasErrors('coupon_code');
 
         $this->assertSame(1, CouponUsage::query()->where('coupon_id', $coupon->id)->count());
         $this->assertDatabaseHas('orders', ['id' => $secondOrder->id, 'payment_status' => 'pending']);
@@ -521,25 +508,5 @@ class AdminCouponManagementTest extends TestCase
             'anchor_text' => 'starter campaign',
             'article_topic' => 'Starter backlinks',
         ]]];
-    }
-
-    private function webhook(Payment $payment, int $amount): TestResponse
-    {
-        $body = json_encode(['type' => 'checkout.session.completed', 'data' => ['object' => [
-            'id' => 'cs_test_coupon',
-            'client_reference_id' => $payment->transaction_id,
-            'mode' => 'payment',
-            'status' => 'complete',
-            'payment_status' => 'paid',
-            'currency' => 'usd',
-            'amount_total' => $amount,
-        ]]], JSON_THROW_ON_ERROR);
-        $timestamp = now()->timestamp;
-        $signature = hash_hmac('sha256', $timestamp.'.'.$body, 'whsec_test_fake');
-
-        return $this->call('POST', route('stripe.webhook'), [], [], [], [
-            'CONTENT_TYPE' => 'application/json',
-            'HTTP_STRIPE_SIGNATURE' => "t={$timestamp},v1={$signature}",
-        ], $body);
     }
 }

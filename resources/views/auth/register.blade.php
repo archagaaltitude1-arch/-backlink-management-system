@@ -21,7 +21,7 @@
                     @csrf
                     <div>
                         <label class="text-sm font-medium" for="code">Verification code</label>
-                        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm tracking-[0.3em]">
+                        <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required placeholder="Enter the 6-digit code" class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm tracking-[0.3em] placeholder:tracking-normal placeholder:text-[#8B939C]">
                     </div>
                     <button class="btn-primary w-full" type="submit">Verify and create account</button>
                 </form>
@@ -38,16 +38,16 @@
                     @csrf
                     <div>
                         <label class="text-sm font-medium" for="name">Full name</label>
-                        <input id="name" name="name" value="{{ old('name') }}" autocomplete="name" required class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm">
+                        <input id="name" name="name" value="{{ old('name') }}" autocomplete="name" required placeholder="Enter your name" class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm placeholder:text-[#8B939C]">
                     </div>
                     <div>
                         <label class="text-sm font-medium" for="email">Email</label>
-                        <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm">
+                        <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required placeholder="Enter your email" class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm placeholder:text-[#8B939C]">
                     </div>
                     <div>
                         <label class="text-sm font-medium" for="password">Password</label>
                         <div class="relative mt-1">
-                            <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" aria-describedby="password-requirements" required class="w-full rounded-lg border border-navy/15 px-3 py-2.5 pr-16 text-sm">
+                            <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" aria-describedby="password-requirements" required placeholder="Enter your password" class="w-full rounded-lg border border-navy/15 px-3 py-2.5 pr-16 text-sm placeholder:text-[#8B939C]">
                             <button class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-navy/60" type="button" aria-pressed="false" onclick="const input=document.getElementById('password'); const shown=input.type==='text'; input.type=shown?'password':'text'; this.textContent=shown?'Show':'Hide'; this.setAttribute('aria-pressed', shown?'false':'true');">Show</button>
                         </div>
                         <p id="password-requirements" class="mt-1 text-xs leading-5 text-navy/60">Use at least 12 characters, including uppercase and lowercase letters, a number, and a symbol.</p>
@@ -55,7 +55,7 @@
                     <div>
                         <label class="text-sm font-medium" for="password_confirmation">Confirm password</label>
                         <div class="relative mt-1">
-                            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" required class="w-full rounded-lg border border-navy/15 px-3 py-2.5 pr-16 text-sm">
+                            <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" required placeholder="Confirm your password" class="w-full rounded-lg border border-navy/15 px-3 py-2.5 pr-16 text-sm placeholder:text-[#8B939C]">
                             <button class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-navy/60" type="button" aria-pressed="false" onclick="const input=document.getElementById('password_confirmation'); const shown=input.type==='text'; input.type=shown?'password':'text'; this.textContent=shown?'Show':'Hide'; this.setAttribute('aria-pressed', shown?'false':'true');">Show</button>
                         </div>
                     </div>
