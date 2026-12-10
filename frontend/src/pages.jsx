@@ -1026,7 +1026,7 @@ function GoogleAuthSection({ firebaseConfig, disabled = false }) {
             </div>
             <button
                 type="button"
-                className="auth-google-btn inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-[#C3D1DF] bg-white px-4 py-3 text-sm font-semibold text-[#10202D] shadow-[0_2px_8px_rgba(16,32,45,0.06)] transition hover:-translate-y-0.5 hover:border-[#9DB2C7] hover:bg-[#F7FAFC] hover:shadow-[0_10px_22px_-12px_rgba(16,32,45,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] disabled:cursor-not-allowed disabled:opacity-60"
+                className="auth-google-btn inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-white/80 bg-white/80 px-4 py-3 text-sm font-semibold text-[#10202D] ring-1 ring-[#B8C8D8]/65 shadow-[0_4px_14px_-4px_rgba(16,32,45,0.12)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/95 hover:ring-[#8FA8BF] hover:shadow-[0_10px_22px_-10px_rgba(16,32,45,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={googlePending || disabled}
                 onClick={continueWithGoogle}
             >
@@ -1040,7 +1040,7 @@ function GoogleAuthSection({ firebaseConfig, disabled = false }) {
 
 function LoginVisualPanel() {
     return (
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(155deg,#0D1B26_0%,#142838_52%,#1D2D38_100%)] p-9 text-white lg:flex lg:p-11" aria-hidden="true">
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(155deg,rgba(13,27,38,0.9)_0%,rgba(20,40,56,0.86)_52%,rgba(29,45,56,0.9)_100%)] p-9 text-white backdrop-blur-xl lg:flex lg:p-11" aria-hidden="true">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_85%_12%,rgba(255,73,23,0.24),transparent_62%),radial-gradient(50%_55%_at_12%_90%,rgba(45,212,191,0.16),transparent_60%)]" />
             <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:36px_36px]" />
 
@@ -1100,11 +1100,11 @@ function LoginVisualPanel() {
                     </svg>
 
                     {/* Minimal floating metric cards */}
-                    <div className="auth-float absolute -top-2 right-0 rounded-2xl border border-white/15 bg-[#112230]/90 px-3.5 py-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.3)] backdrop-blur-md">
+                    <div className="auth-float absolute -top-2 right-0 rounded-2xl border border-white/22 bg-white/[0.11] px-3.5 py-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
                         <p className="text-[10px] font-semibold tracking-[0.14em] text-[#99F6E4] uppercase">Authority</p>
                         <p className="mt-0.5 font-display text-base font-bold text-white">DR 78 · Live</p>
                     </div>
-                    <div className="auth-float-delayed absolute -bottom-2 left-0 rounded-2xl border border-white/15 bg-[#112230]/90 px-3.5 py-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.3)] backdrop-blur-md">
+                    <div className="auth-float-delayed absolute -bottom-2 left-0 rounded-2xl border border-white/22 bg-white/[0.11] px-3.5 py-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
                         <p className="text-[10px] font-semibold tracking-[0.14em] text-[#FFB199] uppercase">Placements</p>
                         <p className="mt-0.5 font-display text-base font-bold text-white">Real-time tracking</p>
                     </div>
@@ -1130,11 +1130,13 @@ function LoginScreen({ page, send }) {
     delete rest.password;
 
     return (
-        <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[linear-gradient(150deg,#DCE5EF_0%,#CFDCE8_50%,#D8E2EC_100%)] px-4 py-8 sm:px-6 lg:px-10 lg:py-12" aria-label="Customer sign in">
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_6%_4%,rgba(255,73,23,0.16),transparent_62%),radial-gradient(42%_50%_at_95%_92%,rgba(14,116,144,0.16),transparent_62%)]" aria-hidden="true" />
+        <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[linear-gradient(145deg,#D5E1EE_0%,#C6D6E7_50%,#D3DFEC_100%)] px-4 py-8 sm:px-6 lg:px-10 lg:py-12" aria-label="Customer sign in">
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(48%_55%_at_10%_12%,rgba(255,73,23,0.22),transparent_60%),radial-gradient(46%_52%_at_88%_85%,rgba(14,116,144,0.24),transparent_60%),radial-gradient(36%_42%_at_52%_20%,rgba(59,130,246,0.16),transparent_62%)]" aria-hidden="true" />
+            <div className="pointer-events-none absolute -top-24 -left-16 -z-10 h-80 w-80 rounded-full bg-[#FF4917]/15 blur-3xl" aria-hidden="true" />
+            <div className="pointer-events-none absolute -right-16 -bottom-24 -z-10 h-96 w-96 rounded-full bg-[#0EA5E9]/16 blur-3xl" aria-hidden="true" />
             <div className="relative mx-auto w-full max-w-[980px]">
-                <div className="grid overflow-hidden rounded-[28px] border border-[#B8C8D8]/80 bg-[#F3F7FB] shadow-[0_28px_64px_-28px_rgba(14,26,36,0.42)] lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]">
-                    <div className="flex flex-col justify-center gap-6 bg-white/95 p-6 sm:p-9 lg:p-11">
+                <div className="grid overflow-hidden rounded-[28px] border border-white/65 bg-white/35 shadow-[0_28px_64px_-24px_rgba(14,26,36,0.38),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-2xl lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]">
+                    <div className="flex flex-col justify-center gap-6 bg-white/70 p-6 backdrop-blur-xl sm:p-9 lg:border-r lg:border-white/45 lg:p-11">
                         <div className="flex flex-col gap-2">
                             <p className="eyebrow text-[#D63A10]">Customer access</p>
                             <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0F1E2A]">Welcome back</h1>
@@ -1150,7 +1152,7 @@ function LoginScreen({ page, send }) {
                         }}>
                             <div className="flex flex-col gap-2">
                                 <label className="text-sm font-semibold text-[#10202D]" htmlFor="email">Email address</label>
-                                <input id="email" className="field aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required placeholder="Enter your email" defaultValue={page.old?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
+                                <input id="email" className="field border-white/80 bg-white/70 ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm focus:bg-white/95 aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required placeholder="Enter your email" defaultValue={page.old?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
                                 {emailError ? <p id="email-error" className="text-sm font-semibold text-brand-dark" role="alert">{emailError}</p> : null}
                             </div>
                             <div className="flex flex-col gap-2">
@@ -1159,7 +1161,7 @@ function LoginScreen({ page, send }) {
                                     <a className="text-sm font-semibold text-brand-dark hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="/forgot-password">Forgot password?</a>
                                 </div>
                                 <div className="relative">
-                                    <input id="password" className="field pr-16 aria-invalid:border-brand-dark" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required placeholder="Enter your password" aria-invalid={passwordError ? 'true' : undefined} aria-describedby={passwordError ? 'password-error' : undefined} />
+                                    <input id="password" className="field border-white/80 bg-white/70 pr-16 ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm focus:bg-white/95 aria-invalid:border-brand-dark" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required placeholder="Enter your password" aria-invalid={passwordError ? 'true' : undefined} aria-describedby={passwordError ? 'password-error' : undefined} />
                                     <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 rounded px-1 text-xs font-semibold text-[#4D6275] hover:text-[#10202D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
                                 </div>
                                 {passwordError ? <p id="password-error" className="text-sm font-semibold text-brand-dark" role="alert">{passwordError}</p> : null}

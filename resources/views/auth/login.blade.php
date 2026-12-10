@@ -3,9 +3,11 @@
 @section('title', 'Sign In')
 
 @section('content')
-    <div class="mx-auto flex w-full max-w-[980px] items-center py-4 sm:py-8 lg:py-12">
-        <div class="grid w-full overflow-hidden rounded-[28px] border border-[#B8C8D8]/80 bg-[#F3F7FB] shadow-[0_28px_64px_-28px_rgba(14,26,36,0.42)] lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]">
-            <section class="flex flex-col justify-center bg-white/95 p-6 sm:p-9 lg:p-11" aria-label="Customer sign in">
+    <div class="relative mx-auto flex w-full max-w-[980px] items-center py-4 sm:py-8 lg:py-12">
+        <div class="pointer-events-none absolute -top-12 -left-16 -z-10 h-72 w-72 rounded-full bg-[#FF4917]/18 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -right-16 -bottom-16 -z-10 h-80 w-80 rounded-full bg-[#0EA5E9]/18 blur-3xl" aria-hidden="true"></div>
+        <div class="grid w-full overflow-hidden rounded-[28px] border border-white/65 bg-white/35 shadow-[0_28px_64px_-24px_rgba(14,26,36,0.38),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-2xl lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]">
+            <section class="flex flex-col justify-center bg-white/70 p-6 backdrop-blur-xl sm:p-9 lg:border-r lg:border-white/45 lg:p-11" aria-label="Customer sign in">
                 <div class="mx-auto w-full max-w-md">
                     <div class="mb-7">
                         <p class="text-xs font-semibold tracking-[0.14em] text-[#D63A10] uppercase">Customer access</p>
@@ -24,7 +26,7 @@
                         @csrf
                         <div>
                             <label class="text-sm font-semibold text-[#10202D]" for="email">Email address</label>
-                            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required placeholder="Enter your email" class="mt-2 min-h-12 w-full rounded-xl border border-[#B8C8D8] bg-[#F6FAFD] px-4 py-3 text-sm text-[#10202D] outline-none transition placeholder:text-slate-400 focus:border-[#FF4917] focus:bg-white focus:ring-4 focus:ring-[#FF4917]/10">
+                            <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required placeholder="Enter your email" class="mt-2 min-h-12 w-full rounded-xl border border-white/80 bg-white/70 px-4 py-3 text-sm text-[#10202D] ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm outline-none transition placeholder:text-slate-400 focus:border-[#FF4917] focus:bg-white/95 focus:ring-4 focus:ring-[#FF4917]/10">
                         </div>
                         <div>
                             <div class="flex items-center justify-between gap-3">
@@ -32,7 +34,7 @@
                                 <a class="text-sm font-semibold text-[#D63A10] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]" href="{{ route('password.request') }}">Forgot password?</a>
                             </div>
                             <div class="relative mt-2">
-                                <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password" class="min-h-12 w-full rounded-xl border border-[#B8C8D8] bg-[#F6FAFD] px-4 py-3 pr-16 text-sm text-[#10202D] outline-none transition placeholder:text-slate-400 focus:border-[#FF4917] focus:bg-white focus:ring-4 focus:ring-[#FF4917]/10">
+                                <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password" class="min-h-12 w-full rounded-xl border border-white/80 bg-white/70 px-4 py-3 pr-16 text-sm text-[#10202D] ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm outline-none transition placeholder:text-slate-400 focus:border-[#FF4917] focus:bg-white/95 focus:ring-4 focus:ring-[#FF4917]/10">
                                 <button class="absolute top-1/2 right-3 -translate-y-1/2 text-xs font-semibold text-[#4D6275] hover:text-[#10202D]" type="button" aria-pressed="false" onclick="const input=document.getElementById('password'); const shown=input.type==='text'; input.type=shown?'password':'text'; this.textContent=shown?'Show':'Hide'; this.setAttribute('aria-pressed', shown?'false':'true');">Show</button>
                             </div>
                         </div>
@@ -45,7 +47,7 @@
 
                     <div class="my-5 flex items-center gap-3.5 text-[11px] font-semibold tracking-[0.14em] text-[#64788A] uppercase"><span class="h-px flex-1 bg-[#C7D4E0]"></span><span>or</span><span class="h-px flex-1 bg-[#C7D4E0]"></span></div>
 
-                    <button id="google-sign-in" type="button" class="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-[#C3D1DF] bg-white px-4 py-3 text-sm font-semibold text-[#10202D] shadow-[0_2px_8px_rgba(16,32,45,0.06)] transition hover:-translate-y-0.5 hover:border-[#9DB2C7] hover:bg-[#F7FAFC] hover:shadow-[0_10px_22px_-12px_rgba(16,32,45,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]">
+                    <button id="google-sign-in" type="button" class="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-white/80 bg-white/80 px-4 py-3 text-sm font-semibold text-[#10202D] ring-1 ring-[#B8C8D8]/65 shadow-[0_4px_14px_-4px_rgba(16,32,45,0.12)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/95 hover:ring-[#8FA8BF] hover:shadow-[0_10px_22px_-10px_rgba(16,32,45,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]">
                         <svg viewBox="0 0 48 48" class="size-5 shrink-0" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" transform="translate(0 4)"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.71 7.18l7.62 5.91c4.45-4.1 7.13-10.14 7.13-17.56Z"/><path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.98 23.98 0 0 0 0 21.56l7.98-6.19Z" transform="translate(0 1)"/><path fill="#34A853" d="M24 48c6.47 0 11.91-2.13 15.88-5.79l-7.62-5.91c-2.12 1.42-4.83 2.27-8.26 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg>
                         Continue with Google
                     </button>
@@ -55,7 +57,7 @@
                 </div>
             </section>
 
-            <aside class="relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(155deg,#0D1B26_0%,#142838_52%,#1D2D38_100%)] p-9 text-white lg:flex lg:p-11" aria-hidden="true">
+            <aside class="relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(155deg,rgba(13,27,38,0.9)_0%,rgba(20,40,56,0.86)_52%,rgba(29,45,56,0.9)_100%)] p-9 text-white backdrop-blur-xl lg:flex lg:p-11" aria-hidden="true">
                 <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_85%_12%,rgba(255,73,23,0.24),transparent_62%),radial-gradient(50%_55%_at_12%_90%,rgba(45,212,191,0.16),transparent_60%)]"></div>
                 <div class="pointer-events-none absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:36px_36px]"></div>
                 <div class="relative z-10 flex items-center justify-between">
@@ -92,11 +94,11 @@
                             <circle cx="170" cy="125" r="24" fill="#FF4917"/>
                             <path d="M161 125h18m-11-7-7 7 7 7m4-14 7 7-7 7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
-                        <div class="auth-float absolute -top-2 right-0 rounded-2xl border border-white/15 bg-[#112230]/90 px-3.5 py-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.3)] backdrop-blur-md">
+                        <div class="auth-float absolute -top-2 right-0 rounded-2xl border border-white/22 bg-white/[0.11] px-3.5 py-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
                             <p class="text-[10px] font-semibold tracking-[0.14em] text-[#99F6E4] uppercase">Authority</p>
                             <p class="mt-0.5 font-display text-base font-bold text-white">DR 78 · Live</p>
                         </div>
-                        <div class="auth-float-delayed absolute -bottom-2 left-0 rounded-2xl border border-white/15 bg-[#112230]/90 px-3.5 py-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.3)] backdrop-blur-md">
+                        <div class="auth-float-delayed absolute -bottom-2 left-0 rounded-2xl border border-white/22 bg-white/[0.11] px-3.5 py-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
                             <p class="text-[10px] font-semibold tracking-[0.14em] text-[#FFB199] uppercase">Placements</p>
                             <p class="mt-0.5 font-display text-base font-bold text-white">Real-time tracking</p>
                         </div>
