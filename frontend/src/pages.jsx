@@ -1146,13 +1146,13 @@ function PasswordField({ id, name, label, error, autoComplete, hint, placeholder
 
     return (
         <div className="flex flex-col gap-2">
-            <label className="text-sm font-semibold text-navy" htmlFor={id}>{label}</label>
+            <label className="text-sm font-semibold text-[#10202D]" htmlFor={id}>{label}</label>
             <div className="relative">
-                <input id={id} className="field pr-16 aria-invalid:border-brand-dark" name={name} type={shown ? 'text' : 'password'} autoComplete={autoComplete} required minLength={12} placeholder={placeholder} aria-invalid={error ? 'true' : undefined} aria-describedby={describedBy} />
-                <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded px-1 text-xs font-semibold text-[#4A5560] hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" aria-pressed={shown} onClick={() => setShown((value) => !value)}>{shown ? 'Hide' : 'Show'}</button>
+                <input id={id} className="field border-white/80 bg-white/70 pr-16 ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm focus:bg-white/95 aria-invalid:border-brand-dark" name={name} type={shown ? 'text' : 'password'} autoComplete={autoComplete} required minLength={12} placeholder={placeholder} aria-invalid={error ? 'true' : undefined} aria-describedby={describedBy} />
+                <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded px-1 text-xs font-semibold text-[#4D6275] hover:text-[#10202D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" aria-pressed={shown} onClick={() => setShown((value) => !value)}>{shown ? 'Hide' : 'Show'}</button>
             </div>
             {error ? <p id={`${id}-error`} className="text-sm font-semibold text-brand-dark" role="alert">{error}</p> : null}
-            {hint ? <p id={`${id}-hint`} className="text-sm leading-5 text-[#4A5560]">{hint}</p> : null}
+            {hint ? <p id={`${id}-hint`} className="text-xs leading-5 text-[#4D6275]">{hint}</p> : null}
         </div>
     );
 }
@@ -1332,51 +1332,56 @@ function RegisterScreen({ page, send }) {
     }
 
     return (
-        <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[linear-gradient(150deg,#DCE5EF_0%,#CFDCE8_50%,#D8E2EC_100%)] px-4 py-8 sm:px-6 lg:px-10 lg:py-12" aria-labelledby="register-heading">
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_6%_4%,rgba(255,73,23,0.16),transparent_62%),radial-gradient(42%_50%_at_95%_92%,rgba(14,116,144,0.16),transparent_62%)]" aria-hidden="true" />
-            <div className="relative mx-auto w-full max-w-[490px]">
-                <div className="flex flex-col gap-6 rounded-[28px] border border-[#B8C8D8]/80 bg-white/95 p-6 shadow-[0_28px_64px_-28px_rgba(14,26,36,0.42)] sm:p-9">
-                    <div className="flex flex-col gap-2">
-                        <p className="eyebrow text-[#D63A10]">Customer access</p>
-                        <h1 id="register-heading" className="font-display text-3xl font-extrabold tracking-tight text-[#0F1E2A]">{verification?.email ? 'Enter your verification code' : 'Create your account'}</h1>
-                        <p className="text-sm leading-6 text-[#4D6275]">
-                            {verification?.email
-                                ? <>We sent a 6-digit code to <strong className="text-[#0F1E2A]">{verification.email}</strong>. Open that inbox, including spam. The code is sent only to that address.</>
-                                : 'Use the email where you want order updates. We will send a 6-digit code before the account is created.'}
-                        </p>
-                    </div>
-                    <Flash flash={page.flash} errors={rest} />
-                    {verification?.email ? (
-                        <form className="flex flex-col gap-5" onSubmit={(event) => sendForm(event, '/register/verify')}>
-                            <div className="flex flex-col gap-2">
-                                <label className="text-sm font-semibold text-[#10202D]" htmlFor="code">Verification code</label>
-                                <input id="code" className="field tracking-[0.3em] placeholder:tracking-normal aria-invalid:border-brand-dark" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required placeholder="Enter the 6-digit code" aria-invalid={codeError ? 'true' : undefined} aria-describedby={codeError ? 'code-error' : undefined} />
-                                {codeError ? <p id="code-error" className="text-sm font-semibold text-brand-dark" role="alert">{codeError}</p> : null}
-                            </div>
-                            <button className="btn-primary min-h-12 w-full" type="submit" disabled={pending}>{pending ? 'Checking…' : 'Verify and create account'}</button>
-                            <VerificationActions pending={pending} post={submit} />
-                        </form>
-                    ) : (
-                        <>
-                            <form className="flex flex-col gap-4" onSubmit={(event) => sendForm(event, '/register')}>
+        <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[linear-gradient(145deg,#D5E1EE_0%,#C6D6E7_50%,#D3DFEC_100%)] px-4 py-8 sm:px-6 lg:px-10 lg:py-12" aria-labelledby="register-heading">
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(48%_55%_at_10%_12%,rgba(255,73,23,0.22),transparent_60%),radial-gradient(46%_52%_at_88%_85%,rgba(14,116,144,0.24),transparent_60%),radial-gradient(36%_42%_at_52%_20%,rgba(59,130,246,0.16),transparent_62%)]" aria-hidden="true" />
+            <div className="pointer-events-none absolute -top-24 -left-16 -z-10 h-80 w-80 rounded-full bg-[#FF4917]/15 blur-3xl" aria-hidden="true" />
+            <div className="pointer-events-none absolute -right-16 -bottom-24 -z-10 h-96 w-96 rounded-full bg-[#0EA5E9]/16 blur-3xl" aria-hidden="true" />
+            <div className="relative mx-auto w-full max-w-[980px]">
+                <div className="grid overflow-hidden rounded-[28px] border border-white/65 bg-white/35 shadow-[0_28px_64px_-24px_rgba(14,26,36,0.38),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-2xl lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]">
+                    <div className="flex flex-col justify-center gap-6 bg-white/70 p-6 backdrop-blur-xl sm:p-9 lg:border-r lg:border-white/45 lg:p-11">
+                        <div className="flex flex-col gap-2">
+                            <p className="eyebrow text-[#D63A10]">Customer access</p>
+                            <h1 id="register-heading" className="font-display text-3xl font-extrabold tracking-tight text-[#0F1E2A]">{verification?.email ? 'Enter your verification code' : 'Create your account'}</h1>
+                            <p className="text-sm leading-6 text-[#4D6275]">
+                                {verification?.email
+                                    ? <>We sent a 6-digit code to <strong className="text-[#0F1E2A]">{verification.email}</strong>. Open that inbox, including spam. The code is sent only to that address.</>
+                                    : 'Use the email where you want order updates. We will send a 6-digit code before the account is created.'}
+                            </p>
+                        </div>
+                        <Flash flash={page.flash} errors={rest} />
+                        {verification?.email ? (
+                            <form className="flex flex-col gap-5" onSubmit={(event) => sendForm(event, '/register/verify')}>
                                 <div className="flex flex-col gap-2">
-                                    <label className="text-sm font-semibold text-[#10202D]" htmlFor="name">Full name</label>
-                                    <input id="name" className="field aria-invalid:border-brand-dark" name="name" autoComplete="name" required placeholder="Enter your name" defaultValue={page.old?.name || ''} aria-invalid={nameError ? 'true' : undefined} aria-describedby={nameError ? 'name-error' : undefined} />
-                                    {nameError ? <p id="name-error" className="text-sm font-semibold text-brand-dark" role="alert">{nameError}</p> : null}
+                                    <label className="text-sm font-semibold text-[#10202D]" htmlFor="code">Verification code</label>
+                                    <input id="code" className="field border-white/80 bg-white/70 tracking-[0.3em] ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm placeholder:tracking-normal focus:bg-white/95 aria-invalid:border-brand-dark" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required placeholder="Enter the 6-digit code" aria-invalid={codeError ? 'true' : undefined} aria-describedby={codeError ? 'code-error' : undefined} />
+                                    {codeError ? <p id="code-error" className="text-sm font-semibold text-brand-dark" role="alert">{codeError}</p> : null}
                                 </div>
-                                <div className="flex flex-col gap-2">
-                                    <label className="text-sm font-semibold text-[#10202D]" htmlFor="email">Email address</label>
-                                    <input id="email" className="field aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required placeholder="Enter your email" defaultValue={page.old?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
-                                    {emailError ? <p id="email-error" className="text-sm font-semibold text-brand-dark" role="alert">{emailError}</p> : null}
-                                </div>
-                                <PasswordField id="password" name="password" label="Password" error={passwordError} autoComplete="new-password" placeholder="Enter your password" hint="At least 12 characters, with uppercase and lowercase letters, a number, and a symbol." />
-                                <PasswordField id="password_confirmation" name="password_confirmation" label="Confirm password" error={confirmationError} autoComplete="new-password" placeholder="Confirm your password" />
-                                <button className="btn-primary mt-1 min-h-12 w-full" type="submit" disabled={pending}>{pending ? 'Sending code…' : 'Send verification code'}</button>
+                                <button className="btn-primary min-h-12 w-full" type="submit" disabled={pending}>{pending ? 'Checking…' : 'Verify and create account'}</button>
+                                <VerificationActions pending={pending} post={submit} />
                             </form>
-                            <GoogleAuthSection firebaseConfig={page.firebase} disabled={pending} />
-                        </>
-                    )}
-                    <p className="text-center text-sm text-[#4D6275]">Already have an account? <A href="/login" className="font-bold text-brand-dark hover:underline">Sign in</A></p>
+                        ) : (
+                            <>
+                                <form className="flex flex-col gap-4" onSubmit={(event) => sendForm(event, '/register')}>
+                                    <div className="flex flex-col gap-2">
+                                        <label className="text-sm font-semibold text-[#10202D]" htmlFor="name">Full name</label>
+                                        <input id="name" className="field border-white/80 bg-white/70 ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm focus:bg-white/95 aria-invalid:border-brand-dark" name="name" autoComplete="name" required placeholder="Enter your name" defaultValue={page.old?.name || ''} aria-invalid={nameError ? 'true' : undefined} aria-describedby={nameError ? 'name-error' : undefined} />
+                                        {nameError ? <p id="name-error" className="text-sm font-semibold text-brand-dark" role="alert">{nameError}</p> : null}
+                                    </div>
+                                    <div className="flex flex-col gap-2">
+                                        <label className="text-sm font-semibold text-[#10202D]" htmlFor="email">Email address</label>
+                                        <input id="email" className="field border-white/80 bg-white/70 ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm focus:bg-white/95 aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required placeholder="Enter your email" defaultValue={page.old?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
+                                        {emailError ? <p id="email-error" className="text-sm font-semibold text-brand-dark" role="alert">{emailError}</p> : null}
+                                    </div>
+                                    <PasswordField id="password" name="password" label="Password" error={passwordError} autoComplete="new-password" placeholder="Enter your password" hint="At least 12 characters, with uppercase and lowercase letters, a number, and a symbol." />
+                                    <PasswordField id="password_confirmation" name="password_confirmation" label="Confirm password" error={confirmationError} autoComplete="new-password" placeholder="Confirm your password" />
+                                    <button className="btn-primary mt-1 min-h-12 w-full" type="submit" disabled={pending}>{pending ? 'Sending code…' : 'Send verification code'}</button>
+                                </form>
+                                <GoogleAuthSection firebaseConfig={page.firebase} disabled={pending} />
+                            </>
+                        )}
+                        <p className="text-center text-sm text-[#4D6275]">Already have an account? <A href="/login" className="font-bold text-brand-dark hover:underline">Sign in</A></p>
+                    </div>
+                    <LoginVisualPanel />
                 </div>
             </div>
         </section>
