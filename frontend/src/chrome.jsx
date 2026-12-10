@@ -576,10 +576,13 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
     }, [accountPage, settings]);
 
     return (
-        <div className={`${registerPage ? 'h-dvh overflow-hidden' : 'min-h-screen'} ${accountPage ? 'bg-[#D5DCE3]' : 'bg-white'}`}>
+        <div className={`min-h-screen ${accountPage ? 'customer-account-shell bg-[#CBD8E6]' : 'bg-white'}`}>
             {accountPage ? <AccountSidebar send={send} path={path} shell={shell} /> : null}
-            <div className={accountPage ? 'min-h-screen bg-[#EEF1F4] shadow-[inset_8px_8px_18px_rgba(21,32,41,0.06),inset_-8px_-8px_18px_rgba(255,255,255,0.75)] md:pl-[4.5rem] lg:pl-64' : undefined}>
-            <header className={`sticky top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,border-color] duration-300 ${scrolled ? 'border-[#E3E5E8]/80 bg-white/80 shadow-[0_8px_30px_-12px_rgba(17,17,17,0.18)]' : 'border-transparent bg-white/95'}`}>
+            <div className={accountPage ? 'customer-account-canvas min-h-screen md:pl-[4.5rem] lg:pl-64' : undefined}>
+            <header className={`sticky top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,border-color] duration-300 ${accountPage
+                ? (scrolled ? 'border-[#9FB4C8]/65 bg-[#DFE9F3]/90 shadow-[0_10px_28px_-14px_rgba(14,26,36,0.28)]' : 'border-[#B6C8D9]/70 bg-[#E4EDF6]/85')
+                : (scrolled ? 'border-[#E3E5E8]/80 bg-white/80 shadow-[0_8px_30px_-12px_rgba(17,17,17,0.18)]' : 'border-transparent bg-white/95')
+            }`}>
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-[#FF8A5C] to-[#111111]" aria-hidden="true" />
                 <div className={`mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 transition-[padding] duration-300 sm:px-6 lg:px-10 ${scrolled ? 'py-2.5' : 'py-3.5'}`}>
                     <div className={accountPage ? 'md:hidden' : undefined}><BrandMark /></div>
@@ -856,8 +859,8 @@ function AccountTile({ d, active, tone = 'light' }) {
     const dark = tone === 'dark';
 
     return (
-        <span className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors duration-200 ${dark
-            ? (active ? 'bg-[#FF4917] text-white' : 'bg-white/10 text-white/70 group-hover:bg-white/15 group-hover:text-white')
+        <span className={`grid size-8 shrink-0 place-items-center rounded-lg transition-all duration-200 ${dark
+            ? (active ? 'bg-[#FF4917] text-white shadow-[0_6px_14px_-4px_rgba(255,73,23,0.65)]' : 'bg-white/[0.08] text-[#9BB3C8] group-hover:bg-white/[0.14] group-hover:text-white')
             : (active ? 'bg-white/20 text-white' : 'bg-[#F2F3F5] text-[#3A4048] group-hover:bg-white group-hover:text-brand-dark group-hover:shadow-sm')
         }`} aria-hidden="true">
             <AccountIcon d={d} />
@@ -873,8 +876,8 @@ function accountItemClass(active, compact, tone = 'light') {
         : 'w-full py-1.5 pr-3 pl-1.5 md:max-lg:justify-center md:max-lg:px-1.5 lg:justify-start';
     const state = dark
         ? (active
-            ? 'bg-white/10 font-semibold text-white before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-[#FF4917]'
-            : 'font-medium text-white/75 hover:bg-white/10 hover:text-white')
+            ? 'bg-gradient-to-r from-[#FF4917]/22 via-[#FF4917]/10 to-white/[0.04] font-semibold text-white ring-1 ring-[#FF4917]/35 shadow-[0_10px_22px_-14px_rgba(255,73,23,0.65)] before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-[#FF4917]'
+            : 'font-medium text-[#B8C9D8] hover:bg-white/[0.08] hover:text-white')
         : (active
             ? 'bg-gradient-to-r from-brand-dark to-[#A8300C] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(214,58,16,0.7)]'
             : `font-medium text-[#2A2F35] hover:bg-[#FFF1EC] hover:text-[#A8300C] ${compact ? '' : 'lg:hover:translate-x-1 motion-reduce:lg:hover:translate-x-0'}`);
@@ -910,12 +913,13 @@ function AccountSidebar({ send, path, shell }) {
     const unread = unreadNotifications(shell);
 
     return (
-        <aside className="fixed inset-y-0 left-0 z-[60] hidden w-[4.5rem] flex-col bg-[#152029] text-white lg:w-64 md:flex" aria-label="Customer navigation">
-            <A href="/home" className="flex h-16 shrink-0 items-center justify-center border-b border-white/10 px-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF4917] lg:justify-start lg:px-4" aria-label="BacklinkPro home">
+        <aside className="fixed inset-y-0 left-0 z-[60] hidden w-[4.5rem] flex-col border-r border-white/10 bg-[linear-gradient(180deg,#0D1A24_0%,#122534_55%,#0E1D28_100%)] text-white shadow-[8px_0_32px_-12px_rgba(8,18,26,0.45)] lg:w-64 md:flex" aria-label="Customer navigation">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,73,23,0.18),transparent_68%)]" aria-hidden="true" />
+            <A href="/home" className="relative flex h-16 shrink-0 items-center justify-center border-b border-white/10 px-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF4917] lg:justify-start lg:px-4" aria-label="BacklinkPro home">
                 <img src={footerLogoSrc} alt="BacklinkPro" width="1451" height="316" className="h-9 w-9 object-cover object-left lg:h-9 lg:w-auto lg:max-w-[12.5rem] lg:object-contain" />
             </A>
-            <nav aria-label="My account" className="min-h-0 flex-1 overflow-y-auto px-2 py-4 lg:px-3">
-                <p className="hidden px-3 pb-2 text-[11px] font-semibold tracking-wider text-white/45 uppercase lg:block">Your account</p>
+            <nav aria-label="My account" className="relative min-h-0 flex-1 overflow-y-auto px-2 py-4 lg:px-3">
+                <p className="hidden px-3 pb-2 text-[11px] font-semibold tracking-wider text-[#7F99B0] uppercase lg:block">Your account</p>
                 <ul className="flex flex-col gap-1">
                     {accountLinks.map(([label, href, icon]) => {
                         const active = accountActive(href, path);
@@ -932,16 +936,16 @@ function AccountSidebar({ send, path, shell }) {
                     })}
                 </ul>
             </nav>
-            <div className="shrink-0 border-t border-white/10 px-3 py-4 lg:px-5">
-                <div className="flex items-center gap-3">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 font-display text-sm font-semibold text-white" aria-hidden="true">{initial}</span>
+            <div className="relative shrink-0 border-t border-white/10 px-2.5 py-3.5 lg:px-3.5">
+                <div className="flex items-center gap-3 rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10 lg:px-3 lg:py-2.5">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#FF4917] to-[#D63A10] font-display text-sm font-bold text-white shadow-[0_6px_14px_-4px_rgba(255,73,23,0.65)]" aria-hidden="true">{initial}</span>
                     <span className="min-w-0 md:max-lg:hidden">
                         <span className="block truncate text-sm font-semibold text-white">{userName}</span>
-                        <span className="mt-0.5 block text-xs text-white/55">Customer account</span>
+                        <span className="mt-0.5 block text-xs text-[#8FA8BE]">Customer account</span>
                     </span>
                 </div>
             </div>
-            <form onSubmit={logout} className="shrink-0 border-t border-white/10 p-2 lg:p-3">
+            <form onSubmit={logout} className="relative shrink-0 border-t border-white/10 p-2 lg:p-3">
                 <button type="submit" title="Logout" className={accountItemClass(false, false, 'dark')}>
                     <AccountTile d={logoutIcon} active={false} tone="dark" />
                     <span className="md:max-lg:sr-only">Logout</span>
@@ -957,8 +961,8 @@ function AccountLayout({ send, path, shell, children }) {
 
     return (
         <div className="relative mx-auto w-full max-w-[1440px] px-4 pt-6 pb-14 sm:px-6 lg:px-8">
-            <div className="pointer-events-none absolute inset-x-4 top-0 h-64 rounded-b-[2rem] bg-[radial-gradient(ellipse_at_12%_0%,rgba(255,73,23,0.16),transparent_52%),radial-gradient(ellipse_at_88%_0%,rgba(14,116,144,0.12),transparent_48%)] sm:inset-x-6" aria-hidden="true" />
-            <nav aria-label="My account" className="relative -mx-4 mb-5 bg-[#152029] text-white md:hidden">
+            <div className="pointer-events-none absolute inset-x-4 top-0 h-72 rounded-b-[2rem] bg-[radial-gradient(ellipse_at_12%_0%,rgba(255,73,23,0.16),transparent_54%),radial-gradient(ellipse_at_88%_0%,rgba(14,116,144,0.18),transparent_52%)] sm:inset-x-6" aria-hidden="true" />
+            <nav aria-label="My account" className="relative -mx-4 mb-5 bg-[linear-gradient(120deg,#0D1A24_0%,#152938_100%)] text-white shadow-md md:hidden">
                 <ul className="flex snap-x gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:thin]">
                     {accountLinks.map(([label, href, icon]) => {
                         const active = accountActive(href, path);

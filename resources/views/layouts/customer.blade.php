@@ -28,10 +28,10 @@
             >
                 Skip to content
             </a>
-            <div class="min-h-screen bg-[#D5DCE3]">
-                <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-[#152029]/60 lg:hidden"></div>
+            <div class="customer-account-shell min-h-screen bg-[#CBD8E6]">
+                <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-[#0D1A24]/60 lg:hidden"></div>
                 @include('components.customer-sidebar')
-                <div class="flex min-h-screen min-w-0 flex-col bg-[#EEF1F4] shadow-[inset_8px_8px_18px_rgba(21,32,41,0.06),inset_-8px_-8px_18px_rgba(255,255,255,0.75)] lg:pl-64">
+                <div class="customer-account-canvas flex min-h-screen min-w-0 flex-col lg:pl-64">
                     @include('components.navbar')
                     <main id="account-content" class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
                         @yield('content')
@@ -45,12 +45,12 @@
                 <div id="sidebar-backdrop" class="fixed inset-x-0 top-16 bottom-0 z-30 hidden bg-navy/50 lg:hidden"></div>
                 @include('components.customer-sidebar')
             @endauth
-            <div class="flex min-w-0 flex-1 flex-col">
+            <div class="flex min-w-0 flex-1 flex-col {{ request()->routeIs('auth.login', 'auth.register') ? 'bg-[linear-gradient(150deg,#DCE5EF_0%,#CFDCE8_50%,#D8E2EC_100%)]' : '' }}">
                 @include('components.navbar')
                 <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
                     @yield('content')
                 </main>
-                @unless (request()->routeIs('auth.login'))
+                @unless (request()->routeIs('auth.login', 'auth.register'))
                     @include('components.footer')
                 @endunless
             </div>

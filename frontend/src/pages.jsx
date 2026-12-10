@@ -11,7 +11,7 @@ import { ToolView } from './tools-view';
 import { accountScreens } from './account';
 import { PrivacyPolicyScreen, ReturnRefundPolicyScreen, TermsConditionsScreen } from './legal';
 import { TargetUrlField } from './target-url';
-import { submitForm } from './api';
+import { loadPage, submitForm } from './api';
 import { firebaseAuth, googleSignInMessage } from './firebase-auth';
 
 export function screenFor(view) {
@@ -937,17 +937,47 @@ function MarketplaceScreen({ page, send }) {
     return <MarketplaceView page={page} send={send} />;
 }
 
-function LoginScreen({ page, send }) {
-    const { submit, pending, errors } = useSend(send);
-    const [showPassword, setShowPassword] = useState(false);
+let cachedFirebaseConfig = null;
+
+async function resolveFirebaseConfig(initialConfig) {
+    if (initialConfig?.apiKey && initialConfig?.authDomain && initialConfig?.projectId) {
+        cachedFirebaseConfig = initialConfig;
+
+        return initialConfig;
+    }
+
+    if (cachedFirebaseConfig) {
+        return cachedFirebaseConfig;
+    }
+
+    try {
+        const loginPayload = await loadPage('/login');
+        if (loginPayload?.firebase?.apiKey) {
+            cachedFirebaseConfig = loginPayload.firebase;
+
+            return cachedFirebaseConfig;
+        }
+    } catch {
+        return null;
+    }
+
+    return null;
+}
+
+function GoogleLogoIcon() {
+    return (
+        <svg viewBox="0 0 48 48" className="size-5 shrink-0" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" transform="translate(0 4)" />
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.71 7.18l7.62 5.91c4.45-4.1 7.13-10.14 7.13-17.56Z" />
+            <path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.98 23.98 0 0 0 0 21.56l7.98-6.19Z" transform="translate(0 1)" />
+            <path fill="#34A853" d="M24 48c6.47 0 11.91-2.13 15.88-5.79l-7.62-5.91c-2.12 1.42-4.83 2.27-8.26 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
+        </svg>
+    );
+}
+
+function GoogleAuthSection({ firebaseConfig, disabled = false }) {
     const [googlePending, setGooglePending] = useState(false);
     const [googleError, setGoogleError] = useState('');
-    const merged = { ...page.errors, ...errors };
-    const emailError = merged.email?.[0];
-    const passwordError = merged.password?.[0];
-    const rest = { ...merged };
-    delete rest.email;
-    delete rest.password;
 
     async function continueWithGoogle() {
         setGooglePending(true);
@@ -955,7 +985,8 @@ function LoginScreen({ page, send }) {
         let firebase;
 
         try {
-            firebase = await firebaseAuth(page.firebase);
+            const config = await resolveFirebaseConfig(firebaseConfig);
+            firebase = await firebaseAuth(config);
 
             if (!firebase) {
                 setGoogleError('Google sign-in could not load. Please try again.');
@@ -987,51 +1018,162 @@ function LoginScreen({ page, send }) {
     }
 
     return (
-        <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[#F6F4F1] px-4 py-10 sm:px-6 lg:px-10 lg:py-14" aria-label="Customer sign in">
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(42%_50%_at_0%_0%,#FFE4D8_0%,transparent_70%),radial-gradient(36%_42%_at_100%_8%,#E3E8F6_0%,transparent_68%)]" aria-hidden="true" />
-            <div className="relative mx-auto w-full max-w-md">
-                <div className="flex flex-col gap-6 rounded-[28px] bg-white p-6 shadow-[0_24px_60px_-28px_rgba(17,17,17,0.45)] ring-1 ring-[#111111]/8 sm:p-8">
-                    <Flash flash={page.flash} errors={rest} />
-                    <form className="flex flex-col gap-5" onSubmit={(event) => {
-                        event.preventDefault();
-                        const data = new FormData(event.currentTarget);
-                        const payload = {};
-                        data.forEach((value, key) => { payload[key] = value; });
-                        submit('/login', 'POST', payload);
-                    }}>
-                        <button type="button" className="btn-outline w-full gap-3" disabled={googlePending || pending} onClick={continueWithGoogle}>
-                            <svg viewBox="0 0 48 48" className="size-5" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z" transform="translate(0 4)" /><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.71 7.18l7.62 5.91c4.45-4.1 7.13-10.14 7.13-17.56Z" /><path fill="#FBBC05" d="M10.53 28.59a14.4 14.4 0 0 1 0-9.18l-7.98-6.19a23.98 23.98 0 0 0 0 21.56l7.98-6.19Z" transform="translate(0 1)" /><path fill="#34A853" d="M24 48c6.47 0 11.91-2.13 15.88-5.79l-7.62-5.91c-2.12 1.42-4.83 2.27-8.26 2.27-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" /></svg>
-                            {googlePending ? 'Opening Google…' : 'Continue with Google'}
-                        </button>
-                        {googleError ? <p className="rounded-xl bg-[#FFF1EC] px-4 py-3 text-sm font-bold text-brand-dark" role="alert">{googleError}</p> : null}
-                        <div className="flex items-center gap-4 text-[11px] font-semibold tracking-[0.14em] text-[#8B939C] uppercase">
-                            <span className="h-px flex-1 bg-[#E3E5E8]" />
-                            <span>or email</span>
-                            <span className="h-px flex-1 bg-[#E3E5E8]" />
-                        </div>
+        <div className="flex flex-col gap-3.5">
+            <div className="flex items-center gap-3.5 text-[11px] font-semibold tracking-[0.14em] text-[#64788A] uppercase">
+                <span className="h-px flex-1 bg-[#C7D4E0]" />
+                <span>or</span>
+                <span className="h-px flex-1 bg-[#C7D4E0]" />
+            </div>
+            <button
+                type="button"
+                className="auth-google-btn inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-[#C3D1DF] bg-white px-4 py-3 text-sm font-semibold text-[#10202D] shadow-[0_2px_8px_rgba(16,32,45,0.06)] transition hover:-translate-y-0.5 hover:border-[#9DB2C7] hover:bg-[#F7FAFC] hover:shadow-[0_10px_22px_-12px_rgba(16,32,45,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={googlePending || disabled}
+                onClick={continueWithGoogle}
+            >
+                <GoogleLogoIcon />
+                <span>{googlePending ? 'Opening Google…' : 'Continue with Google'}</span>
+            </button>
+            {googleError ? <p className="rounded-xl border border-[#FF4917]/25 bg-[#FFF1EC] px-4 py-3 text-sm font-semibold text-[#B9300C]" role="alert">{googleError}</p> : null}
+        </div>
+    );
+}
+
+function LoginVisualPanel() {
+    return (
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(155deg,#0D1B26_0%,#142838_52%,#1D2D38_100%)] p-9 text-white lg:flex lg:p-11" aria-hidden="true">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_85%_12%,rgba(255,73,23,0.24),transparent_62%),radial-gradient(50%_55%_at_12%_90%,rgba(45,212,191,0.16),transparent_60%)]" />
+            <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:36px_36px]" />
+
+            <div className="relative z-10 flex items-center justify-between">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white/85 backdrop-blur-sm">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400 live-dot" />
+                    Verified Publisher Network
+                </span>
+                <span className="text-xs font-semibold tracking-[0.16em] text-white/45 uppercase">BacklinkPro</span>
+            </div>
+
+            <div className="relative z-10 my-6 flex items-center justify-center py-4">
+                <div className="relative w-full max-w-[340px]">
+                    {/* Animated backlink constellation graphic */}
+                    <svg viewBox="0 0 340 250" className="h-auto w-full drop-shadow-[0_18px_36px_rgba(0,0,0,0.35)]" fill="none">
+                        <defs>
+                            <linearGradient id="linkFlowA" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stopColor="#FF7A52" />
+                                <stop offset="100%" stopColor="#FF4917" />
+                            </linearGradient>
+                            <linearGradient id="linkFlowB" x1="0" y1="1" x2="1" y2="0">
+                                <stop offset="0%" stopColor="#2DD4BF" />
+                                <stop offset="100%" stopColor="#38BDF8" />
+                            </linearGradient>
+                        </defs>
+                        {/* Orbit rings */}
+                        <circle cx="170" cy="125" r="96" stroke="rgba(255,255,255,0.09)" strokeWidth="1" strokeDasharray="4 6" />
+                        <circle cx="170" cy="125" r="62" stroke="rgba(255,255,255,0.12)" strokeWidth="1" />
+                        {/* Animated link paths */}
+                        <path d="M52 72 C 98 76, 118 102, 170 125" stroke="url(#linkFlowA)" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="6 6" className="auth-dash" />
+                        <path d="M286 64 C 242 74, 218 100, 170 125" stroke="url(#linkFlowB)" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="6 6" className="auth-dash-reverse" />
+                        <path d="M62 192 C 106 176, 130 152, 170 125" stroke="url(#linkFlowB)" strokeWidth="2" strokeLinecap="round" strokeDasharray="5 6" className="auth-dash" />
+                        <path d="M280 186 C 236 172, 212 150, 170 125" stroke="url(#linkFlowA)" strokeWidth="2" strokeLinecap="round" strokeDasharray="5 6" className="auth-dash-reverse" />
+
+                        {/* Satellite publisher nodes */}
+                        <g>
+                            <circle cx="52" cy="72" r="14" fill="#172E3F" stroke="#FF7A52" strokeWidth="2" />
+                            <circle cx="52" cy="72" r="4" fill="#FF4917" />
+                        </g>
+                        <g>
+                            <circle cx="286" cy="64" r="14" fill="#172E3F" stroke="#2DD4BF" strokeWidth="2" />
+                            <circle cx="286" cy="64" r="4" fill="#2DD4BF" />
+                        </g>
+                        <g>
+                            <circle cx="62" cy="192" r="12" fill="#172E3F" stroke="#38BDF8" strokeWidth="2" />
+                            <circle cx="62" cy="192" r="3.5" fill="#38BDF8" />
+                        </g>
+                        <g>
+                            <circle cx="280" cy="186" r="12" fill="#172E3F" stroke="#FF7A52" strokeWidth="2" />
+                            <circle cx="280" cy="186" r="3.5" fill="#FF4917" />
+                        </g>
+
+                        {/* Central domain hub */}
+                        <circle cx="170" cy="125" r="34" fill="rgba(255,73,23,0.16)" className="auth-pulse" />
+                        <circle cx="170" cy="125" r="24" fill="#FF4917" />
+                        <path d="M161 125h18m-11-7-7 7 7 7m4-14 7 7-7 7" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+
+                    {/* Minimal floating metric cards */}
+                    <div className="auth-float absolute -top-2 right-0 rounded-2xl border border-white/15 bg-[#112230]/90 px-3.5 py-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.3)] backdrop-blur-md">
+                        <p className="text-[10px] font-semibold tracking-[0.14em] text-[#99F6E4] uppercase">Authority</p>
+                        <p className="mt-0.5 font-display text-base font-bold text-white">DR 78 · Live</p>
+                    </div>
+                    <div className="auth-float-delayed absolute -bottom-2 left-0 rounded-2xl border border-white/15 bg-[#112230]/90 px-3.5 py-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.3)] backdrop-blur-md">
+                        <p className="text-[10px] font-semibold tracking-[0.14em] text-[#FFB199] uppercase">Placements</p>
+                        <p className="mt-0.5 font-display text-base font-bold text-white">Real-time tracking</p>
+                    </div>
+                </div>
+            </div>
+
+            <div className="relative z-10 space-y-2.5">
+                <h2 className="font-display text-2xl font-bold leading-snug text-white">Authority links, tracked from order to live URL.</h2>
+                <p className="text-sm leading-6 text-[#B7C7D6]">Monitor placements, review published backlinks, and manage invoices in one calm workspace.</p>
+            </div>
+        </aside>
+    );
+}
+
+function LoginScreen({ page, send }) {
+    const { submit, pending, errors } = useSend(send);
+    const [showPassword, setShowPassword] = useState(false);
+    const merged = { ...page.errors, ...errors };
+    const emailError = merged.email?.[0];
+    const passwordError = merged.password?.[0];
+    const rest = { ...merged };
+    delete rest.email;
+    delete rest.password;
+
+    return (
+        <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[linear-gradient(150deg,#DCE5EF_0%,#CFDCE8_50%,#D8E2EC_100%)] px-4 py-8 sm:px-6 lg:px-10 lg:py-12" aria-label="Customer sign in">
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_6%_4%,rgba(255,73,23,0.16),transparent_62%),radial-gradient(42%_50%_at_95%_92%,rgba(14,116,144,0.16),transparent_62%)]" aria-hidden="true" />
+            <div className="relative mx-auto w-full max-w-[980px]">
+                <div className="grid overflow-hidden rounded-[28px] border border-[#B8C8D8]/80 bg-[#F3F7FB] shadow-[0_28px_64px_-28px_rgba(14,26,36,0.42)] lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]">
+                    <div className="flex flex-col justify-center gap-6 bg-white/95 p-6 sm:p-9 lg:p-11">
                         <div className="flex flex-col gap-2">
-                            <label className="text-sm font-semibold text-navy" htmlFor="email">Email address</label>
-                            <input id="email" className="field aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required placeholder="Enter your email" defaultValue={page.old?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
-                            {emailError ? <p id="email-error" className="text-sm font-semibold text-brand-dark" role="alert">{emailError}</p> : null}
+                            <p className="eyebrow text-[#D63A10]">Customer access</p>
+                            <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0F1E2A]">Welcome back</h1>
+                            <p className="text-sm leading-6 text-[#4D6275]">Sign in to track your placements, orders, and backlinks.</p>
                         </div>
-                        <div className="flex flex-col gap-2">
-                            <div className="flex items-center justify-between gap-3">
-                                <label className="text-sm font-semibold text-navy" htmlFor="password">Password</label>
-                                <a className="text-sm font-semibold text-brand-dark hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="/forgot-password">Forgot password?</a>
+                        <Flash flash={page.flash} errors={rest} />
+                        <form className="flex flex-col gap-5" onSubmit={(event) => {
+                            event.preventDefault();
+                            const data = new FormData(event.currentTarget);
+                            const payload = {};
+                            data.forEach((value, key) => { payload[key] = value; });
+                            submit('/login', 'POST', payload);
+                        }}>
+                            <div className="flex flex-col gap-2">
+                                <label className="text-sm font-semibold text-[#10202D]" htmlFor="email">Email address</label>
+                                <input id="email" className="field aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required placeholder="Enter your email" defaultValue={page.old?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
+                                {emailError ? <p id="email-error" className="text-sm font-semibold text-brand-dark" role="alert">{emailError}</p> : null}
                             </div>
-                            <div className="relative">
-                                <input id="password" className="field pr-16 aria-invalid:border-brand-dark" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required placeholder="Enter your password" aria-invalid={passwordError ? 'true' : undefined} aria-describedby={passwordError ? 'password-error' : undefined} />
-                                <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 rounded px-1 text-xs font-semibold text-[#4A5560] hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
+                            <div className="flex flex-col gap-2">
+                                <div className="flex items-center justify-between gap-3">
+                                    <label className="text-sm font-semibold text-[#10202D]" htmlFor="password">Password</label>
+                                    <a className="text-sm font-semibold text-brand-dark hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="/forgot-password">Forgot password?</a>
+                                </div>
+                                <div className="relative">
+                                    <input id="password" className="field pr-16 aria-invalid:border-brand-dark" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" required placeholder="Enter your password" aria-invalid={passwordError ? 'true' : undefined} aria-describedby={passwordError ? 'password-error' : undefined} />
+                                    <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 rounded px-1 text-xs font-semibold text-[#4D6275] hover:text-[#10202D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
+                                </div>
+                                {passwordError ? <p id="password-error" className="text-sm font-semibold text-brand-dark" role="alert">{passwordError}</p> : null}
                             </div>
-                            {passwordError ? <p id="password-error" className="text-sm font-semibold text-brand-dark" role="alert">{passwordError}</p> : null}
-                        </div>
-                        <label className="flex min-h-6 cursor-pointer items-center gap-2.5 text-sm text-[#4A5560]">
-                            <input name="remember" type="checkbox" value="1" defaultChecked={Boolean(page.old?.remember)} className="size-4 rounded border-[#E3E5E8] accent-brand" />
-                            Remember me
-                        </label>
-                        <button className="btn-primary w-full" type="submit" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</button>
-                    </form>
-                    <p className="text-center text-sm text-[#4A5560]">New to BacklinkPro? <A href="/register" className="font-bold text-brand-dark hover:underline">Create an account</A></p>
+                            <label className="flex min-h-6 cursor-pointer items-center gap-2.5 text-sm text-[#4D6275]">
+                                <input name="remember" type="checkbox" value="1" defaultChecked={Boolean(page.old?.remember)} className="size-4 rounded border-[#B8C8D8] accent-brand" />
+                                Remember me
+                            </label>
+                            <button className="btn-primary min-h-12 w-full" type="submit" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</button>
+                        </form>
+                        <GoogleAuthSection firebaseConfig={page.firebase} disabled={pending} />
+                        <p className="text-center text-sm text-[#4D6275]">New to BacklinkPro? <A href="/register" className="font-bold text-brand-dark hover:underline">Create an account</A></p>
+                    </div>
+                    <LoginVisualPanel />
                 </div>
             </div>
         </section>
@@ -1230,17 +1372,16 @@ function RegisterScreen({ page, send }) {
     }
 
     return (
-        <section className="fixed inset-x-0 bottom-0 top-[4.5rem] z-30 overflow-y-auto overscroll-contain bg-[#F6F4F1]" aria-labelledby="register-heading">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(42%_50%_at_0%_0%,#FFE4D8_0%,transparent_70%),radial-gradient(36%_42%_at_100%_8%,#E3E8F6_0%,transparent_68%)]" aria-hidden="true" />
-            <div className="relative flex min-h-full items-center justify-center px-4 py-6 sm:px-6">
-            <div className="w-full max-w-md">
-                <div className="flex flex-col gap-6 rounded-[28px] bg-white p-6 shadow-[0_24px_60px_-28px_rgba(17,17,17,0.45)] ring-1 ring-[#111111]/8 sm:p-8">
+        <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[linear-gradient(150deg,#DCE5EF_0%,#CFDCE8_50%,#D8E2EC_100%)] px-4 py-8 sm:px-6 lg:px-10 lg:py-12" aria-labelledby="register-heading">
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_6%_4%,rgba(255,73,23,0.16),transparent_62%),radial-gradient(42%_50%_at_95%_92%,rgba(14,116,144,0.16),transparent_62%)]" aria-hidden="true" />
+            <div className="relative mx-auto w-full max-w-[490px]">
+                <div className="flex flex-col gap-6 rounded-[28px] border border-[#B8C8D8]/80 bg-white/95 p-6 shadow-[0_28px_64px_-28px_rgba(14,26,36,0.42)] sm:p-9">
                     <div className="flex flex-col gap-2">
-                        <p className="eyebrow text-brand-dark">Customer access</p>
-                        <h1 id="register-heading" className="text-3xl text-navy">{verification?.email ? 'Enter your verification code' : 'Create your account'}</h1>
-                        <p className="text-sm leading-6 text-[#4A5560]">
+                        <p className="eyebrow text-[#D63A10]">Customer access</p>
+                        <h1 id="register-heading" className="font-display text-3xl font-extrabold tracking-tight text-[#0F1E2A]">{verification?.email ? 'Enter your verification code' : 'Create your account'}</h1>
+                        <p className="text-sm leading-6 text-[#4D6275]">
                             {verification?.email
-                                ? <>We sent a 6-digit code to <strong className="text-navy">{verification.email}</strong>. Open that inbox, including spam. The code is sent only to that address.</>
+                                ? <>We sent a 6-digit code to <strong className="text-[#0F1E2A]">{verification.email}</strong>. Open that inbox, including spam. The code is sent only to that address.</>
                                 : 'Use the email where you want order updates. We will send a 6-digit code before the account is created.'}
                         </p>
                     </div>
@@ -1248,33 +1389,35 @@ function RegisterScreen({ page, send }) {
                     {verification?.email ? (
                         <form className="flex flex-col gap-5" onSubmit={(event) => sendForm(event, '/register/verify')}>
                             <div className="flex flex-col gap-2">
-                                <label className="text-sm font-semibold text-navy" htmlFor="code">Verification code</label>
+                                <label className="text-sm font-semibold text-[#10202D]" htmlFor="code">Verification code</label>
                                 <input id="code" className="field tracking-[0.3em] placeholder:tracking-normal aria-invalid:border-brand-dark" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required placeholder="Enter the 6-digit code" aria-invalid={codeError ? 'true' : undefined} aria-describedby={codeError ? 'code-error' : undefined} />
                                 {codeError ? <p id="code-error" className="text-sm font-semibold text-brand-dark" role="alert">{codeError}</p> : null}
                             </div>
-                            <button className="btn-primary w-full" type="submit" disabled={pending}>{pending ? 'Checking…' : 'Verify and create account'}</button>
+                            <button className="btn-primary min-h-12 w-full" type="submit" disabled={pending}>{pending ? 'Checking…' : 'Verify and create account'}</button>
                             <VerificationActions pending={pending} post={submit} />
                         </form>
                     ) : (
-                        <form className="flex flex-col gap-5" onSubmit={(event) => sendForm(event, '/register')}>
-                            <div className="flex flex-col gap-2">
-                                <label className="text-sm font-semibold text-navy" htmlFor="name">Full name</label>
-                                <input id="name" className="field aria-invalid:border-brand-dark" name="name" autoComplete="name" required placeholder="Enter your name" defaultValue={page.old?.name || ''} aria-invalid={nameError ? 'true' : undefined} aria-describedby={nameError ? 'name-error' : undefined} />
-                                {nameError ? <p id="name-error" className="text-sm font-semibold text-brand-dark" role="alert">{nameError}</p> : null}
-                            </div>
-                            <div className="flex flex-col gap-2">
-                                <label className="text-sm font-semibold text-navy" htmlFor="email">Email address</label>
-                                <input id="email" className="field aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required placeholder="Enter your email" defaultValue={page.old?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
-                                {emailError ? <p id="email-error" className="text-sm font-semibold text-brand-dark" role="alert">{emailError}</p> : null}
-                            </div>
-                            <PasswordField id="password" name="password" label="Password" error={passwordError} autoComplete="new-password" placeholder="Enter your password" hint="At least 12 characters, with uppercase and lowercase letters, a number, and a symbol." />
-                            <PasswordField id="password_confirmation" name="password_confirmation" label="Confirm password" error={confirmationError} autoComplete="new-password" placeholder="Confirm your password" />
-                            <button className="btn-primary w-full" type="submit" disabled={pending}>{pending ? 'Sending code…' : 'Send verification code'}</button>
-                        </form>
+                        <>
+                            <form className="flex flex-col gap-4" onSubmit={(event) => sendForm(event, '/register')}>
+                                <div className="flex flex-col gap-2">
+                                    <label className="text-sm font-semibold text-[#10202D]" htmlFor="name">Full name</label>
+                                    <input id="name" className="field aria-invalid:border-brand-dark" name="name" autoComplete="name" required placeholder="Enter your name" defaultValue={page.old?.name || ''} aria-invalid={nameError ? 'true' : undefined} aria-describedby={nameError ? 'name-error' : undefined} />
+                                    {nameError ? <p id="name-error" className="text-sm font-semibold text-brand-dark" role="alert">{nameError}</p> : null}
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                    <label className="text-sm font-semibold text-[#10202D]" htmlFor="email">Email address</label>
+                                    <input id="email" className="field aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required placeholder="Enter your email" defaultValue={page.old?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
+                                    {emailError ? <p id="email-error" className="text-sm font-semibold text-brand-dark" role="alert">{emailError}</p> : null}
+                                </div>
+                                <PasswordField id="password" name="password" label="Password" error={passwordError} autoComplete="new-password" placeholder="Enter your password" hint="At least 12 characters, with uppercase and lowercase letters, a number, and a symbol." />
+                                <PasswordField id="password_confirmation" name="password_confirmation" label="Confirm password" error={confirmationError} autoComplete="new-password" placeholder="Confirm your password" />
+                                <button className="btn-primary mt-1 min-h-12 w-full" type="submit" disabled={pending}>{pending ? 'Sending code…' : 'Send verification code'}</button>
+                            </form>
+                            <GoogleAuthSection firebaseConfig={page.firebase} disabled={pending} />
+                        </>
                     )}
-                    <p className="text-center text-sm text-[#4A5560]">Already have an account? <A href="/login" className="font-bold text-brand-dark hover:underline">Sign in</A></p>
+                    <p className="text-center text-sm text-[#4D6275]">Already have an account? <A href="/login" className="font-bold text-brand-dark hover:underline">Sign in</A></p>
                 </div>
-            </div>
             </div>
         </section>
     );

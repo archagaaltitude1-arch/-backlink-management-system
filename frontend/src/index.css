@@ -89,6 +89,87 @@
     }
 }
 
+/* Auth split-screen minimal animations */
+@keyframes auth-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+
+@keyframes auth-dash {
+    to { stroke-dashoffset: -48; }
+}
+
+@keyframes auth-dash-reverse {
+    to { stroke-dashoffset: 48; }
+}
+
+@keyframes auth-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.24; }
+    50% { transform: scale(1.12); opacity: 0.42; }
+}
+
+.auth-float {
+    animation: auth-float 5.5s ease-in-out infinite;
+}
+
+.auth-float-delayed {
+    animation: auth-float 6.2s ease-in-out 1.4s infinite;
+}
+
+.auth-dash {
+    animation: auth-dash 3.2s linear infinite;
+}
+
+.auth-dash-reverse {
+    animation: auth-dash-reverse 3.6s linear infinite;
+}
+
+.auth-pulse {
+    transform-origin: 170px 125px;
+    animation: auth-pulse 3.4s ease-in-out infinite;
+}
+
+/* Customer Dashboard coordinated slate-blue palette */
+.customer-account-canvas {
+    background-color: #D2DFEC;
+    background-image:
+        radial-gradient(52% 38% at 10% 0%, rgba(255, 73, 23, 0.11), transparent 62%),
+        radial-gradient(48% 36% at 92% 4%, rgba(14, 116, 144, 0.14), transparent 60%),
+        linear-gradient(160deg, #D8E4F0 0%, #CBD9E7 50%, #D4E0EC 100%);
+}
+
+.customer-account-shell .panel {
+    background: linear-gradient(180deg, #EEF4F9 0%, #E5EEF6 100%);
+    border: 1px solid rgba(155, 178, 199, 0.65);
+    box-shadow:
+        0 14px 32px -22px rgba(13, 26, 36, 0.34),
+        0 2px 6px -2px rgba(13, 26, 36, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.customer-account-shell table thead {
+    background-color: #D5E2EE;
+    color: #24394B;
+    border-bottom: 1px solid rgba(139, 164, 187, 0.6);
+}
+
+.customer-account-shell table tbody tr {
+    border-color: rgba(148, 171, 193, 0.45);
+}
+
+.customer-account-shell table tbody tr:hover {
+    background-color: rgba(213, 226, 238, 0.52);
+}
+
+.customer-account-shell .field {
+    background-color: #F6FAFD;
+    border-color: #B4C6D8;
+}
+
+.customer-account-shell .field:focus {
+    background-color: #FFFFFF;
+}
+
 h1,
 h2,
 h3,
@@ -325,5 +406,13 @@ footer h2,
 
     .why-dots span:last-child {
         opacity: 0.35;
+    }
+
+    .auth-float,
+    .auth-float-delayed,
+    .auth-dash,
+    .auth-dash-reverse,
+    .auth-pulse {
+        animation: none;
     }
 }
