@@ -53,7 +53,7 @@
                     </button>
                     <p id="google-sign-in-error" class="mt-3 rounded-xl border border-[#FF4917]/25 bg-[#FFF1EC] p-3 text-sm font-semibold text-[#B9300C]" role="alert" hidden></p>
 
-                    <p class="mt-7 text-center text-sm text-[#4D6275]">New to the workspace? <a class="font-semibold text-[#D63A10] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]" href="{{ route('auth.register') }}">Create an account</a></p>
+                    <p class="mt-7 text-center text-sm text-[#4D6275]">New to the workspace? <a class="font-semibold text-[#D63A10] hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]" href="{{ route('auth.register') }}">Create form</a></p>
                 </div>
             </section>
 

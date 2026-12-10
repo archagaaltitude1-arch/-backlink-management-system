@@ -1,6 +1,6 @@
 @extends('layouts.customer')
 
-@section('title', 'Create Account')
+@section('title', 'Create Form')
 
 @section('content')
     <div class="relative mx-auto flex w-full max-w-[980px] items-center py-4 sm:py-8 lg:py-12">
@@ -11,7 +11,7 @@
                 <div class="mx-auto w-full max-w-md">
                     <div class="mb-6">
                         <p class="text-xs font-semibold tracking-[0.14em] text-[#D63A10] uppercase">Customer access</p>
-                        <h1 class="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F1E2A]">{{ $verification ? 'Enter your verification code' : 'Create your account' }}</h1>
+                        <h1 class="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F1E2A]">{{ $verification ? 'Enter your verification code' : 'Create form' }}</h1>
                     </div>
                     @if (session('status'))
                         <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">{{ session('status') }}</div>

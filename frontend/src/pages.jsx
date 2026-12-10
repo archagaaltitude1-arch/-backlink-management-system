@@ -1131,7 +1131,7 @@ function LoginScreen({ page, send }) {
                             <button className="btn-primary min-h-12 w-full" type="submit" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</button>
                         </form>
                         <GoogleAuthSection firebaseConfig={page.firebase} disabled={pending} />
-                        <p className="text-center text-sm text-[#4D6275]">New to BacklinkPro? <A href="/register" className="font-bold text-brand-dark hover:underline">Create an account</A></p>
+                        <p className="text-center text-sm text-[#4D6275]">New to BacklinkPro? <A href="/register" className="font-bold text-brand-dark hover:underline">Create form</A></p>
                     </div>
                     <LoginVisualPanel />
                 </div>
@@ -1341,7 +1341,7 @@ function RegisterScreen({ page, send }) {
                     <div className="flex flex-col justify-center gap-6 bg-white/70 p-6 backdrop-blur-xl sm:p-9 lg:border-r lg:border-white/45 lg:p-11">
                         <div className="flex flex-col gap-2">
                             <p className="eyebrow text-[#D63A10]">Customer access</p>
-                            <h1 id="register-heading" className="font-display text-3xl font-extrabold tracking-tight text-[#0F1E2A]">{verification?.email ? 'Enter your verification code' : 'Create your account'}</h1>
+                            <h1 id="register-heading" className="font-display text-3xl font-extrabold tracking-tight text-[#0F1E2A]">{verification?.email ? 'Enter your verification code' : 'Create form'}</h1>
                             <p className="text-sm leading-6 text-[#4D6275]">
                                 {verification?.email
                                     ? <>We sent a 6-digit code to <strong className="text-[#0F1E2A]">{verification.email}</strong>. Open that inbox, including spam. The code is sent only to that address.</>
