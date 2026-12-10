@@ -57,56 +57,31 @@
                 </div>
             </section>
 
-            <aside class="relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(155deg,rgba(13,27,38,0.9)_0%,rgba(20,40,56,0.86)_52%,rgba(29,45,56,0.9)_100%)] p-9 text-white backdrop-blur-xl lg:flex lg:p-11" aria-hidden="true">
-                <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_85%_12%,rgba(255,73,23,0.24),transparent_62%),radial-gradient(50%_55%_at_12%_90%,rgba(45,212,191,0.16),transparent_60%)]"></div>
-                <div class="pointer-events-none absolute inset-0 opacity-20 [background-image:linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:36px_36px]"></div>
+            <aside class="relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(160deg,#090E14_0%,#0C131B_55%,#0A1017_100%)] p-8 text-white backdrop-blur-xl lg:flex lg:p-10" aria-hidden="true">
+                <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_50%_at_75%_18%,rgba(255,73,23,0.18),transparent_62%),radial-gradient(50%_50%_at_18%_90%,rgba(45,212,191,0.1),transparent_60%)]"></div>
                 <div class="relative z-10 flex items-center justify-between">
-                    <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white/85">
+                    <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white/85 backdrop-blur-md">
                         <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
                         Verified Publisher Network
                     </span>
-                    <span class="text-xs font-semibold tracking-[0.16em] text-white/45 uppercase">BacklinkPro</span>
+                    <span class="text-xs font-semibold tracking-[0.16em] text-white/50 uppercase">LinksBee</span>
                 </div>
-                <div class="relative z-10 my-6 flex items-center justify-center py-4">
-                    <div class="relative w-full max-w-[340px]">
-                        <svg viewBox="0 0 340 250" class="h-auto w-full drop-shadow-[0_18px_36px_rgba(0,0,0,0.35)]" fill="none">
-                            <defs>
-                                <linearGradient id="bladeLinkFlowA" x1="0" y1="0" x2="1" y2="1">
-                                    <stop offset="0%" stop-color="#FF7A52"/>
-                                    <stop offset="100%" stop-color="#FF4917"/>
-                                </linearGradient>
-                                <linearGradient id="bladeLinkFlowB" x1="0" y1="1" x2="1" y2="0">
-                                    <stop offset="0%" stop-color="#2DD4BF"/>
-                                    <stop offset="100%" stop-color="#38BDF8"/>
-                                </linearGradient>
-                            </defs>
-                            <circle cx="170" cy="125" r="96" stroke="rgba(255,255,255,0.09)" stroke-width="1" stroke-dasharray="4 6"/>
-                            <circle cx="170" cy="125" r="62" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-                            <path d="M52 72 C 98 76, 118 102, 170 125" stroke="url(#bladeLinkFlowA)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 6" class="auth-dash"/>
-                            <path d="M286 64 C 242 74, 218 100, 170 125" stroke="url(#bladeLinkFlowB)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 6" class="auth-dash-reverse"/>
-                            <path d="M62 192 C 106 176, 130 152, 170 125" stroke="url(#bladeLinkFlowB)" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6" class="auth-dash"/>
-                            <path d="M280 186 C 236 172, 212 150, 170 125" stroke="url(#bladeLinkFlowA)" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6" class="auth-dash-reverse"/>
-                            <circle cx="52" cy="72" r="14" fill="#172E3F" stroke="#FF7A52" stroke-width="2"/><circle cx="52" cy="72" r="4" fill="#FF4917"/>
-                            <circle cx="286" cy="64" r="14" fill="#172E3F" stroke="#2DD4BF" stroke-width="2"/><circle cx="286" cy="64" r="4" fill="#2DD4BF"/>
-                            <circle cx="62" cy="192" r="12" fill="#172E3F" stroke="#38BDF8" stroke-width="2"/><circle cx="62" cy="192" r="3.5" fill="#38BDF8"/>
-                            <circle cx="280" cy="186" r="12" fill="#172E3F" stroke="#FF7A52" stroke-width="2"/><circle cx="280" cy="186" r="3.5" fill="#FF4917"/>
-                            <circle cx="170" cy="125" r="34" fill="rgba(255,73,23,0.16)" class="auth-pulse"/>
-                            <circle cx="170" cy="125" r="24" fill="#FF4917"/>
-                            <path d="M161 125h18m-11-7-7 7 7 7m4-14 7 7-7 7" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                        <div class="auth-float absolute -top-2 right-0 rounded-2xl border border-white/22 bg-white/[0.11] px-3.5 py-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
-                            <p class="text-[10px] font-semibold tracking-[0.14em] text-[#99F6E4] uppercase">Authority</p>
-                            <p class="mt-0.5 font-display text-base font-bold text-white">DR 78 · Live</p>
+                <div class="relative z-10 my-4 flex items-center justify-center">
+                    <div class="relative w-full max-w-[360px]">
+                        <div class="auth-float relative overflow-hidden rounded-3xl border border-white/12 bg-[#090E14]/60 shadow-[0_24px_56px_-18px_rgba(0,0,0,0.75)] ring-1 ring-[#FF4917]/15">
+                            <img src="{{ asset('images/auth/linksbee-login-graphic.jpg') }}" alt="" class="block aspect-square w-full object-cover">
+                            <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_58%,rgba(9,14,20,0.55)_100%)]"></div>
                         </div>
-                        <div class="auth-float-delayed absolute -bottom-2 left-0 rounded-2xl border border-white/22 bg-white/[0.11] px-3.5 py-2.5 shadow-[0_14px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
-                            <p class="text-[10px] font-semibold tracking-[0.14em] text-[#FFB199] uppercase">Placements</p>
-                            <p class="mt-0.5 font-display text-base font-bold text-white">Real-time tracking</p>
+                        <div class="auth-float-delayed absolute -bottom-3 left-3 rounded-2xl border border-white/20 bg-[#0D1620]/80 px-3.5 py-2 shadow-[0_14px_28px_rgba(0,0,0,0.45)] backdrop-blur-md">
+                            <p class="text-[10px] font-semibold tracking-[0.14em] text-[#FFB199] uppercase">Live Placements</p>
+                            <p class="mt-0.5 font-display text-sm font-bold text-white">Real-time link tracking</p>
                         </div>
                     </div>
                 </div>
-                <div class="relative z-10 space-y-2.5">
+                <div class="relative z-10 mt-2 space-y-2">
+                    <p class="text-[11px] font-semibold tracking-[0.16em] text-[#FF8B66] uppercase">Your next placement</p>
                     <h2 class="font-display text-2xl font-bold leading-snug text-white">Authority links, tracked from order to live URL.</h2>
-                    <p class="text-sm leading-6 text-[#B7C7D6]">Monitor placements, review published backlinks, and manage invoices in one calm workspace.</p>
+                    <p class="text-sm leading-6 text-[#9FB3C6]">Monitor placements, review published backlinks, and manage invoices in one calm workspace.</p>
                 </div>
             </aside>
         </div>
