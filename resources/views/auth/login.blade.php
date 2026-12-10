@@ -69,7 +69,7 @@
                 <div class="relative z-10 my-4 flex items-center justify-center">
                     <div class="relative w-full max-w-[360px]">
                         <div class="auth-float relative overflow-hidden rounded-3xl border border-white/12 bg-[#090E14]/60 shadow-[0_24px_56px_-18px_rgba(0,0,0,0.75)] ring-1 ring-[#FF4917]/15">
-                            <img src="{{ asset('images/auth/linksbee-login-graphic.jpg') }}" alt="" class="block aspect-square w-full object-cover">
+                            <img src="{{ asset('images/auth/linksbee-login-graphic.jpg') }}?v=2" alt="" class="block aspect-square w-full object-cover">
                             <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_58%,rgba(9,14,20,0.55)_100%)]"></div>
                         </div>
                         <div class="auth-float-delayed absolute -bottom-3 left-3 rounded-2xl border border-white/20 bg-[#0D1620]/80 px-3.5 py-2 shadow-[0_14px_28px_rgba(0,0,0,0.45)] backdrop-blur-md">

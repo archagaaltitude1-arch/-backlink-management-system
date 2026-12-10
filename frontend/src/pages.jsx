@@ -1055,7 +1055,7 @@ function LoginVisualPanel() {
                 <div className="relative w-full max-w-[360px]">
                     <div className="auth-float relative overflow-hidden rounded-3xl border border-white/12 bg-[#090E14]/60 shadow-[0_24px_56px_-18px_rgba(0,0,0,0.75)] ring-1 ring-[#FF4917]/15">
                         <img
-                            src="/images/auth/linksbee-login-graphic.jpg"
+                            src="/images/auth/linksbee-login-graphic.jpg?v=2"
                             alt=""
                             className="block aspect-square w-full object-cover"
                         />
