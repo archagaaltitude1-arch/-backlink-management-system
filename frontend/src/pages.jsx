@@ -1096,6 +1096,7 @@ function LoginScreen({ page, send }) {
                 <div className="grid overflow-hidden rounded-[28px] border border-white/65 bg-white/35 shadow-[0_28px_64px_-24px_rgba(14,26,36,0.38),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-2xl lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]">
                     <div className="flex flex-col justify-center gap-6 bg-white/70 p-6 backdrop-blur-xl sm:p-9 lg:border-r lg:border-white/45 lg:p-11">
                         <div className="flex flex-col gap-2">
+                            <img src="/images/brand/linksbee-logo.png" alt="LinksBee" width="1024" height="341" className="mb-1 h-9 w-auto self-start object-contain" />
                             <p className="eyebrow text-[#D63A10]">Customer access</p>
                             <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#0F1E2A]">Welcome back</h1>
                             <p className="text-sm leading-6 text-[#4D6275]">Sign in to track your placements, orders, and backlinks.</p>
@@ -1340,6 +1341,7 @@ function RegisterScreen({ page, send }) {
                 <div className="grid overflow-hidden rounded-[28px] border border-white/65 bg-white/35 shadow-[0_28px_64px_-24px_rgba(14,26,36,0.38),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-2xl lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]">
                     <div className="flex flex-col justify-center gap-6 bg-white/70 p-6 backdrop-blur-xl sm:p-9 lg:border-r lg:border-white/45 lg:p-11">
                         <div className="flex flex-col gap-2">
+                            <img src="/images/brand/linksbee-logo.png" alt="LinksBee" width="1024" height="341" className="mb-1 h-9 w-auto self-start object-contain" />
                             <p className="eyebrow text-[#D63A10]">Customer access</p>
                             <h1 id="register-heading" className="font-display text-3xl font-extrabold tracking-tight text-[#0F1E2A]">{verification?.email ? 'Enter your verification code' : 'Create form'}</h1>
                             <p className="text-sm leading-6 text-[#4D6275]">

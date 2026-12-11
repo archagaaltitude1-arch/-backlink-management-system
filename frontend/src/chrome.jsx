@@ -284,11 +284,19 @@ function CountBadge({ count }) {
 
 const brandLogoSrc = '/images/brand/backlinkpro-logo.png';
 const footerLogoSrc = '/images/brand/backlinkpro-logo-on-dark.png';
+const customerLogoSrc = '/images/brand/linksbee-logo.png';
+const customerLogoOnDarkSrc = '/images/brand/linksbee-logo-on-dark.png';
 
-function BrandMark(props) {
+function BrandMark({ useLinksBee = false, ...props }) {
     return (
-        <A href="/home" className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark" aria-label="BacklinkPro home" {...props}>
-            <img src={brandLogoSrc} alt="BacklinkPro" width="1451" height="316" className="h-8 w-auto sm:h-10" />
+        <A href="/home" className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark" aria-label={useLinksBee ? 'LinksBee home' : 'BacklinkPro home'} {...props}>
+            <img
+                src={useLinksBee ? customerLogoSrc : brandLogoSrc}
+                alt={useLinksBee ? 'LinksBee' : 'BacklinkPro'}
+                width={useLinksBee ? '1024' : '1451'}
+                height={useLinksBee ? '341' : '316'}
+                className="h-8 w-auto sm:h-10"
+            />
         </A>
     );
 }
@@ -585,7 +593,7 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
             }`}>
                 <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-[#FF8A5C] to-[#1B4965]" aria-hidden="true" />
                 <div className={`mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 transition-[padding] duration-300 sm:px-6 lg:px-10 ${scrolled ? 'py-2.5' : 'py-3.5'}`}>
-                    <div className={accountPage ? 'md:hidden' : undefined}><BrandMark /></div>
+                    <div className={accountPage ? 'md:hidden' : undefined}><BrandMark useLinksBee={accountPage || authPage} /></div>
                     <div className={`flex items-center gap-2 sm:gap-3 ${accountPage ? 'ml-auto' : ''}`}>
                         <button type="button" className={`group relative grid h-11 w-11 place-items-center rounded-full border shadow-sm transition hover:-translate-y-0.5 hover:border-brand/50 hover:text-brand hover:shadow-md motion-reduce:hover:translate-y-0 ${accountPage ? 'border-[#96B1CC] bg-[#DCE7F3] text-[#102436] hover:bg-[#E7F0F9]' : 'border-[#E3E5E8] bg-white text-navy'} ${focusRing}`} aria-label={`Cart, ${shell?.cartCount || 0} items`} onClick={() => setCartOpen(true)}>
                             <CartIcon />
@@ -915,8 +923,8 @@ function AccountSidebar({ send, path, shell }) {
     return (
         <aside className="fixed inset-y-0 left-0 z-[60] hidden w-[4.5rem] flex-col border-r border-white/12 bg-[linear-gradient(180deg,#183247_0%,#1E3F57_54%,#162E41_100%)] text-white shadow-[10px_0_32px_-12px_rgba(14,32,48,0.45)] lg:w-64 md:flex" aria-label="Customer navigation">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,73,23,0.18),transparent_68%)]" aria-hidden="true" />
-            <A href="/home" className="relative flex h-16 shrink-0 items-center justify-center border-b border-white/10 px-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF4917] lg:justify-start lg:px-4" aria-label="BacklinkPro home">
-                <img src={footerLogoSrc} alt="BacklinkPro" width="1451" height="316" className="h-9 w-9 object-cover object-left lg:h-9 lg:w-auto lg:max-w-[12.5rem] lg:object-contain" />
+            <A href="/home" className="relative flex h-16 shrink-0 items-center justify-center border-b border-white/10 px-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF4917] lg:justify-start lg:px-4" aria-label="LinksBee home">
+                <img src={customerLogoOnDarkSrc} alt="LinksBee" width="1024" height="341" className="h-9 w-9 object-cover object-left lg:h-9 lg:w-auto lg:max-w-[12.5rem] lg:object-contain" />
             </A>
             <nav aria-label="My account" className="relative min-h-0 flex-1 overflow-y-auto px-2 py-4 lg:px-3">
                 <p className="hidden px-3 pb-2 text-[11px] font-semibold tracking-wider text-[#7F99B0] uppercase lg:block">Your account</p>

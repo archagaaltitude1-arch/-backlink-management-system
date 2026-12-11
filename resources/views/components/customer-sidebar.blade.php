@@ -39,7 +39,9 @@
 >
     <div class="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,73,23,0.18),transparent_68%)]" aria-hidden="true"></div>
     <div class="relative flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4">
-        <x-brand-logo :href="route('home')" on-dark />
+        <a href="{{ route('home') }}" class="flex min-w-0 items-center overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4917]" aria-label="LinksBee">
+            <img src="{{ asset('images/brand/linksbee-logo-on-dark.png') }}" alt="LinksBee" width="165" height="36" class="block h-8 w-auto max-w-[11.5rem] min-w-0 object-contain object-left sm:h-9">
+        </a>
         <button type="button" id="sidebar-close" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] lg:hidden" aria-label="Close menu">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
