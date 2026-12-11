@@ -284,8 +284,8 @@ function CountBadge({ count }) {
 
 const brandLogoSrc = '/images/brand/backlinkpro-logo.png';
 const footerLogoSrc = '/images/brand/backlinkpro-logo-on-dark.png';
-const customerLogoSrc = '/images/brand/linksbee-logo.png';
-const customerLogoOnDarkSrc = '/images/brand/linksbee-logo-on-dark.png';
+const customerLogoSrc = '/images/brand/linksbee-logo.png?v=2';
+const customerLogoOnDarkSrc = '/images/brand/linksbee-logo-on-dark.png?v=2';
 
 function BrandMark({ useLinksBee = false, ...props }) {
     return (

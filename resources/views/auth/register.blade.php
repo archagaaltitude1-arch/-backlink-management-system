@@ -10,7 +10,7 @@
             <section class="flex flex-col justify-center bg-white/70 p-6 backdrop-blur-xl sm:p-9 lg:border-r lg:border-white/45 lg:p-11" aria-label="Create customer account">
                 <div class="mx-auto w-full max-w-md">
                     <div class="mb-6">
-                        <img src="{{ asset('images/brand/linksbee-logo.png') }}" alt="LinksBee" width="1024" height="341" class="mb-3 h-9 w-auto object-contain">
+                        <img src="{{ asset('images/brand/linksbee-logo.png') }}?v=2" alt="LinksBee" width="893" height="251" class="mb-3 h-9 w-auto object-contain">
                         <p class="text-xs font-semibold tracking-[0.14em] text-[#D63A10] uppercase">Customer access</p>
                         <h1 class="mt-2 font-display text-3xl font-bold tracking-tight text-[#0F1E2A]">{{ $verification ? 'Enter your verification code' : 'Create form' }}</h1>
                     </div>
