@@ -129,45 +129,114 @@
     animation: auth-pulse 3.4s ease-in-out infinite;
 }
 
-/* Customer Dashboard coordinated slate-blue palette */
+/* Customer Dashboard dark obsidian & midnight-slate palette */
+.customer-account-shell {
+    color: #EBF2F8;
+    background-color: #091119;
+}
+
 .customer-account-canvas {
-    background-color: #D2DFEC;
+    background-color: #0B131B;
     background-image:
-        radial-gradient(52% 38% at 10% 0%, rgba(255, 73, 23, 0.11), transparent 62%),
-        radial-gradient(48% 36% at 92% 4%, rgba(14, 116, 144, 0.14), transparent 60%),
-        linear-gradient(160deg, #D8E4F0 0%, #CBD9E7 50%, #D4E0EC 100%);
+        radial-gradient(54% 38% at 10% 0%, rgba(255, 73, 23, 0.14), transparent 62%),
+        radial-gradient(48% 36% at 92% 4%, rgba(45, 212, 191, 0.12), transparent 60%),
+        linear-gradient(160deg, #0A121A 0%, #0E1924 52%, #0B141D 100%);
+    color: #EBF2F8;
 }
 
 .customer-account-shell .panel {
-    background: linear-gradient(180deg, #EEF4F9 0%, #E5EEF6 100%);
-    border: 1px solid rgba(155, 178, 199, 0.65);
+    background: linear-gradient(180deg, #142230 0%, #101C28 100%);
+    border: 1px solid rgba(148, 179, 206, 0.18);
+    color: #EBF2F8;
     box-shadow:
-        0 14px 32px -22px rgba(13, 26, 36, 0.34),
-        0 2px 6px -2px rgba(13, 26, 36, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+        0 20px 44px -26px rgba(0, 0, 0, 0.72),
+        0 4px 12px -4px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.customer-account-shell :is(.text-\[\#152029\], .text-\[\#0E1D2A\], .text-\[\#10202D\], .text-navy) {
+    color: #F1F6FA;
+}
+
+.customer-account-shell :is(.text-slate-500, .text-slate-600, .text-slate-400, .text-\[\#52687C\], .text-\[\#3C5368\], .text-navy\/60, .text-navy\/55, .text-navy\/65, .text-navy\/70, .text-\[\#152029\]\/55, .text-\[\#152029\]\/45, .text-\[\#152029\]\/70) {
+    color: #97AFC4;
+}
+
+.customer-account-shell :is(.divide-\[\#152029\]\/10, .divide-navy\/10) > :not(:last-child) {
+    border-color: rgba(148, 179, 206, 0.14);
+}
+
+.customer-account-shell :is(.border-\[\#152029\]\/10, .border-\[\#152029\]\/15, .border-\[\#152029\]\/20, .border-navy\/10, .border-\[\#E6E8EB\], .border-\[\#E3E5E8\]) {
+    border-color: rgba(148, 179, 206, 0.18);
+}
+
+.customer-account-shell :is(.bg-white\/60, .bg-white\/70, .bg-white\/80, .bg-\[\#F8F9FB\], .bg-\[\#F6F7F9\], .bg-\[\#F4F6F8\], .bg-\[\#EEF1F4\]) {
+    background-color: #162635;
 }
 
 .customer-account-shell table thead {
-    background-color: #D5E2EE;
-    color: #24394B;
-    border-bottom: 1px solid rgba(139, 164, 187, 0.6);
+    background-color: #192B3C;
+    color: #B8CDE0;
+    border-bottom: 1px solid rgba(148, 179, 206, 0.2);
 }
 
 .customer-account-shell table tbody tr {
-    border-color: rgba(148, 171, 193, 0.45);
+    border-color: rgba(148, 179, 206, 0.14);
 }
 
 .customer-account-shell table tbody tr:hover {
-    background-color: rgba(213, 226, 238, 0.52);
+    background-color: rgba(255, 255, 255, 0.045);
 }
 
-.customer-account-shell .field {
-    background-color: #F6FAFD;
-    border-color: #B4C6D8;
+.customer-account-shell .field,
+.customer-account-shell input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.customer-account-shell select,
+.customer-account-shell textarea {
+    background-color: #0C1620;
+    border-color: rgba(148, 179, 206, 0.28);
+    color: #F1F6FA;
 }
 
-.customer-account-shell .field:focus {
-    background-color: #FFFFFF;
+.customer-account-shell .field::placeholder,
+.customer-account-shell input::placeholder,
+.customer-account-shell textarea::placeholder {
+    color: #6E879E;
+}
+
+.customer-account-shell .field:focus,
+.customer-account-shell input:focus,
+.customer-account-shell select:focus,
+.customer-account-shell textarea:focus {
+    background-color: #0F1C28;
+    border-color: #FF4917;
+}
+
+.customer-account-shell .btn-outline:not(header *, #site-nav-drawer *) {
+    background-color: #182838;
+    color: #F1F6FA;
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.55);
+}
+
+.customer-account-shell .btn-outline:not(header *, #site-nav-drawer *):hover {
+    background-color: #FF4917;
+    color: #FFFFFF;
+    border-color: #FF4917;
+}
+
+.customer-account-shell .btn-primary:not(header *, #site-nav-drawer *),
+.customer-account-shell .btn-navy:not(header *, #site-nav-drawer *) {
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 10px 24px -10px rgba(255, 73, 23, 0.55);
+}
+
+.customer-account-shell .btn-navy:not(header *, #site-nav-drawer *) {
+    background-color: #1F3549;
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6);
+}
+
+.customer-account-shell .btn-navy:not(header *, #site-nav-drawer *):hover {
+    background-color: #29455E;
 }
 
 h1,

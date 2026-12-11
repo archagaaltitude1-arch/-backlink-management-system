@@ -28,7 +28,7 @@
             >
                 Skip to content
             </a>
-            <div class="customer-account-shell min-h-screen bg-[#CBD8E6]">
+            <div class="customer-account-shell min-h-screen bg-[#091119]">
                 <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-[#0D1A24]/60 lg:hidden"></div>
                 @include('components.customer-sidebar')
                 <div class="customer-account-canvas flex min-h-screen min-w-0 flex-col lg:pl-64">

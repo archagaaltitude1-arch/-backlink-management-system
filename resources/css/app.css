@@ -206,36 +206,59 @@ body:not(.portal-staff) .site-footer h2 {
     animation: auth-pulse 3.4s ease-in-out infinite;
 }
 
-/* Customer Dashboard coordinated slate-blue palette */
+/* Customer Dashboard dark obsidian & midnight-slate palette */
+.customer-account-shell {
+    color: #EBF2F8;
+    background-color: #091119;
+}
+
 .customer-account-canvas {
-    background-color: #D2DFEC;
+    background-color: #0B131B;
     background-image:
-        radial-gradient(52% 38% at 10% 0%, rgba(255, 73, 23, 0.11), transparent 62%),
-        radial-gradient(48% 36% at 92% 4%, rgba(14, 116, 144, 0.14), transparent 60%),
-        linear-gradient(160deg, #D8E4F0 0%, #CBD9E7 50%, #D4E0EC 100%);
+        radial-gradient(54% 38% at 10% 0%, rgba(255, 73, 23, 0.14), transparent 62%),
+        radial-gradient(48% 36% at 92% 4%, rgba(45, 212, 191, 0.12), transparent 60%),
+        linear-gradient(160deg, #0A121A 0%, #0E1924 52%, #0B141D 100%);
+    color: #EBF2F8;
 }
 
 body:not(.portal-staff) .customer-account-shell .panel {
-    background: linear-gradient(180deg, #EEF4F9 0%, #E5EEF6 100%);
-    border: 1px solid rgba(155, 178, 199, 0.65);
+    background: linear-gradient(180deg, #142230 0%, #101C28 100%);
+    border: 1px solid rgba(148, 179, 206, 0.18);
+    color: #EBF2F8;
     box-shadow:
-        0 14px 32px -22px rgba(13, 26, 36, 0.34),
-        0 2px 6px -2px rgba(13, 26, 36, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+        0 20px 44px -26px rgba(0, 0, 0, 0.72),
+        0 4px 12px -4px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.customer-account-shell :is(.text-\[\#152029\], .text-navy) {
+    color: #F1F6FA;
+}
+
+.customer-account-shell :is(.text-slate-500, .text-slate-600, .text-slate-400, .text-navy\/60, .text-navy\/55, .text-navy\/65, .text-navy\/70) {
+    color: #97AFC4;
 }
 
 .customer-account-shell table thead {
-    background-color: #D5E2EE;
-    color: #24394B;
-    border-bottom: 1px solid rgba(139, 164, 187, 0.6);
+    background-color: #192B3C;
+    color: #B8CDE0;
+    border-bottom: 1px solid rgba(148, 179, 206, 0.2);
 }
 
 .customer-account-shell table tbody tr {
-    border-color: rgba(148, 171, 193, 0.45);
+    border-color: rgba(148, 179, 206, 0.14);
 }
 
 .customer-account-shell table tbody tr:hover {
-    background-color: rgba(213, 226, 238, 0.52);
+    background-color: rgba(255, 255, 255, 0.045);
+}
+
+.customer-account-shell input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.customer-account-shell select,
+.customer-account-shell textarea {
+    background-color: #0C1620;
+    border-color: rgba(148, 179, 206, 0.28);
+    color: #F1F6FA;
 }
 
 body:not(.portal-staff) :is(

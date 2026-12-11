@@ -29,7 +29,7 @@
         </section>
 
         @if ($actionRequiredCount > 0)
-            <section class="rounded-2xl border border-[#FF4917]/30 bg-[linear-gradient(135deg,#FDECE4_0%,#FCE3D8_100%)] p-4 shadow-[0_14px_28px_-20px_rgba(180,52,16,0.35)] sm:p-5" aria-labelledby="attention-title">
+            <section class="rounded-2xl border border-[#FF4917]/35 bg-[linear-gradient(135deg,#281713_0%,#1B141A_100%)] p-4 text-white shadow-[0_18px_36px_-22px_rgba(255,73,23,0.4)] sm:p-5" aria-labelledby="attention-title">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <p class="text-[11px] font-semibold tracking-[0.14em] text-[#D63A10] uppercase">Your next steps</p>
@@ -136,7 +136,7 @@
                 </section>
 
                 @if (! empty($firstOrder))
-                    <section class="rounded-2xl border border-[#FF4917]/30 bg-[linear-gradient(135deg,#FDECE4_0%,#FCE3D8_100%)] p-5 shadow-[0_14px_28px_-20px_rgba(180,52,16,0.35)] sm:p-6" aria-labelledby="offer-title">
+                    <section class="rounded-2xl border border-[#FF4917]/35 bg-[linear-gradient(135deg,#281713_0%,#1B141A_100%)] p-5 text-white shadow-[0_18px_36px_-22px_rgba(255,73,23,0.4)] sm:p-6" aria-labelledby="offer-title">
                         <p class="text-[11px] font-semibold tracking-[0.14em] text-[#D63A10] uppercase">New customer offer</p>
                         <h2 id="offer-title" class="mt-2 font-display text-lg font-bold text-[#152029]">{{ $firstOrder->summary() }} on your first order</h2>
                         <p class="mt-2 text-sm leading-6 text-slate-600">This 10% offer is applied automatically at checkout and cannot be replaced.</p>
