@@ -129,9 +129,9 @@
     animation: auth-pulse 3.4s ease-in-out infinite;
 }
 
-/* Customer Dashboard balanced steel-blue & petrol-slate palette (neither white nor black) */
+/* Customer Dashboard sleek black/dark-mode components over the existing background */
 .customer-account-shell {
-    color: #0F2233;
+    color: #F3F4F6;
     background-color: #B4C6DB;
 }
 
@@ -141,71 +141,102 @@
         radial-gradient(54% 38% at 10% 0%, rgba(255, 73, 23, 0.14), transparent 60%),
         radial-gradient(48% 36% at 92% 4%, rgba(14, 116, 144, 0.2), transparent 58%),
         linear-gradient(160deg, #C0D0E2 0%, #B1C4D9 50%, #BCCCE0 100%);
-    color: #0F2233;
+    color: #F3F4F6;
 }
 
 .customer-account-shell .panel {
-    background: linear-gradient(180deg, #DEE8F3 0%, #D3E0EE 100%);
-    border: 1px solid rgba(122, 152, 182, 0.55);
-    color: #0F2233;
+    background: linear-gradient(180deg, #17191E 0%, #111317 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #F3F4F6;
     box-shadow:
-        0 16px 34px -22px rgba(17, 39, 58, 0.36),
-        0 2px 8px -2px rgba(17, 39, 58, 0.1),
-        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        0 20px 44px -22px rgba(0, 0, 0, 0.58),
+        0 4px 12px -4px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.customer-account-shell :is(.text-\[\#152029\], .text-\[\#0E1D2A\], .text-\[\#0E2233\], .text-\[\#10202D\], .text-\[\#102436\], .text-navy) {
+    color: #F5F6F8;
+}
+
+.customer-account-shell :is(.text-slate-500, .text-slate-600, .text-slate-400, .text-\[\#52687C\], .text-\[\#3C5368\], .text-\[\#2F4A63\], .text-\[\#3C566E\], .text-navy\/60, .text-navy\/55, .text-navy\/65, .text-navy\/70, .text-\[\#152029\]\/55, .text-\[\#152029\]\/45, .text-\[\#152029\]\/70) {
+    color: #A1A7B3;
+}
+
+.customer-account-shell :is(.divide-\[\#152029\]\/10, .divide-navy\/10) > :not(:last-child) {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.customer-account-shell :is(.border-\[\#152029\]\/10, .border-\[\#152029\]\/15, .border-\[\#152029\]\/20, .border-navy\/10, .border-\[\#E6E8EB\], .border-\[\#E3E5E8\]) {
+    border-color: rgba(255, 255, 255, 0.12);
 }
 
 .customer-account-shell :is(.bg-white\/60, .bg-white\/70, .bg-white\/80, .bg-\[\#F8F9FB\], .bg-\[\#F6F7F9\], .bg-\[\#F4F6F8\], .bg-\[\#EEF1F4\]) {
-    background-color: #CBD9E9;
+    background-color: #1A1D23;
 }
 
 .customer-account-shell table thead {
-    background-color: #C1D2E4;
-    color: #1A3349;
-    border-bottom: 1px solid rgba(116, 147, 178, 0.55);
+    background-color: #1D2027;
+    color: #D0D4DC;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .customer-account-shell table tbody tr {
-    border-color: rgba(122, 152, 182, 0.4);
+    border-color: rgba(255, 255, 255, 0.08);
 }
 
 .customer-account-shell table tbody tr:hover {
-    background-color: rgba(193, 210, 228, 0.55);
+    background-color: rgba(255, 255, 255, 0.045);
 }
 
 .customer-account-shell .field,
 .customer-account-shell input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
 .customer-account-shell select,
 .customer-account-shell textarea {
-    background-color: #E7EFF8;
-    border-color: #95B0CA;
-    color: #0F2233;
+    background-color: #0D0F13;
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #F5F6F8;
 }
 
 .customer-account-shell .field::placeholder,
 .customer-account-shell input::placeholder,
 .customer-account-shell textarea::placeholder {
-    color: #557089;
+    color: #777E8B;
 }
 
 .customer-account-shell .field:focus,
 .customer-account-shell input:focus,
 .customer-account-shell select:focus,
 .customer-account-shell textarea:focus {
-    background-color: #F4F8FC;
+    background-color: #12151B;
     border-color: #FF4917;
 }
 
 .customer-account-shell .btn-outline:not(header *, #site-nav-drawer *) {
-    background-color: #E4EDF7;
-    color: #102436;
-    border-color: #1D3B52;
-    box-shadow: 3px 3px 0 0 #1D3B52;
+    background-color: #1C1F26;
+    color: #F5F6F8;
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.65);
 }
 
 .customer-account-shell .btn-outline:not(header *, #site-nav-drawer *):hover {
     background-color: #FF4917;
     color: #FFFFFF;
-    border-color: #102436;
+    border-color: #FF4917;
+}
+
+.customer-account-shell .btn-primary:not(header *, #site-nav-drawer *),
+.customer-account-shell .btn-navy:not(header *, #site-nav-drawer *) {
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 10px 24px -10px rgba(255, 73, 23, 0.55);
+}
+
+.customer-account-shell .btn-navy:not(header *, #site-nav-drawer *) {
+    background-color: #242830;
+    box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.65);
+}
+
+.customer-account-shell .btn-navy:not(header *, #site-nav-drawer *):hover {
+    background-color: #303540;
 }
 
 h1,

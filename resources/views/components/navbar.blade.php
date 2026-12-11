@@ -1,6 +1,6 @@
 <header @class([
     'sticky top-0 z-50 flex h-16 items-center justify-between gap-4 border-b px-4 shadow-sm sm:px-6',
-    'border-[#9AB4CE]/75 bg-[#CDDCEB]/90 text-[#102436] backdrop-blur-xl' => ($isAccountPage ?? false),
+    'border-white/10 bg-[#12151A]/92 text-white backdrop-blur-xl' => ($isAccountPage ?? false),
     'border-navy/10 bg-white' => ! ($isAccountPage ?? false),
 ])>
     <div class="flex min-w-0 items-center gap-3">
