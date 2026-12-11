@@ -34,7 +34,7 @@
 <aside
     id="app-sidebar"
     data-sidebar-breakpoint="1024"
-    class="fixed inset-y-0 left-0 z-[60] flex h-dvh w-72 max-w-[85vw] -translate-x-full flex-col overflow-hidden border-r border-white/10 bg-[linear-gradient(180deg,#070D13_0%,#0B151F_55%,#080F16_100%)] text-white shadow-2xl transition-transform duration-200 ease-out lg:w-64 lg:max-w-64 lg:translate-x-0 lg:shadow-[10px_0_36px_-12px_rgba(0,0,0,0.65)]"
+    class="fixed inset-y-0 left-0 z-[60] flex h-dvh w-72 max-w-[85vw] -translate-x-full flex-col overflow-hidden border-r border-white/12 bg-[linear-gradient(180deg,#183247_0%,#1E3F57_54%,#162E41_100%)] text-white shadow-2xl transition-transform duration-200 ease-out lg:w-64 lg:max-w-64 lg:translate-x-0 lg:shadow-[10px_0_32px_-12px_rgba(14,32,48,0.45)]"
     aria-label="Customer navigation"
 >
     <div class="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,73,23,0.18),transparent_68%)]" aria-hidden="true"></div>

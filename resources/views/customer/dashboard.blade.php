@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="mx-auto max-w-[1320px] space-y-6 sm:space-y-8">
-        <section class="relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-[linear-gradient(130deg,#0D1A24_0%,#142938_54%,#232F3B_100%)] px-5 py-7 text-white shadow-[0_22px_48px_-24px_rgba(13,26,36,0.72)] sm:px-8 sm:py-9 lg:px-10" aria-labelledby="dashboard-title">
+        <section class="relative isolate overflow-hidden rounded-[1.75rem] border border-white/15 bg-[linear-gradient(130deg,#18354B_0%,#204863_54%,#2B495C_100%)] px-5 py-7 text-white shadow-[0_22px_48px_-24px_rgba(16,38,56,0.65)] sm:px-8 sm:py-9 lg:px-10" aria-labelledby="dashboard-title">
             <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(46%_65%_at_92%_10%,rgba(255,73,23,0.22),transparent_65%),radial-gradient(40%_55%_at_6%_95%,rgba(45,212,191,0.14),transparent_65%)]"></div>
             <div class="pointer-events-none absolute -top-24 -right-16 -z-10 h-72 w-72 rounded-full border border-white/10"></div>
             <div class="pointer-events-none absolute top-3 -right-7 -z-10 h-48 w-48 rounded-full border border-[#FF4917]/30"></div>
@@ -29,7 +29,7 @@
         </section>
 
         @if ($actionRequiredCount > 0)
-            <section class="rounded-2xl border border-[#FF4917]/35 bg-[linear-gradient(135deg,#281713_0%,#1B141A_100%)] p-4 text-white shadow-[0_18px_36px_-22px_rgba(255,73,23,0.4)] sm:p-5" aria-labelledby="attention-title">
+            <section class="rounded-2xl border border-[#E5A285] bg-[linear-gradient(135deg,#F8DFD3_0%,#F4D3C3_100%)] p-4 text-[#102436] shadow-[0_14px_28px_-20px_rgba(160,52,18,0.35)] sm:p-5" aria-labelledby="attention-title">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <p class="text-[11px] font-semibold tracking-[0.14em] text-[#D63A10] uppercase">Your next steps</p>
@@ -136,7 +136,7 @@
                 </section>
 
                 @if (! empty($firstOrder))
-                    <section class="rounded-2xl border border-[#FF4917]/35 bg-[linear-gradient(135deg,#281713_0%,#1B141A_100%)] p-5 text-white shadow-[0_18px_36px_-22px_rgba(255,73,23,0.4)] sm:p-6" aria-labelledby="offer-title">
+                    <section class="rounded-2xl border border-[#E5A285] bg-[linear-gradient(135deg,#F8DFD3_0%,#F4D3C3_100%)] p-5 text-[#102436] shadow-[0_14px_28px_-20px_rgba(160,52,18,0.35)] sm:p-6" aria-labelledby="offer-title">
                         <p class="text-[11px] font-semibold tracking-[0.14em] text-[#D63A10] uppercase">New customer offer</p>
                         <h2 id="offer-title" class="mt-2 font-display text-lg font-bold text-[#152029]">{{ $firstOrder->summary() }} on your first order</h2>
                         <p class="mt-2 text-sm leading-6 text-slate-600">This 10% offer is applied automatically at checkout and cannot be replaced.</p>
