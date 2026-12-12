@@ -34,18 +34,21 @@
 <aside
     id="app-sidebar"
     data-sidebar-breakpoint="1024"
-    class="fixed inset-y-0 left-0 z-[60] flex h-dvh w-72 max-w-[85vw] -translate-x-full flex-col overflow-hidden bg-[#152029] text-white shadow-2xl transition-transform duration-200 ease-out lg:w-64 lg:max-w-64 lg:translate-x-0 lg:shadow-none"
+    class="fixed inset-y-0 left-0 z-[60] flex h-dvh w-72 max-w-[85vw] -translate-x-full flex-col overflow-hidden border-r border-white/10 bg-[linear-gradient(180deg,#0D0F12_0%,#14171C_55%,#0E1014_100%)] text-white shadow-2xl transition-transform duration-200 ease-out lg:w-64 lg:max-w-64 lg:translate-x-0 lg:shadow-[10px_0_32px_-12px_rgba(0,0,0,0.65)]"
     aria-label="Customer navigation"
 >
-    <div class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4">
-        <x-brand-logo :href="route('home')" on-dark />
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,73,23,0.18),transparent_68%)]" aria-hidden="true"></div>
+    <div class="relative flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-4">
+        <a href="{{ route('home') }}" class="flex min-w-0 items-center overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4917]" aria-label="LinksBee">
+            <img src="{{ asset('images/brand/linksbee-logo-on-dark.png') }}?v=2" alt="LinksBee" width="165" height="36" class="block h-8 w-auto max-w-[11.5rem] min-w-0 object-contain object-left sm:h-9">
+        </a>
         <button type="button" id="sidebar-close" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] lg:hidden" aria-label="Close menu">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
     </div>
 
-    <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Customer account">
-        <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-white/45 uppercase">Your account</p>
+    <nav class="relative min-h-0 flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Customer account">
+        <p class="px-3 pb-2 text-[11px] font-semibold tracking-wider text-[#7F99B0] uppercase">Your account</p>
         @foreach ($navigation as $item)
             @php
                 $isOrderPage = $item['route'] === 'orders.index' && request()->routeIs('orders.index', 'orders.show', 'orders.payment', 'orders.thanks');
@@ -56,17 +59,19 @@
             <a
                 href="{{ route($item['route']).($item['fragment'] ?? '') }}"
                 @class([
-                    'group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]',
-                    'bg-white/10 text-white before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-[#FF4917]' => $isCurrent,
-                    'text-white/75 hover:bg-white/10 hover:text-white' => ! $isCurrent,
+                    'group relative flex min-h-11 items-center gap-3 rounded-xl px-2.5 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]',
+                    'bg-gradient-to-r from-[#FF4917]/22 via-[#FF4917]/10 to-white/[0.04] font-semibold text-white ring-1 ring-[#FF4917]/35 shadow-[0_10px_22px_-14px_rgba(255,73,23,0.65)] before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-[#FF4917]' => $isCurrent,
+                    'text-[#B8C9D8] hover:bg-white/[0.08] hover:text-white' => ! $isCurrent,
                 ])
                 @if ($isCurrent) aria-current="page" @endif
             >
-                <svg @class(['h-5 w-5 shrink-0', 'text-[#FF4917]' => $isCurrent, 'text-white/60 group-hover:text-white' => ! $isCurrent]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    @foreach ($icons[$item['icon']] ?? [] as $path)
-                        <path d="{{ $path }}" />
-                    @endforeach
-                </svg>
+                <span @class(['grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors', 'bg-[#FF4917] text-white shadow-[0_6px_14px_-4px_rgba(255,73,23,0.65)]' => $isCurrent, 'bg-white/[0.08] text-[#9BB3C8] group-hover:bg-white/[0.14] group-hover:text-white' => ! $isCurrent]) aria-hidden="true">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                        @foreach ($icons[$item['icon']] ?? [] as $path)
+                            <path d="{{ $path }}" />
+                        @endforeach
+                    </svg>
+                </span>
                 <span>{{ $item['label'] }}</span>
                 @if ($item['route'] === 'customer.notifications' && $unreadNotificationCount > 0)
                     <span class="ml-auto inline-flex min-w-5 items-center justify-center rounded-full bg-[#FF4917] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white" aria-label="{{ $unreadNotificationCount }} unread notifications">{{ $unreadNotificationCount }}</span>
@@ -75,12 +80,14 @@
         @endforeach
     </nav>
 
-    <div class="flex shrink-0 items-center gap-3 border-t border-white/10 px-5 py-4">
-        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 font-display text-sm font-semibold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($userName, 0, 1)) }}</span>
-        <span class="min-w-0">
-            <span class="block truncate text-sm font-semibold text-white">{{ $userName }}</span>
-            <span class="mt-0.5 block text-xs text-white/55">Customer account</span>
-        </span>
+    <div class="relative shrink-0 border-t border-white/10 px-3.5 py-3.5">
+        <div class="flex items-center gap-3 rounded-xl bg-white/[0.06] px-3 py-2.5 ring-1 ring-white/10">
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#FF4917] to-[#D63A10] font-display text-sm font-bold text-white shadow-[0_6px_14px_-4px_rgba(255,73,23,0.65)]" aria-hidden="true">{{ mb_strtoupper(mb_substr($userName, 0, 1)) }}</span>
+            <span class="min-w-0">
+                <span class="block truncate text-sm font-semibold text-white">{{ $userName }}</span>
+                <span class="mt-0.5 block text-xs text-[#8FA8BE]">Customer account</span>
+            </span>
+        </div>
     </div>
 
     <div class="shrink-0 border-t border-white/10 p-3">

@@ -15,10 +15,10 @@ const addressFields = [
 ];
 
 const serviceStyles = {
-    'guest-post': 'bg-orange-50 text-brand-dark',
-    'niche-edit': 'bg-navy text-white',
-    'contextual-link': 'bg-canvas text-navy',
-    'text-link': 'bg-white text-navy ring-1 ring-navy/10',
+    'guest-post': 'border border-[#FF4917]/35 bg-[linear-gradient(140deg,#261612_0%,#171416_100%)] text-[#FFF2EC]',
+    'niche-edit': 'border border-white/15 bg-[linear-gradient(140deg,#1D2026_0%,#131519_100%)] text-white',
+    'contextual-link': 'border border-white/12 bg-[linear-gradient(140deg,#1A1C22_0%,#121418_100%)] text-[#F1F3F6]',
+    'text-link': 'border border-white/12 bg-[linear-gradient(140deg,#1C1E24_0%,#13151A_100%)] text-[#F1F3F6]',
 };
 
 export const accountScreens = {
@@ -58,7 +58,8 @@ function DashboardScreen({ page, send }) {
 
     return (
         <div className="space-y-6 sm:space-y-8">
-            <section className="relative isolate overflow-hidden rounded-[1.75rem] bg-[#152029] px-5 py-7 text-white shadow-[0_18px_40px_-24px_rgba(21,32,41,0.65)] sm:px-8 sm:py-9 lg:px-10" aria-labelledby="dashboard-title">
+            <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/12 bg-[linear-gradient(130deg,#0E1014_0%,#171A20_55%,#221A18_100%)] px-5 py-7 text-white shadow-[0_22px_48px_-22px_rgba(0,0,0,0.72)] sm:px-8 sm:py-9 lg:px-10" aria-labelledby="dashboard-title">
+                <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(46%_65%_at_92%_10%,rgba(255,73,23,0.22),transparent_65%),radial-gradient(40%_55%_at_6%_95%,rgba(45,212,191,0.14),transparent_65%)]" aria-hidden="true" />
                 <div className="pointer-events-none absolute -top-24 -right-16 -z-10 h-72 w-72 rounded-full border border-white/10" aria-hidden="true" />
                 <div className="pointer-events-none absolute top-3 -right-7 -z-10 h-48 w-48 rounded-full border border-[#FF4917]/30" aria-hidden="true" />
                 <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
@@ -82,23 +83,23 @@ function DashboardScreen({ page, send }) {
             </section>
 
             {actionRequiredCount > 0 ? (
-                <section className="rounded-2xl border border-white/70 bg-[#fff5f1] p-4 shadow-[6px_6px_16px_rgba(21,32,41,0.08),-6px_-6px_16px_rgba(255,255,255,0.9)] sm:p-5" aria-labelledby="attention-title">
+                <section className="rounded-2xl border border-[#FF4917]/35 bg-[linear-gradient(135deg,#241512_0%,#171418_100%)] p-4 text-white shadow-[0_18px_36px_-22px_rgba(0,0,0,0.6)] sm:p-5" aria-labelledby="attention-title">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#D63A10] uppercase">Your next steps</p>
-                            <h2 id="attention-title" className="mt-1 font-display text-lg font-bold text-[#152029]">{actionRequiredCount} {actionRequiredCount === 1 ? 'thing needs' : 'things need'} your attention</h2>
+                            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#FF9D7F] uppercase">Your next steps</p>
+                            <h2 id="attention-title" className="mt-1 font-display text-lg font-bold text-white">{actionRequiredCount} {actionRequiredCount === 1 ? 'thing needs' : 'things need'} your attention</h2>
                         </div>
-                        <span className="grid h-9 w-9 place-items-center rounded-full bg-[#FF4917] text-sm font-bold text-white" aria-hidden="true">{actionRequiredCount}</span>
+                        <span className="grid h-9 w-9 place-items-center rounded-full bg-[#FF4917] text-sm font-bold text-white shadow-[0_6px_16px_rgba(255,73,23,0.45)]" aria-hidden="true">{actionRequiredCount}</span>
                     </div>
                     <div className="mt-4 flex flex-wrap gap-3">
                         {paymentActionCount > 0 ? (
-                            <A href="/orders" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-[#152029] ring-1 ring-[#152029]/10 transition hover:ring-[#FF4917]/50">
+                            <A href="/orders" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-sm font-semibold text-white transition hover:border-[#FF4917]/60 hover:bg-white/15">
                                 <StatusDot color="amber" live />
                                 {paymentActionCount} {paymentActionCount === 1 ? 'payment' : 'payments'} to complete
                             </A>
                         ) : null}
                         {reviewActionCount > 0 ? (
-                            <A href="/customer/backlinks" className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-[#152029] ring-1 ring-[#152029]/10 transition hover:ring-[#FF4917]/50">
+                            <A href="/customer/backlinks" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-sm font-semibold text-white transition hover:border-[#FF4917]/60 hover:bg-white/15">
                                 <StatusDot color="orange" live />
                                 {reviewActionCount} {reviewActionCount === 1 ? 'placement' : 'placements'} to review
                             </A>
@@ -117,7 +118,7 @@ function DashboardScreen({ page, send }) {
                 <SectionBand eyebrow="Live tracking" title="Every placement, accounted for." text="Order progress rolls up from its placements. A live link never marks the whole order delivered on its own." id="tracking-title" live={tracking.length > 0 ? 'orange' : undefined} stat={tracking.length} statLabel={tracking.length === 1 ? 'Active order' : 'Active orders'} action={<A href="/orders" className={bandLinkClass()}>All orders</A>} />
                 {tracking.length === 0 ? (
                     <div className="panel px-5 py-10 text-center sm:px-8">
-                        <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#fff0eb] text-xl text-[#D63A10]" aria-hidden="true">↗</span>
+                        <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#FF4917]/18 text-xl text-[#FF8B66] ring-1 ring-[#FF4917]/30" aria-hidden="true">↗</span>
                         <h3 className="mt-4 font-display text-lg font-bold text-[#152029]">No active placements right now</h3>
                         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">New orders will appear here as soon as they are placed. Your completed orders are still available in order history.</p>
                         <A href="/services" className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#FF4917] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e33f13]">Explore services</A>
@@ -128,11 +129,11 @@ function DashboardScreen({ page, send }) {
             <ServiceCards services={data.linkServices || []} />
 
             {data.firstOrder ? (
-                <section className="rounded-2xl border border-white/70 bg-[#fff5f1] p-5 shadow-[6px_6px_16px_rgba(21,32,41,0.08),-6px_-6px_16px_rgba(255,255,255,0.9)] sm:p-6">
-                    <p className="eyebrow text-[#D63A10]">New customer offer</p>
-                    <h2 className="mt-2 font-display text-lg font-bold text-[#152029]">{data.firstOrder.summary} on your first order</h2>
-                    <p className="mt-2 text-sm leading-6 text-slate-600">This 10% offer is required on your first order. It is applied automatically at checkout and cannot be replaced.</p>
-                    <A className="mt-4 inline-flex min-h-10 items-center text-sm font-semibold text-[#D63A10] hover:underline" href="/customer/coupons">View coupons <span className="ml-1" aria-hidden="true">→</span></A>
+                <section className="rounded-2xl border border-[#FF4917]/35 bg-[linear-gradient(135deg,#241512_0%,#171418_100%)] p-5 text-white shadow-[0_18px_36px_-22px_rgba(0,0,0,0.6)] sm:p-6">
+                    <p className="eyebrow text-[#FF9D7F]">New customer offer</p>
+                    <h2 className="mt-2 font-display text-lg font-bold text-white">{data.firstOrder.summary} on your first order</h2>
+                    <p className="mt-2 text-sm leading-6 text-[#B7B2B0]">This 10% offer is required on your first order. It is applied automatically at checkout and cannot be replaced.</p>
+                    <A className="mt-4 inline-flex min-h-10 items-center text-sm font-semibold text-[#FF8B66] hover:underline" href="/customer/coupons">View coupons <span className="ml-1" aria-hidden="true">→</span></A>
                 </section>
             ) : null}
 
@@ -160,7 +161,7 @@ function DashboardScreen({ page, send }) {
                 <section className="panel overflow-hidden">
                     <div className="divide-y divide-[#152029]/10">
                         {orders.length === 0 ? <p className="px-5 py-8 text-center text-sm text-slate-500">No orders yet. Browse the marketplace to get started.</p> : orders.map((order) => (
-                            <A key={order.id} href={`/orders/${order.id}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition hover:bg-slate-50 sm:px-6">
+                            <A key={order.id} href={`/orders/${order.id}`} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 transition hover:bg-white/[0.04] sm:px-6">
                                 <div className="min-w-0">
                                     <p className="break-all text-sm font-semibold text-[#152029]">{order.order_number}</p>
                                     <p className="mt-1 break-words text-xs text-slate-500">{(order.items || []).map((item) => item.item_name).filter(Boolean).join(', ')}</p>
@@ -228,8 +229,8 @@ function SectionBand({ eyebrow, title, text, stat, statLabel, action, id, headin
     const Tag = heading;
     const teal = tone === 'teal';
     const surface = teal
-        ? 'bg-[linear-gradient(115deg,#12343C_0%,#184852_58%,#1A3C36_100%)]'
-        : 'bg-[linear-gradient(115deg,#152029_0%,#1C2C38_58%,#32261F_100%)]';
+        ? 'bg-[linear-gradient(115deg,#12151A_0%,#1B1F26_58%,#161A1F_100%)]'
+        : 'bg-[linear-gradient(115deg,#0F1115_0%,#181B21_58%,#231A17_100%)]';
 
     return (
         <section className={`relative isolate overflow-hidden rounded-2xl px-5 py-5 text-white shadow-[0_16px_36px_-24px_rgba(21,32,41,0.7)] sm:px-6 ${surface}`}>
@@ -306,13 +307,13 @@ function bandLinkClass() {
 
 function StatCard({ href, label, value, hint, icon, alert = false }) {
     return (
-        <A href={href} className="group panel p-4 transition hover:-translate-y-0.5 hover:shadow-[8px_10px_20px_rgba(21,32,41,0.1),-6px_-6px_16px_#fff] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
-            <span className="flex items-center justify-between gap-2 text-xs font-medium text-slate-500">
+        <A href={href} className="group panel relative overflow-hidden p-4 transition hover:-translate-y-0.5 hover:border-[#FF4917]/50 hover:shadow-[0_22px_44px_-20px_rgba(0,0,0,0.75)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
+            <span className="flex items-center justify-between gap-2 text-xs font-semibold text-[#A1A7B3]">
                 <span className="inline-flex items-center gap-2">{alert ? <StatusDot color="orange" live /> : null}{label}</span>
-                <span className={`grid h-8 w-8 place-items-center rounded-lg ${alert ? 'bg-[#FF4917] text-white' : icon === '✓' ? 'bg-emerald-50 text-emerald-700' : icon === '$' ? 'bg-[#152029] text-white' : 'bg-[#fff0eb] text-[#D63A10]'}`} aria-hidden="true">{icon}</span>
+                <span className={`grid h-9 w-9 place-items-center rounded-xl text-sm font-bold ${alert ? 'bg-[#FF4917] text-white shadow-[0_6px_14px_-4px_rgba(255,73,23,0.65)]' : icon === '✓' ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/30' : icon === '$' ? 'bg-white/10 text-white ring-1 ring-white/15' : 'bg-[#FF4917]/20 text-[#FF8B66] ring-1 ring-[#FF4917]/30'}`} aria-hidden="true">{icon}</span>
             </span>
-            <span className="mt-3 block break-words font-display text-2xl font-bold tabular-nums text-[#152029] sm:text-3xl">{value}</span>
-            <span className="mt-1 block text-xs text-slate-500">{hint}</span>
+            <span className="mt-3 block break-words font-display text-2xl font-bold tabular-nums text-white sm:text-3xl">{value}</span>
+            <span className="mt-1 block text-xs font-medium text-[#9299A6]">{hint}</span>
         </A>
     );
 }
@@ -339,7 +340,7 @@ function TrackingCard({ tracking }) {
                 </span>
             </div>
             <div className="space-y-5 p-5 sm:p-7">
-                <div className="h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                <div className="h-2 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
                     <div className="h-full rounded-full bg-[#FF4917]" style={{ width: `${Math.max(0, Math.min(100, Number(tracking.progress_percent || 0)))}%` }} />
                 </div>
                 {milestones.length > 0 ? (
@@ -370,7 +371,7 @@ function TrackingCard({ tracking }) {
 function ServiceCards({ services }) {
     return (
         <section aria-labelledby="guest-posting-title" className="panel space-y-4 p-4 sm:space-y-5 sm:p-6 lg:p-7">
-            <A href="/services" className="flex items-center gap-3 rounded-xl bg-orange-50 px-4 py-3 text-sm font-semibold text-navy hover:bg-orange-100">
+            <A href="/services" className="flex items-center gap-3 rounded-xl border border-[#FF4917]/30 bg-[#FF4917]/12 px-4 py-3 text-sm font-semibold text-[#FFE9E1] transition hover:bg-[#FF4917]/20">
                 <svg className="size-5 shrink-0 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></svg>
                 <span>Compare guest posts, niche edits, contextual links and text links before you order.</span>
             </A>
@@ -440,7 +441,7 @@ function WalletScreen({ page, send }) {
             <Notices page={page} />
             <div className="grid gap-4 sm:grid-cols-2">
                 <section className="rounded-2xl bg-[#152029] p-6 text-white shadow-[0_16px_36px_-22px_rgba(21,32,41,0.7)]"><p className="text-sm text-white/65">Available credits</p><p className="mt-2 font-display text-4xl font-bold">{count(wallet.available_balance)}</p></section>
-                <section className="rounded-2xl bg-[#FFF4EF] p-6 text-[#152029] shadow-[0_16px_36px_-22px_rgba(214,58,16,0.45)] ring-1 ring-[#FF4917]/15"><p className="text-sm text-[#D63A10]">Reserved credits</p><p className="mt-2 font-display text-4xl font-bold">{count(wallet.reserved_balance)}</p></section>
+                <section className="rounded-2xl border border-[#FF4917]/30 bg-[linear-gradient(135deg,#241512_0%,#171418_100%)] p-6 text-white shadow-[0_18px_36px_-22px_rgba(0,0,0,0.6)]"><p className="text-sm font-semibold text-[#FF9D7F]">Reserved credits</p><p className="mt-2 font-display text-4xl font-bold text-white">{count(wallet.reserved_balance)}</p></section>
             </div>
             <section id="credit-packages" className="space-y-4">
                 <h2 className="text-xl font-semibold">Credit packages</h2>

@@ -166,6 +166,101 @@ body:not(.portal-staff) .site-footer h2 {
     }
 }
 
+/* Auth split-screen minimal animations */
+@keyframes auth-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+}
+
+@keyframes auth-dash {
+    to { stroke-dashoffset: -48; }
+}
+
+@keyframes auth-dash-reverse {
+    to { stroke-dashoffset: 48; }
+}
+
+@keyframes auth-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.24; }
+    50% { transform: scale(1.12); opacity: 0.42; }
+}
+
+.auth-float {
+    animation: auth-float 5.5s ease-in-out infinite;
+}
+
+.auth-float-delayed {
+    animation: auth-float 6.2s ease-in-out 1.4s infinite;
+}
+
+.auth-dash {
+    animation: auth-dash 3.2s linear infinite;
+}
+
+.auth-dash-reverse {
+    animation: auth-dash-reverse 3.6s linear infinite;
+}
+
+.auth-pulse {
+    transform-origin: 170px 125px;
+    animation: auth-pulse 3.4s ease-in-out infinite;
+}
+
+/* Customer Dashboard sleek black/dark-mode components over the existing background */
+.customer-account-shell {
+    color: #F3F4F6;
+    background-color: #B4C6DB;
+}
+
+.customer-account-canvas {
+    background-color: #B4C6DB;
+    background-image:
+        radial-gradient(54% 38% at 10% 0%, rgba(255, 73, 23, 0.14), transparent 60%),
+        radial-gradient(48% 36% at 92% 4%, rgba(14, 116, 144, 0.2), transparent 58%),
+        linear-gradient(160deg, #C0D0E2 0%, #B1C4D9 50%, #BCCCE0 100%);
+    color: #F3F4F6;
+}
+
+body:not(.portal-staff) .customer-account-shell .panel {
+    background: linear-gradient(180deg, #17191E 0%, #111317 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #F3F4F6;
+    box-shadow:
+        0 20px 44px -22px rgba(0, 0, 0, 0.58),
+        0 4px 12px -4px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.customer-account-shell :is(.text-\[\#152029\], .text-navy) {
+    color: #F5F6F8;
+}
+
+.customer-account-shell :is(.text-slate-500, .text-slate-600, .text-slate-400, .text-navy\/60, .text-navy\/55, .text-navy\/65, .text-navy\/70) {
+    color: #A1A7B3;
+}
+
+.customer-account-shell table thead {
+    background-color: #1D2027;
+    color: #D0D4DC;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.customer-account-shell table tbody tr {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.customer-account-shell table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.045);
+}
+
+.customer-account-shell input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.customer-account-shell select,
+.customer-account-shell textarea {
+    background-color: #0D0F13;
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #F5F6F8;
+}
+
 body:not(.portal-staff) :is(
     .btn-primary,
     .btn-outline,
@@ -338,5 +433,13 @@ html body .btn-inverse:not(header *, nav *, .admin-sidebar *) {
     html body :is(.btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse):hover,
     html body :is(.btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse):active {
         transform: none;
+    }
+
+    .auth-float,
+    .auth-float-delayed,
+    .auth-dash,
+    .auth-dash-reverse,
+    .auth-pulse {
+        animation: none;
     }
 }
