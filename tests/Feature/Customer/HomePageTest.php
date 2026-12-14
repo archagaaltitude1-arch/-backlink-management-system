@@ -16,7 +16,7 @@ class HomePageTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertSee('Real, Traffic-Driven', false)
+            ->assertSee('Trusted Websites', false)
             ->assertSee('href="'.route('customer.dashboard').'"', false)
             ->assertSee('href="'.route('auth.register').'">Start Your Order</a>', false);
 
@@ -52,7 +52,7 @@ class HomePageTest extends TestCase
         $this->actingAs($user)
             ->get('/')
             ->assertOk()
-            ->assertSee('Real, Traffic-Driven', false);
+            ->assertSee('Trusted Websites', false);
     }
 
     public function test_logged_in_admin_sees_the_public_home_page(): void
@@ -63,6 +63,6 @@ class HomePageTest extends TestCase
         $this->actingAs($admin)
             ->get('/')
             ->assertOk()
-            ->assertSee('Real, Traffic-Driven', false);
+            ->assertSee('Trusted Websites', false);
     }
 }
