@@ -126,6 +126,36 @@
     animation: auth-dash 3.2s linear infinite;
 }
 
+/* Sparkline left-to-right draw & subtle sweep */
+@keyframes spark-draw {
+    0% { stroke-dashoffset: 100; }
+    35%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes spark-sweep {
+    0% { transform: translateX(-120%); opacity: 0; }
+    20% { opacity: 0.75; }
+    80% { opacity: 0.75; }
+    100% { transform: translateX(220%); opacity: 0; }
+}
+
+.spark-line-anim {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+    animation: spark-draw 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.spark-sweep {
+    animation: spark-sweep 3.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spark-line-anim,
+    .spark-sweep {
+        animation: none;
+    }
+}
+
 .auth-dash-reverse {
     animation: auth-dash-reverse 3.6s linear infinite;
 }

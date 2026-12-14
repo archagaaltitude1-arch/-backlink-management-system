@@ -1,6 +1,7 @@
 import { Children, useState } from 'react';
 import { A, money } from './chrome';
 import { TargetUrlField } from './target-url';
+import { SampleBlogStudio } from './sample-blog-studio';
 
 const addressFields = [
     ['label', 'Label', true, 'Enter a label', ''],
@@ -1215,15 +1216,58 @@ function OrderCartScreen({ page, send }) {
 
 function OrderCheckoutScreen({ page, send }) {
     const items = rows(page.data.cart?.items);
+    const [studioItem, setStudioItem] = useState(null);
+
+    function openStudioFor(index) {
+        const current = items[index] || {};
+        const rawUrl = document.querySelector(`input[name="items[${index}][target_url]"]`)?.value?.trim() || '';
+        const format = document.querySelector(`input[name="items[${index}][url_format]"]:checked`)?.value || 'https';
+        const targetUrl = rawUrl
+            ? (/^https?:\/\//i.test(rawUrl) ? rawUrl : `${format === 'http' ? 'http' : 'https'}://${rawUrl}`)
+            : '';
+
+        setStudioItem({
+            index,
+            topic: document.getElementById(`article_topic_${index}`)?.value || current.item_name || '',
+            keywords: document.querySelector(`input[name="items[${index}][keywords]"]`)?.value || '',
+            anchorText: document.getElementById(`anchor_text_${index}`)?.value || '',
+            targetUrl,
+            hostDomain: current.website?.domain || current.domain || '',
+        });
+    }
 
     return (
         <div className="w-full space-y-6">
-            <div><h1 className="mt-2 text-3xl font-semibold">Checkout</h1><p className="mt-2 text-sm text-navy/70">Add the publishing details for each item in your cart.</p></div>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h1 className="mt-2 text-3xl font-semibold">Checkout</h1>
+                    <p className="mt-2 text-sm text-navy/70">Add the publishing details for each item in your cart, or preview an AI sample blog before ordering.</p>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => openStudioFor(0)}
+                    className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#FF4917]/40 bg-[#FF4917]/15 px-4 text-xs font-bold text-[#FF8B66] transition hover:bg-[#FF4917] hover:text-white"
+                >
+                    <span aria-hidden="true">✦</span> AI Sample Blog (Claude)
+                </button>
+            </div>
             {Object.keys(page.errors || {}).length > 0 ? <div className="rounded-xl bg-red-50 p-4 text-sm text-red-800">Please check the fields and try again.</div> : null}
             <PostForm action="/orders" className="space-y-6" send={send}>
                 {items.map((item, index) => (
                     <section key={item.id || index} className="panel p-6">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="text-lg font-semibold">{item.item_name}</h2><span className="text-sm text-navy/60">{item.quantity} × {money(item.unit_price)}</span></div>
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h2 className="text-lg font-semibold">{item.item_name}</h2>
+                            <div className="flex items-center gap-3">
+                                <span className="text-sm text-navy/60">{item.quantity} × {money(item.unit_price)}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => openStudioFor(index)}
+                                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#FF4917]/40 bg-[#FF4917]/15 px-3 text-[11px] font-bold text-[#FF8B66] transition hover:bg-[#FF4917] hover:text-white"
+                                >
+                                    <span aria-hidden="true">✦</span> Sample Blog
+                                </button>
+                            </div>
+                        </div>
                         <div className="mt-5 grid gap-4 md:grid-cols-2">
                             <TargetUrlField className="md:col-span-2" index={index} defaultUrl={old(page, `items.${index}.target_url`)} defaultFormat={old(page, `items.${index}.url_format`) || 'https'} error={page.errors?.[`items.${index}.target_url`]?.[0]} inputClassName="rounded-lg border border-navy/15 px-3 py-2 text-sm" labelClassName="text-xs font-medium" />
                             <Field label="Anchor text (15–20 characters)" name={`items[${index}][anchor_text]`} id={`anchor_text_${index}`} required minLength="15" maxLength="20" defaultValue={old(page, `items.${index}.anchor_text`)} error={page.errors?.[`items.${index}.anchor_text`]?.[0]} />
@@ -1244,6 +1288,30 @@ function OrderCheckoutScreen({ page, send }) {
                     <button className="btn-primary" type="submit">Create order</button>
                 </div>
             </PostForm>
+            <SampleBlogStudio
+                open={Boolean(studioItem)}
+                onClose={() => setStudioItem(null)}
+                initial={{
+                    topic: studioItem?.topic || '',
+                    keywords: studioItem?.keywords || '',
+                    targetUrl: studioItem?.targetUrl || '',
+                    anchorText: studioItem?.anchorText || '',
+                    hostDomain: studioItem?.hostDomain || '',
+                }}
+                onApply={({ title: generatedTitle, summary }) => {
+                    if (!studioItem) {
+                        return;
+                    }
+                    const topicEl = document.getElementById(`article_topic_${studioItem.index}`);
+                    if (topicEl && generatedTitle) {
+                        topicEl.value = generatedTitle.slice(0, 255);
+                    }
+                    const reqEl = document.getElementById(`requirements_${studioItem.index}`);
+                    if (reqEl && summary) {
+                        reqEl.value = (reqEl.value ? `${reqEl.value}\n\n${summary}` : summary).slice(0, 5000);
+                    }
+                }}
+            />
         </div>
     );
 }

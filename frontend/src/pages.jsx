@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { A, Flash, companyLines, money } from './chrome';
 import { HomePage } from './home';
@@ -12,6 +12,7 @@ import { accountScreens } from './account';
 import { PrivacyPolicyScreen, ReturnRefundPolicyScreen, TermsConditionsScreen } from './legal';
 import { FaqPage } from './faq-section';
 import { TargetUrlField } from './target-url';
+import { SampleBlogStudio } from './sample-blog-studio';
 import { loadPage, submitForm } from './api';
 import { firebaseAuth, googleSignInMessage } from './firebase-auth';
 
@@ -878,20 +879,71 @@ function CheckoutScreen({ page, send }) {
 function CheckoutItem({ item, index, page }) {
     const prefix = (item.price_prefix || '').trim();
     const total = Number(item.price) * Number(item.quantity || 1);
+    const articleRef = useRef(null);
+    const [studioOpen, setStudioOpen] = useState(false);
+    const [capturedTargetUrl, setCapturedTargetUrl] = useState('');
+    const [topic, setTopic] = useState(() => nestedOld(page, `items.${index}.article_topic`) || item.content_topic || '');
+    const [anchor, setAnchor] = useState(() => nestedOld(page, `items.${index}.anchor_text`) || '');
+    const [keywords, setKeywords] = useState(() => nestedOld(page, `items.${index}.keywords`) || '');
+    const [requirements, setRequirements] = useState(() => nestedOld(page, `items.${index}.requirements`) || '');
+    const hostDomain = item.domain || (Array.isArray(item.websites) ? item.websites[0] : '') || '';
+
+    function openStudio() {
+        const rawUrl = articleRef.current?.querySelector(`input[name="items[${index}][target_url]"]`)?.value?.trim() || '';
+        const format = articleRef.current?.querySelector(`input[name="items[${index}][url_format]"]:checked`)?.value || 'https';
+        const fullUrl = rawUrl
+            ? (/^https?:\/\//i.test(rawUrl) ? rawUrl : `${format === 'http' ? 'http' : 'https'}://${rawUrl}`)
+            : '';
+        setCapturedTargetUrl(fullUrl);
+        setStudioOpen(true);
+    }
 
     return (
-        <article className="panel space-y-4 p-5">
-            <h2 className="text-lg font-extrabold">{item.kind === 'package' ? item.display_name : `Publish on ${item.display_name || item.domain}`}</h2>
-            <p className="text-sm text-navy/65">{item.order_label} · Qty {item.quantity}{Array.isArray(item.websites) && item.websites.length ? ` · ${item.websites.join(', ')}` : ''}</p>
-            <p className="font-extrabold text-brand-dark">{prefix ? `${prefix} ` : ''}{money(total)}</p>
+        <article ref={articleRef} className="panel space-y-4 p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 className="text-lg font-extrabold">{item.kind === 'package' ? item.display_name : `Publish on ${item.display_name || item.domain}`}</h2>
+                    <p className="text-sm text-navy/65">{item.order_label} · Qty {item.quantity}{Array.isArray(item.websites) && item.websites.length ? ` · ${item.websites.join(', ')}` : ''}</p>
+                    <p className="mt-1 font-extrabold text-brand-dark">{prefix ? `${prefix} ` : ''}{money(total)}</p>
+                </div>
+                <button
+                    type="button"
+                    onClick={openStudio}
+                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#FF4917]/35 bg-[#FFF1EC] px-3.5 text-xs font-bold text-[#D63A10] transition hover:bg-[#FF4917] hover:text-white"
+                >
+                    <span aria-hidden="true">✦</span> AI Sample Blog (Claude)
+                </button>
+            </div>
             <input type="hidden" name={`items[${index}][line]`} value={item.line} />
             <div className="grid gap-3 md:grid-cols-2">
                 <TargetUrlField className="md:col-span-2" index={index} defaultUrl={nestedOld(page, `items.${index}.target_url`)} defaultFormat={nestedOld(page, `items.${index}.url_format`) || 'https'} error={page.errors?.[`items.${index}.target_url`]?.[0]} />
-                <label className="text-sm font-extrabold">Anchor text *<input className="field mt-1" name={`items[${index}][anchor_text]`} required minLength={15} maxLength={20} placeholder="15–20 characters" /><span className="mt-1 block text-xs font-semibold text-navy/55">Use 15–20 characters.</span></label>
-                <label className="text-sm font-extrabold">Article topic *<input className="field mt-1" name={`items[${index}][article_topic]`} required maxLength={255} defaultValue={item.content_topic || ''} /></label>
-                <KeywordField name={`items[${index}][keywords]`} />
-                <label className="text-sm font-extrabold md:col-span-2">Additional requirements<textarea className="field mt-1 min-h-24" name={`items[${index}][requirements]`} maxLength={5000} /></label>
+                <label className="text-sm font-extrabold">Anchor text *<input className="field mt-1" name={`items[${index}][anchor_text]`} value={anchor} onChange={(e) => setAnchor(e.target.value)} required minLength={15} maxLength={20} placeholder="15–20 characters" /><span className="mt-1 block text-xs font-semibold text-navy/55">Use 15–20 characters.</span></label>
+                <label className="text-sm font-extrabold">Article topic *<input className="field mt-1" name={`items[${index}][article_topic]`} value={topic} onChange={(e) => setTopic(e.target.value)} required maxLength={255} /></label>
+                <KeywordField name={`items[${index}][keywords]`} externalValue={keywords} onChangeExternal={setKeywords} />
+                <label className="text-sm font-extrabold md:col-span-2">Additional requirements<textarea className="field mt-1 min-h-24" name={`items[${index}][requirements]`} value={requirements} onChange={(e) => setRequirements(e.target.value)} maxLength={5000} /></label>
             </div>
+            <SampleBlogStudio
+                open={studioOpen}
+                onClose={() => setStudioOpen(false)}
+                initial={{
+                    topic,
+                    keywords,
+                    targetUrl: capturedTargetUrl,
+                    anchorText: anchor,
+                    hostDomain,
+                }}
+                onApply={({ title: generatedTitle, keywords: usedKeywords, summary }) => {
+                    if (generatedTitle) {
+                        setTopic(generatedTitle.slice(0, 255));
+                    }
+                    if (usedKeywords) {
+                        setKeywords(usedKeywords);
+                    }
+                    if (summary) {
+                        setRequirements((prev) => (prev ? `${prev}\n\n${summary}` : summary).slice(0, 5000));
+                    }
+                }}
+            />
         </article>
     );
 }
@@ -909,8 +961,10 @@ function nestedOld(page, key) {
     return cursor == null ? '' : String(cursor);
 }
 
-function KeywordField({ name }) {
-    const [value, setValue] = useState('');
+function KeywordField({ name, externalValue, onChangeExternal }) {
+    const [internalValue, setInternalValue] = useState('');
+    const value = externalValue !== undefined ? externalValue : internalValue;
+    const setValue = onChangeExternal || setInternalValue;
     const count = value.split(',').map((item) => item.trim()).filter(Boolean).length;
 
     return (
