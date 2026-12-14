@@ -100,8 +100,8 @@ export function PublisherBoard({
                 <>
                     <nav className="text-sm font-bold text-[#4A5560]" aria-label="Breadcrumb"><A href="/">Home</A> <span aria-hidden="true"> / </span> <span>{breadcrumb}</span></nav>
                     <h1 className="mx-auto mt-6 max-w-4xl text-center text-3xl font-extrabold lg:text-5xl"><TitleText title={title} /></h1>
-                    <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.2fr_1fr]">
-                        <div className="lg:pt-4">
+                    <div className="mt-8 grid items-center gap-8 lg:grid-cols-[1.1fr_1fr]">
+                        <div>
                             <p className="text-lg leading-8 text-[#4A5560]">{lead}</p>
                             <div className="mt-6 flex flex-wrap gap-3">
                                 <button type="button" className="btn-outline border-brand text-brand" onClick={() => { setSort('added'); setPage(1); document.getElementById('publisher-filters')?.scrollIntoView({ behavior: 'smooth' }); }}>See recently added sites</button>
@@ -241,13 +241,13 @@ function TitleText({ title }) {
 
 function AdCard() {
     return (
-        <div className="flex aspect-[16/10] w-full max-w-lg items-center justify-self-center lg:justify-self-end justify-center overflow-hidden rounded-2xl border border-[#E3E5E8] bg-gradient-to-br from-[#FFF1EC] to-white shadow-sm">
+        <div className="flex aspect-video w-full max-w-md items-center justify-self-center lg:justify-self-end justify-center overflow-hidden rounded-2xl border border-[#E3E5E8] bg-white shadow-sm">
             {PUBLISHER_AD_MEDIA ? (
                 <div className="relative h-full w-full">
                     {/\.(mp4|webm)$/i.test(PUBLISHER_AD_MEDIA) ? (
-                        <video src={PUBLISHER_AD_MEDIA} className="h-full w-full object-cover" autoPlay loop muted playsInline />
+                        <video src={PUBLISHER_AD_MEDIA} className="h-full w-full object-contain" autoPlay loop muted playsInline />
                     ) : /\.gif$/i.test(PUBLISHER_AD_MEDIA) ? (
-                        <img src={PUBLISHER_AD_MEDIA} alt="" className="h-full w-full object-cover" />
+                        <img src={PUBLISHER_AD_MEDIA} alt="" className="h-full w-full object-contain" />
                     ) : (
                         <>
                             <img src={PUBLISHER_AD_MEDIA} alt="" className="ad-play h-full w-full object-cover" />
