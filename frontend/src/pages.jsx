@@ -10,6 +10,7 @@ import { PackageTabs, ServicePage, ServicesOverview } from './services-view';
 import { ToolView } from './tools-view';
 import { accountScreens } from './account';
 import { PrivacyPolicyScreen, ReturnRefundPolicyScreen, TermsConditionsScreen } from './legal';
+import { FaqPage } from './faq-section';
 import { TargetUrlField } from './target-url';
 import { SampleBlogStudio } from './sample-blog-studio';
 import { loadPage, submitForm } from './api';
@@ -25,6 +26,7 @@ const screens = {
     'customer.pages.return-refund-policy': ReturnRefundPolicyScreen,
     'customer.pages.terms-and-conditions': TermsConditionsScreen,
     'customer.pages.privacy-policy': PrivacyPolicyScreen,
+    'customer.pages.faq': FaqPage,
     'customer.services.index': ServicesScreen,
     'customer.services.show': ServiceScreen,
     'customer.packages.index': PackagesScreen,
@@ -1029,7 +1031,7 @@ function GoogleLogoIcon() {
     );
 }
 
-function GoogleAuthSection({ firebaseConfig, disabled = false }) {
+function GoogleAuthSection({ firebaseConfig, disabled = false, compact = false }) {
     const [googlePending, setGooglePending] = useState(false);
     const [googleError, setGoogleError] = useState('');
 
@@ -1072,7 +1074,7 @@ function GoogleAuthSection({ firebaseConfig, disabled = false }) {
     }
 
     return (
-        <div className="flex flex-col gap-3.5">
+        <div className={`flex flex-col ${compact ? 'gap-2' : 'gap-3.5'}`}>
             <div className="flex items-center gap-3.5 text-[11px] font-semibold tracking-[0.14em] text-[#64788A] uppercase">
                 <span className="h-px flex-1 bg-[#C7D4E0]" />
                 <span>or</span>
@@ -1080,7 +1082,7 @@ function GoogleAuthSection({ firebaseConfig, disabled = false }) {
             </div>
             <button
                 type="button"
-                className="auth-google-btn inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-white/80 bg-white/80 px-4 py-3 text-sm font-semibold text-[#10202D] ring-1 ring-[#B8C8D8]/65 shadow-[0_4px_14px_-4px_rgba(16,32,45,0.12)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/95 hover:ring-[#8FA8BF] hover:shadow-[0_10px_22px_-10px_rgba(16,32,45,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] disabled:cursor-not-allowed disabled:opacity-60"
+                className={`auth-google-btn inline-flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-white/80 bg-white/80 px-4 text-sm font-semibold text-[#10202D] ring-1 ring-[#B8C8D8]/65 shadow-[0_4px_14px_-4px_rgba(16,32,45,0.12)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white/95 hover:ring-[#8FA8BF] hover:shadow-[0_10px_22px_-10px_rgba(16,32,45,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] disabled:cursor-not-allowed disabled:opacity-60 ${compact ? 'min-h-10 py-2' : 'min-h-12 py-3'}`}
                 disabled={googlePending || disabled}
                 onClick={continueWithGoogle}
             >
@@ -1092,9 +1094,9 @@ function GoogleAuthSection({ firebaseConfig, disabled = false }) {
     );
 }
 
-function LoginVisualPanel() {
+function LoginVisualPanel({ compact = false }) {
     return (
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(160deg,#090E14_0%,#0C131B_55%,#0A1017_100%)] p-8 text-white backdrop-blur-xl lg:flex lg:p-10" aria-hidden="true">
+        <aside className={`relative hidden flex-col justify-between overflow-hidden bg-[linear-gradient(160deg,#090E14_0%,#0C131B_55%,#0A1017_100%)] text-white backdrop-blur-xl lg:flex ${compact ? 'p-6 lg:p-7' : 'p-8 lg:p-10'}`} aria-hidden="true">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_50%_at_75%_18%,rgba(255,73,23,0.18),transparent_62%),radial-gradient(50%_50%_at_18%_90%,rgba(45,212,191,0.1),transparent_60%)]" />
 
             <div className="relative z-10 flex items-center">
@@ -1104,8 +1106,8 @@ function LoginVisualPanel() {
                 </span>
             </div>
 
-            <div className="relative z-10 my-4 flex items-center justify-center">
-                <div className="relative w-full max-w-[360px]">
+            <div className={`relative z-10 flex items-center justify-center ${compact ? 'my-3' : 'my-4'}`}>
+                <div className={`relative w-full ${compact ? 'max-w-[280px]' : 'max-w-[360px]'}`}>
                     <div className="auth-float relative overflow-hidden rounded-3xl border border-white/12 bg-[#090E14]/60 shadow-[0_24px_56px_-18px_rgba(0,0,0,0.75)] ring-1 ring-[#FF4917]/15">
                         <img
                             src="/images/auth/linksbee-login-graphic.jpg?v=2"
@@ -1124,7 +1126,7 @@ function LoginVisualPanel() {
 
             <div className="relative z-10 mt-2 space-y-2">
                 <p className="text-[11px] font-semibold tracking-[0.16em] text-[#FF8B66] uppercase">Your next placement</p>
-                <h2 className="font-display text-2xl font-bold leading-snug text-white">Authority links, tracked from order to live URL.</h2>
+                <h2 className={`font-display font-bold leading-snug text-white ${compact ? 'text-xl' : 'text-2xl'}`}>Authority links, tracked from order to live URL.</h2>
                 <p className="text-sm leading-6 text-[#9FB3C6]">Monitor placements, review published backlinks, and manage invoices in one calm workspace.</p>
             </div>
         </aside>
@@ -1195,15 +1197,15 @@ function LoginScreen({ page, send }) {
     );
 }
 
-function PasswordField({ id, name, label, error, autoComplete, hint, placeholder }) {
+function PasswordField({ id, name, label, error, autoComplete, hint, placeholder, compact = false }) {
     const [shown, setShown] = useState(false);
     const describedBy = [error ? `${id}-error` : null, hint ? `${id}-hint` : null].filter(Boolean).join(' ') || undefined;
 
     return (
-        <div className="flex flex-col gap-2">
+        <div className={`flex flex-col ${compact ? 'gap-1' : 'gap-2'}`}>
             <label className="text-sm font-semibold text-[#10202D]" htmlFor={id}>{label}</label>
             <div className="relative">
-                <input id={id} className="field border-white/80 bg-white/70 pr-16 ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm focus:bg-white/95 aria-invalid:border-brand-dark" name={name} type={shown ? 'text' : 'password'} autoComplete={autoComplete} required minLength={12} placeholder={placeholder} aria-invalid={error ? 'true' : undefined} aria-describedby={describedBy} />
+                <input id={id} className={`field border-white/80 bg-white/70 pr-16 ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm focus:bg-white/95 aria-invalid:border-brand-dark ${compact ? 'auth-field-compact' : ''}`} name={name} type={shown ? 'text' : 'password'} autoComplete={autoComplete} required minLength={12} placeholder={placeholder} aria-invalid={error ? 'true' : undefined} aria-describedby={describedBy} />
                 <button type="button" className="absolute top-1/2 right-3 -translate-y-1/2 cursor-pointer rounded px-1 text-xs font-semibold text-[#4D6275] hover:text-[#10202D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" aria-pressed={shown} onClick={() => setShown((value) => !value)}>{shown ? 'Hide' : 'Show'}</button>
             </div>
             {error ? <p id={`${id}-error`} className="text-sm font-semibold text-brand-dark" role="alert">{error}</p> : null}
@@ -1387,18 +1389,18 @@ function RegisterScreen({ page, send }) {
     }
 
     return (
-        <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[linear-gradient(145deg,#D5E1EE_0%,#C6D6E7_50%,#D3DFEC_100%)] px-4 py-8 sm:px-6 lg:px-10 lg:py-12" aria-labelledby="register-heading">
+        <section className="relative isolate flex min-h-[calc(100dvh-4.75rem)] items-center overflow-hidden bg-[linear-gradient(145deg,#D5E1EE_0%,#C6D6E7_50%,#D3DFEC_100%)] px-4 py-5 sm:px-6 lg:px-10 lg:py-6" aria-labelledby="register-heading">
             <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(48%_55%_at_10%_12%,rgba(255,73,23,0.22),transparent_60%),radial-gradient(46%_52%_at_88%_85%,rgba(14,116,144,0.24),transparent_60%),radial-gradient(36%_42%_at_52%_20%,rgba(59,130,246,0.16),transparent_62%)]" aria-hidden="true" />
             <div className="pointer-events-none absolute -top-24 -left-16 -z-10 h-80 w-80 rounded-full bg-[#FF4917]/15 blur-3xl" aria-hidden="true" />
             <div className="pointer-events-none absolute -right-16 -bottom-24 -z-10 h-96 w-96 rounded-full bg-[#0EA5E9]/16 blur-3xl" aria-hidden="true" />
             <div className="relative mx-auto w-full max-w-[980px]">
                 <div className="grid overflow-hidden rounded-[28px] border border-white/65 bg-white/35 shadow-[0_28px_64px_-24px_rgba(14,26,36,0.38),inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-2xl lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]">
-                    <div className="flex flex-col justify-center gap-6 bg-white/70 p-6 backdrop-blur-xl sm:p-9 lg:border-r lg:border-white/45 lg:p-11">
-                        <div className="flex flex-col gap-2">
-                            <img src="/images/brand/linksbee-logo.png?v=2" alt="LinksBee" width="893" height="251" className="mb-1 h-9 w-auto self-start object-contain" />
+                    <div className="flex flex-col justify-center gap-4 bg-white/70 p-5 backdrop-blur-xl sm:p-6 lg:border-r lg:border-white/45 lg:px-8 lg:py-6">
+                        <div className="flex flex-col gap-1">
+                            <img src="/images/brand/linksbee-logo.png?v=2" alt="LinksBee" width="893" height="251" className="mb-1 h-8 w-auto self-start object-contain" />
                             <p className="eyebrow text-[#D63A10]">Customer access</p>
-                            <h1 id="register-heading" className="font-display text-3xl font-extrabold tracking-tight text-[#0F1E2A]">{verification?.email ? 'Enter your verification code' : 'Create form'}</h1>
-                            <p className="text-sm leading-6 text-[#4D6275]">
+                            <h1 id="register-heading" className="font-display text-2xl font-extrabold tracking-tight text-[#0F1E2A]">{verification?.email ? 'Enter your verification code' : 'Create form'}</h1>
+                            <p className="text-sm leading-5 text-[#4D6275]">
                                 {verification?.email
                                     ? <>We sent a 6-digit code to <strong className="text-[#0F1E2A]">{verification.email}</strong>. Open that inbox, including spam. The code is sent only to that address.</>
                                     : 'Use the email where you want order updates. We will send a 6-digit code before the account is created.'}
@@ -1417,27 +1419,27 @@ function RegisterScreen({ page, send }) {
                             </form>
                         ) : (
                             <>
-                                <form className="flex flex-col gap-4" onSubmit={(event) => sendForm(event, '/register')}>
-                                    <div className="flex flex-col gap-2">
+                                <form className="flex flex-col gap-3" onSubmit={(event) => sendForm(event, '/register')}>
+                                    <div className="flex flex-col gap-1">
                                         <label className="text-sm font-semibold text-[#10202D]" htmlFor="name">Full name</label>
-                                        <input id="name" className="field border-white/80 bg-white/70 ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm focus:bg-white/95 aria-invalid:border-brand-dark" name="name" autoComplete="name" required placeholder="Enter your name" defaultValue={page.old?.name || ''} aria-invalid={nameError ? 'true' : undefined} aria-describedby={nameError ? 'name-error' : undefined} />
+                                        <input id="name" className="field auth-field-compact border-white/80 bg-white/70 ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm focus:bg-white/95 aria-invalid:border-brand-dark" name="name" autoComplete="name" required placeholder="Enter your name" defaultValue={page.old?.name || ''} aria-invalid={nameError ? 'true' : undefined} aria-describedby={nameError ? 'name-error' : undefined} />
                                         {nameError ? <p id="name-error" className="text-sm font-semibold text-brand-dark" role="alert">{nameError}</p> : null}
                                     </div>
-                                    <div className="flex flex-col gap-2">
+                                    <div className="flex flex-col gap-1">
                                         <label className="text-sm font-semibold text-[#10202D]" htmlFor="email">Email address</label>
-                                        <input id="email" className="field border-white/80 bg-white/70 ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm focus:bg-white/95 aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required placeholder="Enter your email" defaultValue={page.old?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
+                                        <input id="email" className="field auth-field-compact border-white/80 bg-white/70 ring-1 ring-[#A8BCD0]/55 backdrop-blur-sm focus:bg-white/95 aria-invalid:border-brand-dark" name="email" type="email" autoComplete="email" required placeholder="Enter your email" defaultValue={page.old?.email || ''} aria-invalid={emailError ? 'true' : undefined} aria-describedby={emailError ? 'email-error' : undefined} />
                                         {emailError ? <p id="email-error" className="text-sm font-semibold text-brand-dark" role="alert">{emailError}</p> : null}
                                     </div>
-                                    <PasswordField id="password" name="password" label="Password" error={passwordError} autoComplete="new-password" placeholder="Enter your password" hint="At least 12 characters, with uppercase and lowercase letters, a number, and a symbol." />
-                                    <PasswordField id="password_confirmation" name="password_confirmation" label="Confirm password" error={confirmationError} autoComplete="new-password" placeholder="Confirm your password" />
-                                    <button className="btn-primary mt-1 min-h-12 w-full" type="submit" disabled={pending}>{pending ? 'Sending code…' : 'Send verification code'}</button>
+                                    <PasswordField id="password" name="password" label="Password" error={passwordError} autoComplete="new-password" placeholder="Enter your password" hint="At least 12 characters, with uppercase and lowercase letters, a number, and a symbol." compact />
+                                    <PasswordField id="password_confirmation" name="password_confirmation" label="Confirm password" error={confirmationError} autoComplete="new-password" placeholder="Confirm your password" compact />
+                                    <button className="btn-primary mt-1 min-h-10 w-full" type="submit" disabled={pending}>{pending ? 'Sending code…' : 'Send verification code'}</button>
                                 </form>
-                                <GoogleAuthSection firebaseConfig={page.firebase} disabled={pending} />
+                                <GoogleAuthSection firebaseConfig={page.firebase} disabled={pending} compact />
                             </>
                         )}
                         <p className="text-center text-sm text-[#4D6275]">Already have an account? <A href="/login" className="font-bold text-brand-dark hover:underline">Sign in</A></p>
                     </div>
-                    <LoginVisualPanel />
+                    <LoginVisualPanel compact />
                 </div>
             </div>
         </section>

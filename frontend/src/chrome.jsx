@@ -287,18 +287,12 @@ const footerLogoSrc = '/images/brand/backlinkpro-logo-on-dark.png';
 const customerLogoSrc = '/images/brand/linksbee-logo.png?v=2';
 const customerLogoOnDarkSrc = '/images/brand/linksbee-logo-on-dark.png?v=2';
 
-function BrandMark({ useLinksBee = false, onDark = false, ...props }) {
-    const src = useLinksBee ? (onDark ? customerLogoOnDarkSrc : customerLogoSrc) : brandLogoSrc;
-
+function BrandMark({ onDark = false, useLinksBee: _useLinksBee, ...props }) {
     return (
-        <A href="/home" className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark" aria-label={useLinksBee ? 'LinksBee home' : 'BacklinkPro home'} {...props}>
-            <img
-                src={src}
-                alt={useLinksBee ? 'LinksBee' : 'BacklinkPro'}
-                width={useLinksBee ? '893' : '1451'}
-                height={useLinksBee ? '251' : '316'}
-                className="h-8 w-auto sm:h-10"
-            />
+        <A href="/home" className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark" aria-label="LinksBee home" {...props}>
+            {onDark
+                ? <img src="/images/brand/linksbee-logo-white.png" alt="LinksBee" width="439" height="118" className="h-9 w-auto sm:h-11" />
+                : <img src="/images/brand/linksbee-logo.png" alt="LinksBee" width="512" height="171" className="-my-2 h-12 w-auto sm:h-14" />}
         </A>
     );
 }
@@ -586,37 +580,65 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
     }, [accountPage, settings]);
 
     return (
-        <div className={`min-h-screen ${accountPage ? 'customer-account-shell bg-[#B4C6DB]' : 'bg-white'}`}>
+        <div className={`min-h-screen ${accountPage ? 'customer-account-shell bg-[#FFF8F4]' : 'bg-white'}`}>
             {accountPage ? <AccountSidebar send={send} path={path} shell={shell} /> : null}
             <div className={accountPage ? 'customer-account-canvas min-h-screen md:pl-[4.5rem] lg:pl-64' : undefined}>
-            <header className={`sticky top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,border-color] duration-300 ${accountPage
-                ? (scrolled ? 'border-white/12 bg-[#101216]/94 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.65)]' : 'border-white/10 bg-[#12151A]/90')
-                : (scrolled ? 'border-[#E3E5E8]/80 bg-white/80 shadow-[0_8px_30px_-12px_rgba(17,17,17,0.18)]' : 'border-transparent bg-white/95')
-            }`}>
-                <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-[#FF8A5C] to-[#111111]" aria-hidden="true" />
-                <div className={`mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 transition-[padding] duration-300 sm:px-6 lg:px-10 ${scrolled ? 'py-2.5' : 'py-3.5'}`}>
-                    <div className={accountPage ? 'md:hidden' : undefined}><BrandMark useLinksBee={accountPage || authPage} onDark={accountPage} /></div>
-                    <div className={`flex items-center gap-2 sm:gap-3 ${accountPage ? 'ml-auto' : ''}`}>
-                        <button type="button" className={`group relative grid h-11 w-11 place-items-center rounded-full border shadow-sm transition hover:-translate-y-0.5 hover:border-brand/60 hover:text-brand hover:shadow-md motion-reduce:hover:translate-y-0 ${accountPage ? 'border-white/15 bg-white/[0.08] text-white hover:bg-white/[0.14]' : 'border-[#E3E5E8] bg-white text-navy'} ${focusRing}`} aria-label={`Cart, ${shell?.cartCount || 0} items`} onClick={() => setCartOpen(true)}>
+            <header className={`sticky top-0 z-50 overflow-hidden border-b border-white/10 bg-[#171B20] transition-[box-shadow,background-color] duration-300 ${scrolled ? "bg-[#171B20]/90 shadow-[0_12px_34px_-14px_rgba(0,0,0,0.8)] backdrop-blur-xl" : ""}`}>
+                {/* dot grain, fading toward the centre */}
+                <div className="pointer-events-none absolute inset-0 opacity-[.5] [mask-image:linear-gradient(90deg,#000_0%,transparent_30%,transparent_70%,#000_100%)]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8z M14 32l14 8v16 M14 32L0 40v16' fill='none' stroke='%23FF510A' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E\")", backgroundSize: '28px 48px' }} aria-hidden="true" />
+                {/* orange glows */}
+                <div className="pointer-events-none absolute -left-16 top-1/2 h-28 w-72 -translate-y-1/2 rounded-full bg-brand/25 blur-3xl" aria-hidden="true" />
+                <div className="pointer-events-none absolute -right-20 -top-10 h-28 w-72 rounded-full bg-brand/20 blur-3xl" aria-hidden="true" />
+                {/* top brand strip */}
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-[#FF8A5C] to-brand" aria-hidden="true" />
+                {/* scanning light along the bottom */}
+                <div className="nav-scan pointer-events-none absolute bottom-0 h-px w-1/3 bg-gradient-to-r from-transparent via-brand to-transparent" aria-hidden="true" />
+                <style>{`@keyframes nav-scan{from{left:-33%}to{left:100%}}.nav-scan{animation:nav-scan 6s linear infinite}
+@keyframes nav-border{to{--nav-a:360deg}}
+@property --nav-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.nav-pill{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 40px -22px rgba(0,0,0,.9)}
+.nav-pill::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--nav-a),rgba(255,81,10,.9),rgba(255,255,255,.08) 25%,rgba(255,255,255,.08) 50%,rgba(255,138,92,.8) 70%,rgba(255,255,255,.08) 85%,rgba(255,81,10,.9));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:nav-border 8s linear infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.nav-scan{animation:none;left:33%}.nav-pill::before{animation:none}}`}</style>
+                <div className="relative mx-auto max-w-[1440px] px-3 sm:px-5 lg:px-8">
+                <div className={`nav-pill mx-auto my-2.5 flex items-center justify-between gap-3 rounded-[22px] px-3 transition-[padding] duration-300 sm:px-4 ${scrolled ? "py-1.5" : "py-2.5"}`}>
+                    <span className="relative pl-1 drop-shadow-[0_6px_18px_rgba(255,81,10,0.35)]">
+                        <BrandMark onDark />
+                    </span>
+                    <div className="flex items-center gap-2 sm:gap-3">
+                        <button type="button" className={`group relative grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/5 text-white shadow-sm transition hover:-translate-y-0.5 hover:border-brand hover:bg-brand hover:text-white hover:shadow-[0_10px_24px_-10px_var(--color-brand)] motion-reduce:hover:translate-y-0 ${focusRing}`} aria-label={`Cart, ${shell?.cartCount || 0} items`} onClick={() => setCartOpen(true)}>
                             <CartIcon />
-                            {shell?.cartCount > 0 ? <span className={`absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-dark px-1 text-[11px] font-bold text-white ring-2 ${accountPage ? 'ring-[#12151A]' : 'ring-white'}`}>{shell.cartCount}</span> : null}
+                            {shell?.cartCount > 0 ? <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-br from-brand to-brand-dark px-1 text-[11px] font-bold text-white ring-2 ring-[#171B20]">{shell.cartCount}</span> : null}
                         </button>
                         <button
                             ref={menuButtonRef}
                             type="button"
-                            className={`group inline-flex h-11 items-center gap-2.5 rounded-full border py-1 pr-1 pl-1 text-[14px] font-bold shadow-sm transition hover:-translate-y-0.5 hover:border-brand/60 hover:shadow-md active:scale-[0.97] motion-reduce:hover:translate-y-0 sm:pl-4 ${accountPage ? 'border-white/15 bg-white/[0.08] text-white hover:bg-white/[0.14]' : 'border-[#E3E5E8] bg-white text-navy'} ${focusRing}`}
+                            className={`group relative inline-flex h-11 items-center gap-3 overflow-hidden rounded-full border border-white/15 bg-white/5 py-1 pr-1 pl-1 text-[14px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(0,0,0,0.6)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-12px_var(--color-brand)] active:scale-[0.96] motion-reduce:hover:translate-y-0 sm:pl-5 ${focusRing}`}
                             aria-label="Open menu"
                             aria-haspopup="dialog"
                             aria-expanded={menuOpen}
                             aria-controls="site-nav-drawer"
                             onClick={() => setMenuOpen(true)}
                         >
-                            <span className="hidden sm:inline">Menu</span>
-                            <span className="grid h-9 w-9 place-items-center rounded-full bg-navy text-white transition-colors duration-300 group-hover:bg-brand" aria-hidden="true">
-                                <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 7h16" /><path d="M4 12h16" /><path d="M10 17h10" className="transition-[d] duration-300 group-hover:[d:path('M4_17h16')]" /></svg>
+                            {/* orange wash that sweeps in from the left on hover */}
+                            <span className="pointer-events-none absolute inset-0 -translate-x-full rounded-full bg-gradient-to-r from-brand to-brand-dark transition-transform duration-500 ease-out group-hover:translate-x-0 motion-reduce:transition-none" aria-hidden="true" />
+                            {/* label rolls up to reveal a second copy */}
+                            <span className="relative hidden h-5 overflow-hidden sm:block">
+                                <span className="flex flex-col transition-transform duration-300 group-hover:-translate-y-5 motion-reduce:transition-none">
+                                    <span className="h-5 leading-5">Menu</span>
+                                    <span className="h-5 leading-5" aria-hidden="true">Menu</span>
+                                </span>
+                            </span>
+                            {/* staggered bars in a white disc: align on hover, become an X while open */}
+                            <span className="relative grid h-9 w-9 place-items-center rounded-full bg-white text-[#111111] transition-transform duration-500 group-hover:rotate-180 motion-reduce:transition-none" aria-hidden="true">
+                                <span className="relative block h-3.5 w-[18px]">
+                                    <span className={`absolute right-0 h-[2.5px] rounded-full bg-current transition-all duration-300 ${menuOpen ? 'top-1/2 w-full -translate-y-1/2 rotate-45' : 'top-0 w-[60%] group-hover:w-full'}`} />
+                                    <span className={`absolute right-0 top-1/2 h-[2.5px] -translate-y-1/2 rounded-full bg-brand transition-all duration-300 ${menuOpen ? 'w-0 opacity-0' : 'w-full'}`} />
+                                    <span className={`absolute right-0 h-[2.5px] rounded-full bg-current transition-all duration-300 ${menuOpen ? 'top-1/2 w-full -translate-y-1/2 -rotate-45' : 'bottom-0 w-[80%] group-hover:w-full'}`} />
+                                </span>
                             </span>
                         </button>
                     </div>
+                </div>
                 </div>
             </header>
             <SiteNavDrawer
@@ -654,16 +676,28 @@ function SiteFooter({ shell, classic = false }) {
             ['Niches', '/niches'],
             ['Sites', '/sites'],
             ['Packages', '/packages'],
+        ];
+        const discover = [
             ['SEO Tools', '/tools'],
             ['Browse by Country', '/#countries'],
+            ['About LinksBee', '/#about'],
+            ['Contact', '/contact'],
         ];
+        const legal = [
+            ['Return & Refund Policy', '/return-refund-policy'],
+            ['Terms & Conditions', '/terms-and-conditions'],
+            ['Privacy Policy', '/privacy-policy'],
+            ['FAQ', '/faq'],
+        ];
+        
+
         return (
             <footer className="border-t-4 border-brand bg-[#111111] text-white">
                 <div className="w-full bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,73,23,0.16),transparent_34%)] px-4 pt-16 pb-12 lg:px-6 lg:pt-20">
-                    <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[minmax(260px,340px)_repeat(3,minmax(0,1fr))] lg:gap-x-14">
+                    <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-[minmax(300px,1.3fr)_repeat(3,minmax(0,1fr))] lg:gap-x-8">
                         <div>
-                            <A href="/home" className="inline-flex items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" aria-label="BacklinkPro home">
-                                <img src={footerLogoSrc} alt="BacklinkPro" width="1451" height="316" className="h-8 w-auto sm:h-10" />
+                            <A href="/home" className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                                <BrandMark onDark />
                             </A>
                             <p className="mt-5 max-w-[32ch] text-[15px] leading-7 text-[#D5DCE3]">Backlinks on real publisher websites, placed and verified by our SEO team.</p>
                         </div>
@@ -679,35 +713,28 @@ function SiteFooter({ shell, classic = false }) {
                                 {explore.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
                             </ul>
                         </nav>
-                        <div>
-                            <h2 className="text-brand uppercase">Contact</h2>
-                            <A href="/contact" className="btn-primary mt-5">Contact the team</A>
-                            <p className="mt-4 max-w-[28ch] text-sm leading-6 text-[#B8C2CC]">Questions about a campaign, a package, or a publisher.</p>
-                            <address className="mt-5 text-sm leading-6 text-[#D5DCE3] not-italic">
-                                <span className="block font-semibold text-white">{company.name}</span>
-                                {company.address}<br />
-                                {company.locality}<br />
-                                {company.country}
-                            </address>
-                        </div>
-                    </div>
-                    {(shell?.niches || []).length > 0 ? (
-                        <div className="mt-14 border-t border-white/10 pt-10">
-                            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                                <h2 className="text-brand uppercase">Categories</h2>
-                                <p className="text-sm text-[#B8C2CC]">Publisher websites by niche</p>
-                            </div>
-                            <ul className="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
-                                {(shell.niches || []).map((item) => (
-                                    <li key={item.href}><A href={item.href} className={link}>{item.label}</A></li>
-                                ))}
+                        <nav aria-label="Discover">
+                            <h2 className="text-brand uppercase">Discover</h2>
+                            <ul className="mt-4">
+                                {discover.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
                             </ul>
-                        </div>
-                    ) : null}
+                        </nav>
+                    </div>
+                    <div className="mt-12 flex flex-col gap-6 rounded-2xl border border-white/10 bg-white/[0.04] px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+                        <ul className="flex flex-1 flex-col gap-5 text-sm leading-6 text-[#D5DCE3] md:flex-row md:flex-wrap md:items-center md:gap-x-10">
+                                <li className="flex items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-brand/30 bg-brand/10 text-brand" aria-hidden="true"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span><address className="not-italic"><span className="font-semibold text-white">Prime One Global (PVT) LTD.</span>, #146B, Goodshed Road, Thonikkal, Vavuniya, NP, Sri Lanka</address></li>
+                            </ul>
+                            <A href="/contact" className="btn-primary shrink-0">Contact the team</A>
+                    </div>
                 </div>
                 <div className="border-t border-white/10 px-4 py-5 lg:px-6">
                     <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#B8C2CC]">
                         <p>© {new Date().getFullYear()} BacklinkPro</p>
+                        <nav aria-label="Legal">
+                            <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                                {legal.map(([label, href]) => <li key={href}><A href={href} className="transition-colors hover:text-brand">{label}</A></li>)}
+                            </ul>
+                        </nav>
                     </div>
                 </div>
             </footer>
@@ -727,24 +754,30 @@ function SiteFooter({ shell, classic = false }) {
         ['Niches', '/niches'],
         ['Sites', '/sites'],
         ['Packages', '/packages'],
+    ];
+    const discover = [
         ['SEO Tools', '/tools'],
         ['Browse by Country', '/#countries'],
+        ['About LinksBee', '/#about'],
+        ['Contact', '/contact'],
     ];
     const legal = [
         ['Return & Refund Policy', '/return-refund-policy'],
         ['Terms & Conditions', '/terms-and-conditions'],
         ['Privacy Policy', '/privacy-policy'],
+        ['FAQ', '/faq'],
     ];
+    
     const websiteName = settings.websiteName || 'BacklinkPro';
     const accent = settings.theme?.accent;
 
     return (
         <footer className="border-t-4 border-brand bg-[#111111] text-white" style={accent ? { borderColor: accent } : undefined}>
             <div className="w-full bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,73,23,0.16),transparent_34%)] px-4 pt-16 pb-12 lg:px-6 lg:pt-20">
-                <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-[minmax(260px,340px)_repeat(4,minmax(0,1fr))] lg:gap-x-10">
+                <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-[minmax(300px,1.3fr)_repeat(3,minmax(0,1fr))] lg:gap-x-8">
                     <div>
-                        <A href="/home" className="inline-flex items-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" aria-label="BacklinkPro home">
-                            <img src={footerLogoSrc} alt="BacklinkPro" width="1451" height="316" className="h-8 w-auto sm:h-10" />
+                        <A href="/home" className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                            <BrandMark onDark />
                         </A>
                         <p className="mt-5 max-w-[32ch] text-[15px] leading-7 text-[#D5DCE3]">{settings.footerDescription || 'Backlinks on real publisher websites, placed and verified by our SEO team.'}</p>
                     </div>
@@ -760,51 +793,31 @@ function SiteFooter({ shell, classic = false }) {
                             {explore.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
                         </ul>
                     </nav>
-                    <nav aria-label="Legal">
-                        <h2 className="text-brand uppercase">Legal</h2>
+                    <nav aria-label="Discover">
+                        <h2 className="text-brand uppercase">Discover</h2>
                         <ul className="mt-4">
-                            {legal.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
+                            {discover.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
                         </ul>
                     </nav>
-                    <div>
-                        <h2 className="text-brand uppercase">Contact</h2>
-                        <A href="/contact" className="btn-primary mt-5">Contact the team</A>
-                        <p className="mt-4 max-w-[28ch] text-sm leading-6 text-[#B8C2CC]">Questions about a campaign, a package, or a publisher.</p>
-                        <address className="mt-5 text-sm leading-6 text-[#D5DCE3] not-italic">
-                            <span className="block font-semibold text-white">{company.name}</span>
-                            {company.address}<br />
-                            {company.locality}<br />
-                            {company.country}
-                        </address>
-                        {settings.companyEmail ? <p className="mt-3 text-sm text-[#D5DCE3]"><span className="block text-[12px] font-extrabold tracking-wide text-[#8B939C] uppercase">Email</span><a href={`mailto:${settings.companyEmail}`}>{settings.companyEmail}</a></p> : null}
-                        {settings.phoneNumber ? <p className="mt-3 text-sm text-[#D5DCE3]"><span className="block text-[12px] font-extrabold tracking-wide text-[#8B939C] uppercase">Phone</span>{settings.phoneNumber}</p> : null}
-                    </div>
                 </div>
-                {(shell?.niches || []).length > 0 ? (
-                    <div className="mt-14 border-t border-white/10 pt-10">
-                        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                            <h2 className="text-brand uppercase">Categories</h2>
-                            <p className="text-sm text-[#B8C2CC]">Publisher websites by niche</p>
-                        </div>
-                        <ul className="mt-4 grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
-                            {(shell.niches || []).map((item) => (
-                                <li key={item.href}><A href={item.href} className={link}>{item.label}</A></li>
-                            ))}
+                <div className="mt-12 flex flex-col gap-6 rounded-2xl border border-white/10 bg-white/[0.04] px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+                    <ul className="flex flex-1 flex-col gap-5 text-sm leading-6 text-[#D5DCE3] md:flex-row md:flex-wrap md:items-center md:gap-x-10">
+                            <li className="flex items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-brand/30 bg-brand/10 text-brand" aria-hidden="true"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span><address className="not-italic"><span className="font-semibold text-white">{settings.companyName || 'BacklinkPro'}</span>, {settings.address || ''}, {[settings.city, settings.state, settings.postalCode].filter(Boolean).join(', ')}, {settings.country || ''}</address></li>
+                            {settings.companyEmail ? <li className="flex items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-brand/30 bg-brand/10 text-brand" aria-hidden="true"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></span><a href={`mailto:${settings.companyEmail}`} className="hover:text-white">{settings.companyEmail}</a></li> : null}
+                            {settings.phoneNumber ? <li className="flex items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-brand/30 bg-brand/10 text-brand" aria-hidden="true"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" /></svg></span><a href={`tel:${settings.phoneNumber}`} className="hover:text-white">{settings.phoneNumber}</a></li> : null}
                         </ul>
-                    </div>
-                ) : null}
+                        <A href="/contact" className="btn-primary shrink-0">Contact the team</A>
+                </div>
                 {settings.footerHtml ? <div className="mt-8 max-w-3xl text-sm leading-7 text-[#D5DCE3]" dangerouslySetInnerHTML={{ __html: settings.footerHtml }} /> : null}
             </div>
             <div className="border-t border-white/10 px-4 py-5 lg:px-6">
                 <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#B8C2CC]">
                     <p>{settings.footerCopyright || settings.copyright || `© ${new Date().getFullYear()} ${websiteName}`}</p>
-                    {(settings.footerLinks || []).length > 0 ? (
-                        <ul className="flex flex-wrap gap-x-4 gap-y-2">
-                            {settings.footerLinks.map((item) => (
-                                <li key={item.url}><A href={item.url} className="hover:text-white" target={item.target === '_blank' ? '_blank' : undefined} rel={item.target === '_blank' ? 'noopener noreferrer' : undefined}>{item.label}</A></li>
-                            ))}
+                    <nav aria-label="Legal">
+                        <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                            {legal.map(([label, href]) => <li key={href}><A href={href} className="transition-colors hover:text-brand">{label}</A></li>)}
                         </ul>
-                    ) : null}
+                    </nav>
                 </div>
             </div>
         </footer>
@@ -971,7 +984,7 @@ function AccountLayout({ send, path, shell, children }) {
 
     return (
         <div className="relative mx-auto w-full max-w-[1440px] px-4 pt-6 pb-14 sm:px-6 lg:px-8">
-            <div className="pointer-events-none absolute inset-x-4 top-0 h-72 rounded-b-[2rem] bg-[radial-gradient(ellipse_at_12%_0%,rgba(255,73,23,0.16),transparent_54%),radial-gradient(ellipse_at_88%_0%,rgba(14,116,144,0.18),transparent_52%)] sm:inset-x-6" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-4 top-0 h-72 rounded-b-[2rem] bg-[radial-gradient(ellipse_at_12%_0%,rgba(255,73,23,0.14),transparent_58%),radial-gradient(ellipse_at_90%_0%,rgba(255,168,122,0.16),transparent_54%)] sm:inset-x-6" aria-hidden="true" />
             <nav aria-label="My account" className="relative -mx-4 mb-5 bg-[linear-gradient(120deg,#0D0F12_0%,#171A20_100%)] text-white shadow-md md:hidden">
                 <ul className="flex snap-x gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:thin]">
                     {accountLinks.map(([label, href, icon]) => {
@@ -1055,27 +1068,27 @@ function Testimonials() {
     const end = start + shown.length;
 
     return (
-        <section className="relative isolate overflow-hidden bg-[#F6F4F1] px-6 py-16 lg:px-12 lg:py-24" aria-labelledby="reviews-heading">
+        <section className="relative isolate overflow-hidden bg-[#111111] px-6 py-16 lg:px-12 lg:py-24" aria-labelledby="reviews-heading">
             {/* Soft colour mesh */}
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_8%_15%,#FFE4D8_0%,transparent_65%),radial-gradient(40%_50%_at_95%_10%,#E3E8F6_0%,transparent_65%),radial-gradient(50%_55%_at_50%_105%,#FFEDE4_0%,transparent_70%)]" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_8%_15%,rgba(255,81,10,0.22)_0%,transparent_65%),radial-gradient(40%_50%_at_95%_10%,rgba(255,81,10,0.12)_0%,transparent_65%),radial-gradient(50%_55%_at_50%_105%,#FFEDE4_0%,transparent_70%)]" aria-hidden="true" />
             {/* Dot texture, faded at the edges */}
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(17,17,17,0.1)_1px,transparent_1.2px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_50%,#000_10%,transparent_75%)]" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1.2px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_50%,#000_10%,transparent_75%)]" aria-hidden="true" />
             {/* Large quotation marks */}
             <svg className="pointer-events-none absolute top-10 left-[4%] -z-10 h-40 w-40 text-brand/10 lg:h-56 lg:w-56" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 5.5C6 6.9 3.5 9.9 3.5 14v4.5h6.3v-6.3H6.7c.2-2.3 1.6-4 3.9-4.9Zm10.4 0c-3.6 1.4-6.1 4.4-6.1 8.5v4.5h6.3v-6.3h-3.1c.2-2.3 1.6-4 3.9-4.9Z" /></svg>
-            <svg className="pointer-events-none absolute right-[4%] bottom-10 -z-10 h-32 w-32 rotate-180 text-[#111111]/[0.06] lg:h-44 lg:w-44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 5.5C6 6.9 3.5 9.9 3.5 14v4.5h6.3v-6.3H6.7c.2-2.3 1.6-4 3.9-4.9Zm10.4 0c-3.6 1.4-6.1 4.4-6.1 8.5v4.5h6.3v-6.3h-3.1c.2-2.3 1.6-4 3.9-4.9Z" /></svg>
+            <svg className="pointer-events-none absolute right-[4%] bottom-10 -z-10 h-32 w-32 rotate-180 text-white/[0.06] lg:h-44 lg:w-44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 5.5C6 6.9 3.5 9.9 3.5 14v4.5h6.3v-6.3H6.7c.2-2.3 1.6-4 3.9-4.9Zm10.4 0c-3.6 1.4-6.1 4.4-6.1 8.5v4.5h6.3v-6.3h-3.1c.2-2.3 1.6-4 3.9-4.9Z" /></svg>
             {/* Rings */}
-            <div className="pointer-events-none absolute -top-24 right-[12%] -z-10 h-64 w-64 rounded-full border border-[#111111]/[0.06]" aria-hidden="true" />
+            <div className="pointer-events-none absolute -top-24 right-[12%] -z-10 h-64 w-64 rounded-full border border-white/[0.08]" aria-hidden="true" />
             <div className="pointer-events-none absolute -top-12 right-[15%] -z-10 h-40 w-40 rounded-full border border-brand/15" aria-hidden="true" />
-            <div className="pointer-events-none absolute -bottom-28 left-[18%] -z-10 h-72 w-72 rounded-full border border-[#111111]/[0.05]" aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-28 left-[18%] -z-10 h-72 w-72 rounded-full border border-white/[0.06]" aria-hidden="true" />
             {/* Fine top and bottom hairlines */}
-            <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-[#111111]/10 to-transparent" aria-hidden="true" />
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-px bg-gradient-to-r from-transparent via-[#111111]/10 to-transparent" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent" aria-hidden="true" />
 
             <div className="mx-auto w-full max-w-6xl">
                 <div className="text-center">
-                    <p className="text-[13px] font-medium tracking-wide text-brand-dark">Testimonials</p>
-                    <h2 id="reviews-heading" className="mx-auto mt-3 max-w-xl text-[32px] leading-tight text-[#111111] lg:text-[42px]">What our customers are saying</h2>
-                    <p className="mx-auto mt-3 max-w-lg text-[15px] leading-7 text-[#4A5560]">Campaign notes from teams who order placements through BacklinkPro.</p>
+                    <p className="text-[13px] font-medium tracking-wide text-brand">Testimonials</p>
+                    <h2 id="reviews-heading" className="mx-auto mt-3 max-w-xl text-[32px] leading-tight text-white lg:text-[42px]">What our customers are saying</h2>
+                    <p className="mx-auto mt-3 max-w-lg text-[15px] leading-7 text-white/60">Campaign notes from teams who order placements through BacklinkPro.</p>
                 </div>
 
                 <div className="mt-16 grid items-stretch gap-x-6 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
@@ -1106,22 +1119,129 @@ function Testimonials() {
     );
 }
 
+const COUNTRY_VISIBLE = 10;
+
 function CountryBrowser({ countries }) {
+    const [open, setOpen] = useState(false);
+    const [q, setQ] = useState('');
+    const [focus, setFocus] = useState(null);
+    const query = q.trim().toLowerCase();
+    const list = query ? countries.filter((c) => `${c.label} ${c.code}`.toLowerCase().includes(query)) : open ? countries : countries.slice(0, COUNTRY_VISIBLE);
+    const spot = focus || countries[0];
+    const more = countries.length - COUNTRY_VISIBLE;
+
     return (
-        <section id="countries" className="bg-white px-5 py-16" aria-labelledby="countries-heading">
-            <div className="mx-auto w-full text-center">
-                <p className="text-sm font-bold tracking-widest text-brand-dark uppercase">Browse by country</p>
-                <h2 id="countries-heading" className="mt-3 text-3xl font-extrabold">Find Publisher Websites by Country</h2>
-                <p className="mx-auto mt-3 max-w-2xl text-[#4A5560]">Target a specific market? Pick a country to see publisher websites with traffic from that audience.</p>
-                <div className="mt-7 flex flex-wrap justify-center gap-3">
-                    {countries.map((country) => (
-                        <A key={country.code} href={`/publishers?country=${country.code}#all-publishers`} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#E4E7EB] bg-white px-3 text-sm font-semibold hover:border-[#C5CBD1]">
-                            <Flag code={country.flag} className="h-[15px] w-[22px]" />
-                            {country.label}
-                        </A>
-                    ))}
+        <section id="countries" className="relative overflow-hidden bg-white px-5 py-20 lg:px-12" aria-labelledby="countries-heading">
+            <style>{`
+                .cr-row{transition:background .3s,border-color .3s,box-shadow .3s,transform .3s}
+                .cr-row:hover,.cr-row:focus-visible{background:#fff;border-color:var(--color-brand);box-shadow:0 14px 30px -18px rgba(255,73,23,.55);transform:translateY(-2px)}
+                .cr-row .cr-go{transition:transform .3s,color .3s}
+                .cr-row:hover .cr-go{transform:translateX(4px);color:var(--color-brand)}
+                @keyframes cr-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+                .cr-new{animation:cr-in .4s ease both}
+                @keyframes cr-ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.8);opacity:0}}
+                .cr-ping{animation:cr-ping 2.4s ease-out infinite}
+                @media (prefers-reduced-motion:reduce){.cr-row,.cr-row *{transition:none}.cr-new,.cr-ping{animation:none}}
+            `}</style>
+
+            <div className="mx-auto grid w-full max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+                {/* Left: intro + map panel */}
+                <div className="lg:sticky lg:top-24 lg:self-start">
+                    <p className="text-sm font-bold tracking-widest text-brand-dark uppercase">Browse by country</p>
+                    <h2 id="countries-heading" className="mt-3 text-3xl font-extrabold lg:text-[44px] lg:leading-tight">Find Publisher Websites by Country</h2>
+                    <p className="mt-4 max-w-md text-[#4A5560]">Target a specific market? Pick a country to see publisher websites with traffic from that audience.</p>
+
+                    <div className="relative mt-8 overflow-hidden rounded-3xl bg-[#111111] p-6" aria-hidden="true">
+                        <div className="pointer-events-none absolute -top-16 -right-16 h-48 w-48 rounded-full bg-brand/30 blur-3xl" />
+                        {/* Globe with orbiting country flags */}
+                        <div className="relative mx-auto aspect-square w-full max-w-[340px]">
+                            <style>{`
+                                @keyframes cg-spin{to{transform:rotate(360deg)}}
+                                @keyframes cg-counter{to{transform:rotate(-360deg)}}
+                                @keyframes cg-merid{from{transform:translateX(0)}to{transform:translateX(-40px)}}
+                                .cg-orbit{animation:cg-spin 40s linear infinite}
+                                .cg-orbit>span{animation:cg-counter 40s linear infinite}
+                                .cg-merid{animation:cg-merid 6s linear infinite}
+                                @media (prefers-reduced-motion:reduce){.cg-orbit,.cg-orbit>span,.cg-merid{animation:none}}
+                            `}</style>
+                            <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full">
+                                <defs>
+                                    <radialGradient id="cg-sphere" cx="35%" cy="30%" r="75%">
+                                        <stop offset="0" stopColor="#2a2f36" /><stop offset=".7" stopColor="#15181c" /><stop offset="1" stopColor="#0b0c0e" />
+                                    </radialGradient>
+                                    <clipPath id="cg-clip"><circle cx="100" cy="100" r="62" /></clipPath>
+                                </defs>
+                                <circle cx="100" cy="100" r="94" fill="none" stroke="#ffffff1a" strokeDasharray="2 5" />
+                                <circle cx="100" cy="100" r="78" fill="none" stroke="var(--color-brand)" strokeOpacity=".35" />
+                                <circle cx="100" cy="100" r="62" fill="url(#cg-sphere)" />
+                                <g clipPath="url(#cg-clip)" fill="none" stroke="#ffffff22" strokeWidth=".7">
+                                    {[-40, -20, 0, 20, 40].map((o) => <ellipse key={o} cx="100" cy={100 + o} rx={Math.sqrt(62 * 62 - o * o)} ry={Math.max(2, 10 - Math.abs(o) / 5)} />)}
+                                    <g className="cg-merid">
+                                        {[-60, -40, -20, 0, 20, 40, 60, 80, 100].map((o) => <ellipse key={o} cx={100 + o} cy="100" rx="14" ry="62" />)}
+                                    </g>
+                                </g>
+                                <path d="M60 86 C 80 50, 130 50, 146 92" fill="none" stroke="var(--color-brand)" strokeWidth="1.4" strokeDasharray="3 4" />
+                                <path d="M58 118 C 90 150, 128 146, 150 112" fill="none" stroke="#ffffff55" strokeWidth="1" strokeDasharray="3 4" />
+                                {[[60, 86], [146, 92], [58, 118], [150, 112], [104, 62]].map(([cx, cy], k) => (
+                                    <g key={k}>
+                                        <circle cx={cx} cy={cy} r="3.4" fill="var(--color-brand)" className="cr-ping" style={{ transformOrigin: `${cx}px ${cy}px`, animationDelay: `${k * .45}s` }} />
+                                        <circle cx={cx} cy={cy} r="2.4" fill="var(--color-brand)" stroke="#111111" strokeWidth="1" />
+                                    </g>
+                                ))}
+                                <circle cx="100" cy="100" r="62" fill="none" stroke="#ffffff30" />
+                            </svg>
+                            <div className="cg-orbit absolute inset-[3%]">
+                                {countries.slice(0, 6).map((c, k) => {
+                                    const a = (k / Math.min(6, countries.length)) * Math.PI * 2 - Math.PI / 2;
+                                    return (
+                                        <span key={c.code} className="absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center overflow-hidden rounded-full bg-white shadow-[0_8px_18px_-6px_rgba(0,0,0,.8)] ring-2 ring-[#111111]"
+                                            style={{ left: `${50 + 50 * Math.cos(a)}%`, top: `${50 + 50 * Math.sin(a)}%` }}>
+                                            <Flag code={c.flag} className="block h-[22px] w-[32px]" />
+                                        </span>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                        <div className="relative mt-4 flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4">
+                            {spot ? <span key={spot.code} className="cr-new grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-white ring-4 ring-brand/40"><Flag code={spot.flag} className="block h-[30px] w-[44px]" /></span> : null}
+                            <span className="min-w-0 flex-1">
+                                <span className="block text-[11px] font-bold tracking-widest text-brand uppercase">{spot?.code}</span>
+                                <span className="block truncate text-xl font-extrabold text-white">{spot?.label}</span>
+                            </span>
+                            <span className="text-right"><span className="block font-display text-3xl font-extrabold text-white">{String(countries.length).padStart(2, "0")}</span><span className="text-[11px] font-semibold text-white/50">countries</span></span>
+                        </div>
+                    </div>
                 </div>
-                <A href="/publishers#all-publishers" className="mt-6 inline-flex min-h-11 items-center font-bold text-brand-dark">View All Websites →</A>
+
+                {/* Right: country directory */}
+                <div>
+                    <label className="mb-5 flex items-center gap-3 rounded-2xl border border-[#E4E7EB] bg-[#F7F8FA] py-1.5 pr-1.5 pl-4 transition focus-within:border-brand focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(255,73,23,.12)]"><svg viewBox="0 0 24 24" className="h-5 w-5 text-[#8B939C]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a country…" aria-label="Search countries" className="min-w-0 flex-1 bg-transparent py-2 text-sm font-semibold text-[#111111] outline-none placeholder:text-[#8B939C]" /><span className="rounded-xl bg-[#111111] px-3 py-2 text-xs font-bold text-white">{query ? list.length : countries.length} countries</span></label>
+                    {list.length === 0 ? <p className="py-10 text-center text-sm text-[#4A5560]">No country matches “{q}”.</p> : null}
+                    <ul className="grid gap-2.5 sm:grid-cols-2">
+                        {list.map((country, i) => (
+                            <li key={country.code} className={i >= COUNTRY_VISIBLE ? 'cr-new' : ''} style={i >= COUNTRY_VISIBLE ? { animationDelay: `${(i - COUNTRY_VISIBLE) * 30}ms` } : undefined}>
+                                <A href={`/publishers?country=${country.code}#all-publishers`} onMouseEnter={() => setFocus(country)} onFocus={() => setFocus(country)} className="cr-row group flex items-center gap-3 rounded-xl border border-[#EEF0F2] bg-[#F7F8FA] px-3 py-3 focus-visible:outline-2 focus-visible:outline-brand">
+                                    <span className="w-6 text-xs font-bold text-[#C5CBD1] tabular-nums group-hover:text-brand">{String(i + 1).padStart(2, '0')}</span>
+                                    <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-black/5"><Flag code={country.flag} className="block h-[22px] w-[32px]" /></span>
+                                    <span className="min-w-0 flex-1 truncate text-[15px] font-bold text-[#111111]">{country.label}</span>
+                                    <span className="rounded bg-[#F2F3F5] px-1.5 py-0.5 text-[11px] font-bold tracking-wider text-[#4A5560] uppercase">{country.code}</span>
+                                    <span className="cr-go text-[#C5CBD1]" aria-hidden="true">→</span>
+                                </A>
+                            </li>
+                        ))}
+                    </ul>
+
+                    <div className="mt-8 flex flex-wrap items-center gap-4">
+                        {!query && more > 0 ? (
+                            <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
+                                className="inline-flex items-center gap-3 rounded-full border-2 border-[#111111] py-1.5 pr-1.5 pl-6 text-sm font-bold text-[#111111] transition hover:border-brand hover:bg-brand hover:text-white">
+                                {open ? 'Show less' : 'Show more countries'}
+                                <span className="grid h-8 min-w-8 place-items-center rounded-full bg-[#111111] px-2 text-xs text-white">{open ? '↑' : `+${more}`}</span>
+                            </button>
+                        ) : null}
+                        <A href="/publishers#all-publishers" className="inline-flex min-h-11 items-center font-bold text-brand-dark">View All Websites →</A>
+                    </div>
+                </div>
             </div>
         </section>
     );
