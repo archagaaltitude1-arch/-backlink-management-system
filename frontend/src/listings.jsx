@@ -101,7 +101,7 @@ export function PublisherBoard({
                     <nav className="text-sm font-bold text-[#4A5560]" aria-label="Breadcrumb"><A href="/">Home</A> <span aria-hidden="true"> / </span> <span>{breadcrumb}</span></nav>
                     <h1 className="mx-auto mt-6 max-w-4xl text-center text-3xl font-extrabold lg:text-5xl"><TitleText title={title} /></h1>
                     <div className="mt-8 grid items-center gap-8 lg:grid-cols-[1.1fr_1fr]">
-                        <div>
+                        <div className="self-center">
                             <p className="text-lg leading-8 text-[#4A5560]">{lead}</p>
                             <div className="mt-6 flex flex-wrap gap-3">
                                 <button type="button" className="btn-outline border-brand text-brand" onClick={() => { setSort('added'); setPage(1); document.getElementById('publisher-filters')?.scrollIntoView({ behavior: 'smooth' }); }}>See recently added sites</button>
