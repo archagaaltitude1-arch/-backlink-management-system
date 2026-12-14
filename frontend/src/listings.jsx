@@ -336,7 +336,7 @@ function Select({ label, value, onChange, children }) {
                         role="listbox"
                         aria-label={label}
                         style={{ top: pos.top, left: pos.left, minWidth: pos.minWidth }}
-                        className="fixed z-50 max-h-64 overflow-y-auto rounded-xl border border-[#E3E5E8] bg-white p-1.5 shadow-lg"
+                        className="thin-scroll fixed z-50 max-h-64 overflow-x-hidden overflow-y-auto rounded-xl border border-[#E3E5E8] bg-white p-1.5 shadow-lg"
                     >
                         {options.map((opt) => {
                             const active = opt.value === String(value ?? '');
