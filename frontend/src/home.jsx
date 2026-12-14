@@ -108,34 +108,83 @@ export function HomePage({ page }) {
                             </article>
                         ))}
                     </div>
-                    <div className="mt-10 overflow-hidden rounded-[20px] border border-[#E3E5E8] text-left shadow-lg" aria-hidden="true">
-                        <div className="flex flex-wrap items-center gap-2 border-b border-[#E3E5E8] bg-[#F7F8F9] px-4 py-3 text-xs font-bold text-[#4A5560]">
-                            <span className="h-2 w-2 rounded-full bg-[#FF5F57]" /><span className="h-2 w-2 rounded-full bg-[#FEBC2E]" /><span className="h-2 w-2 rounded-full bg-[#28C840]" />
-                            {['All', 'DR', 'Traffic', 'Niche', 'Price'].map((chip) => <span key={chip} className="rounded-md bg-white px-2 py-1">{chip}</span>)}
-                            <span className="ml-auto rounded-full bg-[#FFF1EC] px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-brand-dark uppercase">Sample</span>
+                    <div className="mt-10 overflow-hidden rounded-2xl border border-slate-200/90 bg-[#F3F5F8] text-left shadow-[0_18px_44px_-18px_rgba(15,23,42,0.16)]" aria-hidden="true">
+                        <div className="flex flex-wrap items-center gap-2 border-b border-slate-200/80 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600">
+                            <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" /><span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
+                            <span className="mx-1 h-4 w-px bg-slate-200" />
+                            {['All', 'DR', 'Traffic', 'Niche', 'Price'].map((chip, idx) => (
+                                <span key={chip} className={`rounded-full px-3 py-1 text-[11.5px] font-semibold ${idx === 0 ? 'bg-[#FF4917] text-white' : 'border border-slate-200/80 bg-slate-50 text-slate-600'}`}>{chip}</span>
+                            ))}
+                            <span className="ml-auto rounded-full bg-[#FFF1EC] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.08em] text-[#D63A10] ring-1 ring-[#FF4917]/20 uppercase">Sample</span>
                         </div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full min-w-[1100px] text-center text-[13px]">
-                                <thead className="bg-navy text-xs text-white"><tr>{['Website URL', 'AS', 'DA', 'DR', 'Niche', 'Language', 'Ahrefs traffic', 'Ahrefs keywords', 'Countries', 'Semrush traffic', 'Price', 'Buy now'].map((heading) => <th key={heading} className="px-2 py-3">{heading}</th>)}</tr></thead>
+                        <div className="overflow-x-auto p-2 sm:p-3">
+                            <table className="w-full min-w-[1240px] border-separate border-spacing-y-2 text-left text-[13px]">
+                                <thead>
+                                    <tr>
+                                        <th className="pt-1.5 pr-3 pb-2 pl-4 text-left text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Website URL</th>
+                                        <th className="px-2 pt-1.5 pb-2 text-center text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">AS</th>
+                                        <th className="px-2 pt-1.5 pb-2 text-center text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">DA</th>
+                                        <th className="px-2 pt-1.5 pb-2 text-center text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">DR</th>
+                                        <th className="px-3 pt-1.5 pb-2 text-left text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Niche</th>
+                                        <th className="px-3 pt-1.5 pb-2 text-left text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Language</th>
+                                        <th className="px-2.5 pt-1.5 pb-2 text-center text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Ahrefs traffic</th>
+                                        <th className="px-2.5 pt-1.5 pb-2 text-center text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Ahrefs keywords</th>
+                                        <th className="px-3 pt-1.5 pb-2 text-left text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Countries</th>
+                                        <th className="px-2.5 pt-1.5 pb-2 text-center text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Semrush traffic</th>
+                                        <th className="px-3 pt-1.5 pb-2 text-right text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Price</th>
+                                        <th className="pt-1.5 pr-4 pb-2 pl-3 text-right text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Buy now</th>
+                                    </tr>
+                                </thead>
                                 <tbody>
                                     {samples.map((sample) => {
                                         const country = sample.top_countries?.[0];
                                         const code = String(country?.[0] || '');
+                                        const initial = String(sample.domain || '?').trim().charAt(0).toUpperCase();
+                                        const barInfo = (v) => {
+                                            const n = Number(v || 0);
+                                            const pct = Math.max(8, Math.min(100, n));
+
+                                            return n >= 50
+                                                ? { text: 'text-emerald-700', bar: 'bg-emerald-500', pct }
+                                                : n >= 30
+                                                    ? { text: 'text-sky-800', bar: 'bg-sky-500', pct }
+                                                    : { text: 'text-slate-700', bar: 'bg-slate-400', pct };
+                                        };
+                                        const td = 'border-y border-slate-200/85 bg-white transition-colors duration-150 group-hover:border-[#FF4917]/35 group-hover:bg-[#FFFCFB]';
 
                                         return (
-                                            <tr key={sample.domain} className="border-t border-[#B7C0C8]">
-                                                <td className="px-2 py-3 font-extrabold">{sample.domain}</td>
-                                                <td className="font-extrabold">{sample.as}</td>
-                                                <td className="font-extrabold">{sample.da}</td>
-                                                <td className="font-extrabold">{sample.dr}</td>
-                                                <td>{sample.niches?.[0] || 'Technology'}</td>
-                                                <td>{sample.language}</td>
-                                                <td><div className="flex justify-center"><Sparkline seed={`${sample.domain}-ahrefs`} color="#E98989" value={sample.traffic} /></div></td>
-                                                <td className="font-extrabold">{compact(sample.keywords)}</td>
-                                                <td>{country ? <span className="inline-flex items-center justify-center gap-1.5 font-bold"><Flag code={code.toUpperCase() === 'UK' ? 'gb' : code} />{Number(country[1] || 0).toFixed(1)}%</span> : null}</td>
-                                                <td><div className="flex justify-center"><Sparkline seed={`${sample.domain}-semrush`} color="#7DCEA0" value={sample.semrush_traffic} /></div></td>
-                                                <td className="font-extrabold">{money(sample.price)}</td>
-                                                <td><A href={`/publish/${sample.domain}`} className="inline-flex min-h-9 items-center rounded-[10px] bg-brand-dark px-3 text-[11px] font-extrabold text-white uppercase">Publish</A></td>
+                                            <tr key={sample.domain} className="group rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-shadow duration-150 hover:shadow-[0_10px_24px_-12px_rgba(15,23,42,0.16)]">
+                                                <td className={`${td} rounded-l-xl border-l py-2.5 pr-3 pl-4 align-middle`}>
+                                                    <span className="inline-flex items-center gap-2.5">
+                                                        <span className="grid size-7 shrink-0 place-items-center bg-[#FFF1EC] text-[11px] font-extrabold text-[#D63A10] transition-colors group-hover:bg-[#FF4917] group-hover:text-white" style={{ clipPath: 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)' }}>{initial}</span>
+                                                        <span className="text-[13.5px] font-semibold whitespace-nowrap text-slate-900">{sample.domain}</span>
+                                                    </span>
+                                                </td>
+                                                {[sample.as, sample.da, sample.dr].map((val, i) => {
+                                                    const info = barInfo(val);
+
+                                                    return (
+                                                        <td key={i} className={`${td} px-2 py-2.5 text-center align-middle`}>
+                                                            <div className="inline-flex flex-col items-center gap-1">
+                                                                <span className={`text-[13px] leading-none font-bold tabular-nums ${info.text}`}>{val}</span>
+                                                                <span className="block h-[3px] w-7 overflow-hidden rounded-full bg-slate-100"><span className={`block h-full rounded-full ${info.bar}`} style={{ width: `${info.pct}%` }} /></span>
+                                                            </div>
+                                                        </td>
+                                                    );
+                                                })}
+                                                <td className={`${td} px-3 py-2.5 align-middle`}><span className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11.5px] font-medium whitespace-nowrap text-slate-700">{sample.niches?.[0] || 'Technology'}</span></td>
+                                                <td className={`${td} px-3 py-2.5 align-middle text-[12.5px] font-medium whitespace-nowrap text-slate-600`}>{sample.language}</td>
+                                                <td className={`${td} px-2.5 py-2.5 align-middle`}><div className="flex justify-center"><div className="min-w-[114px] rounded-xl bg-rose-50/60 px-3 py-2 ring-1 ring-rose-100/90 transition-colors group-hover:bg-rose-50/90"><Sparkline seed={`${sample.domain}-ahrefs`} color="#E05252" value={sample.traffic} compact /></div></div></td>
+                                                <td className={`${td} px-2.5 py-2.5 text-center align-middle text-[13px] font-bold tabular-nums whitespace-nowrap text-slate-800`}>{compact(sample.keywords)}</td>
+                                                <td className={`${td} px-3 py-2.5 align-middle`}>{country ? <span className="inline-flex items-center gap-1.5 text-[12px] font-medium tabular-nums whitespace-nowrap text-slate-700"><Flag code={code.toUpperCase() === 'UK' ? 'gb' : code} className="h-[12px] w-[18px] shrink-0 rounded-[2px] ring-1 ring-slate-900/10" />{Number(country[1] || 0).toFixed(1)}%</span> : null}</td>
+                                                <td className={`${td} px-2.5 py-2.5 align-middle`}><div className="flex justify-center"><div className="min-w-[114px] rounded-xl bg-emerald-50/60 px-3 py-2 ring-1 ring-emerald-100/90 transition-colors group-hover:bg-emerald-50/90"><Sparkline seed={`${sample.domain}-semrush`} color="#16A36A" value={sample.semrush_traffic} compact /></div></div></td>
+                                                <td className={`${td} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>{money(sample.price)}</td>
+                                                <td className={`${td} rounded-r-xl border-r py-2.5 pr-4 pl-3 text-right align-middle`}>
+                                                    <div className="inline-flex items-center justify-end gap-1.5">
+                                                        <A href={`/publish/${sample.domain}`} className="inline-flex h-8 items-center justify-center rounded-full border border-slate-300/90 bg-white px-3 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-slate-700 uppercase transition-all hover:border-slate-900 hover:bg-slate-900 hover:text-white">Publish</A>
+                                                        <A href={`/publish/${sample.domain}`} className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#FF4917] px-3.5 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-white uppercase shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)] transition-all hover:bg-[#D63A10]">Buy now <span aria-hidden="true">→</span></A>
+                                                    </div>
+                                                </td>
                                             </tr>
                                         );
                                     })}

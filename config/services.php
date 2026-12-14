@@ -38,6 +38,13 @@ return [
         'verify' => filter_var(env('DATAFORSEO_VERIFY_SSL', true), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-20250514'),
+        'version' => env('ANTHROPIC_VERSION', '2023-06-01'),
+        'timeout' => (int) env('ANTHROPIC_TIMEOUT', 90),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

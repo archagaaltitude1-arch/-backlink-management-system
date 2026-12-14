@@ -60,6 +60,12 @@
         @apply min-h-12 w-full rounded-lg border border-[#E3E5E8] bg-canvas px-3 text-[15px] font-medium text-navy outline-none placeholder:font-normal placeholder:text-[#8B939C] focus:border-brand focus:shadow-[0_0_0_3px_rgba(255,73,23,0.12)];
     }
 
+    .auth-field-compact {
+        min-height: 2.5rem;
+        padding-top: 0.35rem;
+        padding-bottom: 0.35rem;
+    }
+
     .btn-primary {
         @apply inline-flex min-h-11 items-center justify-center rounded-full bg-brand px-4 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-[0_10px_24px_rgba(17,17,17,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
     }
@@ -120,6 +126,36 @@
     animation: auth-dash 3.2s linear infinite;
 }
 
+/* Sparkline left-to-right draw & subtle sweep */
+@keyframes spark-draw {
+    0% { stroke-dashoffset: 100; }
+    35%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes spark-sweep {
+    0% { transform: translateX(-120%); opacity: 0; }
+    20% { opacity: 0.75; }
+    80% { opacity: 0.75; }
+    100% { transform: translateX(220%); opacity: 0; }
+}
+
+.spark-line-anim {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+    animation: spark-draw 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.spark-sweep {
+    animation: spark-sweep 3.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .spark-line-anim,
+    .spark-sweep {
+        animation: none;
+    }
+}
+
 .auth-dash-reverse {
     animation: auth-dash-reverse 3.6s linear infinite;
 }
@@ -129,19 +165,30 @@
     animation: auth-pulse 3.4s ease-in-out infinite;
 }
 
-/* Customer Dashboard sleek black/dark-mode components over the existing background */
+/* Customer dashboard: warm white canvas, with dark cards sitting on it */
 .customer-account-shell {
     color: #F3F4F6;
-    background-color: #B4C6DB;
+    background-color: #FFF8F4;
 }
 
 .customer-account-canvas {
-    background-color: #B4C6DB;
+    background-color: #FFF8F4;
     background-image:
-        radial-gradient(54% 38% at 10% 0%, rgba(255, 73, 23, 0.14), transparent 60%),
-        radial-gradient(48% 36% at 92% 4%, rgba(14, 116, 144, 0.2), transparent 58%),
-        linear-gradient(160deg, #C0D0E2 0%, #B1C4D9 50%, #BCCCE0 100%);
+        radial-gradient(54% 38% at 8% 0%, rgba(255, 73, 23, 0.14), transparent 62%),
+        radial-gradient(46% 34% at 94% 6%, rgba(255, 168, 122, 0.18), transparent 60%),
+        linear-gradient(165deg, #FFFFFF 0%, #FFF7F2 52%, #FFF1E8 100%);
     color: #F3F4F6;
+}
+
+.customer-account-shell .account-light-bar {
+    color: #1A2330;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFF6F1 100%);
+    border: 1px solid #FFD9C8;
+    box-shadow: 0 16px 36px -24px rgba(255, 73, 23, 0.45);
+}
+
+.customer-account-shell .account-light-bar :is(.text-\[\#152029\], .text-\[\#0E1D2A\], .text-\[\#0E2233\], .text-\[\#10202D\], .text-\[\#102436\], .text-navy) {
+    color: #1A2330;
 }
 
 .customer-account-shell .panel {

@@ -24,6 +24,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Customer\PageController;
+use App\Http\Controllers\Customer\SampleBlogController;
 use App\Http\Controllers\CustomerAccountController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
@@ -36,6 +37,9 @@ use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home']);
+Route::post('/api/sample-blog/generate', [SampleBlogController::class, 'generate'])
+    ->middleware('throttle:6,1')
+    ->name('customer.sample-blog.generate');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('auth.register');

@@ -1,6 +1,7 @@
 import { Children, useState } from 'react';
 import { A, money } from './chrome';
 import { TargetUrlField } from './target-url';
+import { SampleBlogStudio } from './sample-blog-studio';
 
 const addressFields = [
     ['label', 'Label', true, 'Enter a label', ''],
@@ -83,23 +84,23 @@ function DashboardScreen({ page, send }) {
             </section>
 
             {actionRequiredCount > 0 ? (
-                <section className="rounded-2xl border border-[#FF4917]/35 bg-[linear-gradient(135deg,#241512_0%,#171418_100%)] p-4 text-white shadow-[0_18px_36px_-22px_rgba(0,0,0,0.6)] sm:p-5" aria-labelledby="attention-title">
+                <section className="account-light-bar rounded-2xl p-4 sm:p-5" aria-labelledby="attention-title">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#FF9D7F] uppercase">Your next steps</p>
-                            <h2 id="attention-title" className="mt-1 font-display text-lg font-bold text-white">{actionRequiredCount} {actionRequiredCount === 1 ? 'thing needs' : 'things need'} your attention</h2>
+                            <p className="text-[11px] font-semibold tracking-[0.14em] text-[#D63A10] uppercase">Your next steps</p>
+                            <h2 id="attention-title" className="mt-1 font-display text-lg font-bold text-[#1A2330]">{actionRequiredCount} {actionRequiredCount === 1 ? 'thing needs' : 'things need'} your attention</h2>
                         </div>
                         <span className="grid h-9 w-9 place-items-center rounded-full bg-[#FF4917] text-sm font-bold text-white shadow-[0_6px_16px_rgba(255,73,23,0.45)]" aria-hidden="true">{actionRequiredCount}</span>
                     </div>
                     <div className="mt-4 flex flex-wrap gap-3">
                         {paymentActionCount > 0 ? (
-                            <A href="/orders" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-sm font-semibold text-white transition hover:border-[#FF4917]/60 hover:bg-white/15">
+                            <A href="/orders" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#FFD0C0] bg-white px-3.5 py-2 text-sm font-semibold text-[#1A2330] transition hover:border-[#FF4917] hover:bg-[#FFF1EC]">
                                 <StatusDot color="amber" live />
                                 {paymentActionCount} {paymentActionCount === 1 ? 'payment' : 'payments'} to complete
                             </A>
                         ) : null}
                         {reviewActionCount > 0 ? (
-                            <A href="/customer/backlinks" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3.5 py-2 text-sm font-semibold text-white transition hover:border-[#FF4917]/60 hover:bg-white/15">
+                            <A href="/customer/backlinks" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#FFD0C0] bg-white px-3.5 py-2 text-sm font-semibold text-[#1A2330] transition hover:border-[#FF4917] hover:bg-[#FFF1EC]">
                                 <StatusDot color="orange" live />
                                 {reviewActionCount} {reviewActionCount === 1 ? 'placement' : 'placements'} to review
                             </A>
@@ -228,36 +229,33 @@ function DashboardScreen({ page, send }) {
 function SectionBand({ eyebrow, title, text, stat, statLabel, action, id, heading = 'h2', tone = 'navy', live, stats }) {
     const Tag = heading;
     const teal = tone === 'teal';
-    const surface = teal
-        ? 'bg-[linear-gradient(115deg,#12151A_0%,#1B1F26_58%,#161A1F_100%)]'
-        : 'bg-[linear-gradient(115deg,#0F1115_0%,#181B21_58%,#231A17_100%)]';
 
     return (
-        <section className={`relative isolate overflow-hidden rounded-2xl px-5 py-5 text-white shadow-[0_16px_36px_-24px_rgba(21,32,41,0.7)] sm:px-6 ${surface}`}>
-            <div className={`pointer-events-none absolute inset-y-0 left-0 w-1 ${teal ? 'bg-[#5EEAD4]' : 'bg-[#FF4917]'}`} aria-hidden="true" />
-            <div className={`pointer-events-none absolute -bottom-16 -left-6 h-36 w-36 rounded-full blur-2xl ${teal ? 'bg-[#2DD4BF]/30' : 'bg-[#FF4917]/28'}`} aria-hidden="true" />
-            <div className="pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full border border-white/10" aria-hidden="true" />
-            <div className={`pointer-events-none absolute top-4 -right-3 h-20 w-20 rounded-full border ${teal ? 'border-[#5EEAD4]/35' : 'border-[#FF4917]/35'}`} aria-hidden="true" />
+        <section className="account-light-bar relative isolate overflow-hidden rounded-2xl px-5 py-5 sm:px-6">
+            <div className={`pointer-events-none absolute inset-y-0 left-0 w-1 ${teal ? 'bg-[#0F766E]' : 'bg-[#FF4917]'}`} aria-hidden="true" />
+            <div className="pointer-events-none absolute -bottom-16 -left-6 h-36 w-36 rounded-full bg-[#FF4917]/12 blur-2xl" aria-hidden="true" />
+            <div className="pointer-events-none absolute -top-16 -right-10 h-40 w-40 rounded-full border border-[#FFD0C0]" aria-hidden="true" />
+            <div className="pointer-events-none absolute top-4 -right-3 h-20 w-20 rounded-full border border-[#FF4917]/25" aria-hidden="true" />
             <div className="relative flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0 max-w-2xl">
-                    <p className={`inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase ${teal ? 'text-[#99f6e4]' : 'text-[#ffb199]'}`}>{live ? <StatusDot color={live === true ? (teal ? 'teal' : 'orange') : live} live /> : null}{eyebrow}</p>
-                    <Tag id={id} className="mt-1.5 font-display text-2xl font-bold leading-tight">{title}</Tag>
-                    {text ? <p className="mt-1.5 text-sm leading-6 text-white/65">{text}</p> : null}
+                    <p className={`inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase ${teal ? 'text-[#0F766E]' : 'text-[#D63A10]'}`}>{live ? <StatusDot color={live === true ? (teal ? 'teal' : 'orange') : live} live /> : null}{eyebrow}</p>
+                    <Tag id={id} className="mt-1.5 font-display text-2xl font-bold leading-tight text-[#1A2330]">{title}</Tag>
+                    {text ? <p className="mt-1.5 text-sm leading-6 text-[#5C6B78]">{text}</p> : null}
                 </div>
                 {Array.isArray(stats) && stats.length > 0 ? (
                     <div className="grid grid-cols-3 gap-2 sm:min-w-64">
                         {stats.map((item) => (
-                            <a key={item.label} href={item.href} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 text-center transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                            <a key={item.label} href={item.href} className="rounded-xl border border-[#FFD9C8] bg-white px-3 py-2.5 text-center text-[#1A2330] transition hover:bg-[#FFF1EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]">
                                 <span className="block font-display text-xl font-bold tabular-nums">{item.value}</span>
-                                <span className="mt-0.5 block text-[11px] text-white/55">{item.label}</span>
+                                <span className="mt-0.5 block text-[11px] text-[#5C6B78]">{item.label}</span>
                             </a>
                         ))}
                     </div>
                 ) : stat !== undefined || action ? (
                     <div className="flex flex-wrap items-center gap-3">
                         {stat !== undefined ? (
-                            <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FF4917] text-sm font-bold">{stat}</span>
+                            <div className="flex items-center gap-3 rounded-xl border border-[#FFD9C8] bg-white px-3 py-2 text-[#1A2330]">
+                                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#FF4917] text-sm font-bold text-white">{stat}</span>
                                 {statLabel ? <span className="max-w-32 text-sm leading-5 font-semibold">{statLabel}</span> : null}
                             </div>
                         ) : null}
@@ -302,18 +300,18 @@ function orderSignal(order) {
 }
 
 function bandLinkClass() {
-    return 'inline-flex min-h-10 items-center justify-center rounded-xl bg-white/10 px-3.5 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15';
+    return 'inline-flex min-h-10 items-center justify-center rounded-xl bg-white px-3.5 text-sm font-semibold text-[#D63A10] ring-1 ring-[#FFD0C0] transition hover:bg-[#FFF1EC]';
 }
 
 function StatCard({ href, label, value, hint, icon, alert = false }) {
     return (
-        <A href={href} className="group panel relative overflow-hidden p-4 transition hover:-translate-y-0.5 hover:border-[#FF4917]/50 hover:shadow-[0_22px_44px_-20px_rgba(0,0,0,0.75)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
-            <span className="flex items-center justify-between gap-2 text-xs font-semibold text-[#A1A7B3]">
+        <A href={href} className="account-light-bar group relative overflow-hidden p-4 transition hover:-translate-y-0.5 hover:border-[#FF4917] motion-reduce:transition-none motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] sm:p-5">
+            <span className="flex items-center justify-between gap-2 text-xs font-semibold text-[#5C6B78]">
                 <span className="inline-flex items-center gap-2">{alert ? <StatusDot color="orange" live /> : null}{label}</span>
-                <span className={`grid h-9 w-9 place-items-center rounded-xl text-sm font-bold ${alert ? 'bg-[#FF4917] text-white shadow-[0_6px_14px_-4px_rgba(255,73,23,0.65)]' : icon === '✓' ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/30' : icon === '$' ? 'bg-white/10 text-white ring-1 ring-white/15' : 'bg-[#FF4917]/20 text-[#FF8B66] ring-1 ring-[#FF4917]/30'}`} aria-hidden="true">{icon}</span>
+                <span className={`grid h-9 w-9 place-items-center rounded-xl text-sm font-bold ${alert ? 'bg-[#FF4917] text-white shadow-[0_6px_14px_-4px_rgba(255,73,23,0.65)]' : icon === '✓' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : icon === '$' ? 'bg-[#FFF1EC] text-[#D63A10] ring-1 ring-[#FFD0C0]' : 'bg-[#FFF1EC] text-[#D63A10] ring-1 ring-[#FFD0C0]'}`} aria-hidden="true">{icon}</span>
             </span>
-            <span className="mt-3 block break-words font-display text-2xl font-bold tabular-nums text-white sm:text-3xl">{value}</span>
-            <span className="mt-1 block text-xs font-medium text-[#9299A6]">{hint}</span>
+            <span className="mt-3 block break-words font-display text-2xl font-bold tabular-nums text-[#1A2330] sm:text-3xl">{value}</span>
+            <span className="mt-1 block text-xs font-medium text-[#5C6B78]">{hint}</span>
         </A>
     );
 }
@@ -1218,15 +1216,58 @@ function OrderCartScreen({ page, send }) {
 
 function OrderCheckoutScreen({ page, send }) {
     const items = rows(page.data.cart?.items);
+    const [studioItem, setStudioItem] = useState(null);
+
+    function openStudioFor(index) {
+        const current = items[index] || {};
+        const rawUrl = document.querySelector(`input[name="items[${index}][target_url]"]`)?.value?.trim() || '';
+        const format = document.querySelector(`input[name="items[${index}][url_format]"]:checked`)?.value || 'https';
+        const targetUrl = rawUrl
+            ? (/^https?:\/\//i.test(rawUrl) ? rawUrl : `${format === 'http' ? 'http' : 'https'}://${rawUrl}`)
+            : '';
+
+        setStudioItem({
+            index,
+            topic: document.getElementById(`article_topic_${index}`)?.value || current.item_name || '',
+            keywords: document.querySelector(`input[name="items[${index}][keywords]"]`)?.value || '',
+            anchorText: document.getElementById(`anchor_text_${index}`)?.value || '',
+            targetUrl,
+            hostDomain: current.website?.domain || current.domain || '',
+        });
+    }
 
     return (
         <div className="w-full space-y-6">
-            <div><h1 className="mt-2 text-3xl font-semibold">Checkout</h1><p className="mt-2 text-sm text-navy/70">Add the publishing details for each item in your cart.</p></div>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h1 className="mt-2 text-3xl font-semibold">Checkout</h1>
+                    <p className="mt-2 text-sm text-navy/70">Add the publishing details for each item in your cart, or preview an AI sample blog before ordering.</p>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => openStudioFor(0)}
+                    className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#FF4917]/40 bg-[#FF4917]/15 px-4 text-xs font-bold text-[#FF8B66] transition hover:bg-[#FF4917] hover:text-white"
+                >
+                    <span aria-hidden="true">✦</span> AI Sample Blog (Claude)
+                </button>
+            </div>
             {Object.keys(page.errors || {}).length > 0 ? <div className="rounded-xl bg-red-50 p-4 text-sm text-red-800">Please check the fields and try again.</div> : null}
             <PostForm action="/orders" className="space-y-6" send={send}>
                 {items.map((item, index) => (
                     <section key={item.id || index} className="panel p-6">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2"><h2 className="text-lg font-semibold">{item.item_name}</h2><span className="text-sm text-navy/60">{item.quantity} × {money(item.unit_price)}</span></div>
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h2 className="text-lg font-semibold">{item.item_name}</h2>
+                            <div className="flex items-center gap-3">
+                                <span className="text-sm text-navy/60">{item.quantity} × {money(item.unit_price)}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => openStudioFor(index)}
+                                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#FF4917]/40 bg-[#FF4917]/15 px-3 text-[11px] font-bold text-[#FF8B66] transition hover:bg-[#FF4917] hover:text-white"
+                                >
+                                    <span aria-hidden="true">✦</span> Sample Blog
+                                </button>
+                            </div>
+                        </div>
                         <div className="mt-5 grid gap-4 md:grid-cols-2">
                             <TargetUrlField className="md:col-span-2" index={index} defaultUrl={old(page, `items.${index}.target_url`)} defaultFormat={old(page, `items.${index}.url_format`) || 'https'} error={page.errors?.[`items.${index}.target_url`]?.[0]} inputClassName="rounded-lg border border-navy/15 px-3 py-2 text-sm" labelClassName="text-xs font-medium" />
                             <Field label="Anchor text (15–20 characters)" name={`items[${index}][anchor_text]`} id={`anchor_text_${index}`} required minLength="15" maxLength="20" defaultValue={old(page, `items.${index}.anchor_text`)} error={page.errors?.[`items.${index}.anchor_text`]?.[0]} />
@@ -1247,6 +1288,30 @@ function OrderCheckoutScreen({ page, send }) {
                     <button className="btn-primary" type="submit">Create order</button>
                 </div>
             </PostForm>
+            <SampleBlogStudio
+                open={Boolean(studioItem)}
+                onClose={() => setStudioItem(null)}
+                initial={{
+                    topic: studioItem?.topic || '',
+                    keywords: studioItem?.keywords || '',
+                    targetUrl: studioItem?.targetUrl || '',
+                    anchorText: studioItem?.anchorText || '',
+                    hostDomain: studioItem?.hostDomain || '',
+                }}
+                onApply={({ title: generatedTitle, summary }) => {
+                    if (!studioItem) {
+                        return;
+                    }
+                    const topicEl = document.getElementById(`article_topic_${studioItem.index}`);
+                    if (topicEl && generatedTitle) {
+                        topicEl.value = generatedTitle.slice(0, 255);
+                    }
+                    const reqEl = document.getElementById(`requirements_${studioItem.index}`);
+                    if (reqEl && summary) {
+                        reqEl.value = (reqEl.value ? `${reqEl.value}\n\n${summary}` : summary).slice(0, 5000);
+                    }
+                }}
+            />
         </div>
     );
 }

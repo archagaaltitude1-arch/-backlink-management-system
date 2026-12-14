@@ -59,7 +59,7 @@ function series(seed, value) {
     return raw;
 }
 
-export function Sparkline({ seed, value, color = '#E98989', label, points = null, flat = false, showValue = true }) {
+export function Sparkline({ seed, value, color = '#E05A5A', label, points = null, flat = false, showValue = true, compact = false }) {
     const supplied = Array.isArray(points) ? points.filter((point) => Number.isFinite(Number(point))).map(Number) : [];
     const raw = flat
         ? Array(18).fill(Number.isFinite(Number(value)) ? Math.max(1, Math.round(Number(value))) : 1)
@@ -68,21 +68,23 @@ export function Sparkline({ seed, value, color = '#E98989', label, points = null
     const high = Math.max(...raw);
     const pad = Math.max((high - low) * 0.7, high * 0.08, 1);
     const span = Math.max(0.001, (high + pad) - (low - pad));
-    const width = 72;
-    const height = 22;
+    const width = compact ? 92 : 76;
+    const height = compact ? 26 : 24;
     const step = width / Math.max(1, raw.length - 1);
     const coordinates = raw.map((point, index) => {
         const sample = (point - (low - pad)) / span;
 
-        return [Math.round(index * step * 10) / 10, Math.round((2 + (1 - sample) * 16) * 10) / 10];
+        return [Math.round(index * step * 10) / 10, Math.round((3 + (1 - sample) * (height - 6)) * 10) / 10];
     });
     const line = coordinates.map((point) => point.join(',')).join(' ');
     const area = `0,${height} ${line} ${width},${height}`;
+    const last = coordinates[coordinates.length - 1] || [width, height / 2];
+    const gradId = `spark-${String(seed || 's').replace(/[^a-zA-Z0-9_-]/g, '')}-${compact ? 'c' : 'd'}`;
     const [tip, setTip] = useState(null);
 
     return (
         <div
-            className="relative flex w-[72px] flex-col items-start"
+            className={`relative flex flex-col ${compact ? 'w-[96px] items-center gap-1.5' : 'w-[76px] items-start'}`}
             onPointerMove={(event) => {
                 const box = event.currentTarget.getBoundingClientRect();
                 const ratio = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
@@ -91,17 +93,49 @@ export function Sparkline({ seed, value, color = '#E98989', label, points = null
             onPointerLeave={() => setTip(null)}
         >
             {tip !== null ? (
-                <span className="absolute bottom-full left-1/2 z-10 -translate-x-1/2 rounded-md bg-navy px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap text-white">
-                    {monthLabel(raw.length, tip)} · {compact(raw[tip])}
+                <span className="absolute bottom-full left-1/2 z-20 mb-1.5 -translate-x-1/2 rounded-md bg-slate-900 px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap text-white shadow-md">
+                    {monthLabel(raw.length, tip)} · {compactValue(raw[tip])}
                 </span>
             ) : null}
-            <svg viewBox={`0 0 ${width} ${height}`} className="h-[22px] w-[72px]" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
-                <polygon points={area} fill={color} opacity="0.28" />
-                <polyline points={line} fill="none" stroke={color} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
-            </svg>
-            {showValue && value != null && value !== '' ? <p className="text-[15px] leading-tight font-extrabold">{compact(value)}</p> : null}
+            <div className={`relative overflow-hidden ${compact ? 'h-[26px] w-[92px]' : 'h-[24px] w-[76px]'}`}>
+                <svg viewBox={`0 0 ${width} ${height}`} className="h-full w-full overflow-visible" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+                    <defs>
+                        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={color} stopOpacity={compact ? '0.28' : '0.3'} />
+                            <stop offset="100%" stopColor={color} stopOpacity="0.02" />
+                        </linearGradient>
+                    </defs>
+                    <polygon points={area} fill={`url(#${gradId})`} />
+                    <polyline
+                        points={line}
+                        pathLength="100"
+                        fill="none"
+                        stroke={color}
+                        strokeWidth={compact ? '1.85' : '1.5'}
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                        className="spark-line-anim"
+                    />
+                    {compact ? <circle cx={last[0]} cy={last[1]} r="2.4" fill={color} /> : null}
+                </svg>
+                {compact ? (
+                    <span
+                        className="spark-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/65 to-transparent"
+                        aria-hidden="true"
+                    />
+                ) : null}
+            </div>
+            {showValue && value != null && value !== '' ? (
+                <p className={compact ? 'text-[13px] leading-none font-bold tabular-nums text-slate-900' : 'text-[15px] leading-tight font-extrabold'}>
+                    {compactValue(value)}
+                </p>
+            ) : null}
         </div>
     );
+}
+
+function compactValue(value) {
+    return compact(value);
 }
 
 function monthLabel(count, index) {
