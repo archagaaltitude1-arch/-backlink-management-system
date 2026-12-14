@@ -181,19 +181,23 @@ export function PublisherBoard({
                 ) : null}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="font-extrabold" aria-live="polite">Showing {from}–{start + shown.length} of {visible.length} publishers</p>
-                <input className="field max-w-xs" type="search" placeholder="Search by website or niche" aria-label="Search by website or niche" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-                <select className="field max-w-40" aria-label="Rows per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}>
-                    {[10, 25, 50].map((size) => <option key={size} value={size}>{size} per page</option>)}
-                </select>
-                <select className="field max-w-56" aria-label="Sort publishers" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
-                    <option value="traffic">Sort by traffic</option>
-                    <option value="dr">Sort by DR</option>
-                    <option value="da">Sort by DA</option>
-                    <option value="price">Sort by price</option>
-                    <option value="added">Sort by recently added</option>
-                </select>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                <p className="text-sm font-semibold text-slate-800" aria-live="polite">
+                    Showing <span className="font-bold text-slate-950">{from}–{start + shown.length}</span> of <span className="font-bold text-slate-950">{visible.length}</span> publishers
+                </p>
+                <div className="flex flex-1 flex-wrap items-center justify-end gap-2.5">
+                    <input className="field h-10 min-h-10 max-w-xs rounded-xl border-slate-200 bg-slate-50/80 text-sm focus:bg-white" type="search" placeholder="Search by website or niche" aria-label="Search by website or niche" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                    <select className="field h-10 min-h-10 w-auto min-w-[132px] rounded-xl border-slate-200 bg-slate-50/80 text-sm focus:bg-white" aria-label="Rows per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}>
+                        {[10, 25, 50].map((size) => <option key={size} value={size}>{size} per page</option>)}
+                    </select>
+                    <select className="field h-10 min-h-10 w-auto min-w-[164px] rounded-xl border-slate-200 bg-slate-50/80 text-sm focus:bg-white" aria-label="Sort publishers" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
+                        <option value="traffic">Sort by traffic</option>
+                        <option value="dr">Sort by DR</option>
+                        <option value="da">Sort by DA</option>
+                        <option value="price">Sort by price</option>
+                        <option value="added">Sort by recently added</option>
+                    </select>
+                </div>
             </div>
 
             <div id="all-publishers" className="mt-4">
@@ -335,15 +339,17 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
     );
 
     return (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-[0_8px_28px_-14px_rgba(15,23,42,0.1)]">
-            <table className="w-full min-w-[1180px] border-collapse text-left text-[13px]">
+        <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_12px_34px_-16px_rgba(15,23,42,0.14)]">
+            <div className="h-[2.5px] w-full bg-gradient-to-r from-[#FF4917] via-[#FF7A52] to-[#111923]" aria-hidden="true" />
+            <div className="overflow-x-auto">
+            <table className="w-full min-w-[1220px] border-collapse text-left text-[13px]">
                 <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/95">
+                    <tr className="bg-[#111923]">
                         {columns.map((column) => (
                             <th
                                 key={column.label}
                                 scope="col"
-                                className={`py-3 text-[10.5px] font-semibold tracking-[0.07em] whitespace-nowrap text-slate-500 uppercase ${column.align}`}
+                                className={`py-3.5 text-[10.5px] font-semibold tracking-[0.08em] whitespace-nowrap text-slate-300 uppercase ${column.align}`}
                             >
                                 {column.label}
                             </th>
@@ -364,15 +370,15 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                         const frozen = selectable && limit > 0 && !chosen && picked.length >= limit;
 
                         return (
-                            <tr key={domain} className={`group transition-colors duration-150 hover:bg-slate-50/90 ${frozen ? 'opacity-45' : ''}`}>
+                            <tr key={domain} className={`group transition-colors duration-150 even:bg-slate-50/55 hover:bg-[#FFF7F4] ${frozen ? 'opacity-45' : ''}`}>
                                 <td className="py-2.5 pr-3 pl-5 align-middle">
-                                    <div className="inline-flex max-w-[270px] items-center gap-2.5">
-                                        <span className="grid size-6 shrink-0 place-items-center rounded-md bg-slate-100 text-[11px] font-bold text-slate-600 ring-1 ring-slate-200/80 transition-colors group-hover:bg-[#FFF1EC] group-hover:text-[#D63A10] group-hover:ring-[#FF4917]/25" aria-hidden="true">
+                                    <div className="inline-flex items-center gap-2.5">
+                                        <span className="grid size-6 shrink-0 place-items-center rounded-md bg-slate-100 text-[11px] font-bold text-slate-600 ring-1 ring-slate-200/80 transition-colors group-hover:bg-[#FF4917] group-hover:text-white group-hover:ring-[#FF4917]" aria-hidden="true">
                                             {initial}
                                         </span>
                                         <A
                                             href={row.demo || !row.id ? publish : `/marketplace/${row.id}`}
-                                            className="truncate text-[13.5px] font-semibold whitespace-nowrap text-slate-900 transition-colors hover:text-[#FF4917]"
+                                            className="text-[13.5px] font-semibold whitespace-nowrap text-slate-900 transition-colors hover:text-[#FF4917]"
                                         >
                                             {domain}
                                         </A>
@@ -470,6 +476,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                     })}
                 </tbody>
             </table>
+            </div>
         </div>
     );
 }

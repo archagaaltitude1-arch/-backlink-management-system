@@ -1,8 +1,8 @@
 @once
     <style>
-        .nd-table-wrap { overflow-x: auto; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 8px 28px -14px rgba(15, 23, 42, 0.1); }
-        .nd-table { width: 100%; min-width: 1180px; border-collapse: collapse; table-layout: auto; }
-        .nd-table col.c-url { width: 220px; }
+        .nd-table-wrap { overflow-x: auto; background: #fff; border: 1px solid #E2E8F0; border-top: 3px solid #FF4917; border-radius: 16px; box-shadow: 0 12px 34px -16px rgba(15, 23, 42, 0.14); }
+        .nd-table { width: 100%; min-width: 1220px; border-collapse: collapse; table-layout: auto; }
+        .nd-table col.c-url { width: 250px; }
         .nd-table col.c-num { width: 52px; }
         .nd-table col.c-niche { width: 150px; }
         .nd-table col.c-lang { width: 96px; }
@@ -11,16 +11,17 @@
         .nd-table col.c-countries { width: 104px; }
         .nd-table col.c-price { width: 92px; }
         .nd-table col.c-buy { width: 116px; }
-        .nd-table th { padding: 12px 10px; border-bottom: 1px solid #E2E8F0; background: #F8FAFC; color: #64748B; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; line-height: 1.25; text-align: left; text-transform: uppercase; vertical-align: middle; white-space: nowrap; }
+        .nd-table th { padding: 14px 10px; border-bottom: 0; background: #111923; color: #CBD5E1; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; line-height: 1.25; text-align: left; text-transform: uppercase; vertical-align: middle; white-space: nowrap; }
         .nd-table td { padding: 10px 10px; border-bottom: 1px solid #F1F5F9; background: #fff; vertical-align: middle; font-size: 13px; color: #0F172A; transition: background-color 150ms ease; }
-        .nd-table tbody tr:hover td { background: #F8FAFC; }
+        .nd-table tbody tr:nth-child(even) td { background: #F8FAFC; }
+        .nd-table tbody tr:hover td { background: #FFF7F4; }
         .nd-table th:first-child, .nd-table td:first-child { padding-left: 20px; }
         .nd-table th:last-child, .nd-table td:last-child { padding-right: 20px; text-align: right; }
         .nd-table th.c-num, .nd-table td.c-num, .nd-table th.c-keys, .nd-table td.c-keys { text-align: center; }
         .nd-table th.c-price, .nd-table td.c-price { text-align: right; }
         .nd-table tbody tr:last-child td { border-bottom: 0; }
-        .nd-url { display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; max-width: 250px; }
-        .nd-url a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 500; color: #0F172A; text-decoration: none; transition: color 150ms ease; }
+        .nd-url { display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+        .nd-url a { white-space: nowrap; font-size: 13.5px; font-weight: 600; color: #0F172A; text-decoration: none; transition: color 150ms ease; }
         .nd-url a:hover { color: #FF4917; }
         .nd-metric { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; color: #1E293B; white-space: nowrap; }
         .nd-niches { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
