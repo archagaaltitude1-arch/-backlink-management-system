@@ -19,6 +19,13 @@ Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::view('/return-refund-policy', 'customer.pages.return-refund-policy')->name('legal.refund');
 Route::view('/terms-and-conditions', 'customer.pages.terms-and-conditions')->name('legal.terms');
 Route::view('/privacy-policy', 'customer.pages.privacy-policy')->name('legal.privacy');
+Route::get('/faq', fn () => view('customer.pages.faq', ['faqs' => \App\Support\FaqContent::items()]))->name('faq');
+Route::get('/sitemap.xml', function () {
+    $paths = ['/', '/services', '/services/guest-post', '/services/contextual-link', '/services/text-link', '/publishers', '/niches', '/packages', '/faq', '/contact', '/privacy-policy', '/terms-and-conditions', '/return-refund-policy'];
+    $urls = collect($paths)->map(fn (string $path) => '<url><loc>'.e(url($path)).'</loc></url>')->implode('');
+
+    return response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$urls.'</urlset>', 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+})->name('sitemap');
 Route::get('/services', [ServicePageController::class, 'index'])->name('services.index');
 Route::get('/services/{slug}', [ServicePageController::class, 'show'])->name('services.show');
 Route::get('/packages', [PackagePageController::class, 'index'])->name('packages.index');

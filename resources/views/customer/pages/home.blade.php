@@ -60,6 +60,16 @@
                     <x-ui.button variant="primary" :href="route('customer.dashboard')">Start Building Links</x-ui.button>
                     <x-ui.button variant="outline" :href="$publisherListHref">See the publisher list</x-ui.button>
                 </div>
+                <ul class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2">
+                    @foreach ([$publishers.' Checked Publishers', 'White-Hat Placements Only', 'Delivered in 3–14 Days', 'Every Link Verified'] as $trust)
+                        <li class="flex min-h-11 items-center gap-2 text-[15px] font-bold text-white">
+                            <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#FFF1EC] text-[#D63A10]">
+                                <x-ui.icon name="check" class="h-3.5 w-3.5" />
+                            </span>
+                            <span>{{ $trust }}</span>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
         </div>
     </section>
