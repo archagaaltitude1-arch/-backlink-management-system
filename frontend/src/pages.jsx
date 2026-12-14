@@ -10,6 +10,7 @@ import { PackageTabs, ServicePage, ServicesOverview } from './services-view';
 import { ToolView } from './tools-view';
 import { accountScreens } from './account';
 import { PrivacyPolicyScreen, ReturnRefundPolicyScreen, TermsConditionsScreen } from './legal';
+import { FaqPage } from './faq-section';
 
 export function screenFor(view) {
     return screens[view] || MissingScreen;
@@ -21,6 +22,7 @@ const screens = {
     'customer.pages.return-refund-policy': ReturnRefundPolicyScreen,
     'customer.pages.terms-and-conditions': TermsConditionsScreen,
     'customer.pages.privacy-policy': PrivacyPolicyScreen,
+    'customer.pages.faq': FaqPage,
     'customer.services.index': ServicesScreen,
     'customer.services.show': ServiceScreen,
     'customer.packages.index': PackagesScreen,

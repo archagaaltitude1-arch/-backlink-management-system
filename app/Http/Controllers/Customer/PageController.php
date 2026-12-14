@@ -33,6 +33,7 @@ class PageController extends Controller
                 'slug' => Str::slug($name),
             ])->all(),
             'samplePublishers' => array_slice(DemoNicheData::rowsFor('Technology'), 0, 4),
+            'faqs' => \App\Support\FaqContent::items(),
         ]);
     }
 

@@ -36,43 +36,7 @@
             : [];
     @endphp
 
-    <section class="home-hero relative flex min-h-[calc(100dvh-4.5rem)] items-center overflow-hidden bg-[#152029]" aria-labelledby="home-heading">
-        <style>
-            .home-hero-copy { width: 100%; max-width: 56rem; }
-        </style>
-        <video
-            class="pointer-events-none absolute inset-0 h-full w-full object-cover"
-            src="{{ asset('videos/hero-dark.mp4') }}"
-            autoplay
-            muted
-            loop
-            playsinline
-            aria-hidden="true"
-            onloadedmetadata="if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) this.pause()"
-        ></video>
-        <div class="pointer-events-none absolute inset-0 bg-[#152029]/55"></div>
-        <div class="home-hero-inner relative z-10 mx-auto flex w-full flex-col items-center px-6 py-14 text-center">
-            <div class="home-hero-copy mx-auto flex flex-col items-center">
-                <p class="eyebrow inline-flex rounded-full border border-[#E3E5E8] bg-white/90 px-4 py-2 text-[#C0340D] backdrop-blur-sm">Link Building Agency · White-Hat Only</p>
-                <h1 id="home-heading" class="mt-5 w-[min(1120px,calc(100vw-2.5rem))] font-display text-[42px] leading-[1.08] text-white lg:text-[68px]">Earn Higher Rankings<br class="hidden lg:block"> with Backlinks from <span class="text-[#FF4917]">Real, Traffic-Driven</span> <br class="hidden lg:block"><span class="text-[#FF4917]">Websites</span></h1>
-                <p class="mt-5 max-w-3xl text-[17px] leading-8 text-white/80 sm:text-[19px]">Pick from {{ $publishers }} checked publisher websites and grow your search visibility, visitors and sales with text links, contextual links, guest posts and niche edits. Every one is verified before you get your report.</p>
-                <div class="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
-                    <x-ui.button variant="primary" :href="route('customer.dashboard')">Start Building Links</x-ui.button>
-                    <x-ui.button variant="outline" :href="$publisherListHref">See the publisher list</x-ui.button>
-                </div>
-                <ul class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2">
-                    @foreach ([$publishers.' Checked Publishers', 'White-Hat Placements Only', 'Delivered in 3–14 Days', 'Every Link Verified'] as $trust)
-                        <li class="flex min-h-11 items-center gap-2 text-[15px] font-bold text-white">
-                            <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#FFF1EC] text-[#D63A10]">
-                                <x-ui.icon name="check" class="h-3.5 w-3.5" />
-                            </span>
-                            <span>{{ $trust }}</span>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    </section>
+    @include('customer.pages.partials.home-hero')
 
     <section class="why-pro px-5 py-16 lg:py-20" aria-labelledby="why-heading">
         <style>

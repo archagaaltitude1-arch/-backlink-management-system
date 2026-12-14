@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\FaqContent;
 use App\Support\SiteSettings;
 use Closure;
 use Illuminate\Http\Request;
@@ -37,10 +38,45 @@ class ServeReactFrontend
             $html = str_replace('</head>', $branding.'</head>', $html);
         }
 
+        $html = $this->withFaqSeo($html, $path);
+
         return response($html, 200, [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
         ]);
+    }
+
+    /**
+     * Give crawlers the FAQ in plain HTML (React replaces it on load), plus the
+     * /faq page's own title, description, canonical URL and FAQPage JSON-LD.
+     */
+    private function withFaqSeo(string $html, string $path): string
+    {
+        $isFaqPage = $path === 'faq';
+
+        if (! $isFaqPage && $path !== '' && $path !== 'home') {
+            return $html;
+        }
+
+        $markup = view('components.faq-content', [
+            'faqs' => FaqContent::items(),
+            'asPage' => $isFaqPage,
+        ])->render();
+
+        $html = preg_replace('#<div id="root">\s*</div>#', '<div id="root">'.$markup.'</div>', $html, 1) ?? $html;
+
+        if ($isFaqPage) {
+            $html = preg_replace('#<title>.*?</title>#s', '<title>'.e(FaqContent::TITLE).'</title>', $html, 1) ?? $html;
+            $head = '<meta name="description" content="'.e(FaqContent::DESCRIPTION).'">'
+                .'<meta name="robots" content="index, follow">'
+                .'<link rel="canonical" href="'.e(url('/faq')).'">'
+                .'<meta property="og:title" content="'.e(FaqContent::TITLE).'">'
+                .'<meta property="og:description" content="'.e(FaqContent::DESCRIPTION).'">'
+                .'<script type="application/ld+json">'.json_encode(FaqContent::schema(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG).'</script>';
+            $html = str_replace('</head>', $head.'</head>', $html);
+        }
+
+        return $html;
     }
 
     private function shouldServe(Request $request): bool
@@ -59,7 +95,7 @@ class ServeReactFrontend
             return false;
         }
 
-        if ($path === '' || $path === 'home' || $path === 'contact' || $path === 'login' || $path === 'register' || $path === 'return-refund-policy' || $path === 'terms-and-conditions' || $path === 'privacy-policy') {
+        if ($path === '' || $path === 'home' || $path === 'contact' || $path === 'login' || $path === 'register' || $path === 'return-refund-policy' || $path === 'terms-and-conditions' || $path === 'privacy-policy' || $path === 'faq') {
             return true;
         }
 
