@@ -1,7 +1,7 @@
 @once
     <style>
-        .nd-table-wrap { overflow-x: auto; background: #fff; border: 1px solid #E2E8F0; border-top: 3px solid #FF4917; border-radius: 16px; box-shadow: 0 12px 34px -16px rgba(15, 23, 42, 0.14); }
-        .nd-table { width: 100%; min-width: 1220px; border-collapse: collapse; table-layout: auto; }
+        .nd-table-wrap { overflow-x: auto; background: #F3F5F8; border: 1px solid #E2E8F0; border-radius: 16px; padding: 10px 12px; }
+        .nd-table { width: 100%; min-width: 1220px; border-collapse: separate; border-spacing: 0 6px; table-layout: auto; }
         .nd-table col.c-url { width: 250px; }
         .nd-table col.c-num { width: 52px; }
         .nd-table col.c-niche { width: 150px; }
@@ -11,10 +11,11 @@
         .nd-table col.c-countries { width: 104px; }
         .nd-table col.c-price { width: 92px; }
         .nd-table col.c-buy { width: 116px; }
-        .nd-table th { padding: 14px 10px; border-bottom: 0; background: #111923; color: #CBD5E1; font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; line-height: 1.25; text-align: left; text-transform: uppercase; vertical-align: middle; white-space: nowrap; }
-        .nd-table td { padding: 10px 10px; border-bottom: 1px solid #F1F5F9; background: #fff; vertical-align: middle; font-size: 13px; color: #0F172A; transition: background-color 150ms ease; }
-        .nd-table tbody tr:nth-child(even) td { background: #F8FAFC; }
-        .nd-table tbody tr:hover td { background: #FFF7F4; }
+        .nd-table th { padding: 6px 10px 8px; border: 0; background: transparent; color: #64748B; font-size: 10.5px; font-weight: 700; letter-spacing: 0.09em; line-height: 1.25; text-align: left; text-transform: uppercase; vertical-align: middle; white-space: nowrap; }
+        .nd-table td { padding: 10px 10px; border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; background: #fff; vertical-align: middle; font-size: 13px; color: #0F172A; transition: background-color 150ms ease, border-color 150ms ease; }
+        .nd-table td:first-child { border-left: 1px solid #E2E8F0; border-radius: 12px 0 0 12px; }
+        .nd-table td:last-child { border-right: 1px solid #E2E8F0; border-radius: 0 12px 12px 0; }
+        .nd-table tbody tr:hover td { background: #FFFCFB; border-color: rgba(255, 73, 23, 0.35); }
         .nd-table th:first-child, .nd-table td:first-child { padding-left: 20px; }
         .nd-table th:last-child, .nd-table td:last-child { padding-right: 20px; text-align: right; }
         .nd-table th.c-num, .nd-table td.c-num, .nd-table th.c-keys, .nd-table td.c-keys { text-align: center; }
@@ -39,7 +40,7 @@
         .nd-spark { display: block; width: 64px; height: 18px; }
         .nd-countries { display: flex; flex-direction: column; gap: 4px; }
         .nd-country { display: inline-flex; align-items: center; gap: 6px; color: #334155; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.25; white-space: nowrap; }
-        .nd-publish { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; min-width: 88px; border: 0; border-radius: 8px; background: #FF4917; padding: 0 14px; color: #fff; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; transition: background-color 150ms ease, box-shadow 150ms ease; }
+        .nd-publish { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; min-width: 96px; border: 0; border-radius: 9999px; background: #FF4917; padding: 0 14px; color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; box-shadow: 0 2px 8px -2px rgba(255, 73, 23, 0.45); transition: background-color 150ms ease, box-shadow 150ms ease; }
         .nd-publish:hover { background: #D63A10; color: #fff; box-shadow: 0 4px 12px -4px rgba(255, 73, 23, 0.45); }
         .nd-publish:disabled,
         .nd-publish:disabled:hover { background: #D63A10; color: #fff; opacity: 0.65; cursor: not-allowed; }

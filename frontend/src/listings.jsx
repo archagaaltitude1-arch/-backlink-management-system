@@ -293,189 +293,212 @@ function unique(values) {
     return [...new Set(values.map((value) => String(value || '').trim()).filter(Boolean))].sort();
 }
 
-function metricTone(value) {
+function metricBarColor(value) {
     const num = Number(value);
 
     if (!Number.isFinite(num) || value === '' || value === null || value === undefined) {
-        return 'bg-slate-50 text-slate-400 ring-1 ring-slate-200/70';
+        return { text: 'text-slate-400', bar: 'bg-slate-200', pct: 0 };
     }
 
+    const pct = Math.max(8, Math.min(100, num));
+
     if (num >= 50) {
-        return 'bg-emerald-50/90 text-emerald-700 ring-1 ring-emerald-200/80';
+        return { text: 'text-emerald-700', bar: 'bg-emerald-500', pct };
     }
 
     if (num >= 30) {
-        return 'bg-sky-50/90 text-sky-800 ring-1 ring-sky-200/80';
+        return { text: 'text-sky-800', bar: 'bg-sky-500', pct };
     }
 
-    return 'bg-slate-100/90 text-slate-700 ring-1 ring-slate-200/80';
+    return { text: 'text-slate-700', bar: 'bg-slate-400', pct };
 }
 
 export function PublisherTable({ rows, shell, send, selectable = false, picked = [], limit = 0, onToggle, priceHeading = 'Price' }) {
     const saved = new Set(shell?.wishlistDomains || []);
     const columns = [
-        { label: 'Website URL', align: 'text-left pl-5 pr-3' },
+        { label: 'Website URL', align: 'text-left pl-4 pr-3' },
         { label: 'AS', align: 'text-center px-2' },
         { label: 'DA', align: 'text-center px-2' },
         { label: 'DR', align: 'text-center px-2' },
         { label: 'Niche', align: 'text-left px-3' },
         { label: 'Language', align: 'text-left px-3' },
-        { label: 'Ahrefs traffic', align: 'text-center px-3' },
-        { label: 'Ahrefs keywords', align: 'text-center px-3' },
+        { label: 'Ahrefs traffic', align: 'text-center px-2.5' },
+        { label: 'Ahrefs keywords', align: 'text-center px-2.5' },
         { label: 'Countries', align: 'text-left px-3' },
-        { label: 'Semrush traffic', align: 'text-center px-3' },
+        { label: 'Semrush traffic', align: 'text-center px-2.5' },
     ];
 
     if (selectable) {
         columns.push(
-            { label: 'Backlinks', align: 'text-center px-3' },
-            { label: 'Referring domains', align: 'text-center px-3' },
+            { label: 'Backlinks', align: 'text-center px-2.5' },
+            { label: 'Referring domains', align: 'text-center px-2.5' },
         );
     }
 
     columns.push(
         { label: priceHeading, align: 'text-right px-3' },
-        { label: selectable ? 'Select' : 'Buy now', align: 'text-right pl-3 pr-5' },
+        { label: selectable ? 'Select' : 'Buy now', align: 'text-right pl-3 pr-4' },
     );
 
+    const cellBase = 'border-y border-slate-200/85 bg-white transition-colors duration-150 group-hover:border-[#FF4917]/35 group-hover:bg-[#FFFCFB]';
+
     return (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_12px_34px_-16px_rgba(15,23,42,0.14)]">
-            <div className="h-[2.5px] w-full bg-gradient-to-r from-[#FF4917] via-[#FF7A52] to-[#111923]" aria-hidden="true" />
+        <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-[#F3F5F8] p-2 sm:p-3">
             <div className="overflow-x-auto">
-            <table className="w-full min-w-[1220px] border-collapse text-left text-[13px]">
-                <thead>
-                    <tr className="bg-[#111923]">
-                        {columns.map((column) => (
-                            <th
-                                key={column.label}
-                                scope="col"
-                                className={`py-3.5 text-[10.5px] font-semibold tracking-[0.08em] whitespace-nowrap text-slate-300 uppercase ${column.align}`}
-                            >
-                                {column.label}
-                            </th>
-                        ))}
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
-                    {rows.map((row) => {
-                        const domain = row.domain;
-                        const initial = String(domain || '?').trim().charAt(0).toUpperCase();
-                        const on = saved.has(String(domain || '').toLowerCase());
-                        const publish = `/publish/${encodeURIComponent(row.id && !row.demo ? row.id : domain)}`;
-                        const nicheList = Array.isArray(row.niches) && row.niches.length > 0
-                            ? row.niches
-                            : (row.niche ? [row.niche] : []);
+                <table className="w-full min-w-[1220px] border-separate border-spacing-y-1.5 text-left text-[13px]">
+                    <thead>
+                        <tr>
+                            {columns.map((column) => (
+                                <th
+                                    key={column.label}
+                                    scope="col"
+                                    className={`pt-1.5 pb-2 text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase ${column.align}`}
+                                >
+                                    {column.label}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {rows.map((row) => {
+                            const domain = row.domain;
+                            const initial = String(domain || '?').trim().charAt(0).toUpperCase();
+                            const on = saved.has(String(domain || '').toLowerCase());
+                            const publish = `/publish/${encodeURIComponent(row.id && !row.demo ? row.id : domain)}`;
+                            const nicheList = Array.isArray(row.niches) && row.niches.length > 0
+                                ? row.niches
+                                : (row.niche ? [row.niche] : []);
 
-                        const chosen = picked.includes(domain);
-                        const frozen = selectable && limit > 0 && !chosen && picked.length >= limit;
+                            const chosen = picked.includes(domain);
+                            const frozen = selectable && limit > 0 && !chosen && picked.length >= limit;
 
-                        return (
-                            <tr key={domain} className={`group transition-colors duration-150 even:bg-slate-50/55 hover:bg-[#FFF7F4] ${frozen ? 'opacity-45' : ''}`}>
-                                <td className="py-2.5 pr-3 pl-5 align-middle">
-                                    <div className="inline-flex items-center gap-2.5">
-                                        <span className="grid size-6 shrink-0 place-items-center rounded-md bg-slate-100 text-[11px] font-bold text-slate-600 ring-1 ring-slate-200/80 transition-colors group-hover:bg-[#FF4917] group-hover:text-white group-hover:ring-[#FF4917]" aria-hidden="true">
-                                            {initial}
-                                        </span>
-                                        <A
-                                            href={row.demo || !row.id ? publish : `/marketplace/${row.id}`}
-                                            className="text-[13.5px] font-semibold whitespace-nowrap text-slate-900 transition-colors hover:text-[#FF4917]"
-                                        >
-                                            {domain}
-                                        </A>
-                                        <button
-                                            type="button"
-                                            className={`inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-sm leading-none transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] ${on ? 'bg-[#FFF1EC] text-[#FF4917]' : 'text-slate-300 hover:bg-amber-50 hover:text-amber-500'}`}
-                                            aria-pressed={on}
-                                            aria-label={on ? `Remove ${domain} from wishlist` : `Save ${domain}`}
-                                            onClick={() => send(on ? '/wishlist' : '/wishlist', on ? 'DELETE' : 'POST', { domain })}
-                                        >
-                                            ★
-                                        </button>
-                                    </div>
-                                </td>
-                                {['as', 'da', 'dr'].map((field) => (
-                                    <td key={field} className="w-[54px] px-2 py-2.5 text-center align-middle">
-                                        <span className={`inline-flex h-6 min-w-[34px] items-center justify-center rounded-md px-1.5 text-[12.5px] font-bold tabular-nums ${metricTone(row[field])}`}>
-                                            {row[field] ?? '—'}
-                                        </span>
-                                    </td>
-                                ))}
-                                <td className="px-3 py-2.5 align-middle">
-                                    <div className="flex flex-wrap items-center gap-1">
-                                        {nicheList.map((item) => (
-                                            <span key={item} className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-100/80 px-2.5 py-0.5 text-[11.5px] font-medium whitespace-nowrap text-slate-700">
-                                                {item}
+                            return (
+                                <tr key={domain} className={`group rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-shadow duration-150 hover:shadow-[0_10px_24px_-12px_rgba(15,23,42,0.16)] ${frozen ? 'opacity-45' : ''}`}>
+                                    <td className={`${cellBase} rounded-l-xl border-l py-2.5 pr-3 pl-4 align-middle`}>
+                                        <div className="inline-flex items-center gap-2.5">
+                                            <span
+                                                className="grid size-7 shrink-0 place-items-center bg-[#FFF1EC] text-[11px] font-extrabold text-[#D63A10] transition-colors duration-150 group-hover:bg-[#FF4917] group-hover:text-white"
+                                                style={{ clipPath: 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)' }}
+                                                aria-hidden="true"
+                                            >
+                                                {initial}
                                             </span>
-                                        ))}
-                                    </div>
-                                </td>
-                                <td className="px-3 py-2.5 align-middle text-[12.5px] font-medium whitespace-nowrap text-slate-600">
-                                    {row.language || ''}
-                                </td>
-                                <td className="px-3 py-2.5 align-middle">
-                                    <div className="flex justify-center">
-                                        <Sparkline seed={`${domain}-ahrefs`} color="#E05252" value={row.traffic} label={`Ahrefs traffic trend for ${domain}`} compact />
-                                    </div>
-                                </td>
-                                <td className="px-3 py-2.5 text-center align-middle text-[13px] font-bold tabular-nums whitespace-nowrap text-slate-800">
-                                    {compactNumber(row.keywords)}
-                                </td>
-                                <td className="px-3 py-2.5 align-middle">
-                                    <div className="flex flex-col gap-1">
-                                        {(row.top_countries || []).slice(0, 3).map((country) => {
-                                            const code = String(country[0] || '');
-                                            const flag = code.toUpperCase() === 'UK' ? 'gb' : code.toLowerCase();
+                                            <A
+                                                href={row.demo || !row.id ? publish : `/marketplace/${row.id}`}
+                                                className="text-[13.5px] font-semibold whitespace-nowrap text-slate-900 transition-colors hover:text-[#FF4917]"
+                                            >
+                                                {domain}
+                                            </A>
+                                            <button
+                                                type="button"
+                                                className={`inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-sm leading-none transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] ${on ? 'bg-[#FFF1EC] text-[#FF4917]' : 'text-slate-300 hover:bg-amber-50 hover:text-amber-500'}`}
+                                                aria-pressed={on}
+                                                aria-label={on ? `Remove ${domain} from wishlist` : `Save ${domain}`}
+                                                onClick={() => send(on ? '/wishlist' : '/wishlist', on ? 'DELETE' : 'POST', { domain })}
+                                            >
+                                                ★
+                                            </button>
+                                        </div>
+                                    </td>
+                                    {['as', 'da', 'dr'].map((field) => {
+                                        const tone = metricBarColor(row[field]);
 
-                                            return (
-                                                <span key={code} className="inline-flex items-center gap-1.5 text-[12px] leading-tight font-medium tabular-nums whitespace-nowrap text-slate-700">
-                                                    <Flag code={flag} className="h-[12px] w-[18px] shrink-0 rounded-[2px] ring-1 ring-slate-900/10" />
-                                                    <span>{Number(country[1] || 0).toFixed(1)}%</span>
+                                        return (
+                                            <td key={field} className={`${cellBase} w-[56px] px-2 py-2.5 text-center align-middle`}>
+                                                <div className="inline-flex flex-col items-center gap-1">
+                                                    <span className={`text-[13px] leading-none font-bold tabular-nums ${tone.text}`}>
+                                                        {row[field] ?? '—'}
+                                                    </span>
+                                                    <span className="block h-[3px] w-7 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                                                        <span className={`block h-full rounded-full ${tone.bar}`} style={{ width: `${tone.pct}%` }} />
+                                                    </span>
+                                                </div>
+                                            </td>
+                                        );
+                                    })}
+                                    <td className={`${cellBase} px-3 py-2.5 align-middle`}>
+                                        <div className="flex flex-wrap items-center gap-1">
+                                            {nicheList.map((item) => (
+                                                <span key={item} className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11.5px] font-medium whitespace-nowrap text-slate-700">
+                                                    {item}
                                                 </span>
-                                            );
-                                        })}
-                                    </div>
-                                </td>
-                                <td className="px-3 py-2.5 align-middle">
-                                    <div className="flex justify-center">
-                                        <Sparkline seed={`${domain}-semrush`} color="#16A36A" value={row.semrush_traffic} label={`Semrush traffic trend for ${domain}`} compact />
-                                    </div>
-                                </td>
-                                {selectable ? (
-                                    <>
-                                        <td className="px-3 py-2.5 align-middle">
-                                            <div className="flex flex-col items-center gap-0.5">
-                                                <Sparkline seed={`${domain}-backlinks`} color="#3B82F6" value={row.backlinks} label={`Backlinks for ${domain}`} compact />
-                                                {row.metrics_source === 'dataforseo' ? <p className="text-[10px] font-semibold text-emerald-700">DataForSEO</p> : null}
+                                            ))}
+                                        </div>
+                                    </td>
+                                    <td className={`${cellBase} px-3 py-2.5 align-middle text-[12.5px] font-medium whitespace-nowrap text-slate-600`}>
+                                        {row.language || ''}
+                                    </td>
+                                    <td className={`${cellBase} px-2.5 py-2 align-middle`}>
+                                        <div className="flex justify-center">
+                                            <div className="rounded-lg bg-rose-50/55 px-2 py-1 ring-1 ring-rose-100/80">
+                                                <Sparkline seed={`${domain}-ahrefs`} color="#E05252" value={row.traffic} label={`Ahrefs traffic trend for ${domain}`} compact />
                                             </div>
-                                        </td>
-                                        <td className="px-3 py-2.5 text-center align-middle text-[13px] font-bold tabular-nums whitespace-nowrap text-slate-800">
-                                            {compactNumber(row.referring_domains)}
-                                        </td>
-                                    </>
-                                ) : null}
-                                <td className="px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950">
-                                    {row.price == null ? '' : `$${Number(row.price).toFixed(2)}`}
-                                </td>
-                                <td className="py-2.5 pr-5 pl-3 text-right align-middle">
+                                        </div>
+                                    </td>
+                                    <td className={`${cellBase} px-2.5 py-2.5 text-center align-middle text-[13px] font-bold tabular-nums whitespace-nowrap text-slate-800`}>
+                                        {compactNumber(row.keywords)}
+                                    </td>
+                                    <td className={`${cellBase} px-3 py-2.5 align-middle`}>
+                                        <div className="flex flex-col gap-1">
+                                            {(row.top_countries || []).slice(0, 3).map((country) => {
+                                                const code = String(country[0] || '');
+                                                const flag = code.toUpperCase() === 'UK' ? 'gb' : code.toLowerCase();
+
+                                                return (
+                                                    <span key={code} className="inline-flex items-center gap-1.5 text-[12px] leading-tight font-medium tabular-nums whitespace-nowrap text-slate-700">
+                                                        <Flag code={flag} className="h-[12px] w-[18px] shrink-0 rounded-[2px] ring-1 ring-slate-900/10" />
+                                                        <span>{Number(country[1] || 0).toFixed(1)}%</span>
+                                                    </span>
+                                                );
+                                            })}
+                                        </div>
+                                    </td>
+                                    <td className={`${cellBase} px-2.5 py-2 align-middle`}>
+                                        <div className="flex justify-center">
+                                            <div className="rounded-lg bg-emerald-50/55 px-2 py-1 ring-1 ring-emerald-100/80">
+                                                <Sparkline seed={`${domain}-semrush`} color="#16A36A" value={row.semrush_traffic} label={`Semrush traffic trend for ${domain}`} compact />
+                                            </div>
+                                        </div>
+                                    </td>
                                     {selectable ? (
-                                        <label className="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center">
-                                            <input type="checkbox" className="size-4 rounded border-slate-300 accent-[#FF4917]" name="websites[]" value={domain} checked={chosen} disabled={frozen} onChange={() => onToggle?.(domain)} />
-                                            <span className="sr-only">Select {domain}</span>
-                                        </label>
-                                    ) : (
-                                        <A
-                                            href={publish}
-                                            className="inline-flex h-8 min-w-[92px] items-center justify-center rounded-lg bg-[#FF4917] px-3.5 text-[11.5px] font-semibold tracking-[0.05em] whitespace-nowrap text-white uppercase shadow-[0_1px_2px_rgba(255,73,23,0.25)] transition-all duration-150 hover:-translate-y-px hover:bg-[#E03D10] hover:shadow-[0_6px_14px_-4px_rgba(255,73,23,0.5)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
-                                        >
-                                            Publish
-                                        </A>
-                                    )}
-                                </td>
-                            </tr>
-                        );
-                    })}
-                </tbody>
-            </table>
+                                        <>
+                                            <td className={`${cellBase} px-2.5 py-2 align-middle`}>
+                                                <div className="flex flex-col items-center gap-0.5">
+                                                    <div className="rounded-lg bg-sky-50/55 px-2 py-1 ring-1 ring-sky-100/80">
+                                                        <Sparkline seed={`${domain}-backlinks`} color="#3B82F6" value={row.backlinks} label={`Backlinks for ${domain}`} compact />
+                                                    </div>
+                                                    {row.metrics_source === 'dataforseo' ? <p className="text-[10px] font-semibold text-emerald-700">DataForSEO</p> : null}
+                                                </div>
+                                            </td>
+                                            <td className={`${cellBase} px-2.5 py-2.5 text-center align-middle text-[13px] font-bold tabular-nums whitespace-nowrap text-slate-800`}>
+                                                {compactNumber(row.referring_domains)}
+                                            </td>
+                                        </>
+                                    ) : null}
+                                    <td className={`${cellBase} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>
+                                        {row.price == null ? '' : `$${Number(row.price).toFixed(2)}`}
+                                    </td>
+                                    <td className={`${cellBase} rounded-r-xl border-r py-2.5 pr-4 pl-3 text-right align-middle`}>
+                                        {selectable ? (
+                                            <label className="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center">
+                                                <input type="checkbox" className="size-4 rounded border-slate-300 accent-[#FF4917]" name="websites[]" value={domain} checked={chosen} disabled={frozen} onChange={() => onToggle?.(domain)} />
+                                                <span className="sr-only">Select {domain}</span>
+                                            </label>
+                                        ) : (
+                                            <A
+                                                href={publish}
+                                                className="group/btn inline-flex h-8 min-w-[96px] items-center justify-center gap-1 rounded-full bg-[#FF4917] px-3.5 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap text-white uppercase shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)] transition-all duration-150 hover:bg-[#D63A10] hover:shadow-[0_6px_16px_-4px_rgba(255,73,23,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
+                                            >
+                                                <span>Publish</span>
+                                                <span className="transition-transform duration-150 group-hover/btn:translate-x-0.5" aria-hidden="true">→</span>
+                                            </A>
+                                        )}
+                                    </td>
+                                </tr>
+                            );
+                        })}
+                    </tbody>
+                </table>
             </div>
         </div>
     );
