@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { Children, isValidElement, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { A } from './chrome';
 import { Flag, Sparkline } from './marks';
@@ -262,10 +263,111 @@ function AdCard() {
 }
 
 function Select({ label, value, onChange, children }) {
+    const [open, setOpen] = useState(false);
+    const [pos, setPos] = useState({ top: 0, left: 0, minWidth: 0 });
+    const btnRef = useRef(null);
+    const menuRef = useRef(null);
+
+    const options = useMemo(() => {
+        return Children.toArray(children)
+            .filter((child) => isValidElement(child) && child.type === 'option')
+            .map((child) => {
+                const text = Children.toArray(child.props.children).join('');
+                const val = child.props.value !== undefined ? String(child.props.value) : text;
+                return { value: val, label: text };
+            });
+    }, [children]);
+
+    const selected = options.find((opt) => opt.value === String(value ?? '')) || options[0];
+
+    useEffect(() => {
+        if (!open) return;
+        function updatePos() {
+            if (!btnRef.current) return;
+            const rect = btnRef.current.getBoundingClientRect();
+            setPos({ top: rect.bottom + 6, left: rect.left, minWidth: Math.max(rect.width, 160) });
+        }
+        function onDocClick(event) {
+            if (btnRef.current?.contains(event.target) || menuRef.current?.contains(event.target)) return;
+            setOpen(false);
+        }
+        function onKey(event) {
+            if (event.key === 'Escape') setOpen(false);
+        }
+        updatePos();
+        document.addEventListener('mousedown', onDocClick);
+        document.addEventListener('keydown', onKey);
+        window.addEventListener('scroll', updatePos, true);
+        window.addEventListener('resize', updatePos);
+        return () => {
+            document.removeEventListener('mousedown', onDocClick);
+            document.removeEventListener('keydown', onKey);
+            window.removeEventListener('scroll', updatePos, true);
+            window.removeEventListener('resize', updatePos);
+        };
+    }, [open]);
+
     return (
-        <select className="field h-12 w-auto max-w-full rounded-xl border-transparent bg-[#F4F5F7] pr-9 hover:bg-[#ECEEF1]" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
-            {children}
-        </select>
+        <>
+            <button
+                ref={btnRef}
+                type="button"
+                aria-label={label}
+                aria-expanded={open}
+                aria-haspopup="listbox"
+                onClick={() => setOpen((prev) => !prev)}
+                className={`field inline-flex h-12 w-auto max-w-full items-center justify-between gap-2 rounded-xl border px-3.5 text-left text-[15px] font-medium transition-colors ${
+                    open
+                        ? 'border-brand bg-white text-navy shadow-[0_0_0_3px_rgba(255,73,23,0.12)]'
+                        : value
+                          ? 'border-brand/40 bg-[#FFF1EC] text-brand-dark'
+                          : 'border-transparent bg-[#F4F5F7] text-navy hover:bg-[#ECEEF1]'
+                }`}
+            >
+                <span className="truncate">{selected?.label || label}</span>
+                <svg className={`h-4 w-4 shrink-0 text-[#4A5560] transition-transform ${open ? 'rotate-180' : ''}`} viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clipRule="evenodd" />
+                </svg>
+            </button>
+            {open &&
+                createPortal(
+                    <ul
+                        ref={menuRef}
+                        role="listbox"
+                        aria-label={label}
+                        style={{ top: pos.top, left: pos.left, minWidth: pos.minWidth }}
+                        className="fixed z-50 max-h-64 overflow-y-auto rounded-xl border border-[#E3E5E8] bg-white p-1.5 shadow-lg"
+                    >
+                        {options.map((opt) => {
+                            const active = opt.value === String(value ?? '');
+                            return (
+                                <li key={opt.value}>
+                                    <button
+                                        type="button"
+                                        role="option"
+                                        aria-selected={active}
+                                        onClick={() => {
+                                            onChange(opt.value);
+                                            setOpen(false);
+                                        }}
+                                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors ${
+                                            active ? 'bg-[#FFF1EC] text-brand-dark' : 'text-navy hover:bg-[#F4F5F7]'
+                                        }`}
+                                    >
+                                        <span>{opt.label}</span>
+                                        {active ? (
+                                            <svg className="h-4 w-4 shrink-0 text-brand" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
+                                            </svg>
+                                        ) : null}
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ul>,
+                    document.body,
+                )}
+        </>
     );
 }
 
