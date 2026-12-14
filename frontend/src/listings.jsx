@@ -236,7 +236,10 @@ function AdCard() {
     return (
         <div className="flex aspect-[16/10] w-full max-w-lg items-center justify-self-center lg:justify-self-end justify-center overflow-hidden rounded-2xl border border-[#E3E5E8] bg-gradient-to-br from-[#FFF1EC] to-white shadow-sm">
             {PUBLISHER_AD_MEDIA ? (
-                <img src={PUBLISHER_AD_MEDIA} alt="" className="h-full w-full object-cover" />
+                <div className="relative h-full w-full">
+                    <img src={PUBLISHER_AD_MEDIA} alt="" className="ad-play h-full w-full object-cover" />
+                    <svg className="ad-cursor pointer-events-none absolute top-0 left-0 h-7 w-7 drop-shadow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l16 10-7 1.5L9.5 21z" fill="#fff" stroke="#152029" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+                </div>
             ) : (
                 <p className="text-sm font-bold text-[#4A5560]">Ad space (GIF coming soon)</p>
             )}

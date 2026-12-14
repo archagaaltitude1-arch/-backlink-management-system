@@ -485,3 +485,22 @@ footer h2,
         animation: none;
     }
 }
+
+
+/* Publisher ad card: looping "playing" animation for a static image */
+@keyframes ad-pan {
+    0%, 100% { transform: scale(1.05) translate(0, 0); }
+    50% { transform: scale(1.15) translate(-4%, -3%); }
+}
+@keyframes ad-cursor {
+    0%, 100% { transform: translate(20%, 30%); }
+    30% { transform: translate(55%, 25%); }
+    45% { transform: translate(55%, 25%) scale(.85); }
+    50% { transform: translate(55%, 25%); }
+    75% { transform: translate(35%, 60%); }
+}
+.ad-play { animation: ad-pan 10s ease-in-out infinite; }
+.ad-cursor { animation: ad-cursor 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+    .ad-play, .ad-cursor { animation: none; }
+}
