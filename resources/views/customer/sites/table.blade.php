@@ -1,6 +1,6 @@
 @once
     <style>
-        .nd-table-wrap { overflow-x: auto; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+        .nd-table-wrap { overflow-x: auto; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 8px 28px -14px rgba(15, 23, 42, 0.1); }
         .nd-table { width: 100%; min-width: 1180px; border-collapse: collapse; table-layout: auto; }
         .nd-table col.c-url { width: 220px; }
         .nd-table col.c-num { width: 52px; }
@@ -24,7 +24,10 @@
         .nd-url a:hover { color: #FF4917; }
         .nd-metric { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; color: #1E293B; white-space: nowrap; }
         .nd-niches { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
-        .nd-niches li { display: inline-flex; align-items: center; border: 1px solid #E2E8F0; border-radius: 6px; background: #F1F5F9; padding: 2px 8px; color: #334155; font-size: 11.5px; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+        .nd-niches li { display: inline-flex; align-items: center; border: 1px solid #E2E8F0; border-radius: 9999px; background: #F1F5F9; padding: 2px 10px; color: #334155; font-size: 11.5px; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+        .nd-pill { display: inline-flex; align-items: center; justify-content: center; height: 24px; min-width: 34px; border-radius: 6px; padding: 0 6px; font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; background: #F1F5F9; color: #334155; box-shadow: inset 0 0 0 1px rgba(203, 213, 225, 0.7); }
+        .nd-pill.is-mid { background: #F0F9FF; color: #075985; box-shadow: inset 0 0 0 1px rgba(186, 230, 253, 0.9); }
+        .nd-pill.is-high { background: #ECFDF5; color: #047857; box-shadow: inset 0 0 0 1px rgba(167, 243, 208, 0.9); }
         .nd-chart { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
         .nd-bar { display: block; width: 100%; height: 6px; overflow: hidden; border-radius: 999px; background: #F1F5F9; }
         .nd-bar > span { display: block; height: 100%; border-radius: 999px; }
@@ -111,9 +114,12 @@
                             @include('customer.niches.actions', ['site' => $publisher, 'part' => 'save', 'demo' => $demo ?? ! empty($publisher['demo']), 'canSave' => $canSave, 'canCart' => $canCart, 'loginHref' => $loginHref])
                         </div>
                     </td>
-                    <td class="c-num nd-metric">{{ $publisher['as'] ?? '' }}</td>
-                    <td class="c-num nd-metric">{{ $publisher['da'] ?? '' }}</td>
-                    <td class="c-num nd-metric">{{ $publisher['dr'] ?? '' }}</td>
+                    @php
+                        $pillClass = static fn (mixed $v): string => ! is_numeric($v) ? 'nd-pill' : ((int) $v >= 50 ? 'nd-pill is-high' : ((int) $v >= 30 ? 'nd-pill is-mid' : 'nd-pill'));
+                    @endphp
+                    <td class="c-num"><span class="{{ $pillClass($publisher['as'] ?? null) }}">{{ $publisher['as'] ?? '—' }}</span></td>
+                    <td class="c-num"><span class="{{ $pillClass($publisher['da'] ?? null) }}">{{ $publisher['da'] ?? '—' }}</span></td>
+                    <td class="c-num"><span class="{{ $pillClass($publisher['dr'] ?? null) }}">{{ $publisher['dr'] ?? '—' }}</span></td>
                     <td>
                         <ul class="nd-niches">
                             @foreach ($publisher['niches'] ?? [] as $pill)

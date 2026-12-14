@@ -289,13 +289,31 @@ function unique(values) {
     return [...new Set(values.map((value) => String(value || '').trim()).filter(Boolean))].sort();
 }
 
+function metricTone(value) {
+    const num = Number(value);
+
+    if (!Number.isFinite(num) || value === '' || value === null || value === undefined) {
+        return 'bg-slate-50 text-slate-400 ring-1 ring-slate-200/70';
+    }
+
+    if (num >= 50) {
+        return 'bg-emerald-50/90 text-emerald-700 ring-1 ring-emerald-200/80';
+    }
+
+    if (num >= 30) {
+        return 'bg-sky-50/90 text-sky-800 ring-1 ring-sky-200/80';
+    }
+
+    return 'bg-slate-100/90 text-slate-700 ring-1 ring-slate-200/80';
+}
+
 export function PublisherTable({ rows, shell, send, selectable = false, picked = [], limit = 0, onToggle, priceHeading = 'Price' }) {
     const saved = new Set(shell?.wishlistDomains || []);
     const columns = [
         { label: 'Website URL', align: 'text-left pl-5 pr-3' },
-        { label: 'AS', align: 'text-center px-2.5' },
-        { label: 'DA', align: 'text-center px-2.5' },
-        { label: 'DR', align: 'text-center px-2.5' },
+        { label: 'AS', align: 'text-center px-2' },
+        { label: 'DA', align: 'text-center px-2' },
+        { label: 'DR', align: 'text-center px-2' },
         { label: 'Niche', align: 'text-left px-3' },
         { label: 'Language', align: 'text-left px-3' },
         { label: 'Ahrefs traffic', align: 'text-center px-3' },
@@ -317,7 +335,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
     );
 
     return (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-[0_8px_28px_-14px_rgba(15,23,42,0.1)]">
             <table className="w-full min-w-[1180px] border-collapse text-left text-[13px]">
                 <thead>
                     <tr className="border-b border-slate-200 bg-slate-50/95">
@@ -325,7 +343,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                             <th
                                 key={column.label}
                                 scope="col"
-                                className={`py-3 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap text-slate-500 uppercase ${column.align}`}
+                                className={`py-3 text-[10.5px] font-semibold tracking-[0.07em] whitespace-nowrap text-slate-500 uppercase ${column.align}`}
                             >
                                 {column.label}
                             </th>
@@ -335,6 +353,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                 <tbody className="divide-y divide-slate-100 bg-white">
                     {rows.map((row) => {
                         const domain = row.domain;
+                        const initial = String(domain || '?').trim().charAt(0).toUpperCase();
                         const on = saved.has(String(domain || '').toLowerCase());
                         const publish = `/publish/${encodeURIComponent(row.id && !row.demo ? row.id : domain)}`;
                         const nicheList = Array.isArray(row.niches) && row.niches.length > 0
@@ -345,18 +364,21 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                         const frozen = selectable && limit > 0 && !chosen && picked.length >= limit;
 
                         return (
-                            <tr key={domain} className={`transition-colors duration-150 hover:bg-slate-50/80 ${frozen ? 'opacity-45' : ''}`}>
+                            <tr key={domain} className={`group transition-colors duration-150 hover:bg-slate-50/90 ${frozen ? 'opacity-45' : ''}`}>
                                 <td className="py-2.5 pr-3 pl-5 align-middle">
-                                    <div className="inline-flex max-w-[260px] items-center gap-2">
+                                    <div className="inline-flex max-w-[270px] items-center gap-2.5">
+                                        <span className="grid size-6 shrink-0 place-items-center rounded-md bg-slate-100 text-[11px] font-bold text-slate-600 ring-1 ring-slate-200/80 transition-colors group-hover:bg-[#FFF1EC] group-hover:text-[#D63A10] group-hover:ring-[#FF4917]/25" aria-hidden="true">
+                                            {initial}
+                                        </span>
                                         <A
                                             href={row.demo || !row.id ? publish : `/marketplace/${row.id}`}
-                                            className="truncate text-[13.5px] font-medium whitespace-nowrap text-slate-900 transition-colors hover:text-[#FF4917]"
+                                            className="truncate text-[13.5px] font-semibold whitespace-nowrap text-slate-900 transition-colors hover:text-[#FF4917]"
                                         >
                                             {domain}
                                         </A>
                                         <button
                                             type="button"
-                                            className={`inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-sm leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] ${on ? 'text-[#FF4917]' : 'text-slate-300 hover:text-amber-400'}`}
+                                            className={`inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-sm leading-none transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] ${on ? 'bg-[#FFF1EC] text-[#FF4917]' : 'text-slate-300 hover:bg-amber-50 hover:text-amber-500'}`}
                                             aria-pressed={on}
                                             aria-label={on ? `Remove ${domain} from wishlist` : `Save ${domain}`}
                                             onClick={() => send(on ? '/wishlist' : '/wishlist', on ? 'DELETE' : 'POST', { domain })}
@@ -366,28 +388,30 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                     </div>
                                 </td>
                                 {['as', 'da', 'dr'].map((field) => (
-                                    <td key={field} className="w-[52px] px-2.5 py-2.5 text-center align-middle text-[13px] font-semibold tabular-nums text-slate-800">
-                                        {row[field] ?? ''}
+                                    <td key={field} className="w-[54px] px-2 py-2.5 text-center align-middle">
+                                        <span className={`inline-flex h-6 min-w-[34px] items-center justify-center rounded-md px-1.5 text-[12.5px] font-bold tabular-nums ${metricTone(row[field])}`}>
+                                            {row[field] ?? '—'}
+                                        </span>
                                     </td>
                                 ))}
                                 <td className="px-3 py-2.5 align-middle">
                                     <div className="flex flex-wrap items-center gap-1">
                                         {nicheList.map((item) => (
-                                            <span key={item} className="inline-flex items-center rounded-md border border-slate-200/80 bg-slate-100/75 px-2 py-0.5 text-[11.5px] font-medium whitespace-nowrap text-slate-700">
+                                            <span key={item} className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-100/80 px-2.5 py-0.5 text-[11.5px] font-medium whitespace-nowrap text-slate-700">
                                                 {item}
                                             </span>
                                         ))}
                                     </div>
                                 </td>
-                                <td className="px-3 py-2.5 align-middle text-[12.5px] font-normal whitespace-nowrap text-slate-600">
+                                <td className="px-3 py-2.5 align-middle text-[12.5px] font-medium whitespace-nowrap text-slate-600">
                                     {row.language || ''}
                                 </td>
                                 <td className="px-3 py-2.5 align-middle">
                                     <div className="flex justify-center">
-                                        <Sparkline seed={`${domain}-ahrefs`} color="#DF5A5A" value={row.traffic} label={`Ahrefs traffic trend for ${domain}`} compact />
+                                        <Sparkline seed={`${domain}-ahrefs`} color="#E05252" value={row.traffic} label={`Ahrefs traffic trend for ${domain}`} compact />
                                     </div>
                                 </td>
-                                <td className="px-3 py-2.5 text-center align-middle text-[13px] font-semibold tabular-nums whitespace-nowrap text-slate-800">
+                                <td className="px-3 py-2.5 text-center align-middle text-[13px] font-bold tabular-nums whitespace-nowrap text-slate-800">
                                     {compactNumber(row.keywords)}
                                 </td>
                                 <td className="px-3 py-2.5 align-middle">
@@ -398,7 +422,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
 
                                             return (
                                                 <span key={code} className="inline-flex items-center gap-1.5 text-[12px] leading-tight font-medium tabular-nums whitespace-nowrap text-slate-700">
-                                                    <Flag code={flag} className="h-[12px] w-[17px] shrink-0 rounded-[2px] ring-1 ring-slate-900/10" />
+                                                    <Flag code={flag} className="h-[12px] w-[18px] shrink-0 rounded-[2px] ring-1 ring-slate-900/10" />
                                                     <span>{Number(country[1] || 0).toFixed(1)}%</span>
                                                 </span>
                                             );
@@ -407,23 +431,23 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                 </td>
                                 <td className="px-3 py-2.5 align-middle">
                                     <div className="flex justify-center">
-                                        <Sparkline seed={`${domain}-semrush`} color="#2EA46F" value={row.semrush_traffic} label={`Semrush traffic trend for ${domain}`} compact />
+                                        <Sparkline seed={`${domain}-semrush`} color="#16A36A" value={row.semrush_traffic} label={`Semrush traffic trend for ${domain}`} compact />
                                     </div>
                                 </td>
                                 {selectable ? (
                                     <>
                                         <td className="px-3 py-2.5 align-middle">
                                             <div className="flex flex-col items-center gap-0.5">
-                                                <Sparkline seed={`${domain}-backlinks`} color="#3D7BC4" value={row.backlinks} label={`Backlinks for ${domain}`} compact />
+                                                <Sparkline seed={`${domain}-backlinks`} color="#3B82F6" value={row.backlinks} label={`Backlinks for ${domain}`} compact />
                                                 {row.metrics_source === 'dataforseo' ? <p className="text-[10px] font-semibold text-emerald-700">DataForSEO</p> : null}
                                             </div>
                                         </td>
-                                        <td className="px-3 py-2.5 text-center align-middle text-[13px] font-semibold tabular-nums whitespace-nowrap text-slate-800">
+                                        <td className="px-3 py-2.5 text-center align-middle text-[13px] font-bold tabular-nums whitespace-nowrap text-slate-800">
                                             {compactNumber(row.referring_domains)}
                                         </td>
                                     </>
                                 ) : null}
-                                <td className="px-3 py-2.5 text-right align-middle text-[13.5px] font-semibold tabular-nums whitespace-nowrap text-slate-900">
+                                <td className="px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950">
                                     {row.price == null ? '' : `$${Number(row.price).toFixed(2)}`}
                                 </td>
                                 <td className="py-2.5 pr-5 pl-3 text-right align-middle">
@@ -435,7 +459,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                     ) : (
                                         <A
                                             href={publish}
-                                            className="inline-flex h-8 min-w-[88px] items-center justify-center rounded-lg bg-[#FF4917] px-3.5 text-[11.5px] font-semibold tracking-[0.04em] whitespace-nowrap text-white uppercase transition-all duration-150 hover:bg-[#D63A10] hover:shadow-[0_4px_12px_-4px_rgba(255,73,23,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
+                                            className="inline-flex h-8 min-w-[92px] items-center justify-center rounded-lg bg-[#FF4917] px-3.5 text-[11.5px] font-semibold tracking-[0.05em] whitespace-nowrap text-white uppercase shadow-[0_1px_2px_rgba(255,73,23,0.25)] transition-all duration-150 hover:-translate-y-px hover:bg-[#E03D10] hover:shadow-[0_6px_14px_-4px_rgba(255,73,23,0.5)] active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
                                         >
                                             Publish
                                         </A>
