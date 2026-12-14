@@ -294,15 +294,19 @@ function Select({ label, value, onChange, children }) {
         function onKey(event) {
             if (event.key === 'Escape') setOpen(false);
         }
+        function onScroll(event) {
+            if (menuRef.current && menuRef.current.contains(event.target)) return;
+            setOpen(false);
+        }
         updatePos();
         document.addEventListener('mousedown', onDocClick);
         document.addEventListener('keydown', onKey);
-        window.addEventListener('scroll', updatePos, true);
+        window.addEventListener('scroll', onScroll, true);
         window.addEventListener('resize', updatePos);
         return () => {
             document.removeEventListener('mousedown', onDocClick);
             document.removeEventListener('keydown', onKey);
-            window.removeEventListener('scroll', updatePos, true);
+            window.removeEventListener('scroll', onScroll, true);
             window.removeEventListener('resize', updatePos);
         };
     }, [open]);
