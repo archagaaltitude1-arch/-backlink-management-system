@@ -143,9 +143,6 @@ export function HomePage({ page }) {
                             </table>
                         </div>
                     </div>
-                    <ul className="mt-6 flex flex-wrap justify-center gap-2">
-                        {['Verified Websites', 'Metrics Updated Regularly', 'White-Hat Only'].map((chip) => <li key={chip} className="inline-flex min-h-11 items-center rounded-full border border-navy px-4 text-sm font-bold">{chip}</li>)}
-                    </ul>
                     <div className="mt-6"><A href="/publishers#all-publishers" className="btn-primary">See the publisher list</A></div>
                 </div>
             </section>

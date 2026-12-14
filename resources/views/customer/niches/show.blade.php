@@ -488,21 +488,6 @@
         </div>
     </section>
 
-    <section class="bg-white">
-        <div class="mx-auto max-w-[1240px] px-6 pb-14">
-            <div class="grid items-center gap-6 rounded-[24px] bg-[#F2F2F2] px-6 py-8 md:grid-cols-[minmax(0,1fr)_auto] md:px-10">
-                <div>
-                    <h3 class="font-display text-[24px] font-extrabold text-navy">Can't find the website you need?</h3>
-                    <p class="mt-2 max-w-xl text-[16px] leading-7 text-[#4A5560]">Tell us the domain or niche you're after and our outreach team will try to add it.</p>
-                </div>
-                <div class="flex flex-col gap-3 sm:flex-row">
-                    <a href="mailto:[YOUR EMAIL]" class="btn-primary">Request a Website</a>
-                    <a href="mailto:[YOUR EMAIL]" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-navy bg-white px-5 text-[15px] font-bold text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D63A10]">Add Your Website as a Publisher</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
     <section class="bg-white" aria-labelledby="related-heading">
         <div class="mx-auto max-w-[1240px] px-6 pb-14">
             <h2 id="related-heading" class="font-display text-[30px] font-extrabold text-navy">Related niches</h2>

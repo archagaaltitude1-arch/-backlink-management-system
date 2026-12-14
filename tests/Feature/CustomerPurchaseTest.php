@@ -6,23 +6,38 @@ use App\Models\Coupon;
 use App\Models\CreditPackage;
 use App\Models\CreditReservation;
 use App\Models\Order;
+use App\Models\Role;
 use App\Models\User;
 use App\Models\Wallet;
 use App\Notifications\OrderPlacedNotification;
+use App\Notifications\PaidOrderAwaitingApproval;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Tests\Concerns\PaysWithStripe;
 use Tests\TestCase;
 
 class CustomerPurchaseTest extends TestCase
 {
+    use PaysWithStripe;
     use RefreshDatabase;
 
-    public function test_customer_can_create_order_and_complete_demo_payment(): void
+    public function test_customer_can_create_order_and_complete_stripe_payment(): void
     {
         Notification::fake();
         $customer = User::factory()->create();
+        $adminRole = Role::query()->firstOrCreate(['role_name' => 'Admin'], ['permissions' => []]);
+        $admin = User::factory()->create([
+            'role_id' => $adminRole->id,
+            'status' => 'active',
+            'account_type' => 'admin',
+        ]);
+        $inactiveAdmin = User::factory()->create([
+            'role_id' => $adminRole->id,
+            'status' => 'inactive',
+            'account_type' => 'admin',
+        ]);
 
-        $this->actingAs($customer)->get(route('orders.cart'))->assertOk()->assertSee('aria-label="My account"', false);
+        $this->actingAs($customer)->get(route('orders.cart'))->assertOk()->assertSee('aria-label="Customer account"', false);
         $this->post(route('orders.cart.items.store'), [
             'product_key' => 'guest_post',
             'quantity' => 1,
@@ -31,7 +46,7 @@ class CustomerPurchaseTest extends TestCase
 
         $this->assertDatabaseHas('cart_items', ['item_name' => 'Guest Post Placement', 'unit_price' => 120]);
 
-        $this->get(route('orders.checkout'))->assertOk()->assertSee('aria-label="My account"', false);
+        $this->get(route('orders.checkout'))->assertOk()->assertSee('aria-label="Customer account"', false);
 
         $this->post(route('orders.store'), [
             'items' => [[
@@ -47,7 +62,7 @@ class CustomerPurchaseTest extends TestCase
         $this->assertMatchesRegularExpression('/^BM-\d{8}-[A-Z0-9]{6}$/', $order->order_number);
         foreach (['orders.payment', 'orders.index', 'orders.show'] as $routeName) {
             $url = $routeName === 'orders.index' ? route($routeName) : route($routeName, $order);
-            $this->get($url)->assertOk()->assertSee('aria-label="My account"', false)->assertSee($order->order_number);
+            $this->get($url)->assertOk()->assertSee('aria-label="Customer account"', false)->assertSee($order->order_number);
         }
 
         $this->assertSame('108.00', $order->total_amount);
@@ -61,30 +76,71 @@ class CustomerPurchaseTest extends TestCase
             'requirements' => 'Include a concise introduction.',
         ]);
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect(route('orders.thanks', $order));
+        $this->payOrderThroughStripe($order);
 
         $this->get(route('orders.thanks', $order))
             ->assertOk()
             ->assertSee('Thank you', false)
+            ->assertSee('The order confirmation email is sent after that approval.', false)
             ->assertSee('Download invoice', false);
 
-        $this->assertDatabaseHas('payments', ['order_id' => $order->id, 'status' => 'successful', 'gateway' => 'demo']);
+        $this->assertDatabaseHas('payments', ['order_id' => $order->id, 'status' => 'successful', 'gateway' => 'stripe']);
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'paid', 'order_status' => 'awaiting_approval']);
         $this->assertDatabaseHas('invoices', ['order_id' => $order->id, 'customer_id' => $customer->id]);
         $this->assertSame('108.00', $order->fresh()->total_amount);
         $this->assertSame('first_order', $order->fresh()->offer_type);
         $this->assertDatabaseHas('first_order_redemptions', ['customer_id' => $customer->id, 'order_id' => $order->id]);
-        Notification::assertSentTo($customer, OrderPlacedNotification::class);
-        $this->get(route('customer.invoices.download', $order->invoice))->assertOk()->assertDownload();
+        $invoice = $order->invoice;
+        Notification::assertNotSentTo($customer, OrderPlacedNotification::class);
+        Notification::assertNotSentTo($inactiveAdmin, PaidOrderAwaitingApproval::class);
+        Notification::assertSentTo($admin, PaidOrderAwaitingApproval::class, function (PaidOrderAwaitingApproval $notice) use ($admin, $customer, $order): bool {
+            $mail = $notice->toMail($admin);
+            $html = view($mail->view['html'], $mail->viewData)->render();
+            $text = view($mail->view['text'], $mail->viewData)->render();
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect();
+            $this->assertStringContainsString($order->order_number, $html);
+            $this->assertStringContainsString($customer->email, $html);
+            $this->assertStringContainsString('The BacklinkPro team', $html);
+            $this->assertStringNotContainsString('Laravel', $html);
+            $this->assertStringNotContainsString('Laravel', $text);
+
+            return true;
+        });
+
+        $this->actingAs($admin)->post(route('admin.orders.approve', $order))->assertRedirect();
+        $this->actingAs($customer);
+
+        Notification::assertSentTo($customer, OrderPlacedNotification::class, function (OrderPlacedNotification $notice) use ($customer, $invoice): bool {
+            $mail = $notice->toMail($customer);
+            $html = view($mail->view['html'], $mail->viewData)->render();
+            $text = view($mail->view['text'], $mail->viewData)->render();
+            $receipt = $mail->rawAttachments[0];
+
+            $this->assertStringContainsString('Your order is confirmed', $html);
+            $this->assertStringContainsString('The BacklinkPro team', $html);
+            $this->assertStringNotContainsString('View your order', $html);
+            $this->assertStringNotContainsString('View your order', $text);
+            $this->assertStringNotContainsString('awaiting admin approval', $html);
+            $this->assertStringNotContainsString('Laravel', $html);
+            $this->assertStringNotContainsString('Laravel', $text);
+            $this->assertSame($invoice->invoice_number.'.pdf', $receipt['name']);
+            $this->assertSame('application/pdf', $receipt['options']['mime']);
+            $this->assertStringStartsWith('%PDF', $receipt['data']);
+
+            return true;
+        });
+        $download = $this->get(route('customer.invoices.download', $invoice));
+        $download->assertOk()->assertDownload($invoice->invoice_number.'.pdf');
+        $this->assertStringStartsWith('%PDF', $download->streamedContent());
+        $document = view('orders.invoice', ['invoice' => $invoice])->render();
+        $this->assertStringContainsString('Linkora Digital Solutions (Pvt) Ltd', $document);
+        $this->assertStringContainsString('45, Kandy Road, Colombo 07, Sri Lanka', $document);
+        $this->assertStringContainsString('Colombo, Western Province, 00700', $document);
+
+        $this->post(route('orders.payment.process', $order))->assertRedirect(route('orders.thanks', $order));
         $this->assertDatabaseCount('payments', 1);
+        Notification::assertSentToTimes($customer, OrderPlacedNotification::class, 1);
+        Notification::assertSentToTimes($admin, PaidOrderAwaitingApproval::class, 1);
         $this->assertDatabaseCount('first_order_redemptions', 1);
 
         $this->post(route('orders.cart.items.store'), ['product_key' => 'guest_post', 'quantity' => 1])->assertRedirect();
@@ -97,10 +153,15 @@ class CustomerPurchaseTest extends TestCase
         ])->assertRedirect();
         $nextOrder = $customer->orders()->where('id', '!=', $order->id)->firstOrFail();
         $this->assertSame('120.00', $nextOrder->total_amount);
-        $this->postJson(route('api.payments.orders.store', $nextOrder), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertOk()->assertJsonPath('data.payment.amount', '120.00');
+        $this->prepareStripeCheckout();
+        $this->postJson(route('api.payments.orders.store', $nextOrder))
+            ->assertOk()
+            ->assertJsonPath('data.checkout_url', 'https://checkout.stripe.com/c/pay/cs_test_order');
+        $this->confirmStripePayment($nextOrder->payments()->firstOrFail())
+            ->assertRedirect(route('orders.thanks', $nextOrder));
+        $this->assertDatabaseHas('payments', ['order_id' => $nextOrder->id, 'status' => 'successful', 'amount' => '120.00', 'gateway' => 'stripe']);
+        Notification::assertSentToTimes($customer, OrderPlacedNotification::class, 1);
+        Notification::assertSentToTimes($admin, PaidOrderAwaitingApproval::class, 2);
     }
 
     public function test_coupon_discount_is_calculated_by_the_server(): void
@@ -140,10 +201,7 @@ class CustomerPurchaseTest extends TestCase
         $this->assertSame('12.00', $order->discount_amount);
         $this->assertDatabaseMissing('coupon_usages', ['order_id' => $order->id]);
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect(route('orders.thanks', $order));
+        $this->payOrderThroughStripe($order);
 
         $this->assertDatabaseHas('coupon_usages', ['coupon_id' => Coupon::where('code', 'SAVE10')->value('id'), 'customer_id' => $customer->id, 'order_id' => $order->id]);
     }
@@ -170,10 +228,7 @@ class CustomerPurchaseTest extends TestCase
         ]]]);
         $order = Order::query()->where('customer_id', $customer->id)->firstOrFail();
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'declined',
-        ])->assertRedirect(route('orders.show', $order));
+        $this->abandonStripePayment($order);
 
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'failed']);
         $this->assertDatabaseMissing('invoices', ['order_id' => $order->id]);
@@ -227,16 +282,19 @@ class CustomerPurchaseTest extends TestCase
             'is_active' => true,
         ]);
 
+        $this->prepareStripeCheckout();
         $this->actingAs($customer)
             ->postJson(route('api.wallet.purchase', $package))
-            ->assertCreated()
-            ->assertJsonPath('data.wallet.available_balance', 100);
+            ->assertOk()
+            ->assertJsonPath('data.checkout_url', 'https://checkout.stripe.com/c/pay/cs_test_order');
+        $this->confirmStripePayment($customer->payments()->firstOrFail())
+            ->assertRedirect(route('customer.wallet'));
 
         $this->assertDatabaseHas('payments', [
             'customer_id' => $customer->id,
             'credit_package_id' => $package->id,
             'status' => 'successful',
-            'gateway' => 'demo',
+            'gateway' => 'stripe',
         ]);
         $this->assertDatabaseHas('credit_transactions', [
             'transaction_type' => 'purchase',
@@ -284,7 +342,7 @@ class CustomerPurchaseTest extends TestCase
         ]);
 
         $this->actingAs($customer)
-            ->post(route('orders.payment.process', $order), ['payment_method' => 'demo_card', 'demo_result' => 'success'])
+            ->post(route('orders.payment.process', $order))
             ->assertNotFound();
 
         $this->assertDatabaseMissing('payments', ['order_id' => $order->id]);

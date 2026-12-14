@@ -22,7 +22,16 @@
                     <div class="mt-5 grid gap-4 md:grid-cols-2">
                         <div>
                             <label class="text-sm font-medium" for="target_url_{{ $index }}">Target URL</label>
-                            <input id="target_url_{{ $index }}" name="items[{{ $index }}][target_url]" type="url" value="{{ old("items.$index.target_url") }}" required placeholder="https://your-site.com/page" class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2 text-sm">
+                            @php $urlFormat = old("items.$index.url_format", 'https'); @endphp
+                            <div class="mt-1 flex gap-2">
+                                <input id="target_url_{{ $index }}" name="items[{{ $index }}][target_url]" type="text" value="{{ old("items.$index.target_url") }}" required maxlength="2048" placeholder="your-site.com/page" autocomplete="url" data-target-url class="min-w-0 flex-1 rounded-lg border border-navy/15 px-3 py-2 text-sm">
+                                <select name="items[{{ $index }}][url_format]" data-url-format aria-label="URL format" class="w-36 shrink-0 rounded-lg border border-navy/15 px-3 py-2 text-sm">
+                                    <option value="https" @selected($urlFormat === 'https')>https://</option>
+                                    <option value="www" @selected($urlFormat === 'www')>www</option>
+                                    <option value="domain" @selected($urlFormat === 'domain')>Domain name</option>
+                                </select>
+                            </div>
+                            <p class="mt-1 text-xs text-navy/55" data-target-url-preview>Choose https://, www, or the domain name.</p>
                             @error("items.$index.target_url")<p class="mt-1 text-sm text-red-800">{{ $message }}</p>@enderror
                         </div>
                         <div>
@@ -59,4 +68,5 @@
         </form>
     </div>
     <x-limit-keywords-script />
+    <x-format-target-url-script />
 @endsection

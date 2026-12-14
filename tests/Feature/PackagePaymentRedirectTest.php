@@ -7,10 +7,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Concerns\PaysWithStripe;
 use Tests\TestCase;
 
 class PackagePaymentRedirectTest extends TestCase
 {
+    use PaysWithStripe;
     use RefreshDatabase;
 
     #[TestWith(['Pro Text Link Package'])]
@@ -24,10 +26,8 @@ class PackagePaymentRedirectTest extends TestCase
         $customer = User::factory()->create();
         $order = $this->packageOrder($customer, $name);
 
-        $this->actingAs($customer)->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect(route('orders.thanks', $order));
+        $this->actingAs($customer);
+        $this->payOrderThroughStripe($order);
 
         $this->get(route('orders.thanks', $order))
             ->assertOk()
@@ -41,24 +41,23 @@ class PackagePaymentRedirectTest extends TestCase
         $this->get(route('orders.payment', $order))
             ->assertRedirect(route('orders.thanks', $order));
 
-        $this->get(route('customer.invoices.download', $order->invoice()->firstOrFail()))
-            ->assertOk()
-            ->assertDownload();
+        $invoice = $order->invoice()->firstOrFail();
+        $download = $this->get(route('customer.invoices.download', $invoice));
+        $download->assertOk()->assertDownload($invoice->invoice_number.'.pdf');
+        $this->assertStringStartsWith('%PDF', $download->streamedContent());
 
         $this->actingAs(User::factory()->create())
             ->get(route('orders.thanks', $order))
             ->assertNotFound();
     }
 
-    public function test_declined_package_payment_stays_on_the_order(): void
+    public function test_an_expired_checkout_does_not_open_the_thank_you_page(): void
     {
         $customer = User::factory()->create();
         $order = $this->packageOrder($customer, 'Starter Text Link Package');
 
-        $this->actingAs($customer)->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'declined',
-        ])->assertRedirect(route('orders.show', $order));
+        $this->actingAs($customer);
+        $this->abandonStripePayment($order);
 
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'failed']);
         $this->get(route('orders.thanks', $order))->assertRedirect(route('orders.payment', $order));
@@ -70,10 +69,8 @@ class PackagePaymentRedirectTest extends TestCase
         $customer = User::factory()->create();
         $order = $this->packageOrder($customer, 'Guest Post Placement');
 
-        $this->actingAs($customer)->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect(route('orders.thanks', $order));
+        $this->actingAs($customer);
+        $this->payOrderThroughStripe($order);
     }
 
     private function packageOrder(User $customer, string $name): Order

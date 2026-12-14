@@ -6,12 +6,12 @@
     $brand = $classicBrand
         ? [
             'websiteName' => 'BacklinkPro',
-            'companyName' => 'Prime One Global (PVT) LTD.',
-            'address' => '#146B, Goodshed Road',
-            'city' => 'Thonikkal',
-            'state' => 'Vavuniya',
-            'postalCode' => '',
-            'country' => 'NP, Sri Lanka',
+            'companyName' => ($siteSettings['companyName'] ?? '') !== '' ? $siteSettings['companyName'] : 'BacklinkPro',
+            'address' => $siteSettings['address'] ?? '',
+            'city' => $siteSettings['city'] ?? '',
+            'state' => $siteSettings['state'] ?? '',
+            'postalCode' => $siteSettings['postalCode'] ?? '',
+            'country' => $siteSettings['country'] ?? '',
             'footerDescription' => 'Backlinks on real publisher websites, placed and verified by our SEO team.',
             'footerCopyright' => '© '.now()->year.' BacklinkPro',
             'footerLinks' => [],
@@ -25,6 +25,9 @@
         : ($siteSettings ?? []);
     $accent = $brand['theme']['accent'] ?? '#FF4917';
     $websiteName = $brand['websiteName'] ?? 'BacklinkPro';
+    $locality = collect([$brand['city'] ?? '', $brand['state'] ?? '', $brand['postalCode'] ?? ''])
+        ->filter(fn (mixed $part): bool => is_string($part) && trim($part) !== '')
+        ->implode(', ');
     $contactChannels = array_values(array_filter([
         ['label' => 'Email', 'value' => $brand['companyEmail'] ?? '', 'href' => filled($brand['companyEmail'] ?? null) ? 'mailto:'.$brand['companyEmail'] : null],
         ['label' => 'Support', 'value' => $brand['supportEmail'] ?? '', 'href' => filled($brand['supportEmail'] ?? null) ? 'mailto:'.$brand['supportEmail'] : null],
@@ -67,21 +70,6 @@
         }
         .site-footer-name { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
         .site-footer-lead { max-width: 32ch; margin: 20px 0 0; color: #D5DCE3; font-size: 15px; line-height: 1.7; }
-        .site-footer-trust { margin: 24px 0 0; padding: 0; list-style: none; }
-        .site-footer-trust li { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: #F2F4F6; font-size: 14px; }
-        .site-footer-trust li::before {
-            content: "✓";
-            display: grid;
-            width: 20px;
-            height: 20px;
-            flex: 0 0 20px;
-            place-items: center;
-            border-radius: 999px;
-            background: {{ $accent }};
-            color: #fff;
-            font-size: 11px;
-            font-weight: 700;
-        }
         .site-footer h2 { margin: 0; color: {{ $accent }}; }
         .site-footer-links { margin: 16px 0 0; padding: 0; list-style: none; }
         .site-footer-links a, .site-footer-cats a {
@@ -153,7 +141,7 @@
         .site-footer-legal a:hover { color: #fff; }
         .site-footer-html { max-width: 62ch; margin-top: 28px; color: #D5DCE3; font-size: 14px; line-height: 1.7; }
         .site-footer-html a { color: #fff; }
-        .site-footer-logo { display: block; max-width: 250px; max-height: 80px; width: auto; height: auto; object-fit: contain; }
+        .site-footer-logo { display: block; height: 40px; width: auto; max-width: 250px; object-fit: contain; }
         @media (max-width: 1024px) {
             .site-footer-grid, .site-footer-cats ul { grid-template-columns: 1fr 1fr; }
             .site-footer-brand-col { grid-column: 1 / -1; }
@@ -173,20 +161,10 @@
     <div class="site-footer-main">
         <div class="site-footer-grid">
             <div class="site-footer-brand-col">
-                <a href="{{ route('home') }}" class="site-footer-brand">
-                    @if (! empty($brand['logoUrl']))
-                        <img src="{{ $brand['logoUrl'] }}" alt="" class="site-footer-logo">
-                    @else
-                        <span class="site-footer-mark" aria-hidden="true">↗</span>
-                    @endif
-                    <span class="site-footer-name font-sans">{{ $websiteName }}</span>
+                <a href="{{ route('home') }}" class="site-footer-brand" aria-label="BacklinkPro">
+                    <img src="{{ asset('images/brand/backlinkpro-logo-on-dark.png') }}" alt="BacklinkPro" width="1451" height="316" class="site-footer-logo">
                 </a>
                 <p class="site-footer-lead">{{ $brand['footerDescription'] ?? 'Backlinks on real publisher websites, placed and verified by our SEO team.' }}</p>
-                <ul class="site-footer-trust">
-                    <li>White-hat only</li>
-                    <li>Every link verified</li>
-                    <li>Delivery in 3–14 days</li>
-                </ul>
             </div>
 
             <nav aria-label="Services">
@@ -218,7 +196,7 @@
                 <address class="site-footer-address">
                     <strong>{{ $brand['companyName'] ?? $websiteName }}</strong>
                     {{ $brand['address'] ?? '' }}<br>
-                    {{ trim(($brand['city'] ?? '').', '.($brand['state'] ?? '').' '.($brand['postalCode'] ?? '')) }}<br>
+                    {{ $locality }}<br>
                     {{ $brand['country'] ?? '' }}
                 </address>
                 @foreach ($contactChannels as $channel)
@@ -264,8 +242,6 @@
                         </li>
                     @endforeach
                 </ul>
-            @elseif ($classicBrand)
-                <p>White-hat placements, verified before delivery</p>
             @endif
         </div>
     </div>

@@ -5,6 +5,7 @@ namespace App\Services\Customer;
 use App\Models\Niche;
 use App\Models\Website;
 use App\Support\DemoNicheData;
+use App\Support\PublisherFacts;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -25,17 +26,9 @@ class NicheListingService
             return null;
         }
 
-        $demo = true;
-        $rows = DemoNicheData::rowsFor($name);
-
-        if (! config('marketplace.demo')) {
-            $live = $this->liveRows($name);
-
-            if ($live !== []) {
-                $demo = false;
-                $rows = $this->withComparisonRows($live, $name);
-            }
-        }
+        $listing = $this->publicRows($name);
+        $demo = $listing['demo'];
+        $rows = $listing['rows'];
 
         $all = collect($rows);
         $filtered = $this->sortRows($this->applyFilters($all, $filters), (string) ($filters['sort'] ?? 'traffic_desc'));
@@ -65,7 +58,7 @@ class NicheListingService
             'countries' => $all->flatMap(fn (array $row) => collect($row['top_countries'])->pluck(0))->unique()->sort()->values()->all(),
             'related' => $related,
             'intro_related' => array_slice($related, 0, 3),
-            'custom_intro' => DemoNicheData::intros()[Str::slug($name)] ?? null,
+            'custom_intro' => DemoNicheData::introFor($name) ?? $this->storedIntro($name),
             'sample_metrics' => $all->contains(fn (array $row): bool => ! empty($row['sample_metrics'])),
         ];
     }
@@ -90,15 +83,7 @@ class NicheListingService
 
     public function countFor(string $name): int
     {
-        if (! config('marketplace.demo')) {
-            $live = $this->liveRows($name);
-
-            if ($live !== []) {
-                return count($this->withComparisonRows($live, $name));
-            }
-        }
-
-        return count(DemoNicheData::rowsFor($name));
+        return count($this->publicRows($name)['rows']);
     }
 
     /**
@@ -137,12 +122,70 @@ class NicheListingService
     private function nameForSlug(string $slug): ?string
     {
         foreach ($this->knownNames() as $name) {
-            if (Str::slug($name) === $slug) {
+            if (in_array($slug, DemoNicheData::slugsFor($name), true)) {
                 return $name;
             }
         }
 
         return null;
+    }
+
+    /**
+     * Publisher rows for one niche. Empty niches get their own sample publishers
+     * instead of the shared agriculture catalogue. Agriculture keeps that catalogue
+     * when it has no stored websites.
+     *
+     * @return array{demo: bool, rows: list<array<string, mixed>>}
+     */
+    private function publicRows(string $name): array
+    {
+        if (! config('marketplace.demo')) {
+            $live = $this->liveRows($name);
+
+            if ($live !== []) {
+                return [
+                    'demo' => false,
+                    'rows' => $this->withComparisonRows($live, $name),
+                ];
+            }
+
+            if (! in_array('agriculture-farming', DemoNicheData::slugsFor($name), true)) {
+                return [
+                    'demo' => true,
+                    'rows' => DemoNicheData::extraRows($name),
+                ];
+            }
+        }
+
+        return [
+            'demo' => true,
+            'rows' => DemoNicheData::rowsFor($name),
+        ];
+    }
+
+    /**
+     * @return array{0: string, 1: string}|null
+     */
+    private function storedIntro(string $name): ?array
+    {
+        if (! Schema::hasTable('niches') || ! Schema::hasColumn('niches', 'description')) {
+            return null;
+        }
+
+        try {
+            $description = Niche::query()->where('niche_name', $name)->value('description');
+        } catch (Throwable) {
+            return null;
+        }
+
+        if (! is_string($description) || trim($description) === '') {
+            return null;
+        }
+
+        return [
+            trim($description),
+            'Compare '.$name.' publishers by DR, DA, monthly traffic and price, then choose the sites that suit your campaign.',
+        ];
     }
 
     /**
@@ -433,9 +476,15 @@ class NicheListingService
      */
     private function sampleMetrics(array $row): array
     {
-        $seed = abs(crc32((string) ($row['domain'] !== '' ? $row['domain'] : $row['id'])));
+        $domainKey = (string) ($row['domain'] !== '' ? $row['domain'] : $row['id']);
+        $seed = abs(crc32($domainKey));
         $filled = false;
-        $languages = ['English', 'Spanish', 'German', 'French', 'Portuguese', 'Dutch', 'Italian'];
+        $facts = PublisherFacts::complete(
+            filled($row['language'] ?? null) ? (string) $row['language'] : null,
+            is_bool($row['google_news'] ?? null) ? $row['google_news'] : null,
+            is_bool($row['foreign_language'] ?? null) ? $row['foreign_language'] : null,
+            $domainKey,
+        );
         $types = ['Guest post', 'Niche edit', 'Contextual', 'Text link'];
         $validity = ['Permanent', '12 months', '6 months'];
         $countries = [
@@ -450,7 +499,7 @@ class NicheListingService
         ];
 
         if (! filled($row['language'] ?? null)) {
-            $row['language'] = $languages[$seed % count($languages)];
+            $row['language'] = $facts['language'];
             $filled = true;
         }
 
@@ -521,13 +570,13 @@ class NicheListingService
 
         foreach (['sports_allowed', 'pharmacy_allowed', 'crypto_allowed', 'google_news', 'sponsored'] as $offset => $field) {
             if (! is_bool($row[$field] ?? null)) {
-                $row[$field] = (($seed >> $offset) & 1) === 1;
+                $row[$field] = $field === 'google_news' ? $facts['google_news'] : (($seed >> $offset) & 1) === 1;
                 $filled = true;
             }
         }
 
         if (! is_bool($row['foreign_language'] ?? null)) {
-            $row['foreign_language'] = $row['language'] !== 'English';
+            $row['foreign_language'] = $facts['foreign_language_accepted'];
             $filled = true;
         }
 

@@ -47,11 +47,12 @@
                 </div>
                 <div>
                     <label class="text-sm font-medium" for="password">New password</label>
-                    <input id="password" name="password" type="password" autocomplete="new-password" required class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm">
+                    <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" aria-describedby="password-requirements" required class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm">
+                    <p id="password-requirements" class="mt-1 text-xs leading-5 text-navy/60">Use at least 12 characters, including uppercase and lowercase letters, a number, and a symbol.</p>
                 </div>
                 <div>
                     <label class="text-sm font-medium" for="password_confirmation">Confirm new password</label>
-                    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm">
+                    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" required class="mt-1 w-full rounded-lg border border-navy/15 px-3 py-2.5 text-sm">
                 </div>
                 <div><button class="btn-navy" type="submit">Update password</button></div>
             </form>

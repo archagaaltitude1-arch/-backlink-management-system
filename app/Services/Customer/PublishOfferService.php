@@ -5,9 +5,12 @@ namespace App\Services\Customer;
 use App\Models\OrderItem;
 use App\Models\PublisherReview;
 use App\Models\User;
+use App\Models\Website;
 use App\Support\DemoNicheData;
 use App\Support\DemoPublisherData;
+use App\Support\PublisherFacts;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -18,35 +21,38 @@ class PublishOfferService
      */
     public function resolve(string $site): ?array
     {
-        if (ctype_digit($site)) {
-            if (! class_exists(\App\Models\Website::class) || ! Schema::hasTable('websites')) {
-                return null;
-            }
+        $model = $this->storedWebsite($site);
 
-            $model = \App\Models\Website::query()->find($site);
-
-            if ($model === null) {
-                return null;
-            }
-
-            if (Schema::hasColumn('websites', 'status') && strtolower((string) ($model->status ?? '')) !== 'active') {
-                return null;
-            }
-
+        if ($model !== null) {
             return $this->build($model);
-        }
-
-        $demo = (bool) config('marketplace.demo')
-            || ! class_exists(\App\Models\Website::class)
-            || ! Schema::hasTable('websites');
-
-        if (! $demo) {
-            return null;
         }
 
         $row = DemoPublisherData::find($site);
 
         return $row === null ? null : $this->build($row);
+    }
+
+    private function storedWebsite(string $site): ?Website
+    {
+        if (! class_exists(Website::class) || ! Schema::hasTable('websites')) {
+            return null;
+        }
+
+        $query = Website::query();
+
+        if (Schema::hasColumn('websites', 'status')) {
+            $query->where('status', 'active');
+        }
+
+        if (ctype_digit($site)) {
+            return $query->find($site);
+        }
+
+        if (! Schema::hasColumn('websites', 'domain')) {
+            return null;
+        }
+
+        return $query->where('domain', $site)->first();
     }
 
     /**
@@ -80,7 +86,14 @@ class PublishOfferService
             : $this->boolish($site, 'google_news');
         $foreign = array_key_exists('foreign_language_accepted', $extras)
             ? (bool) $extras['foreign_language_accepted']
-            : $this->boolish($site, 'foreign_language_accepted');
+            : ($this->boolish($site, 'foreign_language_accepted') ?? $this->boolish($site, 'foreign_language'));
+
+        if (! $demo) {
+            $facts = PublisherFacts::complete($language, $googleNews, $foreign, $domain);
+            $language = $facts['language'];
+            $googleNews = $facts['google_news'];
+            $foreign = $facts['foreign_language_accepted'];
+        }
         $allowed = $extras['backlinks_allowed'] ?? $this->number($site, 'backlinks_allowed', 'backlinks_allowed');
         $articleLength = $extras['article_length'] ?? $this->text($site, 'article_length');
         $tat = $extras['tat_days'] ?? $this->number($site, 'tat_days', 'tat_days');
@@ -408,22 +421,24 @@ class PublishOfferService
             return ['rows' => [], 'others' => 0.0];
         }
 
-        $pool = ['DE', 'FR', 'CA', 'AU', 'IN', 'BR', 'ES', 'IT', 'SE', 'PL', 'JP', 'MX'];
-        $used = array_column($rows, 'code');
-        $sum = array_sum(array_column($rows, 'percent'));
-        $remaining = max(0, 100 - $sum);
+        if (is_array($site)) {
+            $pool = ['DE', 'FR', 'CA', 'AU', 'IN', 'BR', 'ES', 'IT', 'SE', 'PL', 'JP', 'MX'];
+            $used = array_column($rows, 'code');
+            $sum = array_sum(array_column($rows, 'percent'));
+            $remaining = max(0, 100 - $sum);
 
-        while (count($rows) < 5 && $pool !== []) {
-            $code = array_shift($pool);
+            while (count($rows) < 5 && $pool !== []) {
+                $code = array_shift($pool);
 
-            if (in_array($code, $used, true)) {
-                continue;
+                if (in_array($code, $used, true)) {
+                    continue;
+                }
+
+                $share = $remaining > 0 ? min(8, round($remaining / 2, 2)) : 1;
+                $rows[] = ['code' => $code, 'percent' => $share];
+                $remaining = max(0, $remaining - $share);
+                $used[] = $code;
             }
-
-            $share = $remaining > 0 ? min(8, round($remaining / 2, 2)) : 1;
-            $rows[] = ['code' => $code, 'percent' => $share];
-            $remaining = max(0, $remaining - $share);
-            $used[] = $code;
         }
 
         $rows = array_slice($rows, 0, 5);
@@ -452,7 +467,7 @@ class PublishOfferService
             'JP' => 'Japan', 'MX' => 'Mexico', 'CH' => 'Switzerland', 'PT' => 'Portugal', 'AR' => 'Argentina',
             'UY' => 'Uruguay', 'RO' => 'Romania', 'KE' => 'Kenya', 'PK' => 'Pakistan', 'HU' => 'Hungary',
             'ID' => 'Indonesia', 'IE' => 'Ireland', 'BE' => 'Belgium', 'NG' => 'Nigeria', 'KW' => 'Kuwait',
-            'NP' => 'Nepal', 'BD' => 'Bangladesh', 'CO' => 'Colombia', 'TW' => 'Taiwan',
+            'NP' => 'Nepal', 'BD' => 'Bangladesh', 'CO' => 'Colombia', 'TW' => 'Taiwan', 'AE' => 'UAE',
         ];
 
         return $names[$code] ?? $code;
@@ -475,7 +490,7 @@ class PublishOfferService
             return $empty;
         }
 
-        $query = \Illuminate\Support\Facades\DB::table('website_traffic_history')->where('website_id', $websiteId);
+        $query = DB::table('website_traffic_history')->where('website_id', $websiteId);
 
         if (in_array('recorded_at', $columns, true)) {
             $query->orderBy('recorded_at');
@@ -681,11 +696,11 @@ class PublishOfferService
             return array_slice($cards, 0, 10);
         }
 
-        if ($id === null || $primary === '' || ! class_exists(\App\Models\Website::class) || ! Schema::hasTable('websites')) {
+        if ($id === null || $primary === '' || ! class_exists(Website::class) || ! Schema::hasTable('websites')) {
             return [];
         }
 
-        $query = \App\Models\Website::query()->where('id', '!=', $id);
+        $query = Website::query()->where('id', '!=', $id);
 
         if (Schema::hasColumn('websites', 'status')) {
             $query->where('status', 'active');

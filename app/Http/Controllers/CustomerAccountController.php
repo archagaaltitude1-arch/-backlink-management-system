@@ -2,43 +2,65 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\StripeCheckout;
 use App\Models\BillingAddress;
 use App\Models\Coupon;
 use App\Models\CreditPackage;
 use App\Models\CustomerProject;
 use App\Models\FirstOrderRedemption;
 use App\Models\Invoice;
+use App\Models\Order;
 use App\Models\OrderAssignment;
 use App\Models\PaymentMethod;
 use App\Models\SavedWebsite;
 use App\Models\User;
 use App\Support\CouponCart;
 use App\Support\CustomerDiscounts;
+use App\Support\CustomerOrderTracking;
+use App\Support\InvoiceDocument;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CustomerAccountController extends Controller
 {
-    public function dashboard(Request $request): View
+    public function dashboard(Request $request, CustomerOrderTracking $orderTracking): View
     {
         $customer = $request->user();
         $wallet = $customer->wallet()->firstOrCreate([], ['available_balance' => 0, 'reserved_balance' => 0]);
-        $orders = $customer->orders()->with('items')->latest()->take(5)->get();
+        $trackingOrders = $customer->orders()
+            ->whereNotIn('order_status', ['completed', 'cancelled', 'failed', 'refunded'])
+            ->with(['items.assignment', 'items.project', 'items.article', 'items.website'])
+            ->latest()
+            ->take(5)
+            ->get()
+            ->map(fn (Order $order): array => $orderTracking->present($order))
+            ->all();
+        $recentOrders = $customer->orders()->with('items')->latest()->take(5)->get();
         $projects = $customer->hasMany(CustomerProject::class, 'customer_id')->latest()->take(3)->get();
+        $paymentActionCount = $customer->orders()->whereIn('payment_status', ['pending', 'failed'])->count();
+        $reviewActionCount = $customer->hasMany(CustomerProject::class, 'customer_id')
+            ->whereNotNull('published_url')
+            ->where('verification_status', 'pending')
+            ->count();
 
         return view('customer.dashboard', [
             'customer' => $customer,
             'wallet' => $wallet,
-            'orders' => $orders,
+            'trackingOrders' => $trackingOrders,
+            'recentOrders' => $recentOrders,
             'projects' => $projects,
             'savedCard' => PaymentMethod::query()->where('customer_id', $customer->id)->orderByDesc('is_default')->latest()->first(),
             'orderCount' => $customer->orders()->count(),
+            'activeOrderCount' => $customer->orders()->whereNotIn('order_status', ['completed', 'cancelled', 'failed', 'refunded'])->count(),
+            'actionRequiredCount' => $paymentActionCount + $reviewActionCount,
+            'paymentActionCount' => $paymentActionCount,
+            'reviewActionCount' => $reviewActionCount,
             'savedWebsiteCount' => $customer->savedWebsites()->count(),
             'unreadNotificationCount' => $customer->unreadNotifications()->count(),
             'firstOrder' => app(CustomerDiscounts::class)->firstOrderOffer($customer),
@@ -72,7 +94,7 @@ class CustomerAccountController extends Controller
     {
         $data = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()],
         ]);
         $request->user()->update(['password' => $data['password']]);
 
@@ -88,41 +110,34 @@ class CustomerAccountController extends Controller
         return view('customer.wallet', compact('wallet', 'transactions', 'packages'));
     }
 
-    public function paymentMethods(Request $request): View
+    public function paymentMethods(Request $request, StripeCheckout $checkout): View
     {
-        $paymentMethods = $request->user()->hasMany(PaymentMethod::class, 'customer_id')->latest()->get();
-
-        return view('customer.payment-methods', compact('paymentMethods'));
-    }
-
-    public function storePaymentMethod(Request $request): RedirectResponse
-    {
-        $data = $request->validate([
-            'brand' => ['required', 'string', Rule::in(['Visa', 'Mastercard', 'American Express'])],
-            'last_four' => ['required', 'digits:4'],
-            'is_default' => ['sometimes', 'boolean'],
-        ]);
         $customer = $request->user();
-
-        if ($request->boolean('is_default')) {
-            $customer->hasMany(PaymentMethod::class, 'customer_id')->update(['is_default' => false]);
+        if (StripeCheckout::isConfigured()) {
+            $checkout->syncCards($customer);
         }
 
-        $customer->hasMany(PaymentMethod::class, 'customer_id')->create([
-            'label' => $data['brand'].' ending in '.$data['last_four'],
-            'brand' => $data['brand'],
-            'last_four' => $data['last_four'],
-            'token_reference' => 'demo_'.Str::random(32),
-            'is_default' => $request->boolean('is_default'),
+        return view('customer.payment-methods', [
+            'paymentMethods' => $customer->paymentMethods()->latest()->get(),
+            'stripeReady' => StripeCheckout::isConfigured(),
         ]);
-
-        return back()->with('success', 'Demo payment method saved. No card number was stored.');
     }
 
-    public function destroyPaymentMethod(Request $request, PaymentMethod $paymentMethod): RedirectResponse
+    public function storePaymentMethod(Request $request, StripeCheckout $checkout): RedirectResponse
     {
-        abort_unless($paymentMethod->customer_id === $request->user()->id, 404);
-        $paymentMethod->delete();
+        return redirect()->away($checkout->startCardSetup($request->user()));
+    }
+
+    public function defaultPaymentMethod(Request $request, PaymentMethod $paymentMethod, StripeCheckout $checkout): RedirectResponse
+    {
+        $checkout->makeDefault($request->user(), $paymentMethod);
+
+        return back()->with('success', 'Default card updated.');
+    }
+
+    public function destroyPaymentMethod(Request $request, PaymentMethod $paymentMethod, StripeCheckout $checkout): RedirectResponse
+    {
+        $checkout->detachCard($request->user(), $paymentMethod);
 
         return back()->with('success', 'Payment method removed.');
     }
@@ -134,13 +149,23 @@ class CustomerAccountController extends Controller
         return view('customer.invoices', compact('invoices'));
     }
 
-    public function downloadInvoice(Request $request, Invoice $invoice)
+    public function downloadInvoice(Request $request, Invoice $invoice): StreamedResponse
     {
         abort_unless($invoice->customer_id === $request->user()->id, 404);
 
-        return response()->view('orders.invoice', compact('invoice'))
-            ->header('Content-Type', 'text/html; charset=UTF-8')
-            ->header('Content-Disposition', 'attachment; filename="'.$invoice->invoice_number.'.html"');
+        $payment = null;
+
+        if ($order = $invoice->order) {
+            $payment = $order->payments()->where('status', 'successful')->latest()->first();
+        }
+
+        $pdf = InvoiceDocument::render($invoice, $payment);
+
+        return response()->streamDownload(function () use ($pdf): void {
+            echo $pdf;
+        }, InvoiceDocument::filename($invoice), [
+            'Content-Type' => 'application/pdf',
+        ]);
     }
 
     public function addresses(Request $request): View
@@ -353,17 +378,36 @@ class CustomerAccountController extends Controller
 
     public function notifications(Request $request): View
     {
-        $notifications = $request->user()->notifications()->paginate(15);
+        $customer = $request->user();
 
-        return view('customer.notifications', compact('notifications'));
+        return view('customer.notifications', [
+            'notifications' => $customer->notifications()->latest()->paginate(15),
+            'unreadNotificationCount' => $customer->unreadNotifications()->count(),
+        ]);
+    }
+
+    public function markNotificationsRead(Request $request): RedirectResponse
+    {
+        $request->user()->unreadNotifications->markAsRead();
+
+        return back();
     }
 
     public function markNotificationRead(Request $request, string $notification): RedirectResponse
     {
         $record = $request->user()->notifications()->whereKey($notification)->firstOrFail();
         $record->markAsRead();
+        $orderId = data_get($record->data, 'order_id');
 
-        return back()->with('success', 'Notification marked as read.');
+        if ($request->boolean('open') && is_numeric($orderId)) {
+            return redirect()->route('orders.show', $orderId);
+        }
+
+        if ($request->boolean('open') && str_contains((string) $record->type, 'Coupon')) {
+            return redirect()->route('customer.coupons');
+        }
+
+        return back();
     }
 
     public function projects(Request $request): View

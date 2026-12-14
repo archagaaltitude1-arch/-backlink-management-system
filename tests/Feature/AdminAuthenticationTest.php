@@ -94,7 +94,7 @@ class AdminAuthenticationTest extends TestCase
         $this->actingAs($customer)
             ->get('/')
             ->assertOk()
-            ->assertSee('Real, Traffic-Driven Websites', false);
+            ->assertSee('Real, Traffic-Driven', false);
     }
 
     public function test_an_active_staff_member_is_sent_to_the_seo_dashboard(): void
@@ -117,7 +117,7 @@ class AdminAuthenticationTest extends TestCase
         $this->actingAs($staff)
             ->get('/')
             ->assertOk()
-            ->assertSee('Real, Traffic-Driven Websites', false);
+            ->assertSee('Real, Traffic-Driven', false);
     }
 
     public function test_staff_login_opens_the_seo_dashboard(): void
@@ -160,7 +160,9 @@ class AdminAuthenticationTest extends TestCase
         $this->get('/admin/dashboard')
             ->assertOk()
             ->assertSee('Avery Admin')
-            ->assertSee('Roles & Permissions');
+            ->assertSee('Roles & Permissions')
+            ->assertSee('images/brand/backlinkpro-logo-on-dark.png', false)
+            ->assertSee('max-w-64', false);
 
         $this->post('/admin/logout')->assertRedirect(route('login'));
         $this->get('/admin/dashboard')->assertRedirect(route('login'));

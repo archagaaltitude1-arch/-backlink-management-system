@@ -10,10 +10,12 @@ use App\Notifications\CouponNotice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Notification;
+use Tests\Concerns\PaysWithStripe;
 use Tests\TestCase;
 
 class DiscountCampaignTest extends TestCase
 {
+    use PaysWithStripe;
     use RefreshDatabase;
 
     public function test_first_order_discount_is_automatic_and_only_recorded_after_payment(): void
@@ -37,16 +39,10 @@ class DiscountCampaignTest extends TestCase
         $this->assertSame('first_order', $order->offer_type);
         $this->assertDatabaseCount('first_order_redemptions', 0);
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'declined',
-        ])->assertRedirect();
+        $this->abandonStripePayment($order);
         $this->assertDatabaseCount('first_order_redemptions', 0);
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect();
+        $this->payOrderThroughStripe($order);
         $this->assertDatabaseHas('first_order_redemptions', ['customer_id' => $customer->id, 'order_id' => $order->id]);
 
         $this->get(route('customer.coupons'))
@@ -55,6 +51,91 @@ class DiscountCampaignTest extends TestCase
             ->assertSee('Available coupons', false)
             ->assertSee('Used coupons', false)
             ->assertSee('Expired coupons', false);
+    }
+
+    public function test_the_new_customer_offer_stays_on_the_first_order(): void
+    {
+        $customer = User::factory()->create();
+        $this->actingAs($customer);
+        session(['shopping_cart' => [
+            'line-1' => [
+                'line' => 'line-1',
+                'domain' => 'brightcircuit-finance.example',
+                'display_name' => 'Bright Circuit',
+                'price' => 100,
+                'quantity' => 1,
+            ],
+        ]]);
+
+        $this->post(route('shopping.checkout.store'), [
+            'items' => [[
+                'line' => 'line-1',
+                'target_url' => 'https://customer.example.test/first',
+                'anchor_text' => 'starter campaign',
+                'article_topic' => 'First campaign',
+            ]],
+        ])->assertRedirect();
+
+        $first = Order::query()->where('customer_id', $customer->id)->firstOrFail();
+        $this->assertSame('first_order', $first->offer_type);
+        $this->assertSame('90.00', $first->total_amount);
+        $this->assertSame('10.00', $first->discount_amount);
+
+        session(['shopping_cart' => [
+            'line-2' => [
+                'line' => 'line-2',
+                'domain' => 'harborstack-software-and-it.example',
+                'display_name' => 'Harbor Stack',
+                'price' => 80,
+                'quantity' => 1,
+            ],
+        ]]);
+
+        $this->post(route('shopping.checkout.store'), [
+            'items' => [[
+                'line' => 'line-2',
+                'target_url' => 'https://customer.example.test/niche',
+                'anchor_text' => 'second campaign',
+                'article_topic' => 'Niche campaign',
+            ]],
+        ])->assertRedirect();
+
+        $second = Order::query()->where('customer_id', $customer->id)->whereKeyNot($first->id)->firstOrFail();
+        $this->assertNull($second->offer_type);
+        $this->assertSame('0.00', $second->discount_amount);
+        $this->assertSame('80.00', $second->total_amount);
+
+        Coupon::query()->create([
+            'code' => 'CHECKOUT10',
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+            'purchase_type' => 'both',
+            'usage_limit' => 200,
+            'expires_at' => now()->addMonth(),
+        ]);
+
+        $this->payOrderThroughStripe($first);
+
+        session(['shopping_cart' => [
+            'line-3' => [
+                'line' => 'line-3',
+                'domain' => 'farmpulse.example',
+                'display_name' => 'Farm Pulse',
+                'price' => 50,
+                'quantity' => 1,
+            ],
+        ]]);
+
+        $this->withHeader('X-Backlink-Spa', '1')
+            ->getJson(route('shopping.checkout'))
+            ->assertOk()
+            ->assertJsonPath('data.firstOrderOnly', false)
+            ->assertJsonPath('data.couponOffer', null)
+            ->assertJsonPath('data.discount', 0);
+
+        $this->from(route('shopping.checkout'))
+            ->post(route('shopping.coupon'), ['coupon_code' => 'CHECKOUT10'])
+            ->assertSessionHasErrors('coupon_code');
     }
 
     public function test_loyalty_and_comeback_coupons_are_issued_once_and_shown_on_the_dashboard(): void
@@ -174,8 +255,8 @@ class DiscountCampaignTest extends TestCase
             ->assertSee('First-order discount', false)
             ->assertSee('Loyalty reward', false)
             ->assertSee('Comeback coupon', false)
-            ->assertSee('Order reward', false)
-            ->assertSee('Save-for-later deadline (days)', false);
+            ->assertDontSee('Order reward', false)
+            ->assertDontSee('Save-for-later deadline (days)', false);
 
         $this->put(route('admin.coupons.campaigns.update', $campaign), [
             'is_enabled' => '0',
@@ -198,7 +279,7 @@ class DiscountCampaignTest extends TestCase
         $this->assertSame('120.00', Order::query()->where('customer_id', $customer->id)->firstOrFail()->total_amount);
     }
 
-    public function test_each_paid_order_gives_a_two_percent_coupon_for_a_later_package_or_backlink(): void
+    public function test_paid_orders_do_not_issue_an_automatic_two_percent_coupon(): void
     {
         Notification::fake();
         $customer = User::factory()->create();
@@ -220,100 +301,19 @@ class DiscountCampaignTest extends TestCase
 
         $this->actingAs($customer)->get(route('orders.payment', $order))
             ->assertOk()
-            ->assertSee('72.00', false)
-            ->assertDontSee('Use coupon', false)
-            ->assertDontSee('Not now', false);
+            ->assertSee('72.00', false);
         $this->assertSame('first_order', $order->fresh()->offer_type);
         $this->assertSame('8.00', $order->fresh()->discount_amount);
         $this->assertSame(0, Coupon::query()->count());
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'declined',
-        ])->assertRedirect();
+        $this->abandonStripePayment($order);
         $this->assertSame(0, Coupon::query()->count());
 
-        $this->post(route('orders.payment.process', $order), [
-            'payment_method' => 'demo_card',
-            'demo_result' => 'success',
-        ])->assertRedirect();
+        $this->payOrderThroughStripe($order);
 
-        $coupon = Coupon::query()->where('reward_order_id', $order->id)->firstOrFail();
-        $this->assertSame('order_reward', $coupon->type);
-        $this->assertSame('2.00', $coupon->discount_value);
-        $this->assertSame('both', $coupon->purchase_type);
-        $this->assertNull($coupon->saved_for_later_at);
-        $this->assertTrue($coupon->expires_at->greaterThan(now()->addDays(13)));
-        Notification::assertSentTo($customer, CouponNotice::class);
-
-        $this->get(route('customer.dashboard'))
-            ->assertOk()
-            ->assertSee($coupon->code, false)
-            ->assertSee('Use on next purchase', false);
-
-        $this->from(route('customer.dashboard'))
-            ->post(route('customer.coupons.save', $coupon))
-            ->assertRedirect(route('customer.dashboard'))
-            ->assertSessionHas('saved_coupon_popup.code', $coupon->code);
-        $coupon->refresh();
-        $this->assertNotNull($coupon->saved_for_later_at);
-
-        $this->get(route('customer.coupons'))
-            ->assertOk()
-            ->assertSee('Saved for later. Use it before '.$coupon->expires_at->format('M j, Y'), false)
-            ->assertDontSee('data-reward-apply', false);
-
-        $this->actingAs(User::factory()->create())
-            ->post(route('customer.coupons.save', $coupon))
-            ->assertNotFound();
-
-        $this->actingAs($customer);
-        session(['shopping_cart' => [
-            'pub-1' => [
-                'line' => 'pub-1',
-                'domain' => 'farmpulse.example',
-                'display_name' => 'Farm Pulse',
-                'price' => 100,
-                'quantity' => 1,
-                'order_label' => 'Guest post',
-            ],
-        ]]);
-
-        $this->get(route('customer.dashboard'))
-            ->assertOk()
-            ->assertSee('Saved for later. Use it before '.$coupon->expires_at->format('M j, Y'), false);
-
-        $this->get(route('shopping.checkout'))
-            ->assertOk()
-            ->assertSee('individual backlink', false)
-            ->assertSee($coupon->code, false)
-            ->assertSee('Apply this coupon before you place the order, or leave it for later.', false)
-            ->assertSee('Not now', false)
-            ->assertSee('data-saved-coupon-select', false)
-            ->assertDontSee('data-reward-apply', false)
-            ->assertDontSee('Save for later</button>', false)
-            ->assertDontSee('Deadline '.$coupon->expires_at->format('M j, Y'), false);
-
-        $this->from(route('customer.dashboard'))
-            ->post(route('customer.coupons.apply', $coupon))
-            ->assertRedirect(route('shopping.checkout'))
-            ->assertSessionHas('shopping_coupon', $coupon->code);
-        $this->get(route('shopping.checkout'))
-            ->assertOk()
-            ->assertSee('Coupon '.$coupon->code.' is applied', false)
-            ->assertSee('2.00', false)
-            ->assertSee('98.00', false);
-
-        $this->post(route('shopping.coupon'), ['coupon_code' => $coupon->code])->assertRedirect();
-        $this->get(route('shopping.checkout'))
-            ->assertOk()
-            ->assertSee('2.00', false)
-            ->assertSee('98.00', false);
-
-        $coupon->update(['expires_at' => now()->subDay()]);
-        $this->from(route('shopping.checkout'))
-            ->post(route('shopping.coupon'), ['coupon_code' => $coupon->code])
-            ->assertSessionHasErrors('coupon_code');
+        $this->assertSame(0, Coupon::query()->where('type', 'order_reward')->count());
+        $this->assertFalse(DiscountCampaign::findType('order_reward')?->is_enabled);
+        Notification::assertNotSentTo($customer, CouponNotice::class);
     }
 
     public function test_each_applied_coupon_lowers_the_amount_due_and_moves_onto_the_order(): void

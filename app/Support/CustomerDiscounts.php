@@ -22,7 +22,7 @@ class CustomerDiscounts
      * @param  array{tiers?: array<int, string>, purchase?: string}  $context
      * @return array{original: float, package_discount: float, subtotal: float, offer_type: ?string, offer_label: string, coupon_code: ?string, offer_discount: float, total: float}
      */
-    public function quote(?User $customer, float $subtotal, float $packageDiscount, array $context = [], ?string $code = null): array
+    public function quote(?User $customer, float $subtotal, float $packageDiscount, array $context = [], ?string $code = null, ?Order $current = null): array
     {
         $subtotal = round(max(0, $subtotal), 2);
         $packageDiscount = round(max(0, $packageDiscount), 2);
@@ -43,10 +43,14 @@ class CustomerDiscounts
 
         $campaign = DiscountCampaign::findType('first_order');
 
-        if ($campaign !== null && $this->firstOrderApplies($customer, $subtotal, $packageDiscount, $campaign)) {
+        if ($campaign !== null && $this->firstOrderApplies($customer, $subtotal, $packageDiscount, $campaign, $current)) {
             $amount = $this->moneyOff($campaign->discount_type, (float) $campaign->discount_value, $subtotal, null);
+            $percent = rtrim(rtrim(number_format((float) $campaign->discount_value, 2), '0'), '.');
+            $label = $campaign->discount_type === 'percentage'
+                ? $percent.'% new-customer offer'
+                : $campaign->summary().' new-customer offer';
 
-            return $this->withOffer($quote, 'first_order', 'First-order discount', null, $amount);
+            return $this->withOffer($quote, 'first_order', $label, null, $amount);
         }
 
         $code = is_string($code) ? Str::upper(trim($code)) : '';
@@ -86,6 +90,17 @@ class CustomerDiscounts
         return $campaign;
     }
 
+    public function assertPayable(Order $order, User $customer): void
+    {
+        if ($order->offer_type === 'first_order') {
+            $this->assertFirstOrderPayable($order, $customer);
+
+            return;
+        }
+
+        $this->payableCoupons($order, $customer);
+    }
+
     public function redeem(Order $order, User $customer): void
     {
         if ($order->offer_type === 'first_order') {
@@ -94,10 +109,26 @@ class CustomerDiscounts
             return;
         }
 
+        $subtotal = round((float) $order->total_amount + (float) $order->discount_amount, 2);
+
+        foreach ($this->payableCoupons($order, $customer) as $coupon) {
+            $customer->couponUsages()->create([
+                'coupon_id' => $coupon->id,
+                'order_id' => $order->id,
+                'discount_amount' => $coupon->discountAmount($subtotal),
+            ]);
+        }
+    }
+
+    /**
+     * @return list<Coupon>
+     */
+    private function payableCoupons(Order $order, User $customer): array
+    {
         $codes = $order->appliedCouponCodes();
 
         if ($codes === [] || $customer->couponUsages()->where('order_id', $order->id)->exists()) {
-            return;
+            return [];
         }
 
         $subtotal = round((float) $order->total_amount + (float) $order->discount_amount, 2);
@@ -128,13 +159,7 @@ class CustomerDiscounts
             ]);
         }
 
-        foreach ($coupons as $coupon) {
-            $customer->couponUsages()->create([
-                'coupon_id' => $coupon->id,
-                'order_id' => $order->id,
-                'discount_amount' => $coupon->discountAmount($subtotal),
-            ]);
-        }
+        return $coupons;
     }
 
     /**
@@ -176,7 +201,6 @@ class CustomerDiscounts
         $customer = $order->customer;
 
         if ($customer instanceof User) {
-            $this->issueOrderReward($order, $customer);
             $this->issueLoyalty($customer);
         }
     }
@@ -221,7 +245,7 @@ class CustomerDiscounts
 
         $customer->notify(new CouponNotice(
             'A '.$coupon->discountSummary().' coupon is ready',
-            'Use '.$coupon->code.' on your next order for '.$coupon->discountSummary().'. Apply it at checkout, or choose Not now. It expires '.$coupon->expires_at?->format('M j, Y').'.',
+            'Use '.$coupon->code.' on your next order for '.$coupon->discountSummary().'. Apply it at checkout. It expires '.$coupon->expires_at?->format('M j, Y').'.',
         ));
     }
 
@@ -347,7 +371,7 @@ class CustomerDiscounts
         return $quote;
     }
 
-    private function firstOrderApplies(User $customer, float $subtotal, float $packageDiscount, DiscountCampaign $campaign): bool
+    private function firstOrderApplies(User $customer, float $subtotal, float $packageDiscount, DiscountCampaign $campaign, ?Order $current = null): bool
     {
         if (! $campaign->is_enabled || $subtotal < (float) $campaign->minimum_order_amount) {
             return false;
@@ -361,7 +385,24 @@ class CustomerDiscounts
             return false;
         }
 
-        return ! $this->successfulOrders($customer)->exists();
+        if ($this->successfulOrders($customer)->exists()) {
+            return false;
+        }
+
+        return ! $this->anotherOrderHoldsFirstOffer($customer, $current?->id);
+    }
+
+    /**
+     * The first order keeps the new-customer offer, including while it is still unpaid.
+     */
+    private function anotherOrderHoldsFirstOffer(User $customer, ?int $currentOrderId): bool
+    {
+        return Order::query()
+            ->where('customer_id', $customer->id)
+            ->where('offer_type', 'first_order')
+            ->when($currentOrderId !== null, fn (Builder $query) => $query->whereKeyNot($currentOrderId))
+            ->whereNotIn('order_status', ['cancelled', 'refunded', 'failed'])
+            ->exists();
     }
 
     /**
@@ -457,7 +498,7 @@ class CustomerDiscounts
             ->whereNotIn('order_status', ['cancelled', 'refunded', 'failed']);
     }
 
-    private function redeemFirstOrder(Order $order, User $customer): void
+    private function assertFirstOrderPayable(Order $order, User $customer): void
     {
         if (FirstOrderRedemption::query()->where('customer_id', $customer->id)->lockForUpdate()->exists()) {
             throw ValidationException::withMessages([
@@ -468,7 +509,7 @@ class CustomerDiscounts
         $campaign = DiscountCampaign::findType('first_order');
         $subtotal = round((float) $order->total_amount + (float) $order->discount_amount, 2);
 
-        if ($campaign === null || ! $this->firstOrderApplies($customer, $subtotal, (float) $order->package_discount_amount, $campaign)) {
+        if ($campaign === null || ! $this->firstOrderApplies($customer, $subtotal, (float) $order->package_discount_amount, $campaign, $order)) {
             throw ValidationException::withMessages([
                 'coupon_code' => 'The first-order discount is no longer available.',
             ]);
@@ -481,6 +522,11 @@ class CustomerDiscounts
                 'coupon_code' => 'The first-order discount is no longer available.',
             ]);
         }
+    }
+
+    private function redeemFirstOrder(Order $order, User $customer): void
+    {
+        $this->assertFirstOrderPayable($order, $customer);
 
         try {
             FirstOrderRedemption::query()->create([

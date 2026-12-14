@@ -11,11 +11,39 @@ class ReactPublicCheckoutTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_contact_page_uses_the_same_address_as_the_footer(): void
+    {
+        $this->get('/contact')
+            ->assertOk()
+            ->assertSee('Linkora Digital Solutions (Pvt) Ltd', false)
+            ->assertSee('45, Kandy Road, Colombo 07, Sri Lanka', false)
+            ->assertSee('Colombo, Western Province, 00700', false)
+            ->assertDontSee('Goodshed Road', false)
+            ->assertDontSee('[YOUR ADDRESS]', false);
+    }
+
     public function test_public_pages_still_render_blade_for_a_normal_browser_request(): void
     {
         $this->get('/services')
             ->assertOk()
             ->assertSee('Link Building Services for Every Goal and Budget', false);
+    }
+
+    public function test_spa_page_data_is_not_reused_as_the_browser_document(): void
+    {
+        $data = $this->withHeader('X-Backlink-Spa', '1')->get('/services/guest-post');
+
+        $data->assertOk();
+        $data->assertHeader('content-type', 'application/json');
+        $this->assertStringContainsString('no-store', (string) $data->headers->get('Cache-Control'));
+        $this->assertStringContainsString('X-Backlink-Spa', (string) $data->headers->get('Vary'));
+
+        $this->flushHeaders();
+        $page = $this->get('/services/guest-post');
+
+        $page->assertOk();
+        $this->assertStringContainsString('text/html', (string) $page->headers->get('Content-Type'));
+        $this->assertStringNotContainsString('"view":"customer.services.show"', $page->getContent());
     }
 
     public function test_react_reads_the_existing_service_page_data(): void
@@ -137,8 +165,8 @@ class ReactPublicCheckoutTest extends TestCase
         $this->get(route('shopping.checkout'))
             ->assertOk()
             ->assertSee('CHECKOUT10', false)
-            ->assertSee('Not now', false)
-            ->assertSee('Apply this coupon before you place the order, or leave it for later.', false);
+            ->assertDontSee('Not now', false)
+            ->assertSee('Apply this coupon before you place the order.', false);
 
         $this->withHeaders([
             'X-Backlink-Spa' => '1',
@@ -209,6 +237,93 @@ class ReactPublicCheckoutTest extends TestCase
         ])->get('/cart/checkout')
             ->assertOk()
             ->assertJsonPath('data.couponOffer', null)
-            ->assertJsonPath('data.couponChoices.0.code', 'ORDER-NEW');
+            ->assertJsonPath('data.couponChoices.0.code', 'ORDER-NEW')
+            ->assertJsonPath('data.couponPopup.code', 'ORDER-NEW');
+    }
+
+    public function test_checkout_does_not_keep_offering_coupons(): void
+    {
+        $customer = User::factory()->create();
+        $customer->orders()->create([
+            'order_number' => 'BM-PAID-'.$customer->id,
+            'session_id' => 'paid-'.$customer->id,
+            'total_amount' => 20,
+            'payment_status' => 'paid',
+            'order_status' => 'completed',
+        ]);
+        $loyal = Coupon::query()->create([
+            'code' => 'LOYAL-KEEP',
+            'discount_type' => 'percentage',
+            'discount_value' => 20,
+            'purchase_type' => 'both',
+            'customer_id' => $customer->id,
+            'expires_at' => now()->addMonth(),
+        ]);
+        $loyal->created_at = now()->subMinute();
+        $loyal->save();
+        $thankYou = Coupon::query()->create([
+            'code' => 'THANKYOU-ONCE',
+            'discount_type' => 'percentage',
+            'discount_value' => 10,
+            'purchase_type' => 'both',
+            'customer_id' => $customer->id,
+            'expires_at' => now()->addMonth(),
+        ]);
+        $thankYou->created_at = now();
+        $thankYou->save();
+        $this->actingAs($customer);
+        session(['shopping_cart' => [
+            'line-1' => [
+                'line' => 'line-1',
+                'domain' => 'farmpulse.example',
+                'display_name' => 'Farm Pulse',
+                'price' => 80,
+                'quantity' => 1,
+            ],
+        ], 'shopping_coupon' => 'LOYAL-KEEP']);
+
+        $this->get(route('shopping.checkout'))
+            ->assertOk()
+            ->assertSee('LOYAL-KEEP', false)
+            ->assertDontSee('Your new coupon', false)
+            ->assertDontSee('THANKYOU-ONCE', false);
+
+        $this->withHeaders([
+            'X-Backlink-Spa' => '1',
+            'Accept' => 'text/html, application/json',
+        ])->get('/cart/checkout')
+            ->assertOk()
+            ->assertJsonPath('data.coupon', 'LOYAL-KEEP')
+            ->assertJsonPath('data.couponPopup', null);
+
+        $this->flushHeaders();
+        session()->forget('shopping_coupon');
+
+        $this->get(route('shopping.checkout'))
+            ->assertOk()
+            ->assertSee('Your new coupon', false)
+            ->assertSee('THANKYOU-ONCE', false);
+
+        $this->get(route('shopping.checkout'))
+            ->assertOk()
+            ->assertDontSee('Your new coupon', false)
+            ->assertDontSee('THANKYOU-ONCE', false);
+    }
+
+    public function test_empty_cart_opens_checkout(): void
+    {
+        $this->get(route('shopping.checkout'))
+            ->assertOk()
+            ->assertSee('Checkout', false)
+            ->assertSee('The cart is empty. Add a publisher or a package first.', false)
+            ->assertDontSee('Place order', false);
+
+        $this->withHeaders([
+            'X-Backlink-Spa' => '1',
+            'Accept' => 'text/html, application/json',
+        ])->get('/cart/checkout')
+            ->assertOk()
+            ->assertJsonPath('view', 'customer.shopping.checkout')
+            ->assertJsonPath('data.quantity', 0);
     }
 }

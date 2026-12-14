@@ -35,7 +35,7 @@
         .sp-hero-photo::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(12, 18, 24, 0.94) 0%, rgba(12, 18, 24, 0.72) 42%, rgba(12, 18, 24, 0.22) 100%); }
         .sp-hero-photo .sp-hero-grid { position: relative; z-index: 1; width: 100%; }
         .sp-hero-photo .sp-crumb, .sp-hero-photo .sp-crumb a { color: rgba(255, 255, 255, 0.75); }
-        .sp-hero-photo .sp-crumb .text-navy, .sp-hero-photo .sp-h1, .sp-hero-photo .sp-tag, .sp-hero-photo .sp-trust li { color: #fff; }
+        .sp-hero-photo .sp-crumb .text-navy, .sp-hero-photo .sp-h1, .sp-hero-photo .sp-tag { color: #fff; }
         .sp-hero-photo .sp-h1 span { color: #FF4917; }
         .sp-hero-photo .sp-lead { color: rgba(255, 255, 255, 0.82); }
         .sp-hero-photo .sp-pill { border-color: rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.1); color: #fff; }
@@ -57,8 +57,6 @@
         .sp-btn-fill:hover { background: #FF4917; }
         .sp-btn-line { border: 1px solid #152029; background: #fff; color: #152029; }
         .sp-btn-line:hover { background: #152029; color: #fff; }
-        .sp-trust { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 22px 0 0; padding: 0; list-style: none; }
-        .sp-trust li { display: flex; align-items: center; gap: 8px; color: #152029; font-size: 14px; font-weight: 700; }
         .sp-tick { display: grid; width: 22px; height: 22px; flex: none; place-items: center; border-radius: 999px; background: #FFF1EC; color: #D63A10; }
         .sp-band { background: #F6F7F9; }
         .sp-steps-band { background: #152029; color: #fff; }
@@ -126,9 +124,13 @@
         .sp-plan ul { margin: 16px 0 0; padding: 0; list-style: none; }
         .sp-plan li { display: flex; gap: 8px; margin-top: 10px; color: #152029; font-size: 14px; line-height: 1.45; }
         .sp-plan-actions { display: grid; gap: 8px; margin-top: auto; padding-top: 20px; }
-        .sp-foot { margin: 22px 0 0; color: #4A5560; font-size: 15px; line-height: 1.6; }
-        .sp-foot a { color: #152029; font-weight: 800; }
-        .sp-foot a:hover { color: #C0340D; }
+        .sp-next { display: grid; gap: 12px; margin-top: 24px; }
+        .sp-next-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border: 1px solid #E3E5E8; border-radius: 16px; background: #F6F7F9; color: #152029; text-decoration: none; }
+        .sp-next-card:hover { border-color: #152029; }
+        .sp-next-card strong { display: block; font-size: 16px; font-weight: 800; }
+        .sp-next-card span span { display: block; margin-top: 4px; color: #4A5560; font-size: 14px; line-height: 1.5; }
+        .sp-next-go { flex: none; color: #C0340D; font-size: 14px; font-weight: 800; }
+        @media (min-width: 768px) { .sp-next { grid-template-columns: 1fr 1fr; } }
         .sp-faq-band { position: relative; overflow: hidden; }
         .sp-faq-mark { position: absolute; z-index: 0; color: rgba(255, 73, 23, 0.28); font-family: Manrope, sans-serif; font-weight: 800; line-height: 0.8; pointer-events: none; user-select: none; }
         .sp-faq-mark.is-left { left: -12px; top: 8px; font-size: clamp(180px, 22vw, 340px); }
@@ -208,14 +210,6 @@
                     <a class="sp-btn sp-btn-fill" href="{{ url('/marketplace?service='.$page['slug']) }}">{{ $page['buttons']['primary'] }}</a>
                     <a class="sp-btn sp-btn-line" href="{{ $offerHref }}">{{ $page['buttons']['secondary'] }}</a>
                 </div>
-                <ul class="sp-trust">
-                    @foreach ($page['trust'] as $trust)
-                        <li>
-                            <span class="sp-tick"><x-ui.icon name="check" class="h-3.5 w-3.5" /></span>
-                            <span>{{ $trust }}</span>
-                        </li>
-                    @endforeach
-                </ul>
             </div>
         </div>
     </section>
@@ -387,8 +381,22 @@
                     @endforeach
                 </div>
             @endif
-            <p class="sp-foot"><a href="{{ route('publishers.index') }}">Check out the publisher sites and individual pricing</a></p>
-            <p class="sp-foot">Need a custom or bulk order? <a href="{{ $contact }}">Contact us</a></p>
+            <div class="sp-next">
+                <a class="sp-next-card" href="{{ route('publishers.index') }}">
+                    <span>
+                        <strong>Publisher websites</strong>
+                        <span>Review available sites and individual link pricing.</span>
+                    </span>
+                    <span class="sp-next-go">View list</span>
+                </a>
+                <a class="sp-next-card" href="{{ $contact }}">
+                    <span>
+                        <strong>Custom and volume orders</strong>
+                        <span>Share your requirements and we will prepare a quote.</span>
+                    </span>
+                    <span class="sp-next-go">Contact us</span>
+                </a>
+            </div>
         </div>
     </section>
     @endif

@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Mail\RegistrationCode;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class GuestCheckoutResumeTest extends TestCase
@@ -31,14 +33,26 @@ class GuestCheckoutResumeTest extends TestCase
 
     public function test_registration_with_a_selected_publisher_opens_checkout(): void
     {
+        Mail::fake();
+
         $this->withSession([
             'shopping_cart' => $this->publisherCart(),
         ])->post('/register', [
             'name' => 'New Customer',
             'email' => 'new-customer@example.test',
-            'password' => 'password-1',
-            'password_confirmation' => 'password-1',
-        ])->assertRedirect(route('shopping.checkout'));
+            'password' => 'CustomerPass123!',
+            'password_confirmation' => 'CustomerPass123!',
+        ])->assertRedirect(route('auth.register'));
+
+        $code = '';
+        Mail::assertSent(RegistrationCode::class, function (RegistrationCode $mail) use (&$code): bool {
+            $code = $mail->code;
+
+            return $mail->hasTo('new-customer@example.test');
+        });
+
+        $this->post('/register/verify', ['code' => $code])
+            ->assertRedirect(route('shopping.checkout'));
     }
 
     public function test_login_without_a_publisher_still_opens_the_dashboard(): void

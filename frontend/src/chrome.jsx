@@ -20,7 +20,21 @@ export function pathOf(href) {
     }
 }
 
+export function companyLines(settings = {}) {
+    const name = settings.companyName || 'BacklinkPro';
+    const address = settings.address || '';
+    const locality = [settings.city, settings.state, settings.postalCode].filter(Boolean).join(', ');
+    const country = settings.country || '';
+    const postal = [address, locality, country].filter(Boolean).join(', ');
+
+    return { name, address, locality, country, postal };
+}
+
 export function A({ href, className, children, ...props }) {
+    if (typeof href === 'string' && href.startsWith('#')) {
+        return <a href={href} className={className} {...props}>{children}</a>;
+    }
+
     const path = pathOf(href);
 
     if (!path.startsWith('/') || path.includes('/download')) {
@@ -129,12 +143,14 @@ const serviceMarks = {
 const nicheMarks = {
     Technology: ['cpu', 'blue'],
     'Software & IT': ['code', 'violet'],
+    'Software and IT': ['code', 'violet'],
     Business: ['briefcase', 'navy'],
     Finance: ['coins', 'green'],
     Health: ['health', 'rose'],
     Education: ['book', 'amber'],
     Travel: ['plane', 'sky'],
     'Fashion & Beauty': ['spark', 'rose'],
+    'Fashion and Beauty': ['spark', 'rose'],
     Lifestyle: ['sun', 'amber'],
     'Real Estate': ['home', 'teal'],
     'E-commerce': ['bag', 'violet'],
@@ -266,7 +282,12 @@ function CountBadge({ count }) {
     return count > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-dark px-1.5 text-[11px] font-bold text-white">{count}</span> : null;
 }
 
-function BrandMark({ onDark = false, ...props }) {
+const brandLogoSrc = '/images/brand/backlinkpro-logo.png';
+const footerLogoSrc = '/images/brand/backlinkpro-logo-on-dark.png';
+const customerLogoSrc = '/images/brand/linksbee-logo.png?v=2';
+const customerLogoOnDarkSrc = '/images/brand/linksbee-logo-on-dark.png?v=2';
+
+function BrandMark({ onDark = false, useLinksBee: _useLinksBee, ...props }) {
     return (
         <A href="/home" className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark" aria-label="LinksBee home" {...props}>
             {onDark
@@ -489,7 +510,12 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
     }, []);
 
     const accountPage = accountViews.has(view);
-    const loginPage = view === 'auth.login';
+    const registerPage = view === 'auth.register' || path === '/register' || path === '/register/';
+    const authPage = view === 'auth.login' || view === 'auth.register' || view === 'auth.forgot-password' || view === 'auth.reset-password'
+        || path === '/login' || path === '/login/'
+        || path === '/register' || path === '/register/'
+        || path === '/forgot-password' || path === '/forgot-password/'
+        || path.startsWith('/reset-password/');
     const settings = shell?.settings || {};
     const websiteName = accountPage ? 'BacklinkPro' : (settings.websiteName || 'BacklinkPro');
 
@@ -554,7 +580,9 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
     }, [accountPage, settings]);
 
     return (
-        <div className={`min-h-screen ${accountPage ? 'bg-[#F5F6F8] bg-[radial-gradient(60%_40%_at_0%_0%,#FFEDE5_0%,transparent_70%),radial-gradient(50%_40%_at_100%_0%,#EAEFF7_0%,transparent_70%)] bg-no-repeat' : 'bg-white'}`}>
+        <div className={`min-h-screen ${accountPage ? 'customer-account-shell bg-[#B4C6DB]' : 'bg-white'}`}>
+            {accountPage ? <AccountSidebar send={send} path={path} shell={shell} /> : null}
+            <div className={accountPage ? 'customer-account-canvas min-h-screen md:pl-[4.5rem] lg:pl-64' : undefined}>
             <header className={`sticky top-0 z-50 overflow-hidden border-b border-white/10 bg-[#171B20] transition-[box-shadow,background-color] duration-300 ${scrolled ? "bg-[#171B20]/90 shadow-[0_12px_34px_-14px_rgba(0,0,0,0.8)] backdrop-blur-xl" : ""}`}>
                 {/* dot grain, fading toward the centre */}
                 <div className="pointer-events-none absolute inset-0 opacity-[.5] [mask-image:linear-gradient(90deg,#000_0%,transparent_30%,transparent_70%,#000_100%)]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8z M14 32l14 8v16 M14 32L0 40v16' fill='none' stroke='%23FF510A' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E\")", backgroundSize: '28px 48px' }} aria-hidden="true" />
@@ -621,17 +649,20 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
                 path={path}
                 send={send}
             />
-            {accountPage ? <AccountLayout send={send} path={path} view={view}>{children}</AccountLayout> : <main>{children}</main>}
-            {view === 'customer.pages.contact' || accountPage || loginPage ? null : <Testimonials />}
-            {loginPage ? null : <CountryBrowser countries={shell?.countries || []} />}
-            {loginPage ? null : <SiteFooter shell={shell} classic={accountPage} />}
+            {accountPage ? <AccountLayout send={send} path={path} shell={shell}>{children}</AccountLayout> : <main>{children}</main>}
+            {view === 'customer.pages.contact' || accountPage || authPage ? null : <Testimonials />}
+            {authPage || accountPage ? null : <CountryBrowser countries={shell?.countries || []} />}
+            {authPage || accountPage ? null : <SiteFooter shell={shell} />}
             <CartDrawer open={cartOpen} shell={shell} send={send} onClose={() => setCartOpen(false)} />
             {accountPage && view !== 'orders.payment' ? <SavedCouponDialog popup={flash?.saved_coupon_popup} /> : null}
+            </div>
         </div>
     );
 }
 
 function SiteFooter({ shell, classic = false }) {
+    const company = companyLines(shell?.settings);
+
     if (classic) {
         const link = 'group inline-flex min-h-10 items-center gap-2 text-[15px] text-[#D5DCE3] transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
         const services = [
@@ -819,11 +850,9 @@ const accountViews = new Set([
 
 const accountLinks = [
     ['Dashboard', '/customer/dashboard', 'M3 12a9 9 0 1 1 18 0v6H3z M12 12l4-4'],
-    ['Wallet', '/customer/wallet', 'M3 6h16v13H3z M19 10h3v5h-7v-5z'],
     ['Invoices', '/customer/invoices', 'M6 3h9l4 4v14H6z M9 12h7m-7 4h7'],
     ['Service orders', '/orders', 'M3 8h18v13H3z M7 8l2-5h6l2 5m-5 0v5'],
     ['Available coupons', '/customer/coupons', 'M4 7h16v10H4z M8 7v10 M4 12h4'],
-    ['Projects', '/customer/projects', 'M3 6h7l2 2h9v12H3z'],
     ['Addresses', '/customer/addresses', 'M3 10l9-7 9 7v11H3z M9 21v-7h6v7'],
     ['Notifications', '/customer/notifications', 'M5 17h14l-2-3V9a5 5 0 0 0-10 0v5z M10 21h4'],
     ['Payment methods', '/customer/payment-methods', 'M3 5h18v14H3z M3 10h18 M6 15h4'],
@@ -849,70 +878,132 @@ function AccountIcon({ d }) {
 
 const logoutIcon = 'M10 4H4v16h6m4-12 4 4-4 4m4-4H8';
 
-// Icon tile used before every account menu label.
-function AccountTile({ d, active }) {
+function AccountTile({ d, active, tone = 'light' }) {
+    const dark = tone === 'dark';
+
     return (
-        <span className={`grid size-8 shrink-0 place-items-center rounded-lg transition-colors duration-200 ${active ? 'bg-white/20 text-white' : 'bg-[#F2F3F5] text-[#3A4048] group-hover:bg-white group-hover:text-brand-dark group-hover:shadow-sm'}`} aria-hidden="true">
+        <span className={`grid size-8 shrink-0 place-items-center rounded-lg transition-all duration-200 ${dark
+            ? (active ? 'bg-[#FF4917] text-white shadow-[0_6px_14px_-4px_rgba(255,73,23,0.65)]' : 'bg-white/[0.08] text-[#9BB3C8] group-hover:bg-white/[0.14] group-hover:text-white')
+            : (active ? 'bg-white/20 text-white' : 'bg-[#F2F3F5] text-[#3A4048] group-hover:bg-white group-hover:text-brand-dark group-hover:shadow-sm')
+        }`} aria-hidden="true">
             <AccountIcon d={d} />
         </span>
     );
 }
 
-// Shared classes for an account menu item. `compact` is the mobile tab style.
-function accountItemClass(active, compact) {
-    const base = 'group relative flex min-h-11 items-center gap-3 rounded-xl text-[14px] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark motion-reduce:transition-none';
-    const shape = compact ? 'shrink-0 whitespace-nowrap py-1.5 pr-4 pl-1.5' : 'w-full py-1.5 pr-3 pl-1.5 md:max-lg:justify-center md:max-lg:px-1.5 lg:justify-start';
-    const state = active
-        ? 'bg-gradient-to-r from-brand-dark to-[#A8300C] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(214,58,16,0.7)]'
-        : `font-medium text-[#2A2F35] hover:bg-[#FFF1EC] hover:text-[#A8300C] ${compact ? '' : 'lg:hover:translate-x-1 motion-reduce:lg:hover:translate-x-0'}`;
+function accountItemClass(active, compact, tone = 'light') {
+    const dark = tone === 'dark';
+    const base = `group relative flex min-h-11 items-center gap-3 rounded-xl text-[14px] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none ${dark ? 'focus-visible:outline-[#FF4917]' : 'focus-visible:outline-brand-dark'}`;
+    const shape = compact
+        ? 'shrink-0 whitespace-nowrap py-1.5 pr-4 pl-1.5'
+        : 'w-full py-1.5 pr-3 pl-1.5 md:max-lg:justify-center md:max-lg:px-1.5 lg:justify-start';
+    const state = dark
+        ? (active
+            ? 'bg-gradient-to-r from-[#FF4917]/22 via-[#FF4917]/10 to-white/[0.04] font-semibold text-white ring-1 ring-[#FF4917]/35 shadow-[0_10px_22px_-14px_rgba(255,73,23,0.65)] before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-[#FF4917]'
+            : 'font-medium text-[#B8C9D8] hover:bg-white/[0.08] hover:text-white')
+        : (active
+            ? 'bg-gradient-to-r from-brand-dark to-[#A8300C] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(214,58,16,0.7)]'
+            : `font-medium text-[#2A2F35] hover:bg-[#FFF1EC] hover:text-[#A8300C] ${compact ? '' : 'lg:hover:translate-x-1 motion-reduce:lg:hover:translate-x-0'}`);
 
     return `${base} ${shape} ${state}`;
 }
 
-function AccountLayout({ send, path, view, children }) {
-    const Heading = view === 'customer.dashboard' ? 'h1' : 'p';
-    const logout = (event) => {
+function unreadNotifications(shell) {
+    const count = Number(shell?.unreadNotifications || 0);
+
+    return Number.isFinite(count) && count > 0 ? count : 0;
+}
+
+function NotificationCount({ count, compact = false }) {
+    const label = count > 99 ? '99+' : String(count);
+
+    return (
+        <span className={`inline-flex min-w-5 items-center justify-center rounded-full bg-[#FF4917] px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white ${compact ? '' : 'ml-auto md:max-lg:absolute md:max-lg:top-1.5 md:max-lg:right-1.5'}`} aria-label={`${count} unread notifications`}>{label}</span>
+    );
+}
+
+function accountLogout(send) {
+    return (event) => {
         event.preventDefault();
         send('/logout', 'POST', {});
     };
+}
+
+function AccountSidebar({ send, path, shell }) {
+    const userName = shell?.auth?.name || 'Customer';
+    const initial = userName.trim().charAt(0).toUpperCase() || 'C';
+    const logout = accountLogout(send);
+    const unread = unreadNotifications(shell);
 
     return (
-        <div className="mx-auto w-full max-w-[1600px] px-4 pt-5 pb-12 sm:px-6 lg:px-8">
-            {/* Header band: breadcrumb + title */}
-            <div className="relative mb-6 overflow-hidden rounded-2xl bg-[#111111] px-5 py-6 text-white shadow-[0_18px_40px_-20px_rgba(17,17,17,0.6)] sm:px-8 sm:py-7 lg:mb-8">
-                <div className="pointer-events-none absolute -top-20 -right-10 h-56 w-56 rounded-full bg-brand/30 blur-3xl" aria-hidden="true" />
-                <div className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-brand-dark/20 blur-3xl" aria-hidden="true" />
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1.2px)] bg-[size:18px_18px] [mask-image:linear-gradient(90deg,transparent,#000_60%)]" aria-hidden="true" />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-gradient-to-r from-brand via-[#FF8A5C] to-transparent" aria-hidden="true" />
-                <div className="relative">
-                    <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-white/70">
-                        <A className="rounded hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white" href="/customer/dashboard">Home</A>
-                        <span aria-hidden="true">›</span>
-                        <span className="text-white">My account</span>
-                    </nav>
-                    <Heading className="mt-2 font-display text-3xl font-extrabold text-white sm:text-[34px]">My account</Heading>
+        <aside className="fixed inset-y-0 left-0 z-[60] hidden w-[4.5rem] flex-col border-r border-white/10 bg-[linear-gradient(180deg,#0D0F12_0%,#14171C_55%,#0E1014_100%)] text-white shadow-[10px_0_32px_-12px_rgba(0,0,0,0.65)] lg:w-64 md:flex" aria-label="Customer navigation">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,73,23,0.18),transparent_68%)]" aria-hidden="true" />
+            <A href="/home" className="relative flex h-16 shrink-0 items-center justify-center border-b border-white/10 px-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF4917] lg:justify-start lg:px-4" aria-label="LinksBee home">
+                <img src={customerLogoOnDarkSrc} alt="LinksBee" width="1024" height="341" className="h-9 w-9 object-cover object-left lg:h-9 lg:w-auto lg:max-w-[12.5rem] lg:object-contain" />
+            </A>
+            <nav aria-label="My account" className="relative min-h-0 flex-1 overflow-y-auto px-2 py-4 lg:px-3">
+                <p className="hidden px-3 pb-2 text-[11px] font-semibold tracking-wider text-[#7F99B0] uppercase lg:block">Your account</p>
+                <ul className="flex flex-col gap-1">
+                    {accountLinks.map(([label, href, icon]) => {
+                        const active = accountActive(href, path);
+
+                        return (
+                            <li key={label}>
+                                <A href={href} title={label} className={accountItemClass(active, false, 'dark')} aria-current={active ? 'page' : undefined}>
+                                    <AccountTile d={icon} active={active} tone="dark" />
+                                    <span className="truncate md:max-lg:sr-only">{label}</span>
+                                    {label === 'Notifications' && unread > 0 ? <NotificationCount count={unread} /> : null}
+                                </A>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </nav>
+            <div className="relative shrink-0 border-t border-white/10 px-2.5 py-3.5 lg:px-3.5">
+                <div className="flex items-center gap-3 rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10 lg:px-3 lg:py-2.5">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#FF4917] to-[#D63A10] font-display text-sm font-bold text-white shadow-[0_6px_14px_-4px_rgba(255,73,23,0.65)]" aria-hidden="true">{initial}</span>
+                    <span className="min-w-0 md:max-lg:hidden">
+                        <span className="block truncate text-sm font-semibold text-white">{userName}</span>
+                        <span className="mt-0.5 block text-xs text-[#8FA8BE]">Customer account</span>
+                    </span>
                 </div>
             </div>
+            <form onSubmit={logout} className="relative shrink-0 border-t border-white/10 p-2 lg:p-3">
+                <button type="submit" title="Logout" className={accountItemClass(false, false, 'dark')}>
+                    <AccountTile d={logoutIcon} active={false} tone="dark" />
+                    <span className="md:max-lg:sr-only">Logout</span>
+                </button>
+            </form>
+        </aside>
+    );
+}
 
-            {/* Mobile (<768px): horizontal scrollable tab bar with every item, Logout included */}
-            <nav aria-label="My account" className="-mx-4 mb-5 md:hidden">
-                <ul className="flex snap-x gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:thin]">
+function AccountLayout({ send, path, shell, children }) {
+    const logout = accountLogout(send);
+    const unread = unreadNotifications(shell);
+
+    return (
+        <div className="relative mx-auto w-full max-w-[1440px] px-4 pt-6 pb-14 sm:px-6 lg:px-8">
+            <div className="pointer-events-none absolute inset-x-4 top-0 h-72 rounded-b-[2rem] bg-[radial-gradient(ellipse_at_12%_0%,rgba(255,73,23,0.16),transparent_54%),radial-gradient(ellipse_at_88%_0%,rgba(14,116,144,0.18),transparent_52%)] sm:inset-x-6" aria-hidden="true" />
+            <nav aria-label="My account" className="relative -mx-4 mb-5 bg-[linear-gradient(120deg,#0D0F12_0%,#171A20_100%)] text-white shadow-md md:hidden">
+                <ul className="flex snap-x gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:thin]">
                     {accountLinks.map(([label, href, icon]) => {
                         const active = accountActive(href, path);
 
                         return (
                             <li key={label} className="snap-start">
-                                <A href={href} className={`${accountItemClass(active, true)} ${active ? '' : 'border border-[#E6E8EB] bg-white shadow-sm'}`} aria-current={active ? 'page' : undefined}>
-                                    <AccountTile d={icon} active={active} />
+                                <A href={href} className={accountItemClass(active, true, 'dark')} aria-current={active ? 'page' : undefined}>
+                                    <AccountTile d={icon} active={active} tone="dark" />
                                     {label}
+                                    {label === 'Notifications' && unread > 0 ? <NotificationCount count={unread} compact /> : null}
                                 </A>
                             </li>
                         );
                     })}
                     <li className="snap-start">
                         <form onSubmit={logout}>
-                            <button type="submit" className={`${accountItemClass(false, true)} border border-[#E6E8EB] bg-white shadow-sm`}>
-                                <AccountTile d={logoutIcon} active={false} />
+                            <button type="submit" className={accountItemClass(false, true, 'dark')}>
+                                <AccountTile d={logoutIcon} active={false} tone="dark" />
                                 Logout
                             </button>
                         </form>
@@ -920,40 +1011,7 @@ function AccountLayout({ send, path, view, children }) {
                 </ul>
             </nav>
 
-            <div className="md:grid md:grid-cols-[72px_minmax(0,1fr)] md:items-start md:gap-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-8">
-                {/* Tablet & desktop sidebar: icons only on tablet (labels as tooltips), full labels from 1024px */}
-                <aside className="hidden md:sticky md:top-24 md:block">
-                    <nav aria-label="My account" className="relative flex max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-2xl border border-white bg-white/90 shadow-[0_12px_32px_-14px_rgba(17,17,17,0.18)] backdrop-blur">
-                        <div className="h-1 shrink-0 bg-gradient-to-r from-brand to-brand-dark" aria-hidden="true" />
-                        <ul className="flex flex-col gap-1 overflow-y-auto p-2 lg:p-3">
-                            {accountLinks.map(([label, href, icon]) => {
-                                const active = accountActive(href, path);
-
-                                return (
-                                    <li key={label}>
-                                        <A href={href} title={label} className={accountItemClass(active, false)} aria-current={active ? 'page' : undefined}>
-                                            <AccountTile d={icon} active={active} />
-                                            <span className="truncate md:max-lg:sr-only">{label}</span>
-                                            {active ? <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-white lg:block" aria-hidden="true" /> : null}
-                                        </A>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                        <form onSubmit={logout} className="shrink-0 border-t border-[#EDEFF1] bg-[#FAFAFB] p-2 lg:p-3">
-                            <button type="submit" title="Logout" className={`${accountItemClass(false, false)} hover:!bg-[#FDECEC] hover:!text-[#B42318]`}>
-                                <AccountTile d={logoutIcon} active={false} />
-                                <span className="md:max-lg:sr-only">Logout</span>
-                            </button>
-                        </form>
-                    </nav>
-                </aside>
-
-                <main className="relative min-w-0 overflow-hidden rounded-2xl border border-white bg-white p-4 shadow-[0_12px_32px_-14px_rgba(17,17,17,0.18)] sm:p-6 lg:p-8">
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand/0 via-brand/60 to-brand/0" aria-hidden="true" />
-                    {children}
-                </main>
-            </div>
+            <main className="relative min-w-0">{children}</main>
         </div>
     );
 }
@@ -1220,7 +1278,9 @@ function CartDrawer({ open, shell, send, onClose }) {
                     )}
                 </div>
                 <div className="border-t border-[#E3E5E8] px-5 py-4">
-                    <p className="mb-3 flex justify-between text-[15px] font-extrabold"><span>Subtotal ({count} {count === 1 ? 'item' : 'items'})</span><span>${Number(shell?.cartSubtotal || 0).toFixed(2)}</span></p>
+                    <p className="mb-2 flex justify-between text-[15px]"><span>Subtotal ({count} {count === 1 ? 'item' : 'items'})</span><span>${Number(shell?.cartSubtotal || 0).toFixed(2)}</span></p>
+                    {Number(shell?.cartDiscount) > 0 ? <p className="mb-2 flex justify-between text-[15px] font-bold text-[#17663A]"><span>{shell.cartOfferLabel || '10% new-customer offer'}</span><span>-${Number(shell.cartDiscount).toFixed(2)}</span></p> : null}
+                    <p className="mb-3 flex justify-between text-[15px] font-extrabold"><span>Total</span><span>${Number(shell?.cartTotal ?? shell?.cartSubtotal ?? 0).toFixed(2)}</span></p>
                     <A href="/cart/checkout" className="btn-primary w-full uppercase" onClick={onClose}>Checkout</A>
                     <A href="/cart" className="mt-3 block text-center text-[15px] font-bold underline" onClick={onClose}>View Cart</A>
                 </div>

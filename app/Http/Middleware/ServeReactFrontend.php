@@ -95,7 +95,7 @@ class ServeReactFrontend
             return false;
         }
 
-        if ($path === '' || $path === 'home' || $path === 'contact' || $path === 'login' || $path === 'register' || $path === 'return-refund-policy' || $path === 'terms-and-conditions' || $path === 'privacy-policy' || $path === 'faq') {
+        if ($path === '' || $path === 'home' || $path === 'contact' || $path === 'login' || $path === 'register' || $path === 'forgot-password' || str_starts_with($path, 'reset-password/') || $path === 'return-refund-policy' || $path === 'terms-and-conditions' || $path === 'privacy-policy' || $path === 'faq') {
             return true;
         }
 

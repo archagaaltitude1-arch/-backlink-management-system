@@ -89,7 +89,7 @@
                             <p class="font-medium">{{ $approvalOrder->order_number }}</p>
                             <span class="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">Awaiting approval</span>
                         </div>
-                        <p class="mt-1 text-xs text-navy/55">{{ $approvalOrder->customer?->name ?? 'Customer' }} · Payment complete · Approve before SEO assignment</p>
+                        <p class="mt-1 text-xs text-navy/55">{{ $approvalOrder->customer?->name ?? 'Customer' }} · {{ $approvalOrder->customerOrderLabel() }} · ${{ number_format((float) $approvalOrder->total_amount, 2) }} paid</p>
                     </div>
                     <button type="submit" class="btn-primary">Approve order</button>
                 </form>
@@ -207,10 +207,10 @@
                 <div class="flex items-center justify-between gap-4 border-t-[3px] border-t-amber-500 bg-gradient-to-r from-amber-50 to-transparent px-5 py-4 sm:px-6">
                     <div>
                         <p class="text-xs font-semibold tracking-wider text-amber-800 uppercase">Publishing</p>
-                        <h2 class="mt-1 text-lg font-semibold">Assignment queue</h2>
-                        <p class="mt-1 text-sm text-navy/60">Who is publishing each customer order.</p>
+                        <h2 class="mt-1 text-lg font-semibold">Recent customer orders</h2>
+                        <p class="mt-1 text-sm text-navy/60">Latest customer orders with discounts and amounts.</p>
                     </div>
-                    <a href="{{ route('admin.orders') }}" class="text-sm font-semibold text-amber-800">Assign orders</a>
+                    <a href="{{ route('admin.orders') }}" class="text-sm font-semibold text-amber-800">Order management</a>
                 </div>
                 <ul class="divide-y divide-navy/10">
                     @forelse ($recentOrders as $order)
@@ -230,15 +230,25 @@
                                 'Awaiting approval', 'Needs SEO staff' => 'bg-amber-50 text-amber-800',
                                 default => 'bg-emerald-50 text-emerald-800',
                             };
+                            $itemSummary = $order->items->pluck('item_name')->filter()->take(2)->join(' · ');
                         @endphp
-                        <li class="flex items-center justify-between gap-4 px-5 py-3.5 text-sm sm:px-6">
+                        <li class="flex items-start justify-between gap-4 px-5 py-3.5 text-sm sm:px-6">
                             <div class="min-w-0">
                                 <a href="{{ route('admin.orders.show', $order) }}" class="font-medium hover:text-brand">{{ $order->order_number }}</a>
-                                <p class="truncate text-xs text-navy/55">{{ $order->customer?->name ?? 'Guest checkout' }}</p>
+                                <p class="truncate text-sm">{{ $order->customer?->name ?? 'Guest checkout' }} · {{ $order->customerOrderLabel() }}</p>
+                                <p class="truncate text-xs text-navy/55">{{ $order->customer?->email }}{{ $itemSummary !== '' ? ' · '.$itemSummary : '' }}</p>
+                                <p class="mt-1 text-xs text-navy/55">
+                                    ${{ number_format((float) $order->total_amount, 2) }}
+                                    @if ($order->savingsAmount() > 0)
+                                        · ${{ number_format($order->savingsAmount(), 2) }} off {{ $order->discountLabel() }}
+                                    @else
+                                        · No discount
+                                    @endif
+                                </p>
                             </div>
-                            <div class="text-right">
+                            <div class="shrink-0 text-right">
                                 <p class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold {{ $queueTone }}">{{ $queueLabel }}</p>
-                                <a href="{{ route('admin.orders') }}" class="mt-1 block text-xs font-semibold text-brand">Assign</a>
+                                <a href="{{ route('admin.orders.show', $order) }}" class="mt-1 block text-xs font-semibold text-brand">View details</a>
                             </div>
                         </li>
                     @empty

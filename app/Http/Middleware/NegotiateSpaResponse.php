@@ -31,8 +31,23 @@ class NegotiateSpaResponse
             return $next($request);
         }
 
-        $response = $next($request);
+        return $this->preventReuse($this->forSpa($request, $next($request)));
+    }
 
+    /**
+     * Keep the JSON page payload out of the browser cache.
+     * A later visit to the same address must receive the HTML app, not this payload.
+     */
+    private function preventReuse(Response $response): Response
+    {
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->setVary('X-Backlink-Spa', false);
+
+        return $response;
+    }
+
+    private function forSpa(Request $request, Response $response): Response
+    {
         if ($response instanceof JsonResponse) {
             return $response;
         }
@@ -74,11 +89,14 @@ class NegotiateSpaResponse
             $payload['data']['linkServices'] = $this->linkServices();
         }
 
-        if (in_array($view->name(), ['orders.payment', 'customer.wallet'], true)) {
+        if (in_array($view->name(), ['orders.payment', 'customer.wallet', 'customer.payment-methods'], true)) {
             $payload['payments'] = [
-                'demo' => StripeCheckout::usesDemo(),
                 'stripe' => StripeCheckout::isConfigured(),
             ];
+        }
+
+        if ($view->name() === 'auth.login') {
+            $payload['firebase'] = $this->firebaseWebConfig();
         }
 
         return response()->json($payload);
@@ -190,6 +208,24 @@ class NegotiateSpaResponse
         }
 
         return $cards;
+    }
+
+    /**
+     * Public Firebase web config for the customer Google sign-in button.
+     *
+     * @return array<string, string>
+     */
+    private function firebaseWebConfig(): array
+    {
+        $config = [];
+
+        foreach (config('services.firebase', []) as $key => $value) {
+            if (is_string($key) && is_string($value) && $value !== '') {
+                $config[$key] = $value;
+            }
+        }
+
+        return $config;
     }
 
     private function withCookies(Response $response, JsonResponse $json): JsonResponse

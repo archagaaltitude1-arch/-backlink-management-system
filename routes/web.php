@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StaffPerformanceController;
 use App\Http\Controllers\Admin\WebsiteController as AdminWebsiteController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Customer\PageController;
 use App\Http\Controllers\CustomerAccountController;
@@ -39,8 +40,19 @@ Route::get('/', [PageController::class, 'home']);
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('auth.register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('auth.register.store');
+    Route::post('/register/verify', [AuthController::class, 'verifyRegistration'])->middleware('throttle:6,1')->name('auth.register.verify');
+    Route::post('/register/resend', [AuthController::class, 'resendRegistration'])->middleware('throttle:6,1')->name('auth.register.resend');
+    Route::post('/register/cancel', [AuthController::class, 'cancelRegistration'])->name('auth.register.cancel');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('auth.login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('auth.authenticate');
+    Route::get('/forgot-password', [PasswordResetController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'store'])->middleware('throttle:6,1')->name('password.email');
+    Route::post('/forgot-password/verify', [PasswordResetController::class, 'verify'])->middleware('throttle:6,1')->name('password.verify');
+    Route::post('/forgot-password/resend', [PasswordResetController::class, 'resend'])->middleware('throttle:6,1')->name('password.resend');
+    Route::post('/forgot-password/cancel', [PasswordResetController::class, 'cancel'])->name('password.cancel');
+    Route::post('/forgot-password/password', [PasswordResetController::class, 'save'])->middleware('throttle:6,1')->name('password.save');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
     Route::get('/login/google', [AuthController::class, 'redirectToGoogle'])->middleware('throttle:10,1')->name('auth.google');
     Route::get('/login/google/callback', [AuthController::class, 'handleGoogleCallback'])->middleware('throttle:10,1')->name('auth.google.callback');
     Route::post('/login/google/firebase', [AuthController::class, 'loginWithFirebase'])->middleware('throttle:10,1')->name('auth.google.firebase');
@@ -48,6 +60,8 @@ Route::middleware('guest')->group(function () {
 
 Route::prefix('/api/auth')->name('api.auth.')->middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('register');
+    Route::post('/register/verify', [AuthController::class, 'verifyRegistration'])->middleware('throttle:6,1')->name('register.verify');
+    Route::post('/register/resend', [AuthController::class, 'resendRegistration'])->middleware('throttle:6,1')->name('register.resend');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login');
 });
 
@@ -185,6 +199,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/customer/wallet', [CustomerAccountController::class, 'wallet'])->name('customer.wallet');
     Route::get('/customer/payment-methods', [CustomerAccountController::class, 'paymentMethods'])->name('customer.payment-methods');
     Route::post('/customer/payment-methods', [CustomerAccountController::class, 'storePaymentMethod'])->name('customer.payment-methods.store');
+    Route::post('/customer/payment-methods/{paymentMethod}/default', [CustomerAccountController::class, 'defaultPaymentMethod'])->name('customer.payment-methods.default');
     Route::delete('/customer/payment-methods/{paymentMethod}', [CustomerAccountController::class, 'destroyPaymentMethod'])->name('customer.payment-methods.destroy');
     Route::get('/customer/payment-history', [PaymentController::class, 'history'])->name('customer.payment-history');
     Route::get('/customer/invoices', [CustomerAccountController::class, 'invoices'])->name('customer.invoices');
@@ -200,6 +215,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/customer/coupons/{coupon}/apply', [CustomerAccountController::class, 'applyCoupon'])->name('customer.coupons.apply');
     Route::post('/customer/coupons/{coupon}/save', [CustomerAccountController::class, 'saveCoupon'])->name('customer.coupons.save');
     Route::get('/customer/notifications', [CustomerAccountController::class, 'notifications'])->name('customer.notifications');
+    Route::patch('/customer/notifications/read', [CustomerAccountController::class, 'markNotificationsRead'])->name('customer.notifications.read-all');
     Route::patch('/customer/notifications/{notification}/read', [CustomerAccountController::class, 'markNotificationRead'])->name('customer.notifications.read');
     Route::get('/customer/projects', [CustomerAccountController::class, 'projects'])->name('customer.projects');
     Route::get('/customer/backlinks', [CustomerAccountController::class, 'backlinks'])->name('customer.backlinks');
@@ -220,6 +236,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/orders/{order}/coupon', [PaymentController::class, 'applyCoupon'])->name('orders.payment.coupon');
     Route::delete('/orders/{order}/coupon', [PaymentController::class, 'removeCoupon'])->name('orders.payment.coupon.destroy');
     Route::post('/orders/{order}/payment', [PaymentController::class, 'payOrder'])->name('orders.payment.process');
+    Route::get('/stripe/checkout/return', [PaymentController::class, 'returned'])
+        ->middleware('throttle:30,1')
+        ->name('stripe.checkout.return');
+    Route::get('/stripe/setup/return', [PaymentController::class, 'cardReturned'])
+        ->middleware('throttle:30,1')
+        ->name('stripe.setup.return');
     Route::get('/orders/{order}/thanks', [OrderController::class, 'thanks'])->name('orders.thanks');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
 

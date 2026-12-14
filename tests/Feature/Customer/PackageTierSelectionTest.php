@@ -21,7 +21,7 @@ class PackageTierSelectionTest extends TestCase
             ->assertSee('data-package-service="contextual-link"', false)
             ->assertSee('data-package-service="guest-post"', false)
             ->assertSee('data-tier-tab="starter"', false)
-            ->assertSee('Continue to Checkout', false);
+            ->assertSee('Choose websites', false);
     }
 
     public function test_service_pages_use_package_tabs_instead_of_separate_cards(): void
@@ -33,7 +33,7 @@ class PackageTierSelectionTest extends TestCase
                 ->assertSee('data-tier-tab="professional"', false)
                 ->assertSee('data-tier-tab="pro"', false)
                 ->assertSee('data-tier-tab="enterprise"', false)
-                ->assertSee('Continue to Checkout', false)
+                ->assertSee('Choose websites', false)
                 ->assertDontSee('class="sp-plan', false);
         }
     }
@@ -56,22 +56,12 @@ class PackageTierSelectionTest extends TestCase
                 'order_type' => 'package',
                 'backlinks' => 7,
             ])
-            ->assertRedirect(route('packages.show', 'starter-text-link'));
+            ->assertRedirect(route('packages.websites', ['slug' => 'starter-text-link', 'backlinks' => 7]));
 
         $line = array_values(session('shopping_cart'))[0];
 
         $this->assertSame(51.87, $line['price']);
         $this->assertSame(7, $line['backlinks']);
-
-        $this->actingAs($customer)
-            ->get(route('packages.show', 'starter-text-link'))
-            ->assertOk()
-            ->assertSee('Home', false)
-            ->assertSee('Packages', false)
-            ->assertSee('Starter Text Link Package', false)
-            ->assertSee('<span class="pk-tier">Starter</span>', false)
-            ->assertSee('Choose Backlinks', false)
-            ->assertSee('choose 7 websites', false);
 
         $this->actingAs($customer)
             ->get(route('packages.websites', 'starter-text-link'))
@@ -91,16 +81,7 @@ class PackageTierSelectionTest extends TestCase
                 'order_type' => 'package',
                 'backlinks' => 6,
             ])
-            ->assertRedirect(route('packages.show', 'starter-guest-post'));
-
-        $this->actingAs($customer)
-            ->get(route('packages.show', 'starter-guest-post'))
-            ->assertOk()
-            ->assertSee('Home', false)
-            ->assertSee('Packages', false)
-            ->assertSee('Starter Guest Post Package', false)
-            ->assertSee('Choose Backlinks', false)
-            ->assertSee('name="backlinks" value="6"', false);
+            ->assertRedirect(route('packages.websites', ['slug' => 'starter-guest-post', 'backlinks' => 6]));
 
         $this->actingAs($customer)
             ->get(route('packages.websites', ['slug' => 'starter-guest-post', 'backlinks' => 6]))
@@ -116,7 +97,7 @@ class PackageTierSelectionTest extends TestCase
                 'order_type' => 'package',
                 'backlinks' => 12,
             ])
-            ->assertRedirect(route('packages.show', 'professional-contextual-link'));
+            ->assertRedirect(route('packages.websites', ['slug' => 'professional-contextual-link', 'backlinks' => 12]));
 
         $this->actingAs($customer)
             ->get(route('packages.websites', 'professional-contextual-link'))
@@ -131,7 +112,7 @@ class PackageTierSelectionTest extends TestCase
                 'order_type' => 'package',
                 'backlinks' => 30,
             ])
-            ->assertRedirect(route('packages.show', 'enterprise-text-link'));
+            ->assertRedirect(route('packages.websites', ['slug' => 'enterprise-text-link', 'backlinks' => 30]));
 
         $this->actingAs($customer)
             ->get(route('packages.websites', ['slug' => 'enterprise-text-link', 'backlinks' => 30]))
@@ -158,7 +139,7 @@ class PackageTierSelectionTest extends TestCase
                 'order_type' => 'package',
                 'backlinks' => 6,
             ])
-            ->assertRedirect(route('packages.show', 'starter-text-link'));
+            ->assertRedirect(route('packages.websites', ['slug' => 'starter-text-link', 'backlinks' => 6]));
 
         $this->actingAs($customer)
             ->from($page)
@@ -188,6 +169,24 @@ class PackageTierSelectionTest extends TestCase
 
         $this->assertSame(6, $line['backlinks']);
         $this->assertSame($websites, $line['websites']);
+    }
+
+    public function test_checkout_waits_until_package_websites_are_chosen(): void
+    {
+        $customer = User::factory()->create();
+
+        $this->actingAs($customer)
+            ->post(route('shopping.store'), [
+                'package_slug' => 'starter-text-link',
+                'order_type' => 'package',
+                'backlinks' => 6,
+            ])
+            ->assertRedirect(route('packages.websites', ['slug' => 'starter-text-link', 'backlinks' => 6]));
+
+        $this->actingAs($customer)
+            ->get(route('shopping.checkout'))
+            ->assertRedirect(route('packages.websites', ['slug' => 'starter-text-link', 'backlinks' => 6]))
+            ->assertSessionHas('shopping_error', 'Choose 6 websites for this package before checkout.');
     }
 
     public function test_package_quantity_outside_the_band_is_rejected(): void

@@ -102,6 +102,84 @@
                     @error('niche_ids') <p class="mt-2 text-sm text-red-700">{{ $message }}</p> @enderror
                 </div>
             </section>
+            @php
+                $storedCountries = collect($website->top_countries ?? [])->map(fn ($row) => [
+                    'code' => is_array($row) ? ($row[0] ?? $row['code'] ?? '') : '',
+                    'percent' => is_array($row) ? ($row[1] ?? $row['percent'] ?? '') : '',
+                ])->values()->all();
+                $countryRows = old('countries', $storedCountries);
+                $countryRows = array_values(is_array($countryRows) ? $countryRows : []);
+                while (count($countryRows) < 5) {
+                    $countryRows[] = ['code' => '', 'percent' => ''];
+                }
+                $foreignValue = old('foreign_language', $website->exists && $website->foreign_language !== null ? (int) $website->foreign_language : '');
+                $newsValue = old('google_news', $website->exists && $website->google_news !== null ? (int) $website->google_news : '');
+            @endphp
+            <section class="panel overflow-hidden">
+                <div class="border-t-[3px] border-t-violet-500 bg-gradient-to-r from-violet-50 to-transparent px-6 py-4 sm:px-8">
+                    <p class="text-xs font-semibold tracking-wider text-violet-700 uppercase">Audience</p>
+                    <h2 class="mt-1 text-lg font-semibold">Publisher facts</h2>
+                    <p class="mt-1 text-sm text-navy/60">Language, Google News, foreign-language anchors, and visitor countries shown on the left of the publisher page.</p>
+                </div>
+                <div class="space-y-5 p-6 sm:p-8">
+                    <div class="grid gap-5 sm:grid-cols-3">
+                        <div>
+                            <label for="language" class="text-sm font-medium">Language</label>
+                            <select id="language" name="language" required class="{{ $input }}">
+                                <option value="" @selected(old('language', $website->language) === null || old('language', $website->language) === '')>Choose a language</option>
+                                @foreach ($languages as $language)
+                                    <option value="{{ $language }}" @selected(old('language', $website->language) === $language)>{{ $language }}</option>
+                                @endforeach
+                            </select>
+                            @error('language') <p class="mt-2 text-sm text-red-700">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="foreign_language" class="text-sm font-medium">Foreign-language anchors</label>
+                            <select id="foreign_language" name="foreign_language" required class="{{ $input }}">
+                                <option value="" @selected((string) $foreignValue === '')>Choose</option>
+                                <option value="1" @selected((string) $foreignValue === '1')>Accepted</option>
+                                <option value="0" @selected((string) $foreignValue === '0')>Not accepted</option>
+                            </select>
+                            @error('foreign_language') <p class="mt-2 text-sm text-red-700">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="google_news" class="text-sm font-medium">Google News</label>
+                            <select id="google_news" name="google_news" required class="{{ $input }}">
+                                <option value="" @selected((string) $newsValue === '')>Choose</option>
+                                <option value="1" @selected((string) $newsValue === '1')>Included</option>
+                                <option value="0" @selected((string) $newsValue === '0')>Not included</option>
+                            </select>
+                            @error('google_news') <p class="mt-2 text-sm text-red-700">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium">Top countries</h3>
+                        <p class="mt-1 text-sm text-navy/60">Add up to five countries. Anything left under 100% is shown as other countries.</p>
+                        <div class="mt-3 grid gap-3">
+                            @foreach ($countryRows as $index => $row)
+                                <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_8rem]">
+                                    <div>
+                                        <label for="country-code-{{ $index }}" class="sr-only">Country {{ $index + 1 }}</label>
+                                        <select id="country-code-{{ $index }}" name="countries[{{ $index }}][code]" class="{{ $input }}">
+                                            <option value="">Country</option>
+                                            @foreach ($countries as $country)
+                                                <option value="{{ $country['code'] }}" @selected(($row['code'] ?? '') === $country['code'])>{{ $country['label'] }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="country-percent-{{ $index }}" class="sr-only">Share {{ $index + 1 }}</label>
+                                        <input id="country-percent-{{ $index }}" name="countries[{{ $index }}][percent]" type="number" min="0" max="100" step="0.01" value="{{ $row['percent'] ?? '' }}" placeholder="62" class="{{ $input }}">
+                                    </div>
+                                </div>
+                                @error('countries.'.$index.'.code') <p class="text-sm text-red-700">{{ $message }}</p> @enderror
+                                @error('countries.'.$index.'.percent') <p class="text-sm text-red-700">{{ $message }}</p> @enderror
+                            @endforeach
+                        </div>
+                        @error('countries') <p class="mt-2 text-sm text-red-700">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </section>
             <section class="panel overflow-hidden">
                 <div class="border-t-[3px] border-t-emerald-500 bg-gradient-to-r from-emerald-50 to-transparent px-6 py-4 sm:px-8">
                     <p class="text-xs font-semibold tracking-wider text-emerald-700 uppercase">Authority</p>

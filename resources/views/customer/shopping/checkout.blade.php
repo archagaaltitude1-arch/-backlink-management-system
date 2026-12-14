@@ -33,7 +33,10 @@
         .ck-price { margin: 10px 0 0; color: #C0340D; font-size: 18px; font-weight: 800; }
         .ck-fields { display: grid; gap: 12px; margin-top: 16px; }
         .ck-fields label { display: grid; gap: 6px; font-size: 13px; font-weight: 800; }
-        .ck-fields input, .ck-fields textarea {
+        .ck-url { display: flex; gap: 8px; }
+        .ck-url input { min-width: 0; flex: 1; }
+        .ck-url select { width: 9.5rem; flex: none; }
+        .ck-fields input, .ck-fields select, .ck-fields textarea {
             min-height: 46px;
             border: 1px solid #E3E5E8;
             border-radius: 12px;
@@ -45,7 +48,7 @@
             font-weight: 500;
         }
         .ck-fields textarea { min-height: 90px; resize: vertical; }
-        .ck-fields input:focus, .ck-fields textarea:focus {
+        .ck-fields input:focus, .ck-fields select:focus, .ck-fields textarea:focus {
             outline: none;
             border-color: #FF4917;
             background: #fff;
@@ -152,27 +155,10 @@
     </style>
 
     @include('customer.coupons.select-saved-popup', [
-        'savedRewards' => $couponChoices ?? [],
+        'couponPopup' => $couponPopup ?? null,
+        'couponPopupTitle' => ($couponOffer ?? null) && ($couponPopup ?? null) && $couponOffer->code === $couponPopup->code ? 'Your coupon code' : 'Your new coupon',
         'applyUrl' => route('shopping.coupon'),
-        'appliedCode' => $coupon,
     ])
-    @if ($couponOffer)
-        <div class="ck-popup" data-coupon-popup role="dialog" aria-modal="true" aria-labelledby="coupon-popup-title">
-            <div class="ck-popup-card">
-                <h2 id="coupon-popup-title">Your coupon code</h2>
-                <p>{{ $couponOffer->discountSummary() }} on a package or an individual backlink. Apply this coupon before you place the order, or leave it for later.</p>
-                <p class="ck-popup-code">{{ $couponOffer->code }}</p>
-                <div class="ck-popup-actions">
-                    <form method="POST" action="{{ route('shopping.coupon') }}">
-                        @csrf
-                        <input type="hidden" name="coupon_code" value="{{ $couponOffer->code }}">
-                        <button class="ck-apply" type="submit">Apply</button>
-                    </form>
-                    <button class="ck-remove" type="button" onclick="this.closest('[data-coupon-popup]').remove()">Not now</button>
-                </div>
-            </div>
-        </div>
-    @endif
     <section class="ck">
         <div class="ck-wrap">
             <nav class="ck-crumb" aria-label="Breadcrumb">
@@ -199,6 +185,9 @@
             <form method="POST" action="{{ route('shopping.checkout.store') }}" class="ck-grid">
                 @csrf
                 <div>
+                    @if ($items->isEmpty())
+                        <p class="ck-note">The cart is empty. Add a publisher or a package first.</p>
+                    @endif
                     @foreach ($items as $index => $item)
                         @php
                             $line = (string) ($item['line'] ?? md5((string) $item['domain']));
@@ -225,7 +214,16 @@
                             <div class="ck-fields">
                                 <label>
                                     Target URL *
-                                    <input type="url" name="items[{{ $index }}][target_url]" value="{{ old('items.'.$index.'.target_url') }}" required maxlength="2048" placeholder="https://your-site.com/page">
+                                    @php $urlFormat = old('items.'.$index.'.url_format', 'https'); @endphp
+                                    <span class="ck-url">
+                                        <input type="text" name="items[{{ $index }}][target_url]" value="{{ old('items.'.$index.'.target_url') }}" required maxlength="2048" placeholder="your-site.com/page" autocomplete="url" data-target-url>
+                                        <select name="items[{{ $index }}][url_format]" data-url-format aria-label="URL format">
+                                            <option value="https" @selected($urlFormat === 'https')>https://</option>
+                                            <option value="www" @selected($urlFormat === 'www')>www</option>
+                                            <option value="domain" @selected($urlFormat === 'domain')>Domain name</option>
+                                        </select>
+                                    </span>
+                                    <span class="ck-hint" data-target-url-preview>Choose https://, www, or the domain name.</span>
                                     @error('items.'.$index.'.target_url')<p class="ck-error">{{ $message }}</p>@enderror
                                 </label>
                                 <label>
@@ -286,8 +284,10 @@
                     </div>
 
                     <input type="hidden" name="coupon_code" value="{{ $coupon }}">
-                    <button class="ck-submit" type="submit">Place order</button>
-                    <p>After you place the order you can complete payment. Your target URL, anchor text and requirements stay with the order.</p>
+                    @if ($items->isNotEmpty())
+                        <button class="ck-submit" type="submit">Place order</button>
+                        <p>After you place the order you can complete payment. Your target URL, anchor text and requirements stay with the order.</p>
+                    @endif
                     <a class="ck-back" href="{{ route('shopping.index') }}">← Back to cart</a>
                 </aside>
             </form>
@@ -302,4 +302,5 @@
         </div>
     </section>
     <x-limit-keywords-script />
+    <x-format-target-url-script />
 @endsection

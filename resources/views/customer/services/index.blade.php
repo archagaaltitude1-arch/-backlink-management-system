@@ -54,11 +54,19 @@
             display: flex;
             min-height: 100%;
             flex-direction: column;
-            border: 1px solid #E3E5E8;
+            border: 1px solid rgba(255, 255, 255, 0.8);
             border-radius: 20px;
-            background: #fff;
+            background: #F7F8FA;
             padding: 24px;
-            box-shadow: 0 10px 28px rgba(21, 32, 41, 0.05);
+            box-shadow: 6px 6px 16px rgba(21, 32, 41, 0.08), -6px -6px 16px rgba(255, 255, 255, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+            transition: transform 200ms ease, box-shadow 200ms ease;
+        }
+        .svc-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 8px 10px 20px rgba(21, 32, 41, 0.1), -6px -6px 16px #fff;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .svc-card, .svc-card:hover { transition: none; transform: none; }
         }
         .svc-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
         .svc-icon {
@@ -69,6 +77,7 @@
             border-radius: 14px;
             background: #FFF1EC;
             color: #D63A10;
+            box-shadow: inset 2px 2px 5px rgba(214, 58, 16, 0.12), inset -2px -2px 5px rgba(255, 255, 255, 0.85);
         }
         .svc-from { margin: 0; color: #C0340D; font-size: 15px; font-weight: 800; }
         .svc-name { margin: 20px 0 0; color: #152029; font-size: 22px; line-height: 1.2; font-weight: 800; }
@@ -96,15 +105,17 @@
             min-height: 44px;
             margin-top: auto;
             padding: 0 16px;
-            border: 1px solid #152029;
+            border: 1px solid #D5D8DC;
             border-radius: 999px;
+            background: #F7F8FA;
             color: #152029;
+            box-shadow: 3px 3px 8px rgba(21, 32, 41, 0.08), -2px -2px 6px #fff;
             font-size: 14px;
             font-weight: 800;
             text-decoration: none;
         }
         .svc-card .svc-more { margin-top: 22px; align-self: flex-start; }
-        .svc-more:hover { background: #152029; color: #fff; }
+        .svc-more:hover { background: #152029; color: #fff; box-shadow: none; border-color: #152029; }
         .svc-more:focus-visible { outline: 2px solid #D63A10; outline-offset: 2px; }
         .svc-compare { background: #fff; }
         .svc-compare-inner { padding-top: 56px; padding-bottom: 72px; }
@@ -134,6 +145,14 @@
             font-size: 15px;
             font-weight: 800;
         }
+        .svc-table thead th.svc-col-guest-post { background: #FF4917; color: #fff; }
+        .svc-table thead th.svc-col-niche-edit { background: #152029; color: #fff; }
+        .svc-table thead th.svc-col-contextual-link { background: #0E7490; color: #fff; }
+        .svc-table thead th.svc-col-text-link { background: #B45309; color: #fff; }
+        .svc-table td.svc-col-guest-post { background: #FFF4EF; color: #3A2A24; }
+        .svc-table td.svc-col-niche-edit { background: #F2F5F8; color: #243038; }
+        .svc-table td.svc-col-contextual-link { background: #F1F8FA; color: #1C3338; }
+        .svc-table td.svc-col-text-link { background: #FBF6EE; color: #3A2E1C; }
         .svc-table tbody th {
             position: sticky;
             left: 0;
@@ -145,8 +164,12 @@
         .svc-table td { color: #4A5560; font-size: 15px; line-height: 1.5; }
         .svc-table tbody tr + tr th,
         .svc-table tbody tr + tr td { border-top: 1px solid #E3E5E8; }
-        .svc-price-row th, .svc-price-row td { background: #FFF1EC; color: #152029; font-weight: 800; }
-        .svc-price-row th { background: #FFF1EC; }
+        .svc-price-row th { background: #F6F7F9; }
+        .svc-price-row td { font-size: 18px; font-weight: 800; }
+        .svc-price-row td.svc-col-guest-post { background: #FFD9C8; color: #9A2E0C; }
+        .svc-price-row td.svc-col-niche-edit { background: #D9E3EC; color: #152029; }
+        .svc-price-row td.svc-col-contextual-link { background: #D3EEF3; color: #0C4F61; }
+        .svc-price-row td.svc-col-text-link { background: #F6E4C4; color: #8A3E08; }
         @media (min-width: 900px) {
             .svc-hero-inner { padding-top: 96px; padding-bottom: 96px; }
             .svc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
@@ -202,7 +225,7 @@
                         <tr>
                             <th scope="col"> </th>
                             @foreach ($cards as $card)
-                                <th scope="col">{{ $card['name'] }}</th>
+                                <th scope="col" class="svc-col-{{ $card['slug'] }}">{{ $card['name'] }}</th>
                             @endforeach
                         </tr>
                     </thead>
@@ -210,8 +233,8 @@
                         @foreach ($compareRows as $row)
                             <tr @class(['svc-price-row' => $row['label'] === 'Price from'])>
                                 <th scope="row">{{ $row['label'] }}</th>
-                                @foreach ($row['cells'] as $cell)
-                                    <td>{{ $cell }}</td>
+                                @foreach ($row['cells'] as $index => $cell)
+                                    <td class="svc-col-{{ $cards[$index]['slug'] }}">{{ $cell }}</td>
                                 @endforeach
                             </tr>
                         @endforeach

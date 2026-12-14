@@ -32,7 +32,7 @@ class PublisherListingTest extends TestCase
 
         $publishers->assertOk()
             ->assertSee('ledgerfilters.example')
-            ->assertSee('data-live-chart', false)
+            ->assertSee('nd-spark', false)
             ->assertSee('No. of referring domains', false)
             ->assertSee('Spam Score', false)
             ->assertSee('>TF<', false)
@@ -59,11 +59,10 @@ class PublisherListingTest extends TestCase
             ->assertSee('lanternlab-technology.example')
             ->assertSee('Buy now')
             ->assertSee('href="'.route('publish.show', 'signaldesk-technology.example').'"', false)
-            ->assertSee('data-live-chart', false)
-            ->assertSee('No. of referring domains', false)
-            ->assertSee('Spam Score', false)
-            ->assertSee('>TF<', false)
-            ->assertDontSee('Specifications')
-            ->assertSee('sample figures', false);
+            ->assertSee('nd-spark', false)
+            ->assertSee('No. of backlinks', false)
+            ->assertSee('Semrush traffic', false)
+            ->assertSee('Sports/Gaming allowed?', false)
+            ->assertDontSee('Specifications');
     }
 }

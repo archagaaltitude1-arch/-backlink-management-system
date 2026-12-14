@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Coupon;
+use App\Models\DiscountCampaign;
 use App\Models\Order;
 use App\Models\OrderAssignment;
 use App\Models\OrderItem;
 use App\Models\User;
 use App\Support\CouponCart;
+use App\Support\OrderNotices;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,6 +42,7 @@ class OrderController extends Controller
         $assignment = $this->allowed($request->string('assignment')->toString(), array_keys($this->assignmentFilters));
 
         $orders = Order::query()
+            ->withCustomerOrderStats()
             ->with(['customer:id,name,email', 'items.assignment.staff:id,name', 'items.website:id,website_name,domain'])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
@@ -76,6 +79,7 @@ class OrderController extends Controller
             'assignment' => $assignment,
             'orderStatuses' => $this->orderStatuses,
             'assignmentFilters' => $this->assignmentFilters,
+            'loyalty' => DiscountCampaign::findType('loyalty'),
             'orderCount' => Order::query()->count(),
             'needsStaffCount' => OrderItem::query()
                 ->whereDoesntHave('assignment')
@@ -88,11 +92,15 @@ class OrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['customer', 'items.assignment.staff', 'items.website', 'payments', 'invoice']);
+        $order = Order::query()
+            ->withCustomerOrderStats()
+            ->with(['customer', 'items.assignment.staff', 'items.website', 'payments', 'invoice'])
+            ->findOrFail($order->id);
 
         return view('admin.orders.show', [
             'order' => $order,
             'staff' => $this->staffMembers(),
+            'loyalty' => DiscountCampaign::findType('loyalty'),
             'coupons' => Coupon::query()
                 ->where('is_active', true)
                 ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))
@@ -123,7 +131,7 @@ class OrderController extends Controller
         return back()->with('success', 'Coupon '.$coupon->code.' will appear in a popup on '.$order->customer->name.'\'s checkout page.');
     }
 
-    public function approve(Order $order): RedirectResponse
+    public function approve(Order $order, OrderNotices $notices): RedirectResponse
     {
         $approved = DB::transaction(function () use ($order): bool {
             $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
@@ -136,9 +144,16 @@ class OrderController extends Controller
             return true;
         });
 
-        return back()->with($approved ? 'success' : 'error', $approved
-            ? 'Order approved. You can now assign the content work.'
-            : 'Only paid orders awaiting approval can be approved.');
+        if (! $approved) {
+            return back()->with('error', 'Only paid orders awaiting approval can be approved.');
+        }
+
+        $notices->orderConfirmed($order->fresh());
+
+        return redirect()
+            ->route('admin.orders.show', $order)
+            ->withFragment('assign-staff')
+            ->with('success', 'Order approved. Assign this order to SEO staff.');
     }
 
     public function assign(Request $request, Order $order, OrderItem $orderItem): RedirectResponse

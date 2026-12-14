@@ -1,11 +1,15 @@
-<header class="sticky top-0 z-50 flex h-16 items-center justify-between gap-4 border-b border-navy/10 bg-white px-4 shadow-sm sm:px-6">
+<header @class([
+    'sticky top-0 z-50 flex h-16 items-center justify-between gap-4 border-b px-4 shadow-sm sm:px-6',
+    'border-white/10 bg-[#12151A]/92 text-white backdrop-blur-xl' => ($isAccountPage ?? false),
+    'border-navy/10 bg-white' => ! ($isAccountPage ?? false),
+])>
     <div class="flex min-w-0 items-center gap-3">
         @auth
             <button
                 type="button"
                 id="sidebar-toggle"
                 @class([
-                    'inline-flex h-10 w-10 items-center justify-center rounded-xl text-navy hover:bg-canvas',
+                    'inline-flex h-10 items-center justify-center gap-2 rounded-xl text-navy hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
                     'md:hidden' => ($portal ?? null) === 'Admin',
                     'lg:hidden' => ($portal ?? null) !== 'Admin',
                 ])
@@ -16,6 +20,7 @@
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
                     <path d="M4 7h16M4 12h16M4 17h16" />
                 </svg>
+                <span class="text-sm font-medium">Menu</span>
             </button>
         @endauth
         <div class="min-w-0">
@@ -24,6 +29,7 @@
         </div>
     </div>
 
+    @unless ($isAccountPage ?? false)
     <div class="flex items-center gap-3">
         <div class="hidden text-right sm:block">
             <p class="text-sm font-medium text-navy">{{ $userName ?? 'User' }}</p>
@@ -56,4 +62,5 @@
             <a class="btn rounded-xl text-sm text-navy hover:bg-canvas" href="{{ route('auth.login') }}">Sign in</a>
         @endauth
     </div>
+    @endunless
 </header>

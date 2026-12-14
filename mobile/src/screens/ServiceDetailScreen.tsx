@@ -107,14 +107,6 @@ export function ServiceDetailScreen() {
                                 <Text style={styles.outlineText}>{page.buttons.secondary}</Text>
                             </Pressable>
                         </View>
-                        <View style={styles.trust}>
-                            {page.trust.map((item) => (
-                                <View key={item} style={styles.trustItem}>
-                                    <View style={styles.check}><Mark name="check" size={14} /></View>
-                                    <Text style={styles.trustText}>{item}</Text>
-                                </View>
-                            ))}
-                        </View>
                         <View style={styles.preview}>
                             <Text style={styles.previewLabel}>Placement preview</Text>
                             <Text style={styles.previewCopy}>Teams that want lasting authority publish on real websites. A useful guide on this topic is <Text style={styles.strong}>your brand</Text>, written for readers who already care about the subject.</Text>
@@ -202,8 +194,16 @@ export function ServiceDetailScreen() {
                                         ))}
                                     </View>
                                 ))}
-                                <Text style={styles.note}>Check out the publisher sites and individual pricing</Text>
-                                <Text style={styles.note}>Need a custom or bulk order? Contact us</Text>
+                                <Pressable style={styles.option} onPress={() => navigation.navigate('MenuPage', { path: '/publishers' })}>
+                                    <Text style={styles.optionTitle}>Publisher websites</Text>
+                                    <Text style={styles.optionCopy}>Review available sites and individual link pricing.</Text>
+                                    <Text style={styles.optionGo}>View list</Text>
+                                </Pressable>
+                                <Pressable style={styles.option} onPress={() => navigation.navigate('MenuPage', { path: '/contact' })}>
+                                    <Text style={styles.optionTitle}>Custom and volume orders</Text>
+                                    <Text style={styles.optionCopy}>Share your requirements and we will prepare a quote.</Text>
+                                    <Text style={styles.optionGo}>Contact us</Text>
+                                </Pressable>
                             </View>
                         )}
                     </View>
@@ -701,7 +701,6 @@ const styles = StyleSheet.create({
     primaryText: { color: colors.white, fontSize: 15, fontWeight: '800' },
     outline: { alignSelf: 'flex-start', minHeight: 46, borderRadius: 999, borderWidth: 1, borderColor: colors.navy, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' },
     outlineText: { color: colors.navy, fontSize: 15, fontWeight: '800' },
-    trust: { marginTop: 16, gap: 8 },
     trustItem: { marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 8 },
     check: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#FFF1EC', alignItems: 'center', justifyContent: 'center' },
     trustText: { flex: 1, color: colors.navy, fontSize: 14, fontWeight: '700' },
@@ -728,7 +727,10 @@ const styles = StyleSheet.create({
     tierPrice: { marginTop: 8, color: colors.navy, fontSize: 32, fontWeight: '800' },
     feature: { marginTop: 10, flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
     featureText: { flex: 1, color: colors.navy, fontSize: 14, lineHeight: 20 },
-    note: { marginTop: 14, color: colors.muted, fontSize: 15, lineHeight: 22, fontWeight: '800' },
+    option: { marginTop: 12, borderRadius: 16, borderWidth: 1, borderColor: colors.line, backgroundColor: '#F6F7F9', paddingHorizontal: 16, paddingVertical: 14 },
+    optionTitle: { color: colors.navy, fontSize: 16, fontWeight: '800' },
+    optionCopy: { marginTop: 4, color: colors.muted, fontSize: 14, lineHeight: 20 },
+    optionGo: { marginTop: 8, color: colors.brandDark, fontSize: 14, fontWeight: '800' },
     packageCard: { marginTop: 16, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, padding: 16 },
     tabGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, borderRadius: 16, backgroundColor: '#F4F7FA', padding: 6 },
     tab: { width: '48%', minHeight: 48, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

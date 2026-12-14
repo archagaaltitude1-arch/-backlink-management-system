@@ -62,9 +62,6 @@ export function PublisherBoard({
     const [sort, setSort] = useState('traffic');
     const [pageSize, setPageSize] = useState(25);
     const [page, setPage] = useState(1);
-    const [projectOpen, setProjectOpen] = useState(false);
-    const [project, setProject] = useState('');
-    const [projectNote, setProjectNote] = useState('');
     const languages = useMemo(() => unique(rows.map((row) => row.language)), [rows]);
     const countries = useMemo(() => unique(rows.map(countryCode)), [rows]);
     const categoryNames = Array.isArray(categories) ? categories : Object.keys(categories || {});
@@ -116,24 +113,7 @@ export function PublisherBoard({
                     <p className="font-extrabold" id="selection-count">{limit > 0 ? `${picked.length}/${limit}` : `${picked.length} selected`}</p>
                     <button type="button" className="btn-navy" disabled={pending || (limit > 0 ? picked.length !== limit : picked.length < 1)} onClick={onSubmit}>{pending ? 'Saving…' : submitLabel}</button>
                 </div>
-            ) : embedded ? null : (
-                <>
-                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E3E5E8] bg-white p-4">
-                        <div>
-                            <h2 className="text-base font-extrabold">Create project</h2>
-                            <p className="text-sm text-[#4A5560]">Create your first project to organize the websites you choose.</p>
-                        </div>
-                        <button type="button" className="btn-primary" aria-expanded={projectOpen} onClick={() => setProjectOpen((open) => !open)}>Create project</button>
-                    </div>
-                    {projectOpen ? (
-                        <form className="mt-3 flex flex-wrap gap-2 rounded-2xl border border-[#E3E5E8] bg-white p-4" onSubmit={(event) => { event.preventDefault(); setProjectNote(`${project.trim()} is ready on this page. Choose publishers from the list below.`); }}>
-                            <input className="field max-w-sm" required maxLength={80} placeholder="Project name" value={project} onChange={(event) => setProject(event.target.value)} aria-label="Project name" />
-                            <button className="btn-primary" type="submit">Save project</button>
-                            {projectNote ? <p className="w-full text-sm font-bold text-brand-dark" role="status">{projectNote}</p> : null}
-                        </form>
-                    ) : null}
-                </>
-            )}
+            ) : null}
 
             <div className="mt-4 flex flex-wrap gap-2" aria-label="Website specifications">
                 {[['as', 'AS'], ['da', 'DA'], ['dr', 'DR'], ['pa', 'PA'], ['tf', 'TF']].map(([name, label]) => (

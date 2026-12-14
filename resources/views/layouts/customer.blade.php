@@ -28,14 +28,15 @@
             >
                 Skip to content
             </a>
-            <div class="flex min-h-screen flex-col">
-                @include('components.public-navbar', ['classicBrand' => true])
-                @include('components.customer-account-nav')
-                <main id="account-content" class="mx-auto w-full max-w-[1600px] flex-1 px-4 pb-10 sm:px-6 lg:px-8">
-                    @yield('content')
-                </main>
-                <x-ui.country-browser centered />
-                @include('components.public-footer', ['classicBrand' => true])
+            <div class="customer-account-shell min-h-screen bg-[#B4C6DB]">
+                <div id="sidebar-backdrop" class="fixed inset-0 z-40 hidden bg-[#0D1A24]/60 lg:hidden"></div>
+                @include('components.customer-sidebar')
+                <div class="customer-account-canvas flex min-h-screen min-w-0 flex-col lg:pl-64">
+                    @include('components.navbar')
+                    <main id="account-content" class="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+                        @yield('content')
+                    </main>
+                </div>
             </div>
             @include('components.public-cart-drawer')
         @else
@@ -44,12 +45,14 @@
                 <div id="sidebar-backdrop" class="fixed inset-x-0 top-16 bottom-0 z-30 hidden bg-navy/50 lg:hidden"></div>
                 @include('components.customer-sidebar')
             @endauth
-            <div class="flex min-w-0 flex-1 flex-col">
+            <div class="flex min-w-0 flex-1 flex-col {{ request()->routeIs('auth.login', 'auth.register') ? 'bg-[linear-gradient(150deg,#DCE5EF_0%,#CFDCE8_50%,#D8E2EC_100%)]' : '' }}">
                 @include('components.navbar')
                 <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
                     @yield('content')
                 </main>
-                @include('components.footer')
+                @unless (request()->routeIs('auth.login', 'auth.register'))
+                    @include('components.footer')
+                @endunless
             </div>
         </div>
         @endif

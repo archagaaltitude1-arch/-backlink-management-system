@@ -46,14 +46,15 @@ class DashboardController extends Controller
                 ->limit(8)
                 ->get(),
             'awaitingApprovalOrders' => Order::query()
-                ->with('customer:id,name')
+                ->withCustomerOrderStats()
+                ->with(['customer:id,name,email', 'items'])
                 ->where('payment_status', 'paid')
                 ->where('order_status', 'awaiting_approval')
                 ->latest()
                 ->limit(8)
                 ->get(),
             'unassignedItems' => OrderItem::query()
-                ->with(['order.customer:id,name', 'assignment.staff:id,name'])
+                ->with(['order.customer:id,name,email', 'assignment.staff:id,name'])
                 ->whereDoesntHave('assignment')
                 ->whereHas('order', fn ($query) => $query->where('payment_status', 'paid')->whereIn('order_status', ['processing', 'completed']))
                 ->latest()
@@ -64,7 +65,7 @@ class DashboardController extends Controller
                 ->whereHas('role', fn ($query) => $query->whereIn('role_name', ['Staff', 'SEO']))
                 ->orderBy('name')
                 ->get(['id', 'name']),
-            'recentOrders' => Order::query()->with(['customer:id,name', 'items.assignment.staff:id,name'])->latest()->limit(5)->get(),
+            'recentOrders' => Order::query()->withCustomerOrderStats()->with(['customer:id,name,email', 'items.assignment.staff:id,name'])->latest()->limit(8)->get(),
             'recentPayments' => Payment::query()->with(['customer:id,name', 'order:id,order_number'])->latest()->limit(5)->get(),
             'recentCustomers' => $customers->latest()->limit(5)->get(),
             'recentWebsites' => Website::query()->with('niches')->latest()->limit(6)->get(),

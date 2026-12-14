@@ -12,11 +12,13 @@ import { SiteBar } from './site-bar';
 
 export function RegisterScreen() {
     const navigation = useNavigation<NativeStackNavigationProp<RootStack>>();
-    const { register } = useAuth();
+    const { register, confirmRegistration } = useAuth();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [confirmation, setConfirmation] = useState('');
+    const [code, setCode] = useState('');
+    const [sentTo, setSentTo] = useState('');
     const [error, setError] = useState('');
     const [pending, setPending] = useState(false);
     const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -26,7 +28,13 @@ export function RegisterScreen() {
         setError('');
         setPending(true);
         try {
-            await register(name, email, password, confirmation);
+            if (sentTo === '') {
+                setSentTo(await register(name, email, password, confirmation));
+
+                return;
+            }
+
+            await confirmRegistration(code);
             openDashboard(navigation);
         } catch (reason) {
             setError(reason instanceof Error ? reason.message : 'Registration failed.');
@@ -46,14 +54,20 @@ export function RegisterScreen() {
             >
             <Text style={styles.kicker}>Customer account</Text>
             <Text style={styles.title}>Create your account</Text>
-            <Text style={styles.copy}>This creates a customer on the existing Laravel site. The password must be at least 8 characters.</Text>
+            <Text style={styles.copy}>{sentTo === '' ? 'We email a 6-digit code to the address you enter before the account is created. The password must be at least 12 characters.' : `Enter the 6-digit code sent to ${sentTo}. Open that inbox, including spam.`}</Text>
             {error ? <Text style={styles.error} accessibilityRole="alert">{error}</Text> : null}
-            <Field label="Full name" value={name} onChangeText={setName} autoComplete="name" />
-            <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-            <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
-            <Field label="Confirm password" value={confirmation} onChangeText={setConfirmation} secureTextEntry autoComplete="new-password" />
+            {sentTo === '' ? (
+                <>
+                    <Field label="Full name" value={name} onChangeText={setName} autoComplete="name" />
+                    <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
+                    <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="new-password" />
+                    <Field label="Confirm password" value={confirmation} onChangeText={setConfirmation} secureTextEntry autoComplete="new-password" />
+                </>
+            ) : (
+                <Field label="Verification code" value={code} onChangeText={setCode} autoCapitalize="none" keyboardType="number-pad" />
+            )}
             <Pressable style={[styles.button, pending && styles.buttonDisabled]} disabled={pending} onPress={submit}>
-                {pending ? <ActivityIndicator color={colors.white} /> : <Text style={styles.buttonText}>Create account</Text>}
+                {pending ? <ActivityIndicator color={colors.white} /> : <Text style={styles.buttonText}>{sentTo === '' ? 'Send verification code' : 'Verify and create account'}</Text>}
             </Pressable>
             <Pressable onPress={() => navigation.navigate('Login')} style={styles.linkButton}>
                 <Text style={styles.link}>Already have an account? Sign in</Text>
@@ -72,7 +86,7 @@ function Field(props: {
     onChangeText: (value: string) => void;
     secureTextEntry?: boolean;
     autoCapitalize?: 'none' | 'sentences';
-    keyboardType?: 'default' | 'email-address';
+    keyboardType?: 'default' | 'email-address' | 'number-pad';
     autoComplete?: 'name' | 'email' | 'new-password';
 }) {
     return (

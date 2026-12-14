@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\FirebaseGoogleToken;
+use App\Mail\RegistrationCode;
 use App\Models\Cart;
 use App\Models\Role;
 use App\Models\User;
@@ -11,35 +12,111 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class AuthController extends Controller
 {
-    public function showRegister(): View
+    public function showRegister(Request $request): View
     {
-        return view('auth.register');
+        return view('auth.register', [
+            'verification' => $this->pendingRegistrationSummary($request),
+        ]);
     }
 
     public function register(Request $request): RedirectResponse|JsonResponse
     {
+        $request->merge([
+            'email' => mb_strtolower(trim((string) $request->input('email'))),
+        ]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password' => ['required', 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()],
         ]);
 
-        $user = User::create([
+        $code = $this->deliverRegistrationCode($data['email']);
+
+        $request->session()->put('registration_pending', [
             'name' => $data['name'],
             'email' => $data['email'],
-            'password' => $data['password'],
+            'password' => Hash::make($data['password']),
+            'code' => Hash::make($code),
+            'expires' => now()->addMinutes(10)->getTimestamp(),
+            'attempts' => 0,
+        ]);
+
+        $message = 'We sent a 6-digit code to '.$data['email'].'. Open that inbox, including spam. The code is sent only to that address.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'verification_required' => true,
+                'email' => $data['email'],
+                'message' => $message,
+            ]);
+        }
+
+        return redirect()->route('auth.register')->with('status', $message);
+    }
+
+    public function verifyRegistration(Request $request): RedirectResponse|JsonResponse
+    {
+        $data = $request->validate([
+            'code' => ['required', 'digits:6'],
+        ]);
+
+        $pending = $request->session()->get('registration_pending');
+
+        if (! is_array($pending) || now()->getTimestamp() > (int) ($pending['expires'] ?? 0)) {
+            $request->session()->forget('registration_pending');
+
+            throw ValidationException::withMessages([
+                'code' => 'That code has expired. Request a new one.',
+            ]);
+        }
+
+        $attempts = (int) ($pending['attempts'] ?? 0) + 1;
+        $pending['attempts'] = $attempts;
+        $request->session()->put('registration_pending', $pending);
+
+        if (! Hash::check($data['code'], (string) ($pending['code'] ?? ''))) {
+            if ($attempts >= 5) {
+                $request->session()->forget('registration_pending');
+            }
+
+            throw ValidationException::withMessages([
+                'code' => $attempts >= 5
+                    ? 'Too many incorrect codes. Request a new one.'
+                    : 'That code does not match. Check the email and try again.',
+            ]);
+        }
+
+        if (User::query()->whereRaw('LOWER(email) = ?', [$pending['email']])->exists()) {
+            $request->session()->forget('registration_pending');
+
+            throw ValidationException::withMessages([
+                'email' => 'An account with this email already exists.',
+            ]);
+        }
+
+        $request->session()->forget('registration_pending');
+
+        $user = User::create([
+            'name' => $pending['name'],
+            'email' => $pending['email'],
+            'password' => $pending['password'],
             'account_type' => 'customer',
             'status' => 'active',
         ]);
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         $this->authenticateAndAdoptCart($request, $user);
 
@@ -51,6 +128,44 @@ class AuthController extends Controller
         }
 
         return redirect()->to($this->customerDestination());
+    }
+
+    public function resendRegistration(Request $request): RedirectResponse|JsonResponse
+    {
+        $pending = $request->session()->get('registration_pending');
+
+        if (! is_array($pending) || now()->getTimestamp() > (int) ($pending['expires'] ?? 0)) {
+            $request->session()->forget('registration_pending');
+
+            throw ValidationException::withMessages([
+                'code' => 'That code has expired. Start registration again.',
+            ]);
+        }
+
+        $code = $this->deliverRegistrationCode((string) $pending['email']);
+        $pending['code'] = Hash::make($code);
+        $pending['expires'] = now()->addMinutes(10)->getTimestamp();
+        $pending['attempts'] = 0;
+        $request->session()->put('registration_pending', $pending);
+
+        $message = 'We sent a new 6-digit code to '.$pending['email'].'. Open that inbox, including spam. The code is sent only to that address.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'verification_required' => true,
+                'email' => $pending['email'],
+                'message' => $message,
+            ]);
+        }
+
+        return redirect()->route('auth.register')->with('status', $message);
+    }
+
+    public function cancelRegistration(Request $request): RedirectResponse
+    {
+        $request->session()->forget('registration_pending');
+
+        return redirect()->route('auth.register');
     }
 
     public function showLogin(): View
@@ -145,17 +260,27 @@ class AuthController extends Controller
         $email = Str::lower($email);
         $user = User::query()->where('google_subject', $subject)->first();
         if ($user === null) {
-            if (User::query()->whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                return $this->googleLoginError('An account already uses this email. Sign in with your password.');
-            }
+            $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
 
-            $user = User::query()->createOrFirst(['google_subject' => $subject], [
-                'name' => is_string($name) && trim($name) !== '' ? Str::limit($name, 255, '') : $email,
-                'email' => $email,
-                'password' => Str::random(64),
-                'account_type' => 'customer',
-                'status' => 'active',
-            ]);
+            if ($user !== null) {
+                if ($user->google_subject !== null && ! hash_equals($user->google_subject, $subject)) {
+                    return $this->googleLoginError('This email is linked to a different Google account.');
+                }
+
+                if ($user->status !== 'active' || $user->role?->role_name !== 'Customer') {
+                    return $this->googleLoginError('This account cannot sign in as a customer.');
+                }
+
+                $user->forceFill(['google_subject' => $subject])->save();
+            } else {
+                $user = User::query()->createOrFirst(['google_subject' => $subject], [
+                    'name' => is_string($name) && trim($name) !== '' ? Str::limit($name, 255, '') : $email,
+                    'email' => $email,
+                    'password' => Str::random(64),
+                    'account_type' => 'customer',
+                    'status' => 'active',
+                ]);
+            }
         }
 
         if ($user->status !== 'active' || $user->role?->role_name !== 'Customer') {
@@ -187,30 +312,37 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse|JsonResponse
     {
+        $request->merge([
+            'email' => mb_strtolower(trim((string) $request->input('email'))),
+        ]);
+
         $data = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
-        $key = mb_strtolower($data['email']).'|'.$request->ip();
+        $key = $data['email'].'|'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, 6)) {
             return back()->withErrors(['email' => 'Too many login attempts. Please try again later.'])->onlyInput('email');
         }
 
         $previousSessionId = $request->session()->getId();
 
-        if (! Auth::attempt([
-            'email' => $data['email'],
-            'password' => $data['password'],
-            'role_id' => Role::query()->firstOrCreate(['role_name' => 'Customer'], ['permissions' => []])->id,
-            'status' => 'active',
-        ], $request->boolean('remember'))) {
+        $customerRoleId = Role::query()->firstOrCreate(['role_name' => 'Customer'], ['permissions' => []])->id;
+        $user = User::query()
+            ->whereRaw('LOWER(email) = ?', [$data['email']])
+            ->where('role_id', $customerRoleId)
+            ->where('status', 'active')
+            ->first();
+
+        if ($user === null || ! Hash::check($data['password'], $user->getAuthPassword())) {
             RateLimiter::hit($key, 60);
 
             return back()->withErrors(['email' => 'The provided credentials do not match our records.'])->onlyInput('email');
         }
 
         RateLimiter::clear($key);
+        Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
         $this->moveCart($previousSessionId, $request->session()->getId(), $request->user());
 
@@ -231,6 +363,43 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('auth.login');
+    }
+
+    private function deliverRegistrationCode(string $email): string
+    {
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        try {
+            Mail::to($email)->send(new RegistrationCode($code, $email));
+        } catch (Throwable $exception) {
+            report($exception);
+
+            throw ValidationException::withMessages([
+                'email' => 'We could not send the verification code. Check the email address and try again.',
+            ]);
+        }
+
+        return $code;
+    }
+
+    /**
+     * @return array{email: string}|null
+     */
+    private function pendingRegistrationSummary(Request $request): ?array
+    {
+        $pending = $request->session()->get('registration_pending');
+
+        if (! is_array($pending) || ! isset($pending['email'], $pending['expires'])) {
+            return null;
+        }
+
+        if (now()->getTimestamp() > (int) $pending['expires']) {
+            $request->session()->forget('registration_pending');
+
+            return null;
+        }
+
+        return ['email' => (string) $pending['email']];
     }
 
     private function authenticateAndAdoptCart(Request $request, User $user): void
