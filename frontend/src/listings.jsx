@@ -59,6 +59,7 @@ export function PublisherBoard({
     const [query, setQuery] = useState('');
     const [bulk, setBulk] = useState('');
     const [bulkOpen, setBulkOpen] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(false);
     const [sort, setSort] = useState('traffic');
     const [pageSize, setPageSize] = useState(25);
     const [page, setPage] = useState(1);
@@ -123,7 +124,7 @@ export function PublisherBoard({
 
             <div id="publisher-filters" className="mt-8 scroll-mt-24 rounded-2xl border border-[#E3E5E8] bg-white p-4 shadow-sm lg:p-5">
             <h2 className="mb-3 text-sm font-extrabold tracking-[0.08em] text-[#4A5560] uppercase">Filter publishers</h2>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" aria-label="Website specifications">
+            <div className={`flex flex-wrap gap-2 overflow-hidden transition-[max-height] ${moreOpen ? 'max-h-[60rem]' : 'max-h-[6.5rem]'}`} aria-label="Website specifications">
                 {[['as', 'AS'], ['da', 'DA'], ['dr', 'DR'], ['pa', 'PA'], ['tf', 'TF']].map(([name, label]) => (
                     <Select key={name} label={`Minimum ${label}`} value={filters[name]} onChange={(value) => setFilter(name, value)}>
                         <option value="">{label}</option>
@@ -181,9 +182,14 @@ export function PublisherBoard({
                     <option value="">Country</option>
                     {countries.map((country) => <option key={country}>{country}</option>)}
                 </Select>
-                <button type="button" className="btn-outline h-12 rounded-xl border-brand text-brand uppercase" aria-expanded={bulkOpen} onClick={() => setBulkOpen((open) => !open)}>Bulk search</button>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button type="button" className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#F4F5F7] px-4 text-sm font-bold hover:bg-[#ECEEF1]" aria-expanded={moreOpen} onClick={() => setMoreOpen((open) => !open)}>
+                    <span className="text-lg leading-none text-brand" aria-hidden="true">{moreOpen ? '−' : '+'}</span>{moreOpen ? 'Fewer filters' : 'More filters'}
+                </button>
+                <button type="button" className="btn-outline h-10 rounded-xl border-brand text-brand uppercase" aria-expanded={bulkOpen} onClick={() => setBulkOpen((open) => !open)}>Bulk search</button>
                 {bulkOpen ? (
-                    <label className="col-span-full text-sm font-bold">Domains to search, one per line
+                    <label className="basis-full text-sm font-bold">Domains to search, one per line
                         <textarea className="field mt-2 min-h-24" value={bulk} placeholder="One domain per line" onChange={(event) => { setBulk(event.target.value); setPage(1); }} />
                     </label>
                 ) : null}
@@ -257,7 +263,7 @@ function AdCard() {
 
 function Select({ label, value, onChange, children }) {
     return (
-        <select className="field h-12 w-full min-w-0 truncate rounded-xl border-transparent bg-[#F4F5F7] hover:bg-[#ECEEF1]" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+        <select className="field h-12 w-auto max-w-full rounded-xl border-transparent bg-[#F4F5F7] pr-9 hover:bg-[#ECEEF1]" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
             {children}
         </select>
     );
