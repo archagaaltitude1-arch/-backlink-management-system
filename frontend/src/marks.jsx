@@ -59,7 +59,7 @@ function series(seed, value) {
     return raw;
 }
 
-export function Sparkline({ seed, value, color = '#E98989', label, points = null, flat = false, showValue = true }) {
+export function Sparkline({ seed, value, color = '#E05A5A', label, points = null, flat = false, showValue = true, compact = false }) {
     const supplied = Array.isArray(points) ? points.filter((point) => Number.isFinite(Number(point))).map(Number) : [];
     const raw = flat
         ? Array(18).fill(Number.isFinite(Number(value)) ? Math.max(1, Math.round(Number(value))) : 1)
@@ -68,13 +68,13 @@ export function Sparkline({ seed, value, color = '#E98989', label, points = null
     const high = Math.max(...raw);
     const pad = Math.max((high - low) * 0.7, high * 0.08, 1);
     const span = Math.max(0.001, (high + pad) - (low - pad));
-    const width = 72;
-    const height = 22;
+    const width = compact ? 64 : 72;
+    const height = compact ? 18 : 22;
     const step = width / Math.max(1, raw.length - 1);
     const coordinates = raw.map((point, index) => {
         const sample = (point - (low - pad)) / span;
 
-        return [Math.round(index * step * 10) / 10, Math.round((2 + (1 - sample) * 16) * 10) / 10];
+        return [Math.round(index * step * 10) / 10, Math.round((2 + (1 - sample) * (height - 5)) * 10) / 10];
     });
     const line = coordinates.map((point) => point.join(',')).join(' ');
     const area = `0,${height} ${line} ${width},${height}`;
@@ -82,7 +82,7 @@ export function Sparkline({ seed, value, color = '#E98989', label, points = null
 
     return (
         <div
-            className="relative flex w-[72px] flex-col items-start"
+            className={`relative flex flex-col ${compact ? 'w-[64px] items-center gap-0.5' : 'w-[72px] items-start'}`}
             onPointerMove={(event) => {
                 const box = event.currentTarget.getBoundingClientRect();
                 const ratio = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
@@ -91,17 +91,25 @@ export function Sparkline({ seed, value, color = '#E98989', label, points = null
             onPointerLeave={() => setTip(null)}
         >
             {tip !== null ? (
-                <span className="absolute bottom-full left-1/2 z-10 -translate-x-1/2 rounded-md bg-navy px-1.5 py-0.5 text-[11px] font-bold whitespace-nowrap text-white">
-                    {monthLabel(raw.length, tip)} · {compact(raw[tip])}
+                <span className="absolute bottom-full left-1/2 z-10 mb-1 -translate-x-1/2 rounded-md bg-slate-900 px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap text-white shadow-sm">
+                    {monthLabel(raw.length, tip)} · {compactValue(raw[tip])}
                 </span>
             ) : null}
-            <svg viewBox={`0 0 ${width} ${height}`} className="h-[22px] w-[72px]" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
-                <polygon points={area} fill={color} opacity="0.28" />
-                <polyline points={line} fill="none" stroke={color} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+            <svg viewBox={`0 0 ${width} ${height}`} className={compact ? 'h-[18px] w-[64px]' : 'h-[22px] w-[72px]'} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+                <polygon points={area} fill={color} opacity={compact ? '0.18' : '0.28'} />
+                <polyline points={line} fill="none" stroke={color} strokeWidth={compact ? '1.4' : '1.5'} strokeLinejoin="round" strokeLinecap="round" />
             </svg>
-            {showValue && value != null && value !== '' ? <p className="text-[15px] leading-tight font-extrabold">{compact(value)}</p> : null}
+            {showValue && value != null && value !== '' ? (
+                <p className={compact ? 'text-[12.5px] leading-tight font-semibold tabular-nums text-slate-800' : 'text-[15px] leading-tight font-extrabold'}>
+                    {compactValue(value)}
+                </p>
+            ) : null}
         </div>
     );
+}
+
+function compactValue(value) {
+    return compact(value);
 }
 
 function monthLabel(count, index) {

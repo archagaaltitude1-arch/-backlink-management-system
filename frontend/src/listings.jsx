@@ -291,81 +291,155 @@ function unique(values) {
 
 export function PublisherTable({ rows, shell, send, selectable = false, picked = [], limit = 0, onToggle, priceHeading = 'Price' }) {
     const saved = new Set(shell?.wishlistDomains || []);
-    const headings = ['Website URL', 'AS', 'DA', 'DR', 'Niche', 'Language', 'Ahrefs traffic', 'Ahrefs keywords', 'Countries', 'Semrush traffic'];
+    const columns = [
+        { label: 'Website URL', align: 'text-left pl-5 pr-3' },
+        { label: 'AS', align: 'text-center px-2.5' },
+        { label: 'DA', align: 'text-center px-2.5' },
+        { label: 'DR', align: 'text-center px-2.5' },
+        { label: 'Niche', align: 'text-left px-3' },
+        { label: 'Language', align: 'text-left px-3' },
+        { label: 'Ahrefs traffic', align: 'text-center px-3' },
+        { label: 'Ahrefs keywords', align: 'text-center px-3' },
+        { label: 'Countries', align: 'text-left px-3' },
+        { label: 'Semrush traffic', align: 'text-center px-3' },
+    ];
 
     if (selectable) {
-        headings.push('Backlinks', 'Referring domains');
+        columns.push(
+            { label: 'Backlinks', align: 'text-center px-3' },
+            { label: 'Referring domains', align: 'text-center px-3' },
+        );
     }
 
-    headings.push(priceHeading, selectable ? 'Select' : 'Buy now');
+    columns.push(
+        { label: priceHeading, align: 'text-right px-3' },
+        { label: selectable ? 'Select' : 'Buy now', align: 'text-right pl-3 pr-5' },
+    );
 
     return (
-        <div className="overflow-x-auto rounded-[20px] border border-[#E3E5E8] bg-white">
-            <table className="w-full min-w-[1330px] border-separate border-spacing-0 text-left text-[13px]">
+        <div className="overflow-x-auto rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+            <table className="w-full min-w-[1180px] border-collapse text-left text-[13px]">
                 <thead>
-                    <tr>
-                        {headings.map((heading) => (
-                            <th key={heading} className="border-r border-white/30 border-b border-b-[#B7C0C8] bg-navy px-2 py-3 text-center text-xs font-extrabold text-white last:border-r-0">{heading}</th>
+                    <tr className="border-b border-slate-200 bg-slate-50/95">
+                        {columns.map((column) => (
+                            <th
+                                key={column.label}
+                                scope="col"
+                                className={`py-3 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap text-slate-500 uppercase ${column.align}`}
+                            >
+                                {column.label}
+                            </th>
                         ))}
                     </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-slate-100 bg-white">
                     {rows.map((row) => {
                         const domain = row.domain;
                         const on = saved.has(String(domain || '').toLowerCase());
                         const publish = `/publish/${encodeURIComponent(row.id && !row.demo ? row.id : domain)}`;
+                        const nicheList = Array.isArray(row.niches) && row.niches.length > 0
+                            ? row.niches
+                            : (row.niche ? [row.niche] : []);
 
                         const chosen = picked.includes(domain);
                         const frozen = selectable && limit > 0 && !chosen && picked.length >= limit;
 
                         return (
-                            <tr key={domain} className={`border-t border-[#E3E5E8] ${frozen ? 'opacity-45' : ''}`}>
-                                <td className="border-r border-b border-[#B7C0C8] px-3 py-2 text-center font-extrabold">
-                                    <span className="inline-flex items-center gap-2">
-                                        <A href={row.demo || !row.id ? publish : `/marketplace/${row.id}`}>{domain}</A>
-                                        <button type="button" className={on ? 'text-brand' : 'text-navy/40'} aria-pressed={on} aria-label={on ? `Remove ${domain} from wishlist` : `Save ${domain}`} onClick={() => send(on ? '/wishlist' : '/wishlist', on ? 'DELETE' : 'POST', { domain })}>★</button>
-                                    </span>
+                            <tr key={domain} className={`transition-colors duration-150 hover:bg-slate-50/80 ${frozen ? 'opacity-45' : ''}`}>
+                                <td className="py-2.5 pr-3 pl-5 align-middle">
+                                    <div className="inline-flex max-w-[260px] items-center gap-2">
+                                        <A
+                                            href={row.demo || !row.id ? publish : `/marketplace/${row.id}`}
+                                            className="truncate text-[13.5px] font-medium whitespace-nowrap text-slate-900 transition-colors hover:text-[#FF4917]"
+                                        >
+                                            {domain}
+                                        </A>
+                                        <button
+                                            type="button"
+                                            className={`inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-sm leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917] ${on ? 'text-[#FF4917]' : 'text-slate-300 hover:text-amber-400'}`}
+                                            aria-pressed={on}
+                                            aria-label={on ? `Remove ${domain} from wishlist` : `Save ${domain}`}
+                                            onClick={() => send(on ? '/wishlist' : '/wishlist', on ? 'DELETE' : 'POST', { domain })}
+                                        >
+                                            ★
+                                        </button>
+                                    </div>
                                 </td>
-                                {['as', 'da', 'dr'].map((field) => <td key={field} className="border-r border-b border-[#B7C0C8] px-2 py-2 text-center text-[15px] font-extrabold">{row[field] ?? ''}</td>)}
-                                <td className="border-r border-b border-[#B7C0C8] px-2 py-2 text-center">{(row.niches || []).join(', ') || row.niche || ''}</td>
-                                <td className="border-r border-b border-[#B7C0C8] px-2 py-2 text-center">{row.language || ''}</td>
-                                <td className="border-r border-b border-[#B7C0C8] px-2 py-2"><div className="flex justify-center"><Sparkline seed={`${domain}-ahrefs`} color="#E98989" value={row.traffic} label={`Ahrefs traffic trend for ${domain}`} /></div></td>
-                                <td className="border-r border-b border-[#B7C0C8] px-2 py-2 text-center font-extrabold">{compactNumber(row.keywords)}</td>
-                                <td className="border-r border-b border-[#B7C0C8] px-2 py-2">
-                                    <div className="flex flex-col items-center gap-1">
+                                {['as', 'da', 'dr'].map((field) => (
+                                    <td key={field} className="w-[52px] px-2.5 py-2.5 text-center align-middle text-[13px] font-semibold tabular-nums text-slate-800">
+                                        {row[field] ?? ''}
+                                    </td>
+                                ))}
+                                <td className="px-3 py-2.5 align-middle">
+                                    <div className="flex flex-wrap items-center gap-1">
+                                        {nicheList.map((item) => (
+                                            <span key={item} className="inline-flex items-center rounded-md border border-slate-200/80 bg-slate-100/75 px-2 py-0.5 text-[11.5px] font-medium whitespace-nowrap text-slate-700">
+                                                {item}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </td>
+                                <td className="px-3 py-2.5 align-middle text-[12.5px] font-normal whitespace-nowrap text-slate-600">
+                                    {row.language || ''}
+                                </td>
+                                <td className="px-3 py-2.5 align-middle">
+                                    <div className="flex justify-center">
+                                        <Sparkline seed={`${domain}-ahrefs`} color="#DF5A5A" value={row.traffic} label={`Ahrefs traffic trend for ${domain}`} compact />
+                                    </div>
+                                </td>
+                                <td className="px-3 py-2.5 text-center align-middle text-[13px] font-semibold tabular-nums whitespace-nowrap text-slate-800">
+                                    {compactNumber(row.keywords)}
+                                </td>
+                                <td className="px-3 py-2.5 align-middle">
+                                    <div className="flex flex-col gap-1">
                                         {(row.top_countries || []).slice(0, 3).map((country) => {
                                             const code = String(country[0] || '');
                                             const flag = code.toUpperCase() === 'UK' ? 'gb' : code.toLowerCase();
 
                                             return (
-                                                <span key={code} className="inline-flex items-center gap-1.5 text-xs font-bold">
-                                                    <Flag code={flag} />
-                                                    {Number(country[1] || 0).toFixed(1)}%
+                                                <span key={code} className="inline-flex items-center gap-1.5 text-[12px] leading-tight font-medium tabular-nums whitespace-nowrap text-slate-700">
+                                                    <Flag code={flag} className="h-[12px] w-[17px] shrink-0 rounded-[2px] ring-1 ring-slate-900/10" />
+                                                    <span>{Number(country[1] || 0).toFixed(1)}%</span>
                                                 </span>
                                             );
                                         })}
                                     </div>
                                 </td>
-                                <td className="border-r border-b border-[#B7C0C8] px-2 py-2"><div className="flex justify-center"><Sparkline seed={`${domain}-semrush`} color="#7DCEA0" value={row.semrush_traffic} label={`Semrush traffic trend for ${domain}`} /></div></td>
+                                <td className="px-3 py-2.5 align-middle">
+                                    <div className="flex justify-center">
+                                        <Sparkline seed={`${domain}-semrush`} color="#2EA46F" value={row.semrush_traffic} label={`Semrush traffic trend for ${domain}`} compact />
+                                    </div>
+                                </td>
                                 {selectable ? (
                                     <>
-                                        <td className="border-r border-b border-[#B7C0C8] px-2 py-2">
-                                            <div className="flex flex-col items-center">
-                                                <Sparkline seed={`${domain}-backlinks`} color="#3D7BC4" value={row.backlinks} label={`Backlinks for ${domain}`} />
-                                                {row.metrics_source === 'dataforseo' ? <p className="text-[10px] font-extrabold text-[#17663A]">DataForSEO</p> : null}
+                                        <td className="px-3 py-2.5 align-middle">
+                                            <div className="flex flex-col items-center gap-0.5">
+                                                <Sparkline seed={`${domain}-backlinks`} color="#3D7BC4" value={row.backlinks} label={`Backlinks for ${domain}`} compact />
+                                                {row.metrics_source === 'dataforseo' ? <p className="text-[10px] font-semibold text-emerald-700">DataForSEO</p> : null}
                                             </div>
                                         </td>
-                                        <td className="border-r border-b border-[#B7C0C8] px-2 py-2 text-center font-extrabold">{compactNumber(row.referring_domains)}</td>
+                                        <td className="px-3 py-2.5 text-center align-middle text-[13px] font-semibold tabular-nums whitespace-nowrap text-slate-800">
+                                            {compactNumber(row.referring_domains)}
+                                        </td>
                                     </>
                                 ) : null}
-                                <td className="border-r border-b border-[#B7C0C8] px-2 py-2 text-center font-extrabold">{row.price == null ? '' : `$${Number(row.price).toFixed(2)}`}</td>
-                                <td className="border-b border-[#B7C0C8] px-2 py-2 text-center">
+                                <td className="px-3 py-2.5 text-right align-middle text-[13.5px] font-semibold tabular-nums whitespace-nowrap text-slate-900">
+                                    {row.price == null ? '' : `$${Number(row.price).toFixed(2)}`}
+                                </td>
+                                <td className="py-2.5 pr-5 pl-3 text-right align-middle">
                                     {selectable ? (
-                                        <label className="inline-flex min-h-11 min-w-11 items-center justify-center">
-                                            <input type="checkbox" name="websites[]" value={domain} checked={chosen} disabled={frozen} onChange={() => onToggle?.(domain)} />
+                                        <label className="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center">
+                                            <input type="checkbox" className="size-4 rounded border-slate-300 accent-[#FF4917]" name="websites[]" value={domain} checked={chosen} disabled={frozen} onChange={() => onToggle?.(domain)} />
                                             <span className="sr-only">Select {domain}</span>
                                         </label>
-                                    ) : <A href={publish} className="inline-flex min-h-9 items-center rounded-[10px] bg-brand-dark px-3 text-[11px] font-extrabold tracking-wide text-white uppercase hover:bg-brand">Publish</A>}
+                                    ) : (
+                                        <A
+                                            href={publish}
+                                            className="inline-flex h-8 min-w-[88px] items-center justify-center rounded-lg bg-[#FF4917] px-3.5 text-[11.5px] font-semibold tracking-[0.04em] whitespace-nowrap text-white uppercase transition-all duration-150 hover:bg-[#D63A10] hover:shadow-[0_4px_12px_-4px_rgba(255,73,23,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
+                                        >
+                                            Publish
+                                        </A>
+                                    )}
                                 </td>
                             </tr>
                         );

@@ -1,50 +1,47 @@
 @once
     <style>
-        .nd-table-wrap { overflow-x: auto; background: #fff; }
-        .nd-table { width: 100%; min-width: 1330px; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-        .nd-table col.c-url { width: 180px; }
+        .nd-table-wrap { overflow-x: auto; background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04); }
+        .nd-table { width: 100%; min-width: 1180px; border-collapse: collapse; table-layout: auto; }
+        .nd-table col.c-url { width: 220px; }
         .nd-table col.c-num { width: 52px; }
-        .nd-table col.c-niche { width: 140px; }
+        .nd-table col.c-niche { width: 150px; }
         .nd-table col.c-lang { width: 96px; }
-        .nd-table col.c-chart { width: 150px; }
-        .nd-table col.c-keys { width: 84px; }
-        .nd-table col.c-countries { width: 110px; }
-        .nd-table col.c-price { width: 96px; }
-        .nd-table col.c-buy { width: 120px; }
-        .nd-table th { padding: 12px 6px; border-right: 1px solid rgba(255, 255, 255, .28); border-bottom: 1px solid #B7C0C8; background: #152029; color: #fff; font-size: 12px; font-weight: 800; line-height: 1.25; text-align: left; vertical-align: middle; }
-        .nd-table td { padding: 10px 6px; border-right: 1px solid #B7C0C8; border-bottom: 1px solid #B7C0C8; background: #fff; vertical-align: top; font-size: 13px; color: #152029; }
-        .nd-table th:last-child, .nd-table td:last-child { border-right: 0; }
-        .nd-table th:first-child, .nd-table td:first-child { padding-left: 12px; }
-        .nd-table th:last-child, .nd-table td:last-child { padding-right: 12px; }
-        .nd-table .nd-spark { width: 72px; height: 22px; }
-        .nd-table .nd-publish { min-height: 40px; gap: 4px; padding: 0 8px; font-size: 12px; letter-spacing: 0.02em; }
-        .nd-table .nd-url { gap: 6px; min-width: 0; }
-        .nd-table .nd-url a { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-        .nd-table .nd-niches { font-size: 12px; line-height: 1.35; }
+        .nd-table col.c-chart { width: 116px; }
+        .nd-table col.c-keys { width: 92px; }
+        .nd-table col.c-countries { width: 104px; }
+        .nd-table col.c-price { width: 92px; }
+        .nd-table col.c-buy { width: 116px; }
+        .nd-table th { padding: 12px 10px; border-bottom: 1px solid #E2E8F0; background: #F8FAFC; color: #64748B; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; line-height: 1.25; text-align: left; text-transform: uppercase; vertical-align: middle; white-space: nowrap; }
+        .nd-table td { padding: 10px 10px; border-bottom: 1px solid #F1F5F9; background: #fff; vertical-align: middle; font-size: 13px; color: #0F172A; transition: background-color 150ms ease; }
+        .nd-table tbody tr:hover td { background: #F8FAFC; }
+        .nd-table th:first-child, .nd-table td:first-child { padding-left: 20px; }
+        .nd-table th:last-child, .nd-table td:last-child { padding-right: 20px; text-align: right; }
         .nd-table th.c-num, .nd-table td.c-num, .nd-table th.c-keys, .nd-table td.c-keys { text-align: center; }
+        .nd-table th.c-price, .nd-table td.c-price { text-align: right; }
         .nd-table tbody tr:last-child td { border-bottom: 0; }
-        .nd-url { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
-        .nd-url a { white-space: nowrap; }
-        .nd-metric { font-size: 15px; font-weight: 800; line-height: 1.2; color: #152029; white-space: nowrap; }
-        .nd-niches { margin: 0; padding: 0; list-style: none; color: #4A5560; font-size: 13px; line-height: 1.55; }
-        .nd-niches li + li { margin-top: 2px; }
-        .nd-chart { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; }
-        .nd-bar { display: block; width: 100%; height: 8px; overflow: hidden; border-radius: 999px; background: #F2F2F2; }
+        .nd-url { display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; max-width: 250px; }
+        .nd-url a { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 500; color: #0F172A; text-decoration: none; transition: color 150ms ease; }
+        .nd-url a:hover { color: #FF4917; }
+        .nd-metric { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; color: #1E293B; white-space: nowrap; }
+        .nd-niches { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+        .nd-niches li { display: inline-flex; align-items: center; border: 1px solid #E2E8F0; border-radius: 6px; background: #F1F5F9; padding: 2px 8px; color: #334155; font-size: 11.5px; font-weight: 500; line-height: 1.4; white-space: nowrap; }
+        .nd-chart { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
+        .nd-bar { display: block; width: 100%; height: 6px; overflow: hidden; border-radius: 999px; background: #F1F5F9; }
         .nd-bar > span { display: block; height: 100%; border-radius: 999px; }
-        .nd-bar.is-ahrefs > span { background: #E24B4B; }
-        .nd-bar.is-semrush > span { background: #22A06B; }
-        tr.is-chart-target td { background: #FFF1EC; }
+        .nd-bar.is-ahrefs > span { background: #DF5A5A; }
+        .nd-bar.is-semrush > span { background: #2EA46F; }
+        tr.is-chart-target td { background: #FFF5F2; }
         h2.is-chart-target { outline: 2px solid #D63A10; outline-offset: 4px; }
-        .nd-spark { display: block; width: 72px; height: 22px; }
+        .nd-spark { display: block; width: 64px; height: 18px; }
         .nd-countries { display: flex; flex-direction: column; gap: 4px; }
-        .nd-country { display: flex; align-items: center; gap: 6px; color: #152029; font-size: 13px; font-weight: 700; white-space: nowrap; }
-        .nd-publish { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 0; border-radius: 10px; background: #D63A10; padding: 0 16px; color: #fff; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; }
-        .nd-publish:hover { background: #FF4917; color: #fff; }
+        .nd-country { display: inline-flex; align-items: center; gap: 6px; color: #334155; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.25; white-space: nowrap; }
+        .nd-publish { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; min-width: 88px; border: 0; border-radius: 8px; background: #FF4917; padding: 0 14px; color: #fff; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none; transition: background-color 150ms ease, box-shadow 150ms ease; }
+        .nd-publish:hover { background: #D63A10; color: #fff; box-shadow: 0 4px 12px -4px rgba(255, 73, 23, 0.45); }
         .nd-publish:disabled,
-        .nd-publish:disabled:hover { background: #D63A10; color: #fff; opacity: 1; cursor: not-allowed; }
-        .nd-publish:focus-visible { outline: 2px solid #D63A10; outline-offset: 2px; }
-        .nd-pick { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
-        .nd-pick input { width: 20px; height: 20px; accent-color: #D63A10; }
+        .nd-publish:disabled:hover { background: #D63A10; color: #fff; opacity: 0.65; cursor: not-allowed; }
+        .nd-publish:focus-visible { outline: 2px solid #FF4917; outline-offset: 2px; }
+        .nd-pick { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; cursor: pointer; }
+        .nd-pick input { width: 16px; height: 16px; accent-color: #FF4917; }
         @media (max-width: 1099px) {
             .nd-table-wrap { overflow-x: auto; }
         }
@@ -55,7 +52,7 @@
     $canSave = auth()->check() && \Illuminate\Support\Facades\Route::has('customer.saved-websites.store');
     $canCart = auth()->check() && \Illuminate\Support\Facades\Route::has('orders.cart.items.store');
 @endphp
-<div class="nd-table-wrap rounded-[20px] border border-[#E3E5E8]">
+<div class="nd-table-wrap">
     <table class="nd-table">
         <colgroup>
             <col class="c-url">
@@ -83,7 +80,7 @@
                 <th class="c-keys" scope="col">Ahrefs<br>keywords</th>
                 <th scope="col">Countries</th>
                 <th scope="col">Semrush<br>traffic</th>
-                <th scope="col">@if (! empty($insertionPrice)) Link insertion<br>price @else Price @endif</th>
+                <th class="c-price" scope="col">@if (! empty($insertionPrice)) Link insertion<br>price @else Price @endif</th>
                 <th scope="col">@if (! empty($selectable)) Select @else Buy now @endif</th>
             </tr>
         </thead>
@@ -127,7 +124,7 @@
                     <td>{{ $publisher['language'] ?? '' }}</td>
                     <td>
                         <div class="nd-chart">
-                            <x-ui.sparkline :seed="$publisher['domain'].'-ahrefs'" color="#E98989" :value="$ahrefs > 0 ? $ahrefs : null" :label="'Ahrefs traffic trend for '.$publisher['domain']" />
+                            <x-ui.sparkline :seed="$publisher['domain'].'-ahrefs'" color="#DF5A5A" :value="$ahrefs > 0 ? $ahrefs : null" :label="'Ahrefs traffic trend for '.$publisher['domain']" />
                         </div>
                     </td>
                     <td class="c-keys nd-metric">{{ \App\Support\DemoNicheData::compact(is_numeric($publisher['keywords'] ?? null) ? (int) $publisher['keywords'] : null) }}</td>
@@ -151,10 +148,10 @@
                     </td>
                     <td>
                         <div class="nd-chart">
-                            <x-ui.sparkline :seed="$publisher['domain'].'-semrush'" color="#7DCEA0" :value="$semrush > 0 ? $semrush : null" :label="'Semrush traffic trend for '.$publisher['domain']" />
+                            <x-ui.sparkline :seed="$publisher['domain'].'-semrush'" color="#2EA46F" :value="$semrush > 0 ? $semrush : null" :label="'Semrush traffic trend for '.$publisher['domain']" />
                         </div>
                     </td>
-                    <td>
+                    <td class="c-price">
                         <span class="nd-metric">{{ ($publisher['price'] ?? null) === null ? '' : '$'.number_format((float) $publisher['price'], 2) }}</span>
                     </td>
                     <td>
