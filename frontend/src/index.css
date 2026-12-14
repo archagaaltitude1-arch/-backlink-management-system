@@ -485,3 +485,6 @@ footer h2,
         animation: none;
     }
 }
+
+/* Stop decorative layers from widening the page (clip keeps the sticky header working). */
+html, body { overflow-x: clip; max-width: 100%; }

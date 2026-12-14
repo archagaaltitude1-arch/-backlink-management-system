@@ -48,10 +48,22 @@ export function AboutSection({ publishers }) {
   }, []);
 
   return (
-    <section ref={ref} id="about" className={`relative overflow-hidden bg-[#F7F8FA] py-20 md:py-28 ${on ? 'ab-on' : ''}`}>
+    <section ref={ref} id="about" className={`relative overflow-hidden bg-[#F7F8FA] py-14 md:py-16 ${on ? 'ab-on' : ''}`}>
       <style>{css}</style>
       <div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-brand/10 blur-3xl" />
       <div className="pointer-events-none absolute inset-0 opacity-[.35]" style={{ backgroundImage: 'radial-gradient(#11111122 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent)' }} />
+
+      <div className="relative mx-auto mb-12 max-w-3xl px-5 text-center md:mb-16">
+          <h2 className="ab-reveal ab-d1 text-5xl font-black leading-none tracking-tight text-[#111111] md:text-6xl">
+            About <span className="relative inline-block text-brand">LinksBee
+              <svg className="absolute -bottom-3 left-0 w-full" viewBox="0 0 200 12" fill="none" preserveAspectRatio="none"><path d="M2 9 C 50 2, 150 2, 198 8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg>
+            </span>
+          </h2>
+          <p className="ab-reveal ab-d1 mt-6 text-xl font-bold text-[#111111] md:text-2xl">Better Links. Stronger Digital Presence.</p>
+          <p className="ab-reveal ab-d2 mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#4A5560] md:text-lg">
+            LinksBee makes link building simpler. We connect businesses, website owners and SEO professionals with backlink placement opportunities through one convenient platform.
+          </p>
+      </div>
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 md:px-8 lg:grid-cols-2 lg:gap-20">
         {/* Visual collage */}
@@ -71,16 +83,6 @@ export function AboutSection({ publishers }) {
             <img src="/images/hero/hero-person-senior.jpg" alt="Outreach specialist" className="h-full w-full object-cover" loading="lazy" />
           </div>
 
-          <div className="ab-float absolute right-2 top-2 sm:right-6" style={{ '--r': '6deg' }}>
-            <div className="relative grid h-28 w-28 place-items-center rounded-full bg-[#111111] text-white shadow-xl">
-              <svg viewBox="0 0 100 100" className="ab-spin absolute inset-0 h-full w-full">
-                <defs><path id="abc" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0" /></defs>
-                <text fontSize="9.5" letterSpacing="2.5" fill="#fff" fontWeight="700"><textPath href="#abc">REAL SITES ✦ REAL TRAFFIC ✦ REAL LINKS ✦</textPath></text>
-              </svg>
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-brand"><Icon name="link" /></span>
-            </div>
-          </div>
-
           <div className="ab-float ab-card absolute bottom-24 left-2 rounded-2xl bg-white p-4 shadow-xl sm:left-6" style={{ '--r': '-4deg', animationDelay: '1.5s' }}>
             <p className="text-3xl font-black text-[#111111]">{publishers}<span className="text-brand">+</span></p>
             <p className="text-xs font-medium text-[#4A5560]">Vetted publishers</p>
@@ -93,17 +95,7 @@ export function AboutSection({ publishers }) {
 
         {/* Copy */}
         <div>
-          <h2 className="ab-reveal ab-d1 text-5xl font-black leading-none tracking-tight text-[#111111] md:text-6xl">
-            About <span className="relative inline-block text-brand">LinksBee
-              <svg className="absolute -bottom-3 left-0 w-full" viewBox="0 0 200 12" fill="none" preserveAspectRatio="none"><path d="M2 9 C 50 2, 150 2, 198 8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg>
-            </span>
-          </h2>
-          <p className="ab-reveal ab-d1 mt-6 text-xl font-bold text-[#111111] md:text-2xl">Better Links. Stronger Digital Presence.</p>
-          <p className="ab-reveal ab-d2 mt-6 max-w-xl text-base leading-relaxed text-[#4A5560] md:text-lg">
-            LinksBee makes link building simpler. We connect businesses, website owners and SEO professionals with backlink placement opportunities through one convenient platform.
-          </p>
-
-          <p className="ab-reveal ab-d2 mt-8 text-xs font-bold uppercase tracking-widest text-[#8B939C]">What We Offer</p>
+          <p className="ab-reveal ab-d2 text-xs font-bold uppercase tracking-widest text-[#8B939C]">What We Offer</p>
           <div className="mt-3 grid gap-3">
             {pillars.map((p, i) => (
               <div key={p.t} className={`ab-reveal ab-d${i + 2} ab-card group flex gap-4 rounded-2xl border border-[#111111]/5 bg-white p-4`}>
@@ -116,14 +108,14 @@ export function AboutSection({ publishers }) {
             ))}
           </div>
 
-          <div className="ab-reveal ab-d3 mt-5 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl bg-[#111111] p-5 text-white">
-              <p className="flex items-center gap-2 text-sm font-bold"><span className="text-brand"><Icon name="check" /></span>Why LinksBee?</p>
-              <p className="mt-2 text-sm leading-6 text-white/70">We bring backlink opportunities, ordering and tracking together in one place. Our platform helps simplify the process of discovering placements and managing link-building activities.</p>
+          <div className="group/pair ab-reveal ab-d3 mt-5 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl bg-[#111111] p-5 text-white transition-colors duration-100 group-hover/pair:bg-brand">
+              <p className="flex items-center gap-2 text-sm font-bold"><span className="text-brand transition-colors duration-100 group-hover/pair:text-white"><Icon name="check" /></span>Why LinksBee?</p>
+              <p className="mt-2 text-sm leading-6 text-white/70 transition-colors duration-100 group-hover/pair:text-white/90">We bring backlink opportunities, ordering and tracking together in one place. Our platform helps simplify the process of discovering placements and managing link-building activities.</p>
             </div>
-            <div className="rounded-2xl bg-brand p-5 text-white">
+            <div className="rounded-2xl bg-brand p-5 text-white transition-colors duration-100 group-hover/pair:bg-[#111111]">
               <p className="flex items-center gap-2 text-sm font-bold"><Icon name="chart" />Our Goal</p>
-              <p className="mt-2 text-sm leading-6 text-white/90">To make backlink building more accessible, organized and efficient for everyone looking to strengthen their online presence.</p>
+              <p className="mt-2 text-sm leading-6 text-white/90 transition-colors duration-100 group-hover/pair:text-white/70">To make backlink building more accessible, organized and efficient for everyone looking to strengthen their online presence.</p>
             </div>
           </div>
 

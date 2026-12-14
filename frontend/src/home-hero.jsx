@@ -114,18 +114,13 @@ export function HomeHero({ publishers, dashboardHref }) {
             <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 py-10 lg:min-h-[calc(100dvh-12rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-8 lg:px-12 lg:py-16">
                 {/* Copy */}
                 <div className="relative z-10">
-                    <p className="hx-in inline-flex items-center gap-2.5 rounded-full border-2 px-4 py-1.5 text-[12px] font-extrabold tracking-[.12em] text-white uppercase" style={{ borderColor: O, '--d': '.05s' }}>
-                        <span className="h-2.5 w-2.5 rounded-full" style={{ background: O }} />
-                        Link Building Agency · White-Hat Only
-                    </p>
 
                     <h1 id="home-heading" className="relative mt-7 font-display text-[42px] font-extrabold leading-[1] tracking-[-0.02em] [word-spacing:.12em] text-white sm:text-[58px] xl:text-[72px]">
                         <span className="hx-in block" style={{ '--d': '.12s' }}>Earn Higher</span>
                         <span className="hx-in block" style={{ '--d': '.2s' }}>Rankings with</span>
                         <span className="hx-in block" style={{ '--d': '.28s' }}>Backlinks from</span>
-                        <span className="hx-in block" style={{ '--d': '.36s', color: O }}>Real, Traffic-</span>
-                        <span className="hx-in relative inline-block" style={{ '--d': '.44s' }}>
-                            <span style={{ color: O }}>Driven Websites</span>
+                                                <span className="hx-in relative inline-block" style={{ '--d': '.36s' }}>
+                            <span style={{ color: O }}>Trusted Websites</span>
                             <svg className="pointer-events-none absolute -bottom-3 left-[38%] h-4 w-[62%]" viewBox="0 0 300 16" preserveAspectRatio="none" fill="none" aria-hidden="true">
                                 <path className="hx-line" d="M4 10C80 3 200 2 296 8" stroke={O} strokeWidth="4" strokeLinecap="round" />
                             </svg>
@@ -169,9 +164,12 @@ export function HomeHero({ publishers, dashboardHref }) {
                             <div className="hx-float hx-hover relative rounded-xl bg-white p-1.5 pb-5 shadow-[0_24px_40px_-18px_rgba(0,0,0,.9)]">
                                 <div className="flex items-center gap-1 px-1.5 py-1.5">
                                     <span className="h-2 w-2 rounded-full bg-[#FF5F57]" /><span className="h-2 w-2 rounded-full bg-[#FEBC2E]" /><span className="h-2 w-2 rounded-full bg-[#28C840]" />
-                                    <span className="ml-1.5 h-2 flex-1 rounded-full bg-[#EEF0F2]" />
+                                    <span className="ml-1.5 flex h-3.5 flex-1 items-center gap-1 rounded-full bg-[#EEF0F2] px-1.5">
+                                        <svg viewBox="0 0 24 24" className="h-2 w-2 shrink-0 text-[#22A85A]" fill="currentColor" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zm2 0h6V7a3 3 0 0 0-6 0z" /></svg>
+                                        <span className="h-1 w-1/2 rounded-full bg-[#C9CED4]" />
+                                    </span>
                                 </div>
-                                <img src="/images/hero/hero-blog-writing.jpg" alt="" className="aspect-[16/8] w-full rounded-md object-cover object-[50%_28%]" />
+                                <span className="block overflow-hidden rounded-md ring-1 ring-[#EEF0F2]"><img src="/images/hero/hero-linksbee-publishers.jpg" alt="LinksBee publisher list of checked posting websites" className="aspect-[16/10] w-full origin-top-left scale-[1.55] object-cover object-left-top" /></span>
                                 <span className="absolute -bottom-4 -left-3 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-[12px] font-extrabold text-[#171B20] shadow-lg sm:text-[16px]">
                                     Trusted Websites
                                     <span className="grid h-5 w-5 place-items-center rounded-full bg-[#22A85A] text-[11px] text-white">✓</span>
@@ -189,7 +187,7 @@ export function HomeHero({ publishers, dashboardHref }) {
                     <Layer depth={26} className="z-[25] -right-[3%] top-[36%] w-[34%]">
                         <div className="hx-pop" style={{ '--r': '9deg', '--d': '.6s' }}>
                             <div className="hx-float hx-hover relative rounded-2xl bg-white p-2 shadow-[0_24px_40px_-18px_rgba(0,0,0,.9)]">
-                                <img src="/images/hero/real-laptop-charts.jpg" alt="" className="aspect-[1/1.05] w-full rounded-xl object-cover object-[50%_60%]" />
+                                <span className="block overflow-hidden rounded-xl"><img src="/images/hero/hero-real-traffic.jpg?v=2" alt="Analytics chart showing rising website traffic" className="aspect-[1/1.05] w-full origin-[62%_34%] scale-[1.7] object-cover object-[60%_30%] contrast-[1.35] saturate-[1.4] brightness-[0.97]" /></span>
                                 <span className="absolute -top-3 -right-3 flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-[12px] font-extrabold text-[#171B20] shadow-lg sm:text-[16px]">
                                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill={O}><rect x="3" y="13" width="4" height="8" rx="1" /><rect x="10" y="8" width="4" height="13" rx="1" /><rect x="17" y="3" width="4" height="18" rx="1" /></svg>
                                     Real Traffic

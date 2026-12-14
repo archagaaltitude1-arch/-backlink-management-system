@@ -54,7 +54,7 @@
         <div class="home-hero-inner relative z-10 mx-auto flex w-full flex-col items-center px-6 py-14 text-center">
             <div class="home-hero-copy mx-auto flex flex-col items-center">
                 <p class="eyebrow inline-flex rounded-full border border-[#E3E5E8] bg-white/90 px-4 py-2 text-[#C0340D] backdrop-blur-sm">Link Building Agency · White-Hat Only</p>
-                <h1 id="home-heading" class="mt-5 w-[min(1120px,calc(100vw-2.5rem))] font-display text-[42px] leading-[1.08] text-white lg:text-[68px]">Earn Higher Rankings<br class="hidden lg:block"> with Backlinks from <span class="text-[#FF4917]">Real, Traffic-Driven</span> <br class="hidden lg:block"><span class="text-[#FF4917]">Websites</span></h1>
+                <h1 id="home-heading" class="mt-5 w-[min(1120px,calc(100vw-2.5rem))] font-display text-[42px] leading-[1.08] text-white lg:text-[68px]">Earn Higher Rankings<br class="hidden lg:block"> with Backlinks from <br class="hidden lg:block"><span class="text-[#FF4917]">Trusted Websites</span></h1>
                 <p class="mt-5 max-w-3xl text-[17px] leading-8 text-white/80 sm:text-[19px]">Pick from {{ $publishers }} checked publisher websites and grow your search visibility, visitors and sales with text links, contextual links, guest posts and niche edits. Every one is verified before you get your report.</p>
                 <div class="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center">
                     <x-ui.button variant="primary" :href="route('customer.dashboard')">Start Building Links</x-ui.button>

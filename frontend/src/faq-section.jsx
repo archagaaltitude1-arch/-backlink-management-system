@@ -52,17 +52,24 @@ export function FaqSection({ faqs = [], sectionClass = '', asPage = false }) {
             <div className="relative mx-auto grid w-full max-w-7xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
                 <header className="lg:sticky lg:top-28 lg:self-start">
                     {/* Chat-bubble illustration */}
-                    <div className="fq-art relative mb-8 h-40 w-full max-w-sm" aria-hidden="true">
-                        <div className="fq-float absolute top-2 left-0 flex items-center gap-3 rounded-2xl rounded-bl-sm bg-white px-4 py-3 shadow-[0_18px_40px_-22px_rgba(17,17,17,.5)] ring-1 ring-[#E3E5E8]">
+                    <div className="fq-art relative mb-10 h-[340px] w-full max-w-md" aria-hidden="true">
+                        {/* real photo, tilted frame with orange offset */}
+                        <div className="absolute inset-x-6 top-10 bottom-0 rotate-[-4deg] rounded-[30px] border border-white/40 bg-gradient-to-br from-brand/45 via-[#FF8A5C]/25 to-white/10 shadow-[0_20px_50px_-20px_rgba(255,81,10,.55),inset_0_1px_0_rgba(255,255,255,.5)] backdrop-blur-xl" />
+                        <div className="absolute inset-x-6 top-10 bottom-0 overflow-hidden rounded-[28px] p-[5px] bg-gradient-to-br from-white/70 via-brand/40 to-[#FF8A5C]/60 shadow-[0_30px_60px_-30px_rgba(255,81,10,.65),inset_0_1px_0_rgba(255,255,255,.6)] backdrop-blur-md ring-1 ring-brand/30">
+                            <img src="/images/hero/hero-businesswoman.jpg" alt="" className="h-full w-full rounded-[23px] object-cover" loading="lazy" />
+                            <div className="absolute inset-[5px] rounded-[23px] bg-gradient-to-t from-[#FF510A]/45 via-[#171B20]/10 to-transparent" />
+                            <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/25 px-3 py-1.5 text-xs font-bold text-white shadow backdrop-blur-md"><span className="h-2 w-2 rounded-full bg-[#22A85A]" />Support team online</span>
+                        </div>
+                        <div className="fq-float absolute top-0 left-0 z-10 flex items-center gap-3 rounded-2xl rounded-bl-sm bg-white px-4 py-3 shadow-[0_18px_40px_-22px_rgba(17,17,17,.5)] ring-1 ring-[#E3E5E8]">
                             <span className="grid h-9 w-9 place-items-center rounded-full bg-[#111111] font-display text-lg font-extrabold text-white">?</span>
                             <span className="space-y-1.5"><span className="block h-2 w-28 rounded-full bg-[#E3E5E8]" /><span className="block h-2 w-20 rounded-full bg-[#E3E5E8]" /></span>
                         </div>
-                        <div className="fq-float-2 absolute top-[74px] right-0 flex items-center gap-3 rounded-2xl rounded-br-sm bg-brand px-4 py-3 text-white shadow-[0_18px_40px_-18px_rgba(255,81,10,.8)]">
+                        <div className="fq-float-2 absolute right-0 bottom-16 z-10 flex items-center gap-3 rounded-2xl rounded-br-sm bg-brand px-4 py-3 text-white shadow-[0_18px_40px_-18px_rgba(255,81,10,.8)]">
                             <span className="space-y-1.5"><span className="block h-2 w-32 rounded-full bg-white/70" /><span className="block h-2 w-24 rounded-full bg-white/50" /></span>
                             <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-brand"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg></span>
                         </div>
-                        <span className="absolute top-0 right-[18%] font-display text-[110px] leading-none font-black text-brand/10 select-none">?</span>
-                        <svg className="absolute top-[52px] left-[38%] h-10 w-16 text-brand" viewBox="0 0 64 40" fill="none"><path className="fq-dash" d="M4 4c18 2 30 12 34 30m0 0-7-6m7 6 5-8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                        <span className="absolute -top-6 right-2 font-display text-[110px] leading-none font-black text-brand/15 select-none">?</span>
+                        <svg className="absolute top-[64px] left-[46%] z-10 h-10 w-16 text-white drop-shadow" viewBox="0 0 64 40" fill="none"><path className="fq-dash" d="M4 4c18 2 30 12 34 30m0 0-7-6m7 6 5-8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </div>
                     <p className="inline-flex items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-4 py-1.5 text-xs font-bold tracking-widest text-brand-dark uppercase shadow-sm">
                         <span className="h-2 w-2 rounded-full bg-brand" />FAQ

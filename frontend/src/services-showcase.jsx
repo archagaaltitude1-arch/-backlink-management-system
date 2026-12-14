@@ -97,7 +97,12 @@ export function ServicesShowcase({ cards, servicesPublished, sectionClass }) {
                                     <A key={option.label} href={option.href} className="inline-flex min-h-9 items-center rounded-full border border-white/15 px-3 text-sm font-semibold text-white/80 transition hover:border-brand hover:text-brand">{option.label}</A>
                                 ))}
                             </div>
-                            <A href={active.cta_href || `/services/${active.slug}`} className="btn-primary mt-6">{active.button}</A>
+                            <A href={active.cta_href || `/services/${active.slug}`} className="group relative mt-7 inline-flex min-h-12 items-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-brand to-[#FF8A5C] py-1.5 pr-1.5 pl-6 text-[15px] font-extrabold text-white shadow-[0_0_0_4px_rgba(255,81,10,0.25),0_14px_34px_-10px_rgba(255,81,10,0.9)] ring-1 ring-white/30 transition hover:-translate-y-0.5 hover:shadow-[0_0_0_6px_rgba(255,81,10,0.3),0_20px_40px_-10px_rgba(255,81,10,1)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:hover:translate-y-0">
+                                <span className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-brand/60 animate-ping motion-reduce:hidden" aria-hidden="true" />
+                                <span className="pointer-events-none absolute -top-1/2 -left-1/3 h-[200%] w-1/4 rotate-12 bg-white/40 blur-md transition-all duration-700 group-hover:left-[120%]" aria-hidden="true" />
+                                <span className="relative">{active.button}</span>
+                                <span className="relative grid h-9 w-9 place-items-center rounded-full bg-white text-brand transition group-hover:translate-x-0.5" aria-hidden="true">→</span>
+                            </A>
                         </div>
                     </div>
                 </div>
