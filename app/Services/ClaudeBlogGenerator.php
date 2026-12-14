@@ -51,7 +51,7 @@ class ClaudeBlogGenerator
             throw new RuntimeException('Anthropic Claude API key is not configured yet. Add ANTHROPIC_API_KEY to your .env file to enable live AI sample blog generation.');
         }
 
-        $model = (string) ($input['model'] ?: config('services.anthropic.model', 'claude-sonnet-4-20250514'));
+        $model = (string) (($input['model'] ?? null) ?: config('services.anthropic.model', 'claude-sonnet-4-20250514'));
         $version = (string) config('services.anthropic.version', '2023-06-01');
         $timeout = max(15, (int) config('services.anthropic.timeout', 90));
 
@@ -63,6 +63,13 @@ class ClaudeBlogGenerator
         $lengthSpec = self::LENGTH_TARGETS[$lengthKey] ?? self::LENGTH_TARGETS['medium'];
         $titleSpec = self::TITLE_LENGTH_TARGETS[(string) ($input['title_length'] ?? 'long')] ?? self::TITLE_LENGTH_TARGETS['long'];
 
+        $maxTokens = match ($lengthKey) {
+            'short' => 2400,
+            'long' => 4800,
+            'extra' => 6000,
+            default => 3600,
+        };
+
         try {
             $response = Http::withHeaders([
                 'x-api-key' => $apiKey,
@@ -72,7 +79,7 @@ class ClaudeBlogGenerator
                 ->timeout($timeout)
                 ->post('https://api.anthropic.com/v1/messages', [
                     'model' => $model,
-                    'max_tokens' => $lengthKey === 'extra' ? 4096 : 3200,
+                    'max_tokens' => $maxTokens,
                     'temperature' => 0.45,
                     'system' => $this->systemPrompt($input, $lengthSpec, $titleSpec),
                     'messages' => [
@@ -93,9 +100,19 @@ class ClaudeBlogGenerator
         }
 
         $rawText = $this->extractTextContent($response->json('content', []));
-        $decoded = $this->decodeJsonPayload($rawText);
+        $stopReason = (string) ($response->json('stop_reason') ?? '');
 
-        $title = trim((string) ($decoded['title'] ?? ($input['title'] ?: $primaryKeyword)));
+        try {
+            $decoded = $this->decodeJsonPayload($rawText);
+        } catch (RuntimeException $exception) {
+            if ($stopReason === 'max_tokens') {
+                throw new RuntimeException('Claude reached the response length limit before finishing the article. Try selecting a shorter Content Length and generating again.', 0, $exception);
+            }
+
+            throw $exception;
+        }
+
+        $title = trim((string) ($decoded['title'] ?? (($input['title'] ?? null) ?: $primaryKeyword)));
         $metaDescription = trim((string) ($decoded['meta_description'] ?? ''));
         $html = $this->sanitizeHtml((string) ($decoded['html'] ?? ''));
         $references = $this->normalizeStringList($decoded['references'] ?? []);
@@ -110,8 +127,9 @@ class ClaudeBlogGenerator
             $html = '<h1>'.e($title).'</h1>'.$html;
         }
 
-        $plainText = trim(preg_replace('/\s+/', ' ', strip_tags($html)) ?? '');
-        $wordCount = str_word_count($plainText);
+        $spacedHtml = preg_replace('/<\/?(?:h[1-6]|p|li|br|div|blockquote|ul|ol|hr)\b[^>]*>/i', ' ', $html) ?? $html;
+        $plainText = trim(preg_replace('/\s+/', ' ', strip_tags($spacedHtml)) ?? '');
+        $wordCount = $this->countWords($plainText);
 
         return [
             'title' => $title,
@@ -255,13 +273,24 @@ PROMPT;
             }
         }
 
-        $decoded = json_decode($clean, true);
+        $decoded = json_decode($clean, true, 512, JSON_INVALID_UTF8_SUBSTITUTE);
 
         if (! is_array($decoded)) {
             throw new RuntimeException('Claude returned an unexpected response format. Please try generating again.');
         }
 
         return $decoded;
+    }
+
+    private function countWords(string $text): int
+    {
+        if ($text === '') {
+            return 0;
+        }
+
+        $matches = preg_match_all('/[\p{L}\p{N}]+(?:[\'\-\x{2019}][\p{L}\p{N}]+)*/u', $text);
+
+        return is_int($matches) ? $matches : 0;
     }
 
     /**
@@ -287,10 +316,16 @@ PROMPT;
 
     private function sanitizeHtml(string $html): string
     {
+        $withoutDangerousBlocks = preg_replace('/<(script|style|iframe|object|embed)\b[^>]*>.*?<\/\1>/is', '', $html) ?? $html;
         $allowed = '<h1><h2><h3><h4><p><ul><ol><li><strong><b><em><i><a><blockquote><br><hr>';
-        $stripped = strip_tags($html, $allowed);
+        $stripped = strip_tags($withoutDangerousBlocks, $allowed);
+        $withoutHandlers = preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $stripped) ?? $stripped;
 
-        return preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $stripped) ?? $stripped;
+        return preg_replace(
+            '/\bhref\s*=\s*(?:"\s*(?:javascript|vbscript|data):[^"]*"|\'\s*(?:javascript|vbscript|data):[^\']*\'|\s*(?:javascript|vbscript|data):[^\s>]+)/i',
+            'href="#"',
+            $withoutHandlers,
+        ) ?? $withoutHandlers;
     }
 
     /**

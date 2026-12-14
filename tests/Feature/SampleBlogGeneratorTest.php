@@ -37,7 +37,7 @@ class SampleBlogGeneratorTest extends TestCase
                             'html' => '<h1>Can AI-Generated Content Be Indexed by Google? Technical SEO Guide</h1>'
                                 .'<p>Search engines evaluate page usefulness and technical accuracy rather than authorship tools [1].</p>'
                                 .'<h2>Core Indexing Signals</h2>'
-                                .'<p>Using semantically related LSI terms and a <a href="https://example.com/seo-guide">contextual SEO resource</a> improves clarity [2].</p>'
+                                .'<p>Using semantically related LSI terms and a <a href="https://example.com/seo-guide">contextual SEO resource</a> improves clarity [2]. <a href="javascript:alert(1)" onclick="steal()">Unsafe</a></p>'
                                 .'<script>alert("xss")</script>'
                                 .'<h2>References</h2><ol><li>[1] Google Search Central, 2024.</li></ol>',
                         ]),
@@ -68,6 +68,9 @@ class SampleBlogGeneratorTest extends TestCase
 
         $html = (string) $response->json('article.html');
         $this->assertStringNotContainsString('<script>', $html);
+        $this->assertStringNotContainsString('alert("xss")', $html);
+        $this->assertStringNotContainsString('javascript:', $html);
+        $this->assertStringNotContainsString('onclick=', $html);
         $this->assertStringContainsString('https://example.com/seo-guide', $html);
 
         Http::assertSent(function (Request $request): bool {
@@ -104,5 +107,55 @@ class SampleBlogGeneratorTest extends TestCase
             'title_length' => 'long',
         ])->assertUnprocessable()
             ->assertJsonValidationErrors(['keywords', 'length']);
+    }
+
+    public function test_it_handles_truncated_max_tokens_responses_and_counts_unicode_words(): void
+    {
+        config([
+            'services.anthropic.key' => 'test-anthropic-key',
+            'services.anthropic.model' => 'claude-sonnet-4-20250514',
+            'services.anthropic.version' => '2023-06-01',
+        ]);
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.anthropic.com/v1/messages' => Http::sequence()
+                ->push([
+                    'stop_reason' => 'max_tokens',
+                    'content' => [['type' => 'text', 'text' => '{"title":"Truncated']],
+                ])
+                ->push([
+                    'stop_reason' => 'end_turn',
+                    'content' => [[
+                        'type' => 'text',
+                        'text' => json_encode([
+                            'title' => 'Guía Técnica de Optimización SEO',
+                            'meta_description' => 'Guía técnica sobre optimización semántica LSI y citación IEEE para artículos invitados en publicaciones digitales autoritativas.',
+                            'secondary_keywords' => ['optimización semántica', 'autoridad de dominio'],
+                            'image_caption' => 'Ilustración técnica de indexación.',
+                            'references' => ['[1] IEEE Editorial Style Manual, 2023.'],
+                            'html' => '<h1>Guía Técnica de Optimización SEO</h1><p>Información técnica sobre indexación y evaluación semántica [1].</p><h2>Conclusión</h2><p>Resultados verificables.</p>',
+                        ]),
+                    ]],
+                ]),
+        ]);
+
+        $this->postJson(route('customer.sample-blog.generate'), [
+            'keywords' => 'optimización semántica',
+            'language' => 'Spanish',
+            'length' => 'extra',
+            'writing_style' => 'seo-ieee',
+            'title_length' => 'medium',
+        ])->assertUnprocessable()
+            ->assertJsonPath('message', 'Claude reached the response length limit before finishing the article. Try selecting a shorter Content Length and generating again.');
+
+        $this->postJson(route('customer.sample-blog.generate'), [
+            'keywords' => 'optimización semántica',
+            'language' => 'Spanish',
+            'length' => 'short',
+            'writing_style' => 'seo-ieee',
+            'title_length' => 'medium',
+        ])->assertOk()
+            ->assertJsonPath('article.word_count', 16);
     }
 }

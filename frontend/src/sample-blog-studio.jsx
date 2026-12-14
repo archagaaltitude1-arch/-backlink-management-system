@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { submitForm } from './api';
 
 const lengthOptions = [
@@ -63,16 +64,10 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply }) {
             return;
         }
 
-        if (initial.keywords) {
-            setKeywords(initial.keywords);
-        } else if (initial.topic && !keywords) {
-            setKeywords(initial.topic);
-        }
-
-        if (initial.topic && !title) {
-            setTitle(initial.topic);
-        }
-    }, [open, initial.keywords, initial.topic]);
+        setError('');
+        setKeywords(initial.keywords || initial.topic || '');
+        setTitle(initial.topic || '');
+    }, [open, initial.keywords, initial.topic, initial.hostDomain, initial.targetUrl]);
 
     useEffect(() => {
         if (!open) {
@@ -225,9 +220,20 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply }) {
     }
 
     const compliance = article?.compliance || null;
+    const hasContext = Boolean(initial.hostDomain || initial.targetUrl || initial.anchorText);
 
-    return (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-xs sm:p-4" role="dialog" aria-modal="true" aria-labelledby="ai-blog-studio-title">
+    const modal = (
+        <div
+            className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-xs sm:p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ai-blog-studio-title"
+            onClick={(event) => {
+                if (event.target === event.currentTarget) {
+                    onClose?.();
+                }
+            }}
+        >
             <div className="flex h-[94dvh] w-full max-w-[1380px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl lg:flex-row">
                 {/* Left Configuration Sidebar matching the attached template */}
                 <form onSubmit={handleGenerate} className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-white lg:w-[370px] lg:border-r lg:border-b-0">
@@ -239,6 +245,14 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply }) {
                     </div>
 
                     <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+                        {hasContext ? (
+                            <div className="rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5">
+                                <p className="font-bold text-slate-800">Checkout Context Attached</p>
+                                {initial.hostDomain ? <p className="truncate">Host: <span className="font-semibold text-slate-800">{initial.hostDomain}</span></p> : null}
+                                {initial.targetUrl ? <p className="truncate">Backlink: <span className="font-semibold text-[#D63A10]">{initial.targetUrl}</span></p> : null}
+                                {initial.anchorText ? <p className="truncate">Anchor: <span className="font-semibold text-slate-800">{initial.anchorText}</span></p> : null}
+                            </div>
+                        ) : null}
                         <div>
                             <label htmlFor="ai-keywords" className="block text-xs font-bold text-slate-800">Keywords</label>
                             <p className="mt-0.5 text-[11px] text-slate-500">The first keyword is the <span className="font-semibold text-[#D63A10]">primary</span> one. Separate keywords with comma.</p>
@@ -462,8 +476,14 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply }) {
                                     </div>
                                     <p className="mt-1.5 text-xs leading-5 text-slate-700">{article.meta_description}</p>
                                     <div className="mt-3 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3 text-[11px] font-semibold">
+                                        <span className={`rounded-md px-2 py-0.5 ${compliance?.word_count_ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                                            {compliance?.word_count_ok ? '✓' : '•'} {wordCount.toLocaleString()} Words
+                                        </span>
                                         <span className={`rounded-md px-2 py-0.5 ${compliance?.has_h1 && compliance?.has_subheadings ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>✓ H1 + H2/H3 Structure</span>
                                         <span className={`rounded-md px-2 py-0.5 ${compliance?.has_ieee_citations ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>✓ IEEE [1][2][3] Citations</span>
+                                        {compliance?.link_count > 0 ? (
+                                            <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700">✓ {compliance.link_count} {compliance.link_count === 1 ? 'Link' : 'Links'}</span>
+                                        ) : null}
                                         <span className="rounded-md bg-sky-50 px-2 py-0.5 text-sky-700">Primary: {article.primary_keyword}</span>
                                         {(article.secondary_keywords || []).slice(0, 4).map((kw) => (
                                             <span key={kw} className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">LSI: {kw}</span>
@@ -519,4 +539,6 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply }) {
             </div>
         </div>
     );
+
+    return createPortal(modal, document.body);
 }

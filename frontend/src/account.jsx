@@ -1221,6 +1221,24 @@ function OrderCheckoutScreen({ page, send }) {
     const items = rows(page.data.cart?.items);
     const [studioItem, setStudioItem] = useState(null);
 
+    function openStudioFor(index) {
+        const current = items[index] || {};
+        const rawUrl = document.querySelector(`input[name="items[${index}][target_url]"]`)?.value?.trim() || '';
+        const format = document.querySelector(`input[name="items[${index}][url_format]"]:checked`)?.value || 'https';
+        const targetUrl = rawUrl
+            ? (/^https?:\/\//i.test(rawUrl) ? rawUrl : `${format === 'http' ? 'http' : 'https'}://${rawUrl}`)
+            : '';
+
+        setStudioItem({
+            index,
+            topic: document.getElementById(`article_topic_${index}`)?.value || current.item_name || '',
+            keywords: document.querySelector(`input[name="items[${index}][keywords]"]`)?.value || '',
+            anchorText: document.getElementById(`anchor_text_${index}`)?.value || '',
+            targetUrl,
+            hostDomain: current.website?.domain || current.domain || '',
+        });
+    }
+
     return (
         <div className="w-full space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -1230,7 +1248,7 @@ function OrderCheckoutScreen({ page, send }) {
                 </div>
                 <button
                     type="button"
-                    onClick={() => setStudioItem({ index: 0, topic: items[0]?.item_name || '' })}
+                    onClick={() => openStudioFor(0)}
                     className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#FF4917]/40 bg-[#FF4917]/15 px-4 text-xs font-bold text-[#FF8B66] transition hover:bg-[#FF4917] hover:text-white"
                 >
                     <span aria-hidden="true">✦</span> AI Sample Blog (Claude)
@@ -1246,7 +1264,7 @@ function OrderCheckoutScreen({ page, send }) {
                                 <span className="text-sm text-navy/60">{item.quantity} × {money(item.unit_price)}</span>
                                 <button
                                     type="button"
-                                    onClick={() => setStudioItem({ index, topic: document.getElementById(`article_topic_${index}`)?.value || item.item_name || '' })}
+                                    onClick={() => openStudioFor(index)}
                                     className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#FF4917]/40 bg-[#FF4917]/15 px-3 text-[11px] font-bold text-[#FF8B66] transition hover:bg-[#FF4917] hover:text-white"
                                 >
                                     <span aria-hidden="true">✦</span> Sample Blog
@@ -1278,7 +1296,10 @@ function OrderCheckoutScreen({ page, send }) {
                 onClose={() => setStudioItem(null)}
                 initial={{
                     topic: studioItem?.topic || '',
-                    anchorText: studioItem ? (document.getElementById(`anchor_text_${studioItem.index}`)?.value || '') : '',
+                    keywords: studioItem?.keywords || '',
+                    targetUrl: studioItem?.targetUrl || '',
+                    anchorText: studioItem?.anchorText || '',
+                    hostDomain: studioItem?.hostDomain || '',
                 }}
                 onApply={({ title: generatedTitle, summary }) => {
                     if (!studioItem) {

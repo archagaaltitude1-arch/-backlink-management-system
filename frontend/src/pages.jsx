@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { A, Flash, companyLines, money } from './chrome';
 import { HomePage } from './home';
@@ -877,15 +877,27 @@ function CheckoutScreen({ page, send }) {
 function CheckoutItem({ item, index, page }) {
     const prefix = (item.price_prefix || '').trim();
     const total = Number(item.price) * Number(item.quantity || 1);
+    const articleRef = useRef(null);
     const [studioOpen, setStudioOpen] = useState(false);
-    const [topic, setTopic] = useState(item.content_topic || '');
-    const [anchor, setAnchor] = useState('');
-    const [keywords, setKeywords] = useState('');
-    const [requirements, setRequirements] = useState('');
+    const [capturedTargetUrl, setCapturedTargetUrl] = useState('');
+    const [topic, setTopic] = useState(() => nestedOld(page, `items.${index}.article_topic`) || item.content_topic || '');
+    const [anchor, setAnchor] = useState(() => nestedOld(page, `items.${index}.anchor_text`) || '');
+    const [keywords, setKeywords] = useState(() => nestedOld(page, `items.${index}.keywords`) || '');
+    const [requirements, setRequirements] = useState(() => nestedOld(page, `items.${index}.requirements`) || '');
     const hostDomain = item.domain || (Array.isArray(item.websites) ? item.websites[0] : '') || '';
 
+    function openStudio() {
+        const rawUrl = articleRef.current?.querySelector(`input[name="items[${index}][target_url]"]`)?.value?.trim() || '';
+        const format = articleRef.current?.querySelector(`input[name="items[${index}][url_format]"]:checked`)?.value || 'https';
+        const fullUrl = rawUrl
+            ? (/^https?:\/\//i.test(rawUrl) ? rawUrl : `${format === 'http' ? 'http' : 'https'}://${rawUrl}`)
+            : '';
+        setCapturedTargetUrl(fullUrl);
+        setStudioOpen(true);
+    }
+
     return (
-        <article className="panel space-y-4 p-5">
+        <article ref={articleRef} className="panel space-y-4 p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 className="text-lg font-extrabold">{item.kind === 'package' ? item.display_name : `Publish on ${item.display_name || item.domain}`}</h2>
@@ -894,7 +906,7 @@ function CheckoutItem({ item, index, page }) {
                 </div>
                 <button
                     type="button"
-                    onClick={() => setStudioOpen(true)}
+                    onClick={openStudio}
                     className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#FF4917]/35 bg-[#FFF1EC] px-3.5 text-xs font-bold text-[#D63A10] transition hover:bg-[#FF4917] hover:text-white"
                 >
                     <span aria-hidden="true">✦</span> AI Sample Blog (Claude)
@@ -914,6 +926,7 @@ function CheckoutItem({ item, index, page }) {
                 initial={{
                     topic,
                     keywords,
+                    targetUrl: capturedTargetUrl,
                     anchorText: anchor,
                     hostDomain,
                 }}
