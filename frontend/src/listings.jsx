@@ -86,7 +86,7 @@ export function PublisherBoard({
     }
 
     return (
-        <section id={sectionId || undefined} className={`scroll-mt-24 px-4 py-8 lg:px-6 ${embedded ? 'bg-[#F7F8FA]' : 'bg-canvas'}`} aria-labelledby={embedded ? 'publishers-heading' : undefined}>
+        <section id={sectionId || undefined} className={`scroll-mt-24 px-4 py-8 sm:px-8 lg:px-16 xl:px-24 ${embedded ? 'bg-[#F7F8FA]' : 'bg-canvas'}`} aria-labelledby={embedded ? 'publishers-heading' : undefined}>
             {paidLabel ? <p className="mb-4 rounded-xl bg-[#FFF1EC] px-4 py-3 text-sm font-bold text-brand-dark" role="status">Payment confirmed. These websites match your {paidLabel}.</p> : null}
             {embedded ? (
                 <div className="mx-auto max-w-3xl text-center">
@@ -97,11 +97,17 @@ export function PublisherBoard({
             ) : (
                 <>
                     <nav className="text-sm font-bold text-[#4A5560]" aria-label="Breadcrumb"><A href="/">Home</A> <span aria-hidden="true"> / </span> <span>{breadcrumb}</span></nav>
-                    <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-                        <h1 className="max-w-3xl text-3xl font-extrabold lg:text-4xl">{title}</h1>
-                        <button type="button" className="btn-outline border-brand text-brand" onClick={() => { setSort('added'); setPage(1); document.getElementById('all-publishers')?.scrollIntoView({ behavior: 'smooth' }); }}>See recently added sites</button>
+                    <h1 className="mx-auto mt-6 max-w-4xl text-center text-3xl font-extrabold lg:text-5xl"><TitleText title={title} /></h1>
+                    <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.2fr_1fr]">
+                        <div className="lg:pt-4">
+                            <p className="text-lg leading-8 text-[#4A5560]">{lead}</p>
+                            <div className="mt-6 flex flex-wrap gap-3">
+                                <button type="button" className="btn-outline border-brand text-brand" onClick={() => { setSort('added'); setPage(1); document.getElementById('publisher-filters')?.scrollIntoView({ behavior: 'smooth' }); }}>See recently added sites</button>
+                                <button type="button" className="btn-navy" onClick={() => document.getElementById('publisher-filters')?.scrollIntoView({ behavior: 'smooth' })}>Browse publishers</button>
+                            </div>
+                        </div>
+                        <AdCard />
                     </div>
-                    <p className="mt-3 max-w-3xl text-[#4A5560]">{lead}</p>
                 </>
             )}
             {demo ? <p className="mt-3 text-sm font-bold text-brand-dark">Sample data for preview. These figures belong to fictional .example publishers.</p> : null}
@@ -115,7 +121,9 @@ export function PublisherBoard({
                 </div>
             ) : null}
 
-            <div className="mt-4 flex flex-wrap gap-2" aria-label="Website specifications">
+            <div id="publisher-filters" className="mt-8 scroll-mt-24 rounded-2xl border border-[#E3E5E8] bg-white p-4 shadow-sm lg:p-5">
+            <h2 className="mb-3 text-sm font-extrabold tracking-[0.08em] text-[#4A5560] uppercase">Filter publishers</h2>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" aria-label="Website specifications">
                 {[['as', 'AS'], ['da', 'DA'], ['dr', 'DR'], ['pa', 'PA'], ['tf', 'TF']].map(([name, label]) => (
                     <Select key={name} label={`Minimum ${label}`} value={filters[name]} onChange={(value) => setFilter(name, value)}>
                         <option value="">{label}</option>
@@ -173,12 +181,13 @@ export function PublisherBoard({
                     <option value="">Country</option>
                     {countries.map((country) => <option key={country}>{country}</option>)}
                 </Select>
-                <button type="button" className="btn-outline border-brand text-brand uppercase" aria-expanded={bulkOpen} onClick={() => setBulkOpen((open) => !open)}>Bulk search</button>
+                <button type="button" className="btn-outline h-12 rounded-xl border-brand text-brand uppercase" aria-expanded={bulkOpen} onClick={() => setBulkOpen((open) => !open)}>Bulk search</button>
                 {bulkOpen ? (
-                    <label className="basis-full text-sm font-bold">Domains to search, one per line
+                    <label className="col-span-full text-sm font-bold">Domains to search, one per line
                         <textarea className="field mt-2 min-h-24" value={bulk} placeholder="One domain per line" onChange={(event) => { setBulk(event.target.value); setPage(1); }} />
                     </label>
                 ) : null}
+            </div>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -210,9 +219,34 @@ export function PublisherBoard({
     );
 }
 
+/** Set to an image/GIF URL (e.g. '/images/publishers-ad.gif') to show it in the ad card. */
+const PUBLISHER_AD_MEDIA = '/images/publishers-ad.png';
+
+function TitleText({ title }) {
+    const match = String(title).match(/^(.*?)(\s*\(.+\))$/);
+
+    if (!match) {
+        return title;
+    }
+
+    return <>{match[1]} <span className="text-brand">{match[2].trim()}</span></>;
+}
+
+function AdCard() {
+    return (
+        <div className="flex aspect-[16/10] w-full max-w-lg items-center justify-self-center lg:justify-self-end justify-center overflow-hidden rounded-2xl border border-[#E3E5E8] bg-gradient-to-br from-[#FFF1EC] to-white shadow-sm">
+            {PUBLISHER_AD_MEDIA ? (
+                <img src={PUBLISHER_AD_MEDIA} alt="" className="h-full w-full object-cover" />
+            ) : (
+                <p className="text-sm font-bold text-[#4A5560]">Ad space (GIF coming soon)</p>
+            )}
+        </div>
+    );
+}
+
 function Select({ label, value, onChange, children }) {
     return (
-        <select className="field w-auto min-w-36" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+        <select className="field h-12 w-full min-w-0 truncate rounded-xl border-transparent bg-[#F4F5F7] hover:bg-[#ECEEF1]" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
             {children}
         </select>
     );
