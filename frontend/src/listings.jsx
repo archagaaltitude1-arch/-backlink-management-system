@@ -241,13 +241,13 @@ function TitleText({ title }) {
 
 function AdCard() {
     return (
-        <div className="flex aspect-video w-full max-w-md items-center justify-self-center lg:justify-self-end justify-center overflow-hidden rounded-2xl border border-[#E3E5E8] bg-white shadow-sm">
+        <div className="w-full max-w-md justify-self-center lg:justify-self-end overflow-hidden rounded-2xl border border-[#E3E5E8] bg-white shadow-sm">
             {PUBLISHER_AD_MEDIA ? (
-                <div className="relative h-full w-full">
+                <div className="relative w-full">
                     {/\.(mp4|webm)$/i.test(PUBLISHER_AD_MEDIA) ? (
-                        <video src={PUBLISHER_AD_MEDIA} className="h-full w-full object-contain" autoPlay loop muted playsInline />
+                        <video src={PUBLISHER_AD_MEDIA} className="block h-auto w-full" autoPlay loop muted playsInline />
                     ) : /\.gif$/i.test(PUBLISHER_AD_MEDIA) ? (
-                        <img src={PUBLISHER_AD_MEDIA} alt="" className="h-full w-full object-contain" />
+                        <img src={PUBLISHER_AD_MEDIA} alt="" className="block h-auto w-full" />
                     ) : (
                         <>
                             <img src={PUBLISHER_AD_MEDIA} alt="" className="ad-play h-full w-full object-cover" />
