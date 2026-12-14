@@ -285,7 +285,7 @@ export function HomePage({ page }) {
                             <span className="ml-auto rounded-full bg-[#FFF1EC] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.08em] text-[#D63A10] ring-1 ring-[#FF4917]/20 uppercase">Sample</span>
                         </div>
                         <div className="overflow-x-auto p-2 sm:p-3">
-                            <table className="w-full min-w-[1120px] border-separate border-spacing-y-1.5 text-left text-[13px]">
+                            <table className="w-full min-w-[1240px] border-separate border-spacing-y-2 text-left text-[13px]">
                                 <thead>
                                     <tr>
                                         <th className="pt-1.5 pr-3 pb-2 pl-4 text-left text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Website URL</th>
@@ -341,12 +341,17 @@ export function HomePage({ page }) {
                                                 })}
                                                 <td className={`${td} px-3 py-2.5 align-middle`}><span className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11.5px] font-medium whitespace-nowrap text-slate-700">{sample.niches?.[0] || 'Technology'}</span></td>
                                                 <td className={`${td} px-3 py-2.5 align-middle text-[12.5px] font-medium whitespace-nowrap text-slate-600`}>{sample.language}</td>
-                                                <td className={`${td} px-2.5 py-2 align-middle`}><div className="flex justify-center"><div className="rounded-lg bg-rose-50/55 px-2 py-1 ring-1 ring-rose-100/80"><Sparkline seed={`${sample.domain}-ahrefs`} color="#E05252" value={sample.traffic} compact /></div></div></td>
+                                                <td className={`${td} px-2.5 py-2.5 align-middle`}><div className="flex justify-center"><div className="min-w-[114px] rounded-xl bg-rose-50/60 px-3 py-2 ring-1 ring-rose-100/90 transition-colors group-hover:bg-rose-50/90"><Sparkline seed={`${sample.domain}-ahrefs`} color="#E05252" value={sample.traffic} compact /></div></div></td>
                                                 <td className={`${td} px-2.5 py-2.5 text-center align-middle text-[13px] font-bold tabular-nums whitespace-nowrap text-slate-800`}>{compact(sample.keywords)}</td>
                                                 <td className={`${td} px-3 py-2.5 align-middle`}>{country ? <span className="inline-flex items-center gap-1.5 text-[12px] font-medium tabular-nums whitespace-nowrap text-slate-700"><Flag code={code.toUpperCase() === 'UK' ? 'gb' : code} className="h-[12px] w-[18px] shrink-0 rounded-[2px] ring-1 ring-slate-900/10" />{Number(country[1] || 0).toFixed(1)}%</span> : null}</td>
-                                                <td className={`${td} px-2.5 py-2 align-middle`}><div className="flex justify-center"><div className="rounded-lg bg-emerald-50/55 px-2 py-1 ring-1 ring-emerald-100/80"><Sparkline seed={`${sample.domain}-semrush`} color="#16A36A" value={sample.semrush_traffic} compact /></div></div></td>
+                                                <td className={`${td} px-2.5 py-2.5 align-middle`}><div className="flex justify-center"><div className="min-w-[114px] rounded-xl bg-emerald-50/60 px-3 py-2 ring-1 ring-emerald-100/90 transition-colors group-hover:bg-emerald-50/90"><Sparkline seed={`${sample.domain}-semrush`} color="#16A36A" value={sample.semrush_traffic} compact /></div></div></td>
                                                 <td className={`${td} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>{money(sample.price)}</td>
-                                                <td className={`${td} rounded-r-xl border-r py-2.5 pr-4 pl-3 text-right align-middle`}><A href={`/publish/${sample.domain}`} className="inline-flex h-8 min-w-[96px] items-center justify-center gap-1 rounded-full bg-[#FF4917] px-3.5 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap text-white uppercase shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)] transition-all hover:bg-[#D63A10]">Publish <span aria-hidden="true">→</span></A></td>
+                                                <td className={`${td} rounded-r-xl border-r py-2.5 pr-4 pl-3 text-right align-middle`}>
+                                                    <div className="inline-flex items-center justify-end gap-1.5">
+                                                        <A href={`/publish/${sample.domain}`} className="inline-flex h-8 items-center justify-center rounded-full border border-slate-300/90 bg-white px-3 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-slate-700 uppercase transition-all hover:border-slate-900 hover:bg-slate-900 hover:text-white">Publish</A>
+                                                        <A href={`/publish/${sample.domain}`} className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#FF4917] px-3.5 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-white uppercase shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)] transition-all hover:bg-[#D63A10]">Buy now <span aria-hidden="true">→</span></A>
+                                                    </div>
+                                                </td>
                                             </tr>
                                         );
                                     })}

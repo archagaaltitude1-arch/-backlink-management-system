@@ -315,6 +315,7 @@ function metricBarColor(value) {
 
 export function PublisherTable({ rows, shell, send, selectable = false, picked = [], limit = 0, onToggle, priceHeading = 'Price' }) {
     const saved = new Set(shell?.wishlistDomains || []);
+    const [buyingDomain, setBuyingDomain] = useState('');
     const columns = [
         { label: 'Website URL', align: 'text-left pl-4 pr-3' },
         { label: 'AS', align: 'text-center px-2' },
@@ -345,7 +346,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
     return (
         <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-[#F3F5F8] p-2 sm:p-3">
             <div className="overflow-x-auto">
-                <table className="w-full min-w-[1220px] border-separate border-spacing-y-1.5 text-left text-[13px]">
+                <table className="w-full min-w-[1320px] border-separate border-spacing-y-2 text-left text-[13px]">
                     <thead>
                         <tr>
                             {columns.map((column) => (
@@ -428,9 +429,9 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                     <td className={`${cellBase} px-3 py-2.5 align-middle text-[12.5px] font-medium whitespace-nowrap text-slate-600`}>
                                         {row.language || ''}
                                     </td>
-                                    <td className={`${cellBase} px-2.5 py-2 align-middle`}>
+                                    <td className={`${cellBase} px-2.5 py-2.5 align-middle`}>
                                         <div className="flex justify-center">
-                                            <div className="rounded-lg bg-rose-50/55 px-2 py-1 ring-1 ring-rose-100/80">
+                                            <div className="min-w-[114px] rounded-xl bg-rose-50/60 px-3 py-2 ring-1 ring-rose-100/90 transition-colors group-hover:bg-rose-50/90">
                                                 <Sparkline seed={`${domain}-ahrefs`} color="#E05252" value={row.traffic} label={`Ahrefs traffic trend for ${domain}`} compact />
                                             </div>
                                         </div>
@@ -453,9 +454,9 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                             })}
                                         </div>
                                     </td>
-                                    <td className={`${cellBase} px-2.5 py-2 align-middle`}>
+                                    <td className={`${cellBase} px-2.5 py-2.5 align-middle`}>
                                         <div className="flex justify-center">
-                                            <div className="rounded-lg bg-emerald-50/55 px-2 py-1 ring-1 ring-emerald-100/80">
+                                            <div className="min-w-[114px] rounded-xl bg-emerald-50/60 px-3 py-2 ring-1 ring-emerald-100/90 transition-colors group-hover:bg-emerald-50/90">
                                                 <Sparkline seed={`${domain}-semrush`} color="#16A36A" value={row.semrush_traffic} label={`Semrush traffic trend for ${domain}`} compact />
                                             </div>
                                         </div>
@@ -485,13 +486,40 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                                 <span className="sr-only">Select {domain}</span>
                                             </label>
                                         ) : (
-                                            <A
-                                                href={publish}
-                                                className="group/btn inline-flex h-8 min-w-[96px] items-center justify-center gap-1 rounded-full bg-[#FF4917] px-3.5 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap text-white uppercase shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)] transition-all duration-150 hover:bg-[#D63A10] hover:shadow-[0_6px_16px_-4px_rgba(255,73,23,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
-                                            >
-                                                <span>Publish</span>
-                                                <span className="transition-transform duration-150 group-hover/btn:translate-x-0.5" aria-hidden="true">→</span>
-                                            </A>
+                                            <div className="inline-flex items-center justify-end gap-1.5">
+                                                <A
+                                                    href={publish}
+                                                    className="inline-flex h-8 items-center justify-center rounded-full border border-slate-300/90 bg-white px-3 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-slate-700 uppercase transition-all duration-150 hover:border-slate-900 hover:bg-slate-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+                                                >
+                                                    Publish
+                                                </A>
+                                                {send ? (
+                                                    <button
+                                                        type="button"
+                                                        disabled={buyingDomain === domain}
+                                                        onClick={async () => {
+                                                            setBuyingDomain(domain);
+                                                            try {
+                                                                await send('/cart', 'POST', { domain, order_type: 'write_and_publish', quantity: 1 });
+                                                            } finally {
+                                                                setBuyingDomain('');
+                                                            }
+                                                        }}
+                                                        className="group/btn inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-full bg-[#FF4917] px-3.5 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-white uppercase shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)] transition-all duration-150 hover:bg-[#D63A10] hover:shadow-[0_6px_16px_-4px_rgba(255,73,23,0.55)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
+                                                    >
+                                                        <span>{buyingDomain === domain ? 'Adding…' : 'Buy now'}</span>
+                                                        <span className="transition-transform duration-150 group-hover/btn:translate-x-0.5" aria-hidden="true">→</span>
+                                                    </button>
+                                                ) : (
+                                                    <A
+                                                        href={publish}
+                                                        className="group/btn inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#FF4917] px-3.5 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-white uppercase shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)] transition-all duration-150 hover:bg-[#D63A10] hover:shadow-[0_6px_16px_-4px_rgba(255,73,23,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
+                                                    >
+                                                        <span>Buy now</span>
+                                                        <span className="transition-transform duration-150 group-hover/btn:translate-x-0.5" aria-hidden="true">→</span>
+                                                    </A>
+                                                )}
+                                            </div>
                                         )}
                                     </td>
                                 </tr>

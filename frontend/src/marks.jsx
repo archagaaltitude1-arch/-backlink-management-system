@@ -68,13 +68,13 @@ export function Sparkline({ seed, value, color = '#E05A5A', label, points = null
     const high = Math.max(...raw);
     const pad = Math.max((high - low) * 0.7, high * 0.08, 1);
     const span = Math.max(0.001, (high + pad) - (low - pad));
-    const width = compact ? 64 : 72;
-    const height = compact ? 18 : 22;
+    const width = compact ? 92 : 76;
+    const height = compact ? 26 : 24;
     const step = width / Math.max(1, raw.length - 1);
     const coordinates = raw.map((point, index) => {
         const sample = (point - (low - pad)) / span;
 
-        return [Math.round(index * step * 10) / 10, Math.round((2 + (1 - sample) * (height - 5)) * 10) / 10];
+        return [Math.round(index * step * 10) / 10, Math.round((3 + (1 - sample) * (height - 6)) * 10) / 10];
     });
     const line = coordinates.map((point) => point.join(',')).join(' ');
     const area = `0,${height} ${line} ${width},${height}`;
@@ -84,7 +84,7 @@ export function Sparkline({ seed, value, color = '#E05A5A', label, points = null
 
     return (
         <div
-            className={`relative flex flex-col ${compact ? 'w-[68px] items-center gap-1' : 'w-[72px] items-start'}`}
+            className={`relative flex flex-col ${compact ? 'w-[96px] items-center gap-1.5' : 'w-[76px] items-start'}`}
             onPointerMove={(event) => {
                 const box = event.currentTarget.getBoundingClientRect();
                 const ratio = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
@@ -97,19 +97,36 @@ export function Sparkline({ seed, value, color = '#E05A5A', label, points = null
                     {monthLabel(raw.length, tip)} · {compactValue(raw[tip])}
                 </span>
             ) : null}
-            <svg viewBox={`0 0 ${width} ${height}`} className={compact ? 'h-[19px] w-[68px] overflow-visible' : 'h-[22px] w-[72px]'} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
-                <defs>
-                    <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={color} stopOpacity={compact ? '0.26' : '0.3'} />
-                        <stop offset="100%" stopColor={color} stopOpacity="0.02" />
-                    </linearGradient>
-                </defs>
-                <polygon points={area} fill={`url(#${gradId})`} />
-                <polyline points={line} fill="none" stroke={color} strokeWidth={compact ? '1.6' : '1.5'} strokeLinejoin="round" strokeLinecap="round" />
-                {compact ? <circle cx={last[0]} cy={last[1]} r="2" fill={color} /> : null}
-            </svg>
+            <div className={`relative overflow-hidden ${compact ? 'h-[26px] w-[92px]' : 'h-[24px] w-[76px]'}`}>
+                <svg viewBox={`0 0 ${width} ${height}`} className="h-full w-full overflow-visible" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+                    <defs>
+                        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor={color} stopOpacity={compact ? '0.28' : '0.3'} />
+                            <stop offset="100%" stopColor={color} stopOpacity="0.02" />
+                        </linearGradient>
+                    </defs>
+                    <polygon points={area} fill={`url(#${gradId})`} />
+                    <polyline
+                        points={line}
+                        pathLength="100"
+                        fill="none"
+                        stroke={color}
+                        strokeWidth={compact ? '1.85' : '1.5'}
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                        className="spark-line-anim"
+                    />
+                    {compact ? <circle cx={last[0]} cy={last[1]} r="2.4" fill={color} /> : null}
+                </svg>
+                {compact ? (
+                    <span
+                        className="spark-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/65 to-transparent"
+                        aria-hidden="true"
+                    />
+                ) : null}
+            </div>
             {showValue && value != null && value !== '' ? (
-                <p className={compact ? 'text-[12.5px] leading-none font-bold tabular-nums text-slate-800' : 'text-[15px] leading-tight font-extrabold'}>
+                <p className={compact ? 'text-[13px] leading-none font-bold tabular-nums text-slate-900' : 'text-[15px] leading-tight font-extrabold'}>
                     {compactValue(value)}
                 </p>
             ) : null}
