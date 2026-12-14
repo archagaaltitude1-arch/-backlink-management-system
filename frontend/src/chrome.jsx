@@ -586,7 +586,7 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
     }, [accountPage, settings]);
 
     return (
-        <div className={`min-h-screen ${accountPage ? 'customer-account-shell bg-[#B4C6DB]' : 'bg-white'}`}>
+        <div className={`min-h-screen ${accountPage ? 'customer-account-shell bg-[#FFF8F4]' : 'bg-white'}`}>
             {accountPage ? <AccountSidebar send={send} path={path} shell={shell} /> : null}
             <div className={accountPage ? 'customer-account-canvas min-h-screen md:pl-[4.5rem] lg:pl-64' : undefined}>
             <header className={`sticky top-0 z-50 border-b backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow,border-color] duration-300 ${accountPage
@@ -971,7 +971,7 @@ function AccountLayout({ send, path, shell, children }) {
 
     return (
         <div className="relative mx-auto w-full max-w-[1440px] px-4 pt-6 pb-14 sm:px-6 lg:px-8">
-            <div className="pointer-events-none absolute inset-x-4 top-0 h-72 rounded-b-[2rem] bg-[radial-gradient(ellipse_at_12%_0%,rgba(255,73,23,0.16),transparent_54%),radial-gradient(ellipse_at_88%_0%,rgba(14,116,144,0.18),transparent_52%)] sm:inset-x-6" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-x-4 top-0 h-72 rounded-b-[2rem] bg-[radial-gradient(ellipse_at_12%_0%,rgba(255,73,23,0.14),transparent_58%),radial-gradient(ellipse_at_90%_0%,rgba(255,168,122,0.16),transparent_54%)] sm:inset-x-6" aria-hidden="true" />
             <nav aria-label="My account" className="relative -mx-4 mb-5 bg-[linear-gradient(120deg,#0D0F12_0%,#171A20_100%)] text-white shadow-md md:hidden">
                 <ul className="flex snap-x gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:thin]">
                     {accountLinks.map(([label, href, icon]) => {
