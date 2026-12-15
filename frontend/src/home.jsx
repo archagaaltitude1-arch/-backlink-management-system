@@ -28,7 +28,7 @@ function ReasonMark({ name }) {
 }
 
 // Every homepage section shares one frame: full width, same padding, one screen tall, content centred.
-const sectionFrame = 'flex min-h-[calc(100dvh-4.5rem)] w-full items-center px-6 py-16 lg:px-12 lg:py-20';
+const sectionFrame = 'flex w-full items-center px-6 py-14 lg:px-12 lg:py-16';
 
 
 const reasons = [
@@ -83,12 +83,12 @@ export function HomePage({ page }) {
                             ['No Hidden Networks', 'Every publisher is a real, named website. Check the full details before you buy.', null, 'network', ['#1E88E5', '#5CC8FF'], '#E8F4FF'],
                             ['You Stay in Control', 'Set your target URL and anchor text. Our team writes and publishes the placement.', null, 'control', ['#E5487A', '#FF8FB1'], '#FFEDF3'],
                             ['Delivery in 3–14 Days', 'Most placements are live within two weeks, with a verified report when done.', null, 'delivery', ['#F2A900', '#FFD45C'], '#FFF7E0'],
-                        ].map(([title, text, count, art, colors, wash], index) => (
-                            <article key={title} style={{ '--glow': `${colors[0]}55`, '--glow-strong': `${colors[0]}99` }} className="group relative flex h-full flex-col overflow-hidden rounded-[26px] bg-white/75 shadow-[0_18px_40px_-18px_rgba(17,17,17,0.25),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_0_0_4px_var(--glow),0_24px_50px_-14px_var(--glow-strong),inset_0_1px_0_rgba(255,255,255,0.9)] focus-within:shadow-[0_0_0_4px_var(--glow),0_24px_50px_-14px_var(--glow-strong)] motion-reduce:hover:translate-y-0">
+                        ].map(([title, text, count, art], index, _all, colors = ['#FF510A', '#FF8A5C'], wash = '#FFF1EA') => (
+                            <article key={title} style={{ '--glow': `${colors[0]}55`, '--glow-strong': `${colors[0]}99` }} className="group relative flex h-full flex-col overflow-hidden rounded-[26px] bg-white/60 shadow-[0_14px_34px_-20px_rgba(255,81,10,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-xl transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_0_0_4px_var(--glow),0_24px_50px_-14px_var(--glow-strong),inset_0_1px_0_rgba(255,255,255,0.9)] focus-within:shadow-[0_0_0_4px_var(--glow),0_24px_50px_-14px_var(--glow-strong)] motion-reduce:hover:translate-y-0">
                                 <span
-                                    className="pointer-events-none absolute inset-0 rounded-[26px] p-[2px] opacity-50 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
+                                    className="pointer-events-none absolute inset-0 rounded-[26px] p-[1.5px] opacity-70 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100"
                                     style={{
-                                        background: `linear-gradient(135deg, ${colors[0]}, rgba(255,255,255,0.95) 40%, rgba(255,255,255,0.4) 60%, ${colors[1]})`,
+                                        background: `linear-gradient(135deg, ${colors[0]}, rgba(255,138,92,0.45) 50%, ${colors[1]})`,
                                         WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
                                         WebkitMaskComposite: 'xor',
                                         mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)',

@@ -15,6 +15,6 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertOk()->assertSee('Real, Traffic-Driven', false);
+        $response->assertOk()->assertSee('Trusted Websites', false);
     }
 }

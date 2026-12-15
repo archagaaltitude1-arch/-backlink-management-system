@@ -271,11 +271,11 @@ function sectionGroups(id, shell) {
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark';
 
 function rowClass(current) {
-    return `group flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-[16px] font-semibold transition-colors ${focusRing} ${current ? 'bg-[#FFF1EC] text-brand-dark' : 'text-navy hover:bg-[#F4F5F7]'}`;
+    return `group flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-[16px] font-semibold transition-colors ${focusRing} ${current ? 'bg-gradient-to-r from-brand/20 to-transparent text-white shadow-[inset_3px_0_0_var(--color-brand)]' : 'text-white/85 hover:bg-white/[0.06] hover:text-white'}`;
 }
 
 function ActiveDot({ show }) {
-    return <span className={`h-1.5 w-1.5 shrink-0 rounded-full bg-brand-dark transition-opacity ${show ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" />;
+    return <span className={`h-1.5 w-1.5 shrink-0 rounded-full bg-brand shadow-[0_0_10px_var(--color-brand)] transition-opacity ${show ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true" />;
 }
 
 function CountBadge({ count }) {
@@ -301,11 +301,11 @@ function DrawerLink({ item, path }) {
     const active = samePath(item.href, path);
 
     return (
-        <A href={item.href} aria-current={active ? 'page' : undefined} className={`group flex items-center gap-3 rounded-xl px-2 py-2 transition-colors ${focusRing} ${active ? 'bg-[#FFF7F4]' : 'hover:bg-[#F6F7F9]'}`}>
+        <A href={item.href} aria-current={active ? 'page' : undefined} className={`group flex items-center gap-3 rounded-xl px-2 py-2 transition-colors ${focusRing} ${active ? 'bg-brand/15' : 'hover:bg-white/[0.06]'}`}>
             <MenuMark name={item.icon} tone={item.tone} />
             <span className="min-w-0">
-                <span className={`block text-[14px] font-semibold leading-5 ${active ? 'text-brand-dark' : 'text-[#111111] group-hover:text-brand-dark'}`}>{item.title}</span>
-                {item.line ? <span className="mt-0.5 block text-[12px] leading-4 text-[#5C6770]">{item.line}</span> : null}
+                <span className={`block text-[14px] font-semibold leading-5 ${active ? 'text-brand' : 'text-white group-hover:text-brand'}`}>{item.title}</span>
+                {item.line ? <span className="mt-0.5 block text-[12px] leading-4 text-white/50">{item.line}</span> : null}
             </span>
         </A>
     );
@@ -324,16 +324,16 @@ function DrawerSection({ section, shell, path, open, onToggle }) {
             </button>
             <div id={panelId} role="region" aria-labelledby={toggleId} inert={!open} className={`grid transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                 <div className="overflow-hidden">
-                    <div className="mt-1 mb-3 ml-4 border-l-2 border-[#EDEFF1] pl-3">
+                    <div className="mt-1 mb-3 ml-4 border-l-2 border-brand/30 pl-3">
                         {sectionGroups(section.id, shell).map((group, index) => (
                             <div key={group.title || index} className={group.title ? 'pt-2' : undefined}>
-                                {group.title ? <p className="px-2 pb-1 text-[11px] font-bold tracking-[0.08em] text-[#5C6770] uppercase">{group.title}</p> : null}
+                                {group.title ? <p className="px-2 pb-1 text-[11px] font-bold tracking-[0.08em] text-white/40 uppercase">{group.title}</p> : null}
                                 <ul>
                                     {group.items.map((item) => <li key={item.key}><DrawerLink item={item} path={path} /></li>)}
                                 </ul>
                             </div>
                         ))}
-                        <A href={section.all[0]} className={`mt-1 inline-flex min-h-10 items-center rounded-lg px-2 text-[14px] font-bold text-brand-dark hover:underline ${focusRing}`}>{section.all[1]} →</A>
+                        <A href={section.all[0]} className={`mt-1 inline-flex min-h-10 items-center rounded-lg px-2 text-[14px] font-bold text-brand hover:underline ${focusRing}`}>{section.all[1]} →</A>
                     </div>
                 </div>
             </div>
@@ -410,25 +410,35 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
 
     return (
         <div className={`fixed inset-0 z-[70] ${open ? '' : 'pointer-events-none'}`} inert={!open} aria-hidden={!open}>
-            <div className={`absolute inset-0 bg-navy/50 backdrop-blur-[2px] transition-opacity duration-300 motion-reduce:transition-none ${open ? 'opacity-100' : 'opacity-0'}`} onClick={() => onClose()} aria-hidden="true" />
+            <div className={`absolute inset-0 bg-[#0B0D10]/65 backdrop-blur-sm transition-opacity duration-300 motion-reduce:transition-none ${open ? 'opacity-100' : 'opacity-0'}`} onClick={() => onClose()} aria-hidden="true" />
             <aside
                 ref={panelRef}
                 id="site-nav-drawer"
                 role="dialog"
                 aria-modal="true"
                 aria-label="Site navigation"
-                className={`absolute top-0 right-0 flex h-full w-full max-w-[400px] flex-col bg-white text-navy shadow-[-24px_0_48px_rgba(17,17,17,0.18)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:rounded-l-3xl ${open ? 'translate-x-0' : 'translate-x-full'}`}
+                className={`absolute top-0 right-0 nd-panel flex h-full w-full max-w-[420px] flex-col overflow-hidden bg-[#171B20] text-white shadow-[-30px_0_80px_-10px_rgba(0,0,0,0.7)] ring-1 ring-white/10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:rounded-l-3xl ${open ? 'translate-x-0' : 'translate-x-full'}`}
                 onClick={closeOnLink}
+                data-open={open}
             >
-                <div className="flex items-center justify-between gap-3 border-b border-[#EDEFF1] px-5 py-4">
-                    <BrandMark />
-                    <button ref={closeRef} type="button" className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#E3E5E8] text-navy transition hover:rotate-90 hover:bg-[#F4F5F7] motion-reduce:hover:rotate-0 ${focusRing}`} aria-label="Close menu" onClick={() => onClose()}>
+                <style>{`@keyframes nd-in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.nd-panel[data-open=true] .nd-list>li{animation:nd-in .5s cubic-bezier(.22,1,.36,1) both}
+.nd-panel[data-open=true] .nd-list>li:nth-child(1){animation-delay:.08s}.nd-panel[data-open=true] .nd-list>li:nth-child(2){animation-delay:.13s}.nd-panel[data-open=true] .nd-list>li:nth-child(3){animation-delay:.18s}.nd-panel[data-open=true] .nd-list>li:nth-child(4){animation-delay:.23s}.nd-panel[data-open=true] .nd-list>li:nth-child(5){animation-delay:.28s}.nd-panel[data-open=true] .nd-list>li:nth-child(6){animation-delay:.33s}.nd-panel[data-open=true] .nd-list>li:nth-child(n+7){animation-delay:.38s}
+@media (prefers-reduced-motion:reduce){.nd-panel .nd-list>li{animation:none!important}}`}</style>
+                <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-brand via-[#FF8A5C] to-brand" aria-hidden="true" />
+                <div className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,#000_0%,transparent_55%)]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8z M14 32l14 8v16 M14 32L0 40v16' fill='none' stroke='%23FF510A' stroke-opacity='.28' stroke-width='1'/%3E%3C/svg%3E\")", backgroundSize: '28px 48px' }} aria-hidden="true" />
+                <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-brand/25 blur-3xl" aria-hidden="true" />
+                <div className="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-brand/15 blur-3xl" aria-hidden="true" />
+                <div className="relative flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+                    <BrandMark onDark />
+                    <button ref={closeRef} type="button" className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-white transition hover:rotate-90 hover:border-brand hover:bg-brand motion-reduce:hover:rotate-0 ${focusRing}`} aria-label="Close menu" onClick={() => onClose()}>
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                     </button>
                 </div>
 
-                <nav className="flex-1 overflow-y-auto overscroll-contain px-4 py-4" aria-label="Primary">
-                    <ul className="flex flex-col gap-1">
+                <nav className="relative flex-1 overflow-y-auto overscroll-contain px-4 py-5" aria-label="Primary">
+                    <p className="px-3 pb-2 text-[11px] font-bold tracking-[0.16em] text-white/35 uppercase">Menu</p>
+                    <ul className="nd-list flex flex-col gap-1">
                         <li>
                             <A href="/" className={rowClass(home)} aria-current={home ? 'page' : undefined}>
                                 <span className="flex items-center gap-2.5"><ActiveDot show={home} />Home</span>
@@ -439,31 +449,31 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                         ))}
                     </ul>
 
-                    <div className="mt-5 grid grid-cols-2 gap-2 border-t border-[#EDEFF1] pt-5">
-                        <A href="/wishlist" aria-current={wishlistActive ? 'page' : undefined} className={`flex min-h-14 items-center justify-between gap-2 rounded-2xl border px-4 text-[15px] font-semibold transition-colors ${focusRing} ${wishlistActive ? 'border-brand-dark bg-[#FFF1EC] text-brand-dark' : 'border-[#E3E5E8] hover:bg-[#F6F7F9]'}`} aria-label={`Wishlist${shell?.wishlistCount ? `, ${shell.wishlistCount} saved` : ''}`}>
+                    <div className="mt-5 grid grid-cols-2 gap-2 border-t border-white/10 pt-5">
+                        <A href="/wishlist" aria-current={wishlistActive ? 'page' : undefined} className={`flex min-h-14 items-center justify-between gap-2 rounded-2xl border px-4 text-[15px] font-semibold transition-colors ${focusRing} ${wishlistActive ? 'border-brand bg-brand/15 text-white' : 'border-white/10 bg-white/[0.04] hover:border-brand/60 hover:bg-white/[0.08]'}`} aria-label={`Wishlist${shell?.wishlistCount ? `, ${shell.wishlistCount} saved` : ''}`}>
                             <span className="flex items-center gap-2"><span aria-hidden="true">♡</span>Wishlist</span>
                             <CountBadge count={shell?.wishlistCount || 0} />
                         </A>
-                        <button type="button" className={`flex min-h-14 items-center justify-between gap-2 rounded-2xl border border-[#E3E5E8] px-4 text-[15px] font-semibold transition-colors hover:bg-[#F6F7F9] ${focusRing}`} aria-label={`Cart, ${shell?.cartCount || 0} items`} onClick={onOpenCart}>
+                        <button type="button" className={`flex min-h-14 items-center justify-between gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-4 text-[15px] font-semibold transition-colors hover:border-brand/60 hover:bg-white/[0.08] ${focusRing}`} aria-label={`Cart, ${shell?.cartCount || 0} items`} onClick={onOpenCart}>
                             <span className="flex items-center gap-2"><CartIcon />Cart</span>
                             <CountBadge count={shell?.cartCount || 0} />
                         </button>
                     </div>
                 </nav>
 
-                <div className="border-t border-[#EDEFF1] px-5 py-4">
+                <div className="relative border-t border-white/10 bg-black/20 px-5 py-4 backdrop-blur-sm">
                     {auth ? (
                         <div className="flex flex-col gap-2">
                             <p className="flex items-center gap-3 px-1 pb-1">
-                                <span className="grid h-10 w-10 place-items-center rounded-full bg-navy text-[15px] font-bold text-white" aria-hidden="true">{(auth.name || '?').trim().charAt(0).toUpperCase()}</span>
+                                <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-brand to-[#FF8A5C] text-[15px] font-bold text-white" aria-hidden="true">{(auth.name || '?').trim().charAt(0).toUpperCase()}</span>
                                 <span className="min-w-0 truncate text-[15px] font-bold">{auth.name}</span>
                             </p>
                             <A href={auth.dashboard} className="btn-primary w-full">My Dashboard</A>
-                            {shell?.logoutHref ? <button type="button" className="btn-outline w-full" onClick={() => { onClose(); send(shell.logoutHref, 'POST', {}); }}>Logout</button> : null}
+                            {shell?.logoutHref ? <button type="button" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-white/20 font-bold text-white transition hover:border-brand hover:text-brand" onClick={() => { onClose(); send(shell.logoutHref, 'POST', {}); }}>Logout</button> : null}
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 gap-2">
-                            <A href="/login" className="btn-outline w-full" aria-current={path === '/login' ? 'page' : undefined}>Login</A>
+                            <A href="/login" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-white/20 font-bold text-white transition hover:border-brand hover:text-brand" aria-current={path === '/login' ? 'page' : undefined}>Login</A>
                             <a href={shell?.accountHref || '/login'} className="btn-primary w-full">My Account</a>
                         </div>
                     )}
@@ -563,7 +573,7 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
             document.body.style.backgroundImage = '';
         }
 
-        if (settings.faviconUrl) {
+        {
             let icon = document.querySelector('link[rel="icon"]');
 
             if (!icon) {
@@ -572,8 +582,8 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
                 document.head.appendChild(icon);
             }
 
-            icon.type = 'image/x-icon';
-            icon.href = settings.faviconUrl;
+            icon.type = 'image/png';
+            icon.href = '/images/brand/linksbee-favicon.png';
         }
 
         return undefined;
@@ -692,8 +702,13 @@ function SiteFooter({ shell, classic = false }) {
         
 
         return (
-            <footer className="border-t-4 border-brand bg-[#111111] text-white">
-                <div className="w-full bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,73,23,0.16),transparent_34%)] px-4 pt-16 pb-12 lg:px-6 lg:pt-20">
+            <footer className="relative isolate overflow-hidden border-t-4 border-brand bg-[#111111] text-white">
+                <style>{`@keyframes ft-line{from{background-position:0 0}to{background-position:200% 0}}.ft-line{background:linear-gradient(90deg,transparent,var(--color-brand),#FF8A5C,transparent);background-size:200% 100%;animation:ft-line 6s linear infinite}.ft-h{position:relative;padding-bottom:.6rem}.ft-h::after{content:"";position:absolute;left:0;bottom:0;width:28px;height:3px;border-radius:9px;background:linear-gradient(90deg,var(--color-brand),#FF8A5C)}@media (prefers-reduced-motion:reduce){.ft-line{animation:none}}`}</style>
+                <div className="ft-line pointer-events-none absolute inset-x-0 top-0 h-[2px]" aria-hidden="true" />
+                <div className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,#000_0%,transparent_50%)]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8z M14 32l14 8v16 M14 32L0 40v16' fill='none' stroke='%23FF510A' stroke-opacity='.25' stroke-width='1'/%3E%3C/svg%3E\")", backgroundSize: '28px 48px' }} aria-hidden="true" />
+                <div className="pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-brand/15 blur-3xl" aria-hidden="true" />
+                <p className="pointer-events-none absolute inset-x-0 bottom-14 text-center font-display text-[18vw] leading-none font-black tracking-tighter text-white/[0.025] select-none" aria-hidden="true">LinksBee</p>
+                <div className="w-full bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,73,23,0.16),transparent_34%)] relative px-4 pt-16 pb-12 lg:px-6 lg:pt-20">
                     <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-[minmax(300px,1.3fr)_repeat(3,minmax(0,1fr))] lg:gap-x-8">
                         <div>
                             <A href="/home" className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
@@ -702,32 +717,32 @@ function SiteFooter({ shell, classic = false }) {
                             <p className="mt-5 max-w-[32ch] text-[15px] leading-7 text-[#D5DCE3]">Backlinks on real publisher websites, placed and verified by our SEO team.</p>
                         </div>
                         <nav aria-label="Services">
-                            <h2 className="text-brand uppercase">Services</h2>
+                            <h2 className="ft-h text-brand uppercase">Services</h2>
                             <ul className="mt-4">
                                 {services.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
                             </ul>
                         </nav>
                         <nav aria-label="Explore">
-                            <h2 className="text-brand uppercase">Explore</h2>
+                            <h2 className="ft-h text-brand uppercase">Explore</h2>
                             <ul className="mt-4">
                                 {explore.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
                             </ul>
                         </nav>
                         <nav aria-label="Discover">
-                            <h2 className="text-brand uppercase">Discover</h2>
+                            <h2 className="ft-h text-brand uppercase">Discover</h2>
                             <ul className="mt-4">
                                 {discover.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
                             </ul>
                         </nav>
                     </div>
-                    <div className="mt-12 flex flex-col gap-6 rounded-2xl border border-white/10 bg-white/[0.04] px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="mt-12 flex flex-col gap-6 rounded-2xl border border-white/10 bg-gradient-to-r from-white/[0.06] to-brand/[0.08] px-6 py-5 shadow-[0_24px_60px_-30px_rgba(255,81,10,0.55)] backdrop-blur-sm lg:flex-row lg:items-center lg:justify-between">
                         <ul className="flex flex-1 flex-col gap-5 text-sm leading-6 text-[#D5DCE3] md:flex-row md:flex-wrap md:items-center md:gap-x-10">
                                 <li className="flex items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-brand/30 bg-brand/10 text-brand" aria-hidden="true"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span><address className="not-italic"><span className="font-semibold text-white">Prime One Global (PVT) LTD.</span>, #146B, Goodshed Road, Thonikkal, Vavuniya, NP, Sri Lanka</address></li>
                             </ul>
                             <A href="/contact" className="btn-primary shrink-0">Contact the team</A>
                     </div>
                 </div>
-                <div className="border-t border-white/10 px-4 py-5 lg:px-6">
+                <div className="relative border-t border-white/10 bg-black/30 px-4 py-5 lg:px-6">
                     <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#B8C2CC]">
                         <p>© {new Date().getFullYear()} BacklinkPro</p>
                         <nav aria-label="Legal">
@@ -772,8 +787,13 @@ function SiteFooter({ shell, classic = false }) {
     const accent = settings.theme?.accent;
 
     return (
-        <footer className="border-t-4 border-brand bg-[#111111] text-white" style={accent ? { borderColor: accent } : undefined}>
-            <div className="w-full bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,73,23,0.16),transparent_34%)] px-4 pt-16 pb-12 lg:px-6 lg:pt-20">
+        <footer className="relative isolate overflow-hidden border-t-4 border-brand bg-[#111111] text-white" style={accent ? { borderColor: accent } : undefined}>
+                <style>{`@keyframes ft-line{from{background-position:0 0}to{background-position:200% 0}}.ft-line{background:linear-gradient(90deg,transparent,var(--color-brand),#FF8A5C,transparent);background-size:200% 100%;animation:ft-line 6s linear infinite}.ft-h{position:relative;padding-bottom:.6rem}.ft-h::after{content:"";position:absolute;left:0;bottom:0;width:28px;height:3px;border-radius:9px;background:linear-gradient(90deg,var(--color-brand),#FF8A5C)}@media (prefers-reduced-motion:reduce){.ft-line{animation:none}}`}</style>
+                <div className="ft-line pointer-events-none absolute inset-x-0 top-0 h-[2px]" aria-hidden="true" />
+                <div className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,#000_0%,transparent_50%)]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8z M14 32l14 8v16 M14 32L0 40v16' fill='none' stroke='%23FF510A' stroke-opacity='.25' stroke-width='1'/%3E%3C/svg%3E\")", backgroundSize: '28px 48px' }} aria-hidden="true" />
+                <div className="pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-brand/15 blur-3xl" aria-hidden="true" />
+                <p className="pointer-events-none absolute inset-x-0 bottom-14 text-center font-display text-[18vw] leading-none font-black tracking-tighter text-white/[0.025] select-none" aria-hidden="true">LinksBee</p>
+            <div className="w-full bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,73,23,0.16),transparent_34%)] relative px-4 pt-16 pb-12 lg:px-6 lg:pt-20">
                 <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-[minmax(300px,1.3fr)_repeat(3,minmax(0,1fr))] lg:gap-x-8">
                     <div>
                         <A href="/home" className="inline-flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
@@ -782,25 +802,25 @@ function SiteFooter({ shell, classic = false }) {
                         <p className="mt-5 max-w-[32ch] text-[15px] leading-7 text-[#D5DCE3]">{settings.footerDescription || 'Backlinks on real publisher websites, placed and verified by our SEO team.'}</p>
                     </div>
                     <nav aria-label="Services">
-                        <h2 className="text-brand uppercase">Services</h2>
+                        <h2 className="ft-h text-brand uppercase">Services</h2>
                         <ul className="mt-4">
                             {services.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
                         </ul>
                     </nav>
                     <nav aria-label="Explore">
-                        <h2 className="text-brand uppercase">Explore</h2>
+                        <h2 className="ft-h text-brand uppercase">Explore</h2>
                         <ul className="mt-4">
                             {explore.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
                         </ul>
                     </nav>
                     <nav aria-label="Discover">
-                        <h2 className="text-brand uppercase">Discover</h2>
+                        <h2 className="ft-h text-brand uppercase">Discover</h2>
                         <ul className="mt-4">
                             {discover.map(([label, href]) => <li key={href}><A href={href} className={link}><span className="h-px w-3 bg-brand/70 transition-all group-hover:w-5" aria-hidden="true" />{label}</A></li>)}
                         </ul>
                     </nav>
                 </div>
-                <div className="mt-12 flex flex-col gap-6 rounded-2xl border border-white/10 bg-white/[0.04] px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+                <div className="mt-12 flex flex-col gap-6 rounded-2xl border border-white/10 bg-gradient-to-r from-white/[0.06] to-brand/[0.08] px-6 py-5 shadow-[0_24px_60px_-30px_rgba(255,81,10,0.55)] backdrop-blur-sm lg:flex-row lg:items-center lg:justify-between">
                     <ul className="flex flex-1 flex-col gap-5 text-sm leading-6 text-[#D5DCE3] md:flex-row md:flex-wrap md:items-center md:gap-x-10">
                             <li className="flex items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-brand/30 bg-brand/10 text-brand" aria-hidden="true"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg></span><address className="not-italic"><span className="font-semibold text-white">{settings.companyName || 'BacklinkPro'}</span>, {settings.address || ''}, {[settings.city, settings.state, settings.postalCode].filter(Boolean).join(', ')}, {settings.country || ''}</address></li>
                             {settings.companyEmail ? <li className="flex items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-brand/30 bg-brand/10 text-brand" aria-hidden="true"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></span><a href={`mailto:${settings.companyEmail}`} className="hover:text-white">{settings.companyEmail}</a></li> : null}
@@ -810,7 +830,7 @@ function SiteFooter({ shell, classic = false }) {
                 </div>
                 {settings.footerHtml ? <div className="mt-8 max-w-3xl text-sm leading-7 text-[#D5DCE3]" dangerouslySetInnerHTML={{ __html: settings.footerHtml }} /> : null}
             </div>
-            <div className="border-t border-white/10 px-4 py-5 lg:px-6">
+            <div className="relative border-t border-white/10 bg-black/30 px-4 py-5 lg:px-6">
                 <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#B8C2CC]">
                     <p>{settings.footerCopyright || settings.copyright || `© ${new Date().getFullYear()} ${websiteName}`}</p>
                     <nav aria-label="Legal">
@@ -1068,9 +1088,20 @@ function Testimonials() {
     const end = start + shown.length;
 
     return (
-        <section className="relative isolate overflow-hidden bg-[#111111] px-6 py-16 lg:px-12 lg:py-24" aria-labelledby="reviews-heading">
+        <section className="relative isolate overflow-hidden bg-[#111111] px-6 py-14 lg:px-12 lg:py-16" aria-labelledby="reviews-heading">
+            {/* Real photo backdrop under a charcoal-to-orange overlay */}
+            <img src="/images/hero/hero-typing-laptop.jpg" alt="" className="pointer-events-none absolute inset-0 -z-20 h-full w-full scale-105 object-cover opacity-40 blur-[2px]" loading="lazy" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-0 -z-20 bg-[linear-gradient(180deg,rgba(17,17,17,0.97)_0%,rgba(23,27,32,0.86)_50%,rgba(17,17,17,0.97)_100%)]" aria-hidden="true" />
+            {/* Spotlight behind the cards */}
+            <div className="pointer-events-none absolute top-1/2 left-1/2 -z-10 h-[70%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,81,10,0.28),rgba(255,81,10,0.08)_55%,transparent)] blur-2xl" aria-hidden="true" />
+            {/* Fine perspective grid along the floor */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-[linear-gradient(rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:56px_56px] [mask-image:linear-gradient(to_top,#000,transparent)] [transform:perspective(600px)_rotateX(55deg)] origin-bottom" aria-hidden="true" />
+            {/* Diagonal orange light beams */}
+            <div className="pointer-events-none absolute -top-1/3 left-[15%] -z-10 h-[160%] w-24 rotate-[25deg] bg-gradient-to-b from-brand/0 via-brand/15 to-brand/0 blur-xl" aria-hidden="true" />
+            {/* Honeycomb texture, faded toward the centre */}
+            <div className="pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_top_left,#000_0%,transparent_45%)]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8z M14 32l14 8v16 M14 32L0 40v16' fill='none' stroke='%23FF510A' stroke-opacity='.28' stroke-width='1'/%3E%3C/svg%3E\")", backgroundSize: '28px 48px' }} aria-hidden="true" />
             {/* Soft colour mesh */}
-            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_8%_15%,rgba(255,81,10,0.22)_0%,transparent_65%),radial-gradient(40%_50%_at_95%_10%,rgba(255,81,10,0.12)_0%,transparent_65%),radial-gradient(50%_55%_at_50%_105%,#FFEDE4_0%,transparent_70%)]" aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(45%_55%_at_8%_15%,rgba(255,81,10,0.22)_0%,transparent_65%),radial-gradient(40%_50%_at_95%_10%,rgba(255,81,10,0.12)_0%,transparent_65%)]" aria-hidden="true" />
             {/* Dot texture, faded at the edges */}
             <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1.2px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_65%_55%_at_50%_50%,#000_10%,transparent_75%)]" aria-hidden="true" />
             {/* Large quotation marks */}
@@ -1131,7 +1162,7 @@ function CountryBrowser({ countries }) {
     const more = countries.length - COUNTRY_VISIBLE;
 
     return (
-        <section id="countries" className="relative overflow-hidden bg-white px-5 py-20 lg:px-12" aria-labelledby="countries-heading">
+        <section id="countries" className="relative overflow-hidden bg-white px-5 py-14 lg:px-12 lg:py-16" aria-labelledby="countries-heading">
             <style>{`
                 .cr-row{transition:background .3s,border-color .3s,box-shadow .3s,transform .3s}
                 .cr-row:hover,.cr-row:focus-visible{background:#fff;border-color:var(--color-brand);box-shadow:0 14px 30px -18px rgba(255,73,23,.55);transform:translateY(-2px)}

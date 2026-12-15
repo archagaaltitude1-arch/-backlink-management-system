@@ -36,9 +36,6 @@ export function WhySection({ reasons, renderIcon, stats, sectionClass }) {
             <div className="relative mx-auto w-full max-w-7xl">
                 <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(16rem,0.7fr)] lg:gap-16">
                     <div {...reveal(0)}>
-                        <p className="eyebrow inline-flex items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-4 py-2 text-[#4A5560] shadow-sm">
-                            <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />[[ Why BacklinkPro ]]
-                        </p>
                         <h2 id="why-heading" className="mt-5 max-w-2xl text-4xl leading-[1.1] tracking-[-0.02em] text-[#111111] lg:text-[48px]">One Partner for Text Links, Contextual Links, Guest Posts & Niche Edits</h2>
                     </div>
                     <div {...reveal(1)}>
