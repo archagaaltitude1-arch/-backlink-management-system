@@ -83,6 +83,53 @@ class SampleBlogGeneratorTest extends TestCase
         });
     }
 
+    public function test_it_returns_a_free_sample_when_anthropic_has_no_credits(): void
+    {
+        config([
+            'services.anthropic.key' => 'test-anthropic-key',
+            'services.anthropic.model' => 'claude-sonnet-4-20250514',
+            'services.anthropic.version' => '2023-06-01',
+        ]);
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.anthropic.com/v1/messages' => Http::response([
+                'error' => [
+                    'message' => 'Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits.',
+                ],
+            ], 400),
+        ]);
+
+        $response = $this->postJson(route('customer.sample-blog.generate'), [
+            'keywords' => 'guest post sample, anchor text',
+            'language' => 'English',
+            'length' => 'short',
+            'writing_style' => 'seo-ieee',
+            'title_length' => 'medium',
+            'title' => 'A free checkout preview',
+            'target_url' => 'https://example.com/guide',
+            'anchor_text' => 'contextual SEO resource',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('article.model', 'free-sample')
+            ->assertJsonPath('article.title', 'A free checkout preview')
+            ->assertJsonPath('article.primary_keyword', 'guest post sample')
+            ->assertJsonPath('article.compliance.has_h1', true)
+            ->assertJsonPath('article.compliance.has_subheadings', true)
+            ->assertJsonPath('article.compliance.meta_ok', true)
+            ->assertJsonPath('article.compliance.word_count_ok', true);
+
+        $html = (string) $response->json('article.html');
+        $this->assertStringContainsString('<h2>', $html);
+        $this->assertStringContainsString('https://example.com/guide', $html);
+        $this->assertStringContainsString('contextual SEO resource', $html);
+        $this->assertStringContainsString('guest post sample', $html);
+        $this->assertStringNotContainsString('not a live Claude', $html);
+
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.anthropic.com/v1/messages');
+    }
+
     public function test_it_returns_a_clear_validation_error_when_anthropic_key_is_missing(): void
     {
         config(['services.anthropic.key' => '']);

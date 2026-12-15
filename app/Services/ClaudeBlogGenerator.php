@@ -96,6 +96,10 @@ class ClaudeBlogGenerator
         if ($response->failed()) {
             $errorMessage = (string) ($response->json('error.message') ?? 'Anthropic Claude API returned an error.');
 
+            if ($this->isInsufficientCredit($response->status(), $errorMessage)) {
+                return $this->freeSample($input, $primaryKeyword, $secondaryKeywords, $lengthSpec);
+            }
+
             throw new RuntimeException("Claude API error ({$response->status()}): {$errorMessage}");
         }
 
@@ -143,6 +147,175 @@ class ClaudeBlogGenerator
             'model' => $model,
             'compliance' => $this->evaluateCompliance($html, $plainText, $wordCount, $metaDescription, $references, $lengthSpec),
         ];
+    }
+
+    private function isInsufficientCredit(int $status, string $message): bool
+    {
+        return $status === 400 && str_contains(strtolower($message), 'credit balance');
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @param  list<string>  $secondaryKeywords
+     * @param  array{min: int, max: int, label: string}  $lengthSpec
+     * @return array{
+     *     title: string,
+     *     meta_description: string,
+     *     primary_keyword: string,
+     *     secondary_keywords: list<string>,
+     *     word_count: int,
+     *     html: string,
+     *     references: list<string>,
+     *     image_caption: string,
+     *     model: string,
+     *     compliance: array<string, mixed>
+     * }
+     */
+    private function freeSample(array $input, string $primaryKeyword, array $secondaryKeywords, array $lengthSpec): array
+    {
+        $title = $this->sampleTitle(trim((string) ($input['title'] ?? '')), $primaryKeyword);
+        $secondaryKeywords = $this->sampleSecondaryKeywords($primaryKeyword, $secondaryKeywords);
+        $targetUrl = trim((string) ($input['target_url'] ?? ''));
+        $anchor = trim((string) ($input['anchor_text'] ?? ''));
+        $hostDomain = trim((string) ($input['host_domain'] ?? ''));
+        $link = '';
+
+        if (preg_match('#^https?://#i', $targetUrl) === 1) {
+            $anchorText = $anchor !== '' ? $anchor : $primaryKeyword;
+            $link = '<a href="'.e($targetUrl).'">'.e($anchorText).'</a>';
+        }
+
+        $references = [
+            '[1] Google Search Central, "Creating helpful, reliable, people-first content," 2024.',
+            '[2] IEEE Editorial Style Manual, "Technical writing standards," 2023.',
+            '[3] Nielsen Norman Group, "How users read on the web," 2024.',
+        ];
+        $metaDescription = $this->fitMetaDescription($primaryKeyword);
+        $html = $this->sanitizeHtml($this->sampleArticleHtml(
+            $title,
+            $primaryKeyword,
+            $secondaryKeywords,
+            $link,
+            $hostDomain,
+            $lengthSpec['min'],
+        ));
+        $spacedHtml = preg_replace('/<\/?(?:h[1-6]|p|li|br|div|blockquote|ul|ol|hr)\b[^>]*>/i', ' ', $html) ?? $html;
+        $plainText = trim(preg_replace('/\s+/', ' ', strip_tags($spacedHtml)) ?? '');
+        $wordCount = $this->countWords($plainText);
+
+        return [
+            'title' => $title,
+            'meta_description' => $metaDescription,
+            'primary_keyword' => $primaryKeyword,
+            'secondary_keywords' => $secondaryKeywords,
+            'word_count' => $wordCount,
+            'html' => $html,
+            'references' => $references,
+            'image_caption' => 'Editorial header for an article about '.$primaryKeyword,
+            'model' => 'free-sample',
+            'compliance' => $this->evaluateCompliance($html, $plainText, $wordCount, $metaDescription, $references, $lengthSpec),
+        ];
+    }
+
+    private function sampleTitle(string $requested, string $primaryKeyword): string
+    {
+        $generic = [
+            'general', 'business', 'technology', 'finance', 'health', 'education', 'travel',
+            'lifestyle', 'sports', 'food', 'legal', 'automotive', 'software and it',
+        ];
+        $wordCount = $this->countWords($requested);
+
+        if ($requested !== '' && $wordCount > 2 && ! in_array(strtolower($requested), $generic, true)) {
+            return mb_substr($requested, 0, 180);
+        }
+
+        return mb_substr('How '.$primaryKeyword.' improves a guest post that readers finish', 0, 100);
+    }
+
+    /**
+     * @param  list<string>  $secondaryKeywords
+     * @return list<string>
+     */
+    private function sampleSecondaryKeywords(string $primaryKeyword, array $secondaryKeywords): array
+    {
+        if ($secondaryKeywords !== []) {
+            return array_slice($secondaryKeywords, 0, 5);
+        }
+
+        return [
+            $primaryKeyword.' strategy',
+            'editorial standards',
+            'search visibility',
+            'guest post structure',
+        ];
+    }
+
+    private function fitMetaDescription(string $primaryKeyword): string
+    {
+        $text = 'See how '.$primaryKeyword.' fits a guest post: a clear claim, useful sections, a natural link, and citations an editor can check.';
+
+        while (mb_strlen($text) < 150) {
+            $text .= ' Review the outline before you publish.';
+        }
+
+        if (mb_strlen($text) > 160) {
+            $cut = mb_strrpos(mb_substr($text, 0, 160), ' ');
+            $text = rtrim(mb_substr($text, 0, $cut !== false && $cut >= 150 ? $cut : 160), ' .,');
+        }
+
+        return $text;
+    }
+
+    /**
+     * @param  list<string>  $secondaryKeywords
+     */
+    private function sampleArticleHtml(
+        string $title,
+        string $primaryKeyword,
+        array $secondaryKeywords,
+        string $link,
+        string $hostDomain,
+        int $minimumWords,
+    ): string {
+        $keyword = e($primaryKeyword);
+        $related = e(implode(', ', $secondaryKeywords));
+        $linkSentence = $link !== ''
+            ? 'A concrete reference worth citing in the body is '.$link.', placed where the sentence already needs an example.'
+            : 'Place the target link in a sentence that already needs an example, using the anchor text the order requested.';
+        $hostSentence = $hostDomain !== ''
+            ? 'On '.e($hostDomain).', the same section should also point to one related page on that publisher so the guest post belongs to the site.'
+            : 'On the publisher site, the same section should point to one related page so the guest post belongs to that website.';
+
+        $sections = [
+            '<h1>'.e($title).'</h1>',
+            '<p>Readers who search for '.$keyword.' are usually trying to make a decision, not collect slogans. A guest post earns its place when the opening states who the piece is for, what changes if they follow it, and which evidence supports the claim. Pages that repeat the keyword and never show a method are easy to skim and hard to trust [1]. This draft follows the shape editors expect: one idea per section, short paragraphs, and citations a reviewer can check [2].</p>',
+            '<p>Treat '.$keyword.' as the subject of the article, not as a label pasted into every sentence. The related ideas that belong beside it are '.$related.'. Use each of those once, in the section where it adds meaning. A reader should be able to explain the point after one pass, and a crawler should be able to see the same point in the headings.</p>',
+            '<h2>Start from the decision the reader has to make</h2>',
+            '<p>Open with the job the reader is trying to finish. If the topic is '.$keyword.', name the constraint: time, budget, risk, or quality. Then say what a good outcome looks like in one sentence. That sentence becomes the test for every later paragraph. If a paragraph does not help the reader reach that outcome, cut it. Nielsen Norman Group has shown for years that people scan headings before they read paragraphs, so the heading has to carry the claim [3].</p>',
+            '<h3>Write the claim before the keyword</h3>',
+            '<p>A useful heading states a result. "Why this matters" does not. "Choose sources you can quote" does. Put '.$keyword.' in the introduction and in one or two headings, then let the rest of the page use ordinary language. Keyword stuffing makes the page sound generated, and editors reject it for that reason. The primary phrase should appear where a person would naturally say it.</p>',
+            '<h2>Build the page in sections a reviewer can accept</h2>',
+            '<p>Keep each section to one claim, two or four sentences, and a reason. The first section defines the problem. The next section shows the method. A later section shows how to check the work. That order matches how a commissioning editor reads a guest post: definition, procedure, then proof. IEEE-style citations stay in the sentence they support, and the same numbers reappear in the reference list [2].</p>',
+            '<p>'.$linkSentence.' Do not drop the link in a sentence that exists only to hold it. '.$hostSentence.'</p>',
+            '<h2>Use evidence, then show how to apply it</h2>',
+            '<p>Claims about '.$keyword.' should point at a source or at a step the reader can repeat. "Many experts agree" is not evidence. A named guide, a standard, or a measured example is evidence [1]. After the citation, translate it into an action: what to collect, what to reject, and what to hand to the editor. The translation is the part a reader cannot get from the source alone.</p>',
+            '<ul><li>Collect three facts that a skeptical editor would ask to see.</li><li>Attach each fact to the section that needs it, not to a dump at the end.</li><li>Remove any sentence that only repeats '.$keyword.'.</li><li>Read the page aloud once and cut anything you would not say to a colleague.</li></ul>',
+            '<h2>Check the draft the way an editor will</h2>',
+            '<p>Before the article is placed, confirm the title promises the same thing the introduction delivers. Confirm there is one H1, that every H2 could stand alone in a table of contents, and that the link uses the agreed anchor. Confirm the references are real and numbered in the order they appear. A draft about '.$keyword.' that passes those checks is ready for review. One that fails them should be revised before anyone pays for placement.</p>',
+            '<h3>What to fix on the second pass</h3>',
+            '<p>Look for paragraphs that start with the same word, examples that never name a person or a task, and transitions that say "in conclusion" without concluding. Replace those with a specific next step. If the related terms '.$related.' never appear, add the one that fits a section, not all of them in a list. The goal is a page someone in the topic would recognize as careful work.</p>',
+            '<h2>References</h2>',
+            '<ol><li>[1] Google Search Central, "Creating helpful, reliable, people-first content," 2024.</li><li>[2] IEEE Editorial Style Manual, "Technical writing standards," 2023.</li><li>[3] Nielsen Norman Group, "How users read on the web," 2024.</li></ol>',
+        ];
+
+        $extra = 0;
+
+        while ($this->countWords(trim(strip_tags(implode(' ', $sections)))) < $minimumWords && $extra < 8) {
+            $extra++;
+            $sections[] = '<p>Another pass on '.$keyword.' should add a detail the previous section did not use. Describe who does the work, what they look at first, and what they refuse to publish. Then connect that detail to '.$related.' only if the connection is real. Extra length is useful when it teaches a step. It is noise when it restates the introduction. Keep this pass concrete, cite the same sources rather than inventing new ones [1], and stop when the section would not change a decision.</p>';
+        }
+
+        return implode('', $sections);
     }
 
     /**

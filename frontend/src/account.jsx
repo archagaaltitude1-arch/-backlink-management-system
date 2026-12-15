@@ -1217,6 +1217,8 @@ function OrderCartScreen({ page, send }) {
 function OrderCheckoutScreen({ page, send }) {
     const items = rows(page.data.cart?.items);
     const [studioItem, setStudioItem] = useState(null);
+    const [previewReady, setPreviewReady] = useState(false);
+    const [preview, setPreview] = useState(null);
 
     function openStudioFor(index) {
         const current = items[index] || {};
@@ -1252,7 +1254,22 @@ function OrderCheckoutScreen({ page, send }) {
                 </button>
             </div>
             {Object.keys(page.errors || {}).length > 0 ? <div className="rounded-xl bg-red-50 p-4 text-sm text-red-800">Please check the fields and try again.</div> : null}
-            <PostForm action="/orders" className="space-y-6" send={send}>
+            {preview?.html ? (
+                <section className="rounded-2xl border border-navy/10 bg-white p-6" aria-label="Sample blog preview">
+                    <p className="text-xs font-extrabold tracking-[0.08em] text-[#D63A10] uppercase">Sample blog</p>
+                    <h2 className="mt-2 text-xl font-semibold">{preview.title}</h2>
+                    <div className="sample-blog-prose mt-4 text-sm leading-7" dangerouslySetInnerHTML={{ __html: preview.html }} />
+                </section>
+            ) : null}
+            <PostForm action="/orders" className="space-y-6" send={send} beforeSubmit={() => {
+                if (!previewReady) {
+                    openStudioFor(0);
+
+                    return false;
+                }
+
+                return true;
+            }}>
                 {items.map((item, index) => (
                     <section key={item.id || index} className="panel p-6">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -1285,7 +1302,7 @@ function OrderCheckoutScreen({ page, send }) {
                 ))}
                 <div className="panel flex flex-wrap items-center justify-between gap-4 p-6">
                     <div><p className="text-sm text-navy/60">Order total</p><p className="text-2xl font-semibold">{money(page.data.total)}</p></div>
-                    <button className="btn-primary" type="submit">Create order</button>
+                    <button className="btn-primary" type="submit">{previewReady ? 'Create order' : 'Preview sample blog'}</button>
                 </div>
             </PostForm>
             <SampleBlogStudio
@@ -1297,6 +1314,10 @@ function OrderCheckoutScreen({ page, send }) {
                     targetUrl: studioItem?.targetUrl || '',
                     anchorText: studioItem?.anchorText || '',
                     hostDomain: studioItem?.hostDomain || '',
+                }}
+                onGenerated={(article) => {
+                    setPreview(article);
+                    setPreviewReady(true);
                 }}
                 onApply={({ title: generatedTitle, summary }) => {
                     if (!studioItem) {
@@ -1421,10 +1442,17 @@ function KeywordField({ index, defaultValue, error }) {
     );
 }
 
-function PostForm({ action, method = 'POST', className, children, send }) {
+function PostForm({ action, method = 'POST', className, children, send, beforeSubmit }) {
     return (
         <form className={className} onSubmit={(event) => {
             event.preventDefault();
+            event.stopPropagation();
+            if (event.target !== event.currentTarget) {
+                return;
+            }
+            if (beforeSubmit && beforeSubmit(event) === false) {
+                return;
+            }
             send(action, method, fieldsFrom(event.currentTarget, event.nativeEvent.submitter));
         }}
         >
