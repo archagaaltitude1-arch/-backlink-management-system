@@ -1,3 +1,4 @@
+import { CookieBanner } from './cookie-banner';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Flag } from './marks';
@@ -664,6 +665,7 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
             {authPage || accountPage ? null : <CountryBrowser countries={shell?.countries || []} />}
             {authPage || accountPage ? null : <SiteFooter shell={shell} />}
             <CartDrawer open={cartOpen} shell={shell} send={send} onClose={() => setCartOpen(false)} />
+            {accountPage ? null : <CookieBanner />}
             {accountPage && view !== 'orders.payment' ? <SavedCouponDialog popup={flash?.saved_coupon_popup} /> : null}
             </div>
         </div>
@@ -1150,7 +1152,7 @@ function Testimonials() {
     );
 }
 
-const COUNTRY_VISIBLE = 10;
+const COUNTRY_VISIBLE = 16;
 
 function CountryBrowser({ countries }) {
     const [open, setOpen] = useState(false);
