@@ -111,9 +111,17 @@ class ShoppingController extends Controller
         $items[$line] = $this->build($line, $details, $type, $topic, $project, $quantity);
         session(['shopping_cart' => $items]);
 
+        $status = 'Publish Guest Post on '.$details['display_name'].' was added to your cart.';
+
+        if ($request->boolean('basket')) {
+            return back()
+                ->with('open_cart', true)
+                ->with('shopping_status', $status);
+        }
+
         return redirect()
             ->route('shopping.checkout')
-            ->with('shopping_status', 'Publish Guest Post on '.$details['display_name'].' was added to your cart.');
+            ->with('shopping_status', $status);
     }
 
     /**

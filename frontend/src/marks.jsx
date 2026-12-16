@@ -59,7 +59,7 @@ function series(seed, value) {
     return raw;
 }
 
-export function Sparkline({ seed, value, color = '#E05A5A', label, points = null, flat = false, showValue = true, compact = false }) {
+export function Sparkline({ seed, value, color = '#E05A5A', label, points = null, flat = false, showValue = true, compact = false, large = false }) {
     const supplied = Array.isArray(points) ? points.filter((point) => Number.isFinite(Number(point))).map(Number) : [];
     const raw = flat
         ? Array(18).fill(Number.isFinite(Number(value)) ? Math.max(1, Math.round(Number(value))) : 1)
@@ -68,8 +68,8 @@ export function Sparkline({ seed, value, color = '#E05A5A', label, points = null
     const high = Math.max(...raw);
     const pad = Math.max((high - low) * 0.7, high * 0.08, 1);
     const span = Math.max(0.001, (high + pad) - (low - pad));
-    const width = compact ? 92 : 76;
-    const height = compact ? 26 : 24;
+    const width = large ? 168 : compact ? 92 : 76;
+    const height = large ? 52 : compact ? 26 : 24;
     const step = width / Math.max(1, raw.length - 1);
     const coordinates = raw.map((point, index) => {
         const sample = (point - (low - pad)) / span;
@@ -79,12 +79,12 @@ export function Sparkline({ seed, value, color = '#E05A5A', label, points = null
     const line = coordinates.map((point) => point.join(',')).join(' ');
     const area = `0,${height} ${line} ${width},${height}`;
     const last = coordinates[coordinates.length - 1] || [width, height / 2];
-    const gradId = `spark-${String(seed || 's').replace(/[^a-zA-Z0-9_-]/g, '')}-${compact ? 'c' : 'd'}`;
+    const gradId = `spark-${String(seed || 's').replace(/[^a-zA-Z0-9_-]/g, '')}-${large ? 'l' : compact ? 'c' : 'd'}`;
     const [tip, setTip] = useState(null);
 
     return (
         <div
-            className={`relative flex flex-col ${compact ? 'w-[96px] items-center gap-1.5' : 'w-[76px] items-start'}`}
+            className={`relative flex flex-col ${large ? 'w-[176px] items-center gap-2' : compact ? 'w-[96px] items-center gap-1.5' : 'w-[76px] items-start'}`}
             onPointerMove={(event) => {
                 const box = event.currentTarget.getBoundingClientRect();
                 const ratio = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
@@ -97,11 +97,11 @@ export function Sparkline({ seed, value, color = '#E05A5A', label, points = null
                     {monthLabel(raw.length, tip)} · {compactValue(raw[tip])}
                 </span>
             ) : null}
-            <div className={`relative overflow-hidden ${compact ? 'h-[26px] w-[92px]' : 'h-[24px] w-[76px]'}`}>
+            <div className={`relative overflow-hidden ${large ? 'h-[52px] w-[168px]' : compact ? 'h-[26px] w-[92px]' : 'h-[24px] w-[76px]'}`}>
                 <svg viewBox={`0 0 ${width} ${height}`} className="h-full w-full overflow-visible" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
                     <defs>
                         <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stopColor={color} stopOpacity={compact ? '0.28' : '0.3'} />
+                            <stop offset="0%" stopColor={color} stopOpacity={large || compact ? '0.28' : '0.3'} />
                             <stop offset="100%" stopColor={color} stopOpacity="0.02" />
                         </linearGradient>
                     </defs>
@@ -111,14 +111,14 @@ export function Sparkline({ seed, value, color = '#E05A5A', label, points = null
                         pathLength="100"
                         fill="none"
                         stroke={color}
-                        strokeWidth={compact ? '1.85' : '1.5'}
+                        strokeWidth={large ? '2.25' : compact ? '1.85' : '1.5'}
                         strokeLinejoin="round"
                         strokeLinecap="round"
                         className="spark-line-anim"
                     />
-                    {compact ? <circle cx={last[0]} cy={last[1]} r="2.4" fill={color} /> : null}
+                    {large || compact ? <circle cx={last[0]} cy={last[1]} r={large ? '3' : '2.4'} fill={color} /> : null}
                 </svg>
-                {compact ? (
+                {large || compact ? (
                     <span
                         className="spark-sweep pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/65 to-transparent"
                         aria-hidden="true"
@@ -126,7 +126,7 @@ export function Sparkline({ seed, value, color = '#E05A5A', label, points = null
                 ) : null}
             </div>
             {showValue && value != null && value !== '' ? (
-                <p className={compact ? 'text-[13px] leading-none font-bold tabular-nums text-slate-900' : 'text-[15px] leading-tight font-extrabold'}>
+                <p className={large ? 'text-[15px] leading-none font-bold tabular-nums text-slate-900' : compact ? 'text-[13px] leading-none font-bold tabular-nums text-slate-900' : 'text-[15px] leading-tight font-extrabold'}>
                     {compactValue(value)}
                 </p>
             ) : null}

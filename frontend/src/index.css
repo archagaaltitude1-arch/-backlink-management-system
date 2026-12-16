@@ -549,3 +549,25 @@ footer h2,
 
 /* Stop decorative layers from widening the page (clip keeps the sticky header working). */
 html, body { overflow-x: clip; max-width: 100%; }
+
+.table-top-scroll {
+    height: 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-color: #D63A10 #E7E5E4;
+    scrollbar-width: thin;
+}
+
+.table-top-scroll::-webkit-scrollbar {
+    height: 10px;
+}
+
+.table-top-scroll::-webkit-scrollbar-track {
+    background: #E7E5E4;
+    border-radius: 999px;
+}
+
+.table-top-scroll::-webkit-scrollbar-thumb {
+    background: #D63A10;
+    border-radius: 999px;
+}
