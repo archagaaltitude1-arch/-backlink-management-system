@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { A, Flash, companyLines, money } from './chrome';
 import { HomePage } from './home';
@@ -822,10 +822,16 @@ function CheckoutScreen({ page, send }) {
     const { submit, pending } = useSend(send);
     const couponAction = useSend(send);
     const errors = couponAction.errors;
+    const formRef = useRef(null);
+    const [previewReady, setPreviewReady] = useState(false);
+    const [previewAsk, setPreviewAsk] = useState(0);
 
-    function place(event) {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
+    function place() {
+        const form = formRef.current;
+        if (!form || !form.reportValidity()) {
+            return;
+        }
+        const data = new FormData(form);
         const fields = { items: items.map(() => ({})), coupon_code: page.data.coupon || '' };
         data.forEach((value, key) => {
             const match = key.match(/^items\[(\d+)\]\[(.+)\]$/);
@@ -862,12 +868,12 @@ function CheckoutScreen({ page, send }) {
                     <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#FF4917] to-transparent" />
                     <h1 className="text-4xl font-extrabold text-white lg:text-5xl">Checkout</h1>
                     <span aria-hidden="true" className="mx-auto mt-4 block h-1 w-16 rounded-full bg-gradient-to-r from-[#FF4917] to-[#FF8A5C]" />
-                    <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-7 text-white/75">{page.data.firstOrderOnly ? 'Your first order includes the required 10% new-customer offer.' : 'Add your website URL, anchor text and target details for each item. Have a coupon? Enter your code before you place the order.'}</p>
+                    <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-7 text-white/75">{page.data.firstOrderOnly ? 'Your first order includes the required 10% new-customer offer. Preview the sample blog here before payment.' : 'Preview the sample blog on this page. Payment stays closed until you choose to continue.'}</p>
                 </div>
                 <div className="mt-4"><Flash flash={page.flash} errors={{ ...page.errors, ...errors }} /></div>
-                <form className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]" onSubmit={place}>
+                <form ref={formRef} className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]" onSubmit={(event) => { event.preventDefault(); event.stopPropagation(); }}>
                     <div className="space-y-4">
-                        {items.length === 0 ? <p className="panel p-8 text-sm text-navy/60">The cart is empty. Add a publisher or a package first.</p> : items.map((item, index) => <CheckoutItem key={item.line || index} item={item} index={index} page={page} />)}
+                        {items.length === 0 ? <p className="panel p-8 text-sm text-navy/60">The cart is empty. Add a publisher or a package first.</p> : items.map((item, index) => <CheckoutItem key={item.line || index} item={item} index={index} page={page} previewAsk={index === 0 ? previewAsk : 0} onPreviewed={() => setPreviewReady(true)} />)}
                     </div>
                     <aside className="panel relative h-fit space-y-3 overflow-hidden rounded-2xl border-2 border-[#FF4917]/40 bg-gradient-to-b from-[#FFF4EF] to-white p-5 shadow-[0_18px_40px_-22px_rgba(255,73,23,0.55)] lg:sticky lg:top-24">
                         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#FF4917] to-[#FF8A5C]" />
@@ -878,7 +884,11 @@ function CheckoutScreen({ page, send }) {
                         {page.data.discount > 0 ? <p className="flex justify-between"><span>{page.data.offerLabel || 'Discount'} {page.data.coupon}</span><strong>-{money(page.data.discount)}</strong></p> : null}
                         <p className="flex items-center justify-between rounded-xl bg-[#111111] px-4 py-3 text-lg font-extrabold text-white"><span>Total</span><span className="text-[#FF8A5C]">{money(page.data.total)}</span></p>
                         {page.data.firstOrderOnly ? <p className="text-sm text-navy/70">The 10% first-order offer is included. Other coupons can be used after this order is paid.</p> : <CouponBox coupon={page.data.coupon} send={send} />}
-                        {items.length === 0 ? null : <button className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4917] to-[#FF7A45] px-5 text-sm font-extrabold tracking-wide text-white uppercase shadow-[0_12px_26px_-10px_rgba(255,73,23,0.7)] ring-1 ring-[#FF4917]/40 transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-10px_rgba(255,73,23,0.85)] disabled:opacity-60" type="submit" disabled={pending}>{pending ? 'Placing…' : 'Place order'}<span aria-hidden="true" className="transition group-hover:translate-x-1">→</span></button>}
+                        {items.length === 0 ? null : previewReady ? (
+                            <button className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4917] to-[#FF7A45] px-5 text-sm font-extrabold tracking-wide text-white uppercase shadow-[0_12px_26px_-10px_rgba(255,73,23,0.7)] ring-1 ring-[#FF4917]/40 transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-10px_rgba(255,73,23,0.85)] disabled:opacity-60" type="button" disabled={pending} onClick={place}>{pending ? 'Placing…' : 'Continue to payment'}<span aria-hidden="true" className="transition group-hover:translate-x-1">→</span></button>
+                        ) : (
+                            <button className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4917] to-[#FF7A45] px-5 text-sm font-extrabold tracking-wide text-white uppercase shadow-[0_12px_26px_-10px_rgba(255,73,23,0.7)] ring-1 ring-[#FF4917]/40 transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-10px_rgba(255,73,23,0.85)] disabled:opacity-60" type="button" onClick={() => setPreviewAsk((count) => count + 1)}>Preview sample blog</button>
+                        )}
                         <A href="/cart" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-[#111111] text-sm font-extrabold text-[#111111] transition hover:bg-[#111111] hover:text-white">← Back to cart</A>
                     </aside>
                 </form>
@@ -887,7 +897,7 @@ function CheckoutScreen({ page, send }) {
     );
 }
 
-function CheckoutItem({ item, index, page }) {
+function CheckoutItem({ item, index, page, previewAsk = 0, onPreviewed }) {
     const prefix = (item.price_prefix || '').trim();
     const total = Number(item.price) * Number(item.quantity || 1);
     const articleRef = useRef(null);
@@ -897,7 +907,14 @@ function CheckoutItem({ item, index, page }) {
     const [anchor, setAnchor] = useState(() => nestedOld(page, `items.${index}.anchor_text`) || '');
     const [keywords, setKeywords] = useState(() => nestedOld(page, `items.${index}.keywords`) || '');
     const [requirements, setRequirements] = useState(() => nestedOld(page, `items.${index}.requirements`) || '');
+    const [preview, setPreview] = useState(null);
     const hostDomain = item.domain || (Array.isArray(item.websites) ? item.websites[0] : '') || '';
+
+    useEffect(() => {
+        if (previewAsk > 0) {
+            openStudio();
+        }
+    }, [previewAsk]);
 
     function openStudio() {
         const rawUrl = articleRef.current?.querySelector(`input[name="items[${index}][target_url]"]`)?.value?.trim() || '';
@@ -933,6 +950,13 @@ function CheckoutItem({ item, index, page }) {
                 <KeywordField name={`items[${index}][keywords]`} externalValue={keywords} onChangeExternal={setKeywords} />
                 <label className="text-sm font-extrabold md:col-span-2">Additional requirements<textarea className="field mt-1 min-h-24" name={`items[${index}][requirements]`} value={requirements} onChange={(e) => setRequirements(e.target.value)} maxLength={5000} /></label>
             </div>
+            {preview?.html ? (
+                <section className="rounded-2xl border border-[#E3E5E8] bg-[#FAFBFC] p-5" aria-label="Sample blog preview">
+                    <p className="text-xs font-extrabold tracking-[0.08em] text-[#D63A10] uppercase">Sample blog</p>
+                    <h3 className="mt-2 text-xl font-extrabold">{preview.title}</h3>
+                    <div className="sample-blog-prose mt-4 text-sm leading-7 text-navy" dangerouslySetInnerHTML={{ __html: preview.html }} />
+                </section>
+            ) : null}
             <SampleBlogStudio
                 open={studioOpen}
                 onClose={() => setStudioOpen(false)}
@@ -942,6 +966,10 @@ function CheckoutItem({ item, index, page }) {
                     targetUrl: capturedTargetUrl,
                     anchorText: anchor,
                     hostDomain,
+                }}
+                onGenerated={(article) => {
+                    setPreview(article);
+                    onPreviewed?.();
                 }}
                 onApply={({ title: generatedTitle, keywords: usedKeywords, summary }) => {
                     if (generatedTitle) {

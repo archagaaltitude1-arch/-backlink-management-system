@@ -41,7 +41,7 @@ function countWordsFromHtml(html) {
     return text.split(/\s+/).filter(Boolean).length;
 }
 
-export function SampleBlogStudio({ open, onClose, initial = {}, onApply }) {
+export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGenerated }) {
     const [keywords, setKeywords] = useState(initial.keywords || initial.topic || '');
     const [language, setLanguage] = useState('English');
     const [length, setLength] = useState('medium');
@@ -107,6 +107,7 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply }) {
 
     async function handleGenerate(event) {
         event.preventDefault();
+        event.stopPropagation();
         setError('');
 
         if (!keywords.trim()) {
@@ -136,6 +137,7 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply }) {
 
             if (payload?.article) {
                 setArticle(payload.article);
+                onGenerated?.(payload.article);
             } else {
                 const msg = Object.values(payload?.errors || {}).flat()[0] || payload?.message || 'Could not generate the sample blog. Please try again.';
                 setError(msg);
@@ -233,6 +235,7 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply }) {
                     onClose?.();
                 }
             }}
+            onSubmit={(event) => event.stopPropagation()}
         >
             <div className="flex h-[94dvh] w-full max-w-[1380px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl lg:flex-row">
                 {/* Left Configuration Sidebar matching the attached template */}
@@ -418,7 +421,7 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply }) {
                         ))}
                         {article?.model ? (
                             <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
-                                {article.model.includes('haiku') ? 'Claude Haiku 4.5' : 'Claude Sonnet 4'}
+                                {article.model === 'free-sample' ? 'Free sample' : article.model.includes('haiku') ? 'Claude Haiku 4.5' : 'Claude Sonnet 4'}
                             </span>
                         ) : null}
                     </div>
