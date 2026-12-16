@@ -161,8 +161,8 @@
     <div class="site-footer-main">
         <div class="site-footer-grid">
             <div class="site-footer-brand-col">
-                <a href="{{ route('home') }}" class="site-footer-brand" aria-label="BacklinkPro">
-                    <img src="{{ asset('images/brand/backlinkpro-logo-on-dark.png') }}" alt="BacklinkPro" width="1451" height="316" class="site-footer-logo">
+                <a href="{{ route('home') }}" class="site-footer-brand" aria-label="LinksBee">
+                    <img src="{{ asset('images/brand/linksbee-logo-on-dark.png') }}?v=2" alt="LinksBee" width="1024" height="341" class="site-footer-logo">
                 </a>
                 <p class="site-footer-lead">{{ $brand['footerDescription'] ?? 'Backlinks on real publisher websites, placed and verified by our SEO team.' }}</p>
             </div>

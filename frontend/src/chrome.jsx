@@ -432,9 +432,6 @@ function CountBadge({ count }) {
     return count > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-dark px-1.5 text-[11px] font-bold text-white">{count}</span> : null;
 }
 
-const brandLogoSrc = '/images/brand/backlinkpro-logo.png';
-const footerLogoSrc = '/images/brand/backlinkpro-logo-on-dark.png';
-const customerLogoSrc = '/images/brand/linksbee-logo.png?v=2';
 const customerLogoOnDarkSrc = '/images/brand/linksbee-logo-on-dark.png?v=2';
 
 function BrandMark({ onDark = false, useLinksBee: _useLinksBee, href = '/home', label = 'LinksBee home', ...props }) {
