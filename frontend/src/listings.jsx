@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { A } from './chrome';
 import { Flag, Sparkline } from './marks';
@@ -330,7 +330,9 @@ function metricBarColor(value) {
 export function PublisherTable({ rows, shell, send, selectable = false, picked = [], limit = 0, onToggle, priceHeading = 'Price' }) {
     const saved = new Set(shell?.wishlistDomains || []);
     const [buyingDomain, setBuyingDomain] = useState('');
+    const [basketDomain, setBasketDomain] = useState('');
     const columns = [
+        ...(selectable ? [] : [{ label: 'Buy now', align: 'pl-4 pr-3 text-left' }]),
         { label: 'Website URL', align: 'text-left pl-4 pr-3' },
         { label: 'AS', align: 'text-center px-2' },
         { label: 'DA', align: 'text-center px-2' },
@@ -350,17 +352,61 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
         );
     }
 
-    columns.push(
-        { label: priceHeading, align: 'text-right px-3' },
-        { label: selectable ? 'Select' : 'Buy now', align: 'text-right pl-3 pr-4' },
-    );
+    columns.push({ label: priceHeading, align: 'text-right px-3' });
+    if (selectable) {
+        columns.push({ label: 'Select', align: 'text-right pl-3 pr-4' });
+    }
 
     const cellBase = 'border-y border-r border-[#E3E8EF] bg-white transition-colors duration-150 group-hover:border-[#FF4917]/25 group-hover:bg-[#FFFCFB]';
+    const topScrollRef = useRef(null);
+    const bodyScrollRef = useRef(null);
+    const scrollLock = useRef(false);
+    const [trackWidth, setTrackWidth] = useState(0);
+    const [canScroll, setCanScroll] = useState(false);
+
+    useEffect(() => {
+        const body = bodyScrollRef.current;
+        const table = body?.querySelector('table');
+
+        if (!body || !table) {
+            return undefined;
+        }
+
+        const measure = () => {
+            setTrackWidth(table.scrollWidth);
+            setCanScroll(body.clientWidth + 1 < table.scrollWidth);
+        };
+
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(table);
+        observer.observe(body);
+
+        return () => observer.disconnect();
+    }, [rows, columns.length]);
+
+    function syncScroll(event) {
+        const from = event.currentTarget;
+        const to = from === topScrollRef.current ? bodyScrollRef.current : topScrollRef.current;
+
+        if (!to || scrollLock.current) {
+            return;
+        }
+
+        scrollLock.current = true;
+        to.scrollLeft = from.scrollLeft;
+        scrollLock.current = false;
+    }
 
     return (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-[#F3F5F8] p-2 sm:p-3">
-            <div className="overflow-x-auto">
-                <table className="w-full min-w-[1320px] border-separate border-spacing-y-2 text-left text-[13px]">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-[#F3F5F8] p-2 sm:p-3">
+            {canScroll ? (
+                <div ref={topScrollRef} className="table-top-scroll mb-2" aria-label="Scroll the metrics table left or right" onScroll={syncScroll}>
+                    <div style={{ width: trackWidth }} className="h-3" />
+                </div>
+            ) : null}
+            <div ref={bodyScrollRef} className="overflow-x-auto overscroll-x-contain [scrollbar-color:#D63A10_#E7E5E4] [scrollbar-width:thin]" onScroll={syncScroll}>
+                <table className="w-max min-w-[1760px] border-separate border-spacing-y-2 text-left text-[13px]">
                     <thead>
                         <tr>
                             {columns.map((column) => (
@@ -387,9 +433,65 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                             const chosen = picked.includes(domain);
                             const frozen = selectable && limit > 0 && !chosen && picked.length >= limit;
 
+                            const rowBusy = buyingDomain === domain || basketDomain === domain;
+                            const buyNow = selectable ? null : (
+                                <td className={`${cellBase} rounded-l-xl border-l py-2.5 pr-3 pl-4 text-left align-middle`}>
+                                    {send ? (
+                                        <div className="inline-flex h-8 overflow-hidden rounded-full bg-[#FF4917] shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)]">
+                                            <button
+                                                type="button"
+                                                disabled={rowBusy}
+                                                onClick={async () => {
+                                                    setBuyingDomain(domain);
+                                                    try {
+                                                        await send('/cart', 'POST', { domain, order_type: 'write_and_publish', quantity: 1 });
+                                                    } finally {
+                                                        setBuyingDomain('');
+                                                    }
+                                                }}
+                                                className="inline-flex cursor-pointer items-center gap-1 px-3 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-white uppercase transition-colors hover:bg-[#D63A10] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
+                                            >
+                                                <span>{buyingDomain === domain ? 'Adding…' : 'Buy now'}</span>
+                                                <span aria-hidden="true">→</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={rowBusy}
+                                                aria-label={`Add ${domain} to basket`}
+                                                onClick={async () => {
+                                                    setBasketDomain(domain);
+                                                    try {
+                                                        await send('/cart', 'POST', { domain, order_type: 'write_and_publish', quantity: 1, basket: true });
+                                                    } finally {
+                                                        setBasketDomain('');
+                                                    }
+                                                }}
+                                                className="grid w-8 cursor-pointer place-items-center border-l border-white/30 text-white transition-colors hover:bg-[#D63A10] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
+                                            >
+                                                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+                                                    <path d="M6 6h15l-1.5 9h-12L6 6Z" />
+                                                    <path d="M6 6 5 3H2" />
+                                                    <circle cx="9" cy="20" r="1.2" fill="currentColor" stroke="none" />
+                                                    <circle cx="18" cy="20" r="1.2" fill="currentColor" stroke="none" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <A
+                                            href={publish}
+                                            className="group/btn inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#FF4917] px-3.5 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-white uppercase shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)] transition-all duration-150 hover:bg-[#D63A10] hover:shadow-[0_6px_16px_-4px_rgba(255,73,23,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
+                                        >
+                                            <span>Buy now</span>
+                                            <span className="transition-transform duration-150 group-hover/btn:translate-x-0.5" aria-hidden="true">→</span>
+                                        </A>
+                                    )}
+                                </td>
+                            );
+
                             return (
                                 <tr key={domain} className={`group rounded-xl shadow-[0_1px_2px_rgba(21,32,41,0.05)] transition-shadow duration-150 hover:shadow-[0_4px_12px_rgba(21,32,41,0.08)] ${frozen ? 'opacity-45' : ''}`}>
-                                    <td className={`${cellBase} rounded-l-xl border-l py-2.5 pr-3 pl-4 align-middle`}>
+                                    {buyNow}
+                                    <td className={`${cellBase} ${selectable ? 'rounded-l-xl border-l' : ''} py-2.5 pr-3 pl-4 align-middle`}>
                                         <div className="inline-flex items-center gap-2.5">
                                             <span
                                                 className="grid size-7 shrink-0 place-items-center bg-[#FFF1EC] text-[11px] font-extrabold text-[#D63A10] transition-colors duration-150 group-hover:bg-[#FF4917] group-hover:text-white"
@@ -445,8 +547,8 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                     </td>
                                     <td className={`${cellBase} px-2.5 py-2.5 align-middle`}>
                                         <div className="flex justify-center">
-                                            <div className="min-w-[114px] rounded-xl bg-rose-50/60 px-3 py-2 ring-1 ring-rose-100/90 transition-colors group-hover:bg-rose-50/90">
-                                                <Sparkline seed={`${domain}-ahrefs`} color="#E05252" value={row.traffic} label={`Ahrefs traffic trend for ${domain}`} compact />
+                                            <div className="w-[200px] rounded-xl bg-rose-50/60 px-3 py-2 ring-1 ring-rose-100/90 transition-colors group-hover:bg-rose-50/90">
+                                                <Sparkline seed={`${domain}-ahrefs`} color="#E05252" value={row.traffic} label={`Ahrefs traffic trend for ${domain}`} large />
                                             </div>
                                         </div>
                                     </td>
@@ -470,8 +572,8 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                     </td>
                                     <td className={`${cellBase} px-2.5 py-2.5 align-middle`}>
                                         <div className="flex justify-center">
-                                            <div className="min-w-[114px] rounded-xl bg-emerald-50/60 px-3 py-2 ring-1 ring-emerald-100/90 transition-colors group-hover:bg-emerald-50/90">
-                                                <Sparkline seed={`${domain}-semrush`} color="#16A36A" value={row.semrush_traffic} label={`Semrush traffic trend for ${domain}`} compact />
+                                            <div className="w-[200px] rounded-xl bg-emerald-50/60 px-3 py-2 ring-1 ring-emerald-100/90 transition-colors group-hover:bg-emerald-50/90">
+                                                <Sparkline seed={`${domain}-semrush`} color="#16A36A" value={row.semrush_traffic} label={`Semrush traffic trend for ${domain}`} large />
                                             </div>
                                         </div>
                                     </td>
@@ -490,46 +592,17 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                             </td>
                                         </>
                                     ) : null}
-                                    <td className={`${cellBase} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>
+                                    <td className={`${cellBase} ${selectable ? '' : 'rounded-r-xl'} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>
                                         {row.price == null ? '' : `$${Number(row.price).toFixed(2)}`}
                                     </td>
-                                    <td className={`${cellBase} rounded-r-xl border-r py-2.5 pr-4 pl-3 text-right align-middle`}>
-                                        {selectable ? (
+                                    {selectable ? (
+                                        <td className={`${cellBase} rounded-r-xl border-r py-2.5 pr-4 pl-3 text-right align-middle`}>
                                             <label className="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center">
                                                 <input type="checkbox" className="size-4 rounded border-slate-300 accent-[#FF4917]" name="websites[]" value={domain} checked={chosen} disabled={frozen} onChange={() => onToggle?.(domain)} />
                                                 <span className="sr-only">Select {domain}</span>
                                             </label>
-                                        ) : (
-                                            <div className="inline-flex items-center justify-end gap-1.5">
-                                                {send ? (
-                                                    <button
-                                                        type="button"
-                                                        disabled={buyingDomain === domain}
-                                                        onClick={async () => {
-                                                            setBuyingDomain(domain);
-                                                            try {
-                                                                await send('/cart', 'POST', { domain, order_type: 'write_and_publish', quantity: 1 });
-                                                            } finally {
-                                                                setBuyingDomain('');
-                                                            }
-                                                        }}
-                                                        className="group/btn inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-full bg-[#FF4917] px-3.5 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-white uppercase shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)] transition-all duration-150 hover:bg-[#D63A10] hover:shadow-[0_6px_16px_-4px_rgba(255,73,23,0.55)] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
-                                                    >
-                                                        <span>{buyingDomain === domain ? 'Adding…' : 'Buy now'}</span>
-                                                        <span className="transition-transform duration-150 group-hover/btn:translate-x-0.5" aria-hidden="true">→</span>
-                                                    </button>
-                                                ) : (
-                                                    <A
-                                                        href={publish}
-                                                        className="group/btn inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#FF4917] px-3.5 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-white uppercase shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)] transition-all duration-150 hover:bg-[#D63A10] hover:shadow-[0_6px_16px_-4px_rgba(255,73,23,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
-                                                    >
-                                                        <span>Buy now</span>
-                                                        <span className="transition-transform duration-150 group-hover/btn:translate-x-0.5" aria-hidden="true">→</span>
-                                                    </A>
-                                                )}
-                                            </div>
-                                        )}
-                                    </td>
+                                        </td>
+                                    ) : null}
                                 </tr>
                             );
                         })}

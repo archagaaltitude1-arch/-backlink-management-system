@@ -495,7 +495,6 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
     const [expanded, setExpanded] = useState(() => currentSection(path));
     const auth = shell?.auth;
     const home = path === '/' || path === '/home';
-    const accountHome = /^\/(customer|orders)(\/|$)/.test(path);
     const wishlistActive = inSection('/wishlist', path);
 
     useEffect(() => {
@@ -579,7 +578,7 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                 <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-brand/25 blur-3xl" aria-hidden="true" />
                 <div className="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-brand/15 blur-3xl" aria-hidden="true" />
                 <div className="relative flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
-                    <BrandMark onDark href={accountHome ? '/customer/dashboard' : '/home'} label={accountHome ? 'Customer dashboard' : 'LinksBee home'} />
+                    <BrandMark onDark href="/home" label="LinksBee home" />
                     <button ref={closeRef} type="button" className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-white transition hover:rotate-90 hover:border-brand hover:bg-brand motion-reduce:hover:rotate-0 ${focusRing}`} aria-label="Close menu" onClick={() => onClose()}>
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                     </button>
@@ -1113,7 +1112,7 @@ function AccountSidebar({ send, path, shell }) {
     return (
         <aside className="fixed inset-y-0 left-0 z-[60] hidden w-[4.5rem] flex-col border-r border-white/10 bg-[linear-gradient(180deg,#0D0F12_0%,#14171C_55%,#0E1014_100%)] text-white shadow-[10px_0_32px_-12px_rgba(0,0,0,0.65)] lg:w-64 md:flex" aria-label="Customer navigation">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,73,23,0.18),transparent_68%)]" aria-hidden="true" />
-            <A href="/customer/dashboard" className="relative flex h-16 shrink-0 items-center justify-center border-b border-white/10 px-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF4917] lg:justify-start lg:px-4" aria-label="Customer dashboard">
+            <A href="/home" className="relative flex h-16 shrink-0 items-center justify-center border-b border-white/10 px-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF4917] lg:justify-start lg:px-4" aria-label="LinksBee home">
                 <img src={customerLogoOnDarkSrc} alt="LinksBee" width="1024" height="341" className="h-9 w-9 object-cover object-left lg:h-9 lg:w-auto lg:max-w-[12.5rem] lg:object-contain" />
             </A>
             <nav aria-label="My account" className="relative min-h-0 flex-1 overflow-y-auto px-2 py-4 lg:px-3">
@@ -1440,35 +1439,51 @@ function CartDrawer({ open, shell, send, onClose }) {
     return (
         <div className={`${open ? '' : 'pointer-events-none'} fixed inset-0 z-[80]`} hidden={!open} aria-hidden={!open}>
             <button type="button" className={`absolute inset-0 bg-navy/45 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`} aria-label="Close cart" onClick={onClose} />
-            <aside className={`absolute top-0 right-0 flex h-full w-full max-w-[420px] flex-col bg-white text-navy shadow-2xl transition-transform ${open ? 'translate-x-0' : 'translate-x-full'}`} role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
-                <div className="flex items-center justify-between border-b border-[#E3E5E8] px-5 py-4">
-                    <h2 id="cart-drawer-title" className="text-[22px] font-extrabold">Shopping Cart ({count})</h2>
-                    <button type="button" className="grid h-10 w-10 place-items-center rounded-[10px] hover:bg-[#F2F2F2]" aria-label="Close cart" onClick={onClose}>✕</button>
+            <aside className={`absolute top-0 right-0 flex h-full w-full max-w-[420px] flex-col bg-[#FFF8F4] text-navy shadow-2xl transition-transform ${open ? 'translate-x-0' : 'translate-x-full'}`} role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+                <div className="relative bg-[#111111] px-5 py-4 text-white">
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#FF4917] to-transparent" />
+                    <div className="flex items-center justify-between gap-3">
+                        <div>
+                            <p className="text-[11px] font-bold tracking-[0.16em] text-[#FF8A5C] uppercase">Basket</p>
+                            <h2 id="cart-drawer-title" className="text-[22px] font-extrabold">Cart ({count})</h2>
+                        </div>
+                        <button type="button" className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-white transition hover:border-brand hover:bg-brand ${focusRing}`} aria-label="Close cart" onClick={onClose}>
+                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                        </button>
+                    </div>
                 </div>
-                <div className="flex-1 overflow-auto px-5">
-                    {items.length === 0 ? <p className="mt-7 text-[15px] leading-6 text-[#4A5560]">Your cart is empty. Add a package or publisher to get started.</p> : (
-                        <ul>
+                <div className="flex-1 overflow-auto px-4 py-4">
+                    {items.length === 0 ? (
+                        <div className="rounded-2xl border border-dashed border-[#E3E5E8] bg-white p-6 text-center">
+                            <p className="text-[15px] leading-6 text-[#4A5560]">Your cart is empty. Add a package or publisher to get started.</p>
+                            <A href="/publishers" className="btn-primary mt-4" onClick={onClose}>Browse publishers</A>
+                        </div>
+                    ) : (
+                        <ul className="flex flex-col gap-3">
                             {items.map((item) => (
-                                <li key={item.line} className="grid grid-cols-[72px_minmax(0,1fr)_auto] gap-3 border-b border-[#EDEFF1] py-4">
-                                    <div className="relative h-[72px] overflow-hidden rounded-[10px] bg-navy p-2 text-[10px] font-extrabold text-white uppercase">{item.title}{item.badge ? <b className="absolute top-0 right-0 bg-brand px-1.5 py-0.5">{item.badge}</b> : null}</div>
-                                    <div>
-                                        <h3 className="text-[15px] font-extrabold">{item.title}</h3>
-                                        <p className="mt-1 text-[13px] text-[#4A5560]"><span>Order Type:</span> {item.order_label}</p>
-                                        {item.websites_label ? <p className="text-[13px] text-[#4A5560]">{item.websites_label}</p> : null}
-                                        <strong className="mt-2 block text-base">{item.money}</strong>
+                                <li key={item.line} className="rounded-2xl border border-[#E3E5E8] border-l-4 border-l-[#FF4917] bg-white p-3.5 shadow-[0_10px_28px_-20px_rgba(17,17,17,0.35)]">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <h3 className="truncate text-[15px] font-extrabold">{item.title}</h3>
+                                            <p className="mt-1 text-[13px] text-[#4A5560]">{item.order_label}{item.quantity > 1 ? ` · Qty ${item.quantity}` : ''}</p>
+                                            {item.websites_label ? <p className="text-[13px] text-[#4A5560]">{item.websites_label}</p> : null}
+                                            <strong className="mt-2 block text-base text-brand-dark">{item.money}</strong>
+                                        </div>
+                                        <button type="button" className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#E3E5E8] text-[#4A5560] transition hover:border-brand hover:bg-[#FFF1EC] hover:text-brand-dark ${focusRing}`} aria-label={`Remove ${item.title}`} onClick={() => send('/cart', 'DELETE', { line: item.line, domain: item.domain })}>
+                                            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M8 7l1 13h6l1-13" /></svg>
+                                        </button>
                                     </div>
-                                    <button type="button" className="grid h-9 w-9 place-items-center rounded-lg text-[#4A5560] hover:bg-[#FFF1EC] hover:text-brand-dark" aria-label={`Remove ${item.title}`} onClick={() => send('/cart', 'DELETE', { line: item.line, domain: item.domain })}>✕</button>
                                 </li>
                             ))}
                         </ul>
                     )}
                 </div>
-                <div className="border-t border-[#E3E5E8] px-5 py-4">
+                <div className="border-t border-[#FF4917]/20 bg-gradient-to-b from-[#FFF4EF] to-white px-4 py-4">
                     <p className="mb-2 flex justify-between text-[15px]"><span>Subtotal ({count} {count === 1 ? 'item' : 'items'})</span><span>${Number(shell?.cartSubtotal || 0).toFixed(2)}</span></p>
                     {Number(shell?.cartDiscount) > 0 ? <p className="mb-2 flex justify-between text-[15px] font-bold text-[#17663A]"><span>{shell.cartOfferLabel || '10% new-customer offer'}</span><span>-${Number(shell.cartDiscount).toFixed(2)}</span></p> : null}
-                    <p className="mb-3 flex justify-between text-[15px] font-extrabold"><span>Total</span><span>${Number(shell?.cartTotal ?? shell?.cartSubtotal ?? 0).toFixed(2)}</span></p>
-                    <A href="/cart/checkout" className="btn-primary w-full uppercase" onClick={onClose}>Checkout</A>
-                    <A href="/cart" className="mt-3 block text-center text-[15px] font-bold underline" onClick={onClose}>View Cart</A>
+                    <p className="mb-3 flex items-center justify-between rounded-xl bg-[#111111] px-4 py-3 text-[15px] font-extrabold text-white"><span>Total</span><span className="text-[#FF8A5C]">${Number(shell?.cartTotal ?? shell?.cartSubtotal ?? 0).toFixed(2)}</span></p>
+                    {items.length === 0 ? null : <A href="/cart/checkout" className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4917] to-[#FF7A45] px-5 text-sm font-extrabold tracking-wide text-white uppercase shadow-[0_12px_26px_-10px_rgba(255,73,23,0.7)]" onClick={onClose}>Checkout<span aria-hidden="true" className="transition group-hover:translate-x-1">→</span></A>}
+                    <A href="/cart" className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-[#111111] text-sm font-extrabold text-[#111111] transition hover:bg-[#111111] hover:text-white" onClick={onClose}>View cart</A>
                 </div>
             </aside>
         </div>

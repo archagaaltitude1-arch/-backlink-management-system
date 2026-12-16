@@ -576,13 +576,13 @@ function NicheScreen({ page, search, send }) {
                     </div>
                 </div>
             </section>
-            <section className="border-b border-[#E3E5E8] bg-white px-4 py-5 sm:px-6">
-                <div className="mx-auto w-full">
+            <section className="border-b border-[#E3E5E8] bg-white px-4 py-5 sm:px-8 lg:px-12">
+                <div className="mx-auto w-full max-w-[1400px]">
                     <NicheFilters page={page} search={search} />
                 </div>
             </section>
-            <section className="bg-[#F7F8F9] px-4 py-6 sm:px-6">
-                <div className="mx-auto w-full space-y-4">
+            <section className="bg-[#F7F8F9] px-4 py-6 sm:px-8 lg:px-12">
+                <div className="mx-auto w-full max-w-[1400px] space-y-4">
                     <p className="font-extrabold">Showing {page.data.websites?.from || 0} – {page.data.websites?.to || 0} of {page.data.websites?.total || page.data.total || 0} publishers</p>
                     {websites.length === 0 ? <p className="panel p-8 text-center font-bold">No {name} websites match these filters.</p> : cards ? (
                         <div className="space-y-3">
@@ -597,10 +597,12 @@ function NicheScreen({ page, search, send }) {
                 </div>
             </section>
             {(page.data.related || []).length ? (
-                <section className="bg-white px-4 pb-14 sm:px-6" aria-labelledby="related-heading">
-                    <h2 id="related-heading" className="text-3xl font-extrabold">Related niches</h2>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                        {page.data.related.map((item) => <A key={item.slug} href={`/niches/${item.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-[#E3E5E8] bg-white px-4 text-[15px] font-bold hover:border-navy">{item.name}</A>)}
+                <section className="bg-white px-4 pb-14 sm:px-8 lg:px-12" aria-labelledby="related-heading">
+                    <div className="mx-auto w-full max-w-[1400px]">
+                        <h2 id="related-heading" className="text-3xl font-extrabold">Related niches</h2>
+                        <div className="mt-5 flex flex-wrap gap-2">
+                            {page.data.related.map((item) => <A key={item.slug} href={`/niches/${item.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-[#E3E5E8] bg-white px-4 text-[15px] font-bold hover:border-navy">{item.name}</A>)}
+                        </div>
                     </div>
                 </section>
             ) : null}
@@ -745,34 +747,72 @@ function WishlistScreen({ page, send }) {
 
 function CartScreen({ page, send }) {
     const items = page.data.items || [];
+    const count = Number(page.data.quantity || 0);
 
     return (
-        <section className="mx-auto max-w-4xl space-y-4 px-4 py-12">
-            <h1 className="text-4xl font-extrabold">Cart</h1>
-            <Flash flash={page.flash} errors={page.errors} />
-            {items.length === 0 ? <p className="panel p-8 text-sm text-navy/60">The cart is empty. Add a publisher or a package first.</p> : items.map((item) => (
-                <article key={item.line || item.domain} className="panel flex flex-wrap items-center justify-between gap-4 p-5">
-                    <div>
-                        <h2 className="font-extrabold">{item.display_name || item.domain}</h2>
-                        <p className="mt-1 text-sm text-navy/60">{item.quantity} × {money(item.price)}{Array.isArray(item.websites) && item.websites.length ? ` · ${item.websites.join(', ')}` : ''}</p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                        {item.kind !== 'package' ? <QuantityForm item={item} send={send} /> : null}
-                        <RemoveButton action="/cart" fields={{ line: item.line, domain: item.domain }} send={send} label="Remove" />
-                    </div>
-                </article>
-            ))}
-            <aside className="panel space-y-3 p-5">
-                <p className="flex justify-between"><span>Subtotal</span><strong>{money(page.data.subtotal)}</strong></p>
-                {page.data.packageDiscount > 0 ? <p className="flex justify-between"><span>Package discount</span><strong>-{money(page.data.packageDiscount)}</strong></p> : null}
-                {page.data.discount > 0 ? <p className="flex justify-between text-[#17663A]"><span>{page.data.offerLabel || 'Coupon'} {page.data.coupon}</span><strong>-{money(page.data.discount)}</strong></p> : null}
-                <p className="flex justify-between text-xl font-extrabold"><span>Total</span><span>{money(page.data.total)}</span></p>
-                {page.data.firstOrderOnly ? <p className="text-sm text-navy/70">Your first order includes the required 10% new-customer offer.</p> : <CouponBox coupon={page.data.coupon} send={send} />}
-                <div className="flex flex-wrap gap-2">
-                    <A href="/cart/checkout" className="btn-primary">Checkout</A>
-                    <RemoveButton action="/cart/clear" method="POST" fields={{}} send={send} label="Clear cart" />
+        <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#FFF6F2] via-[#F7F8FA] to-[#FFF1EA]">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(#FF4917_1px,transparent_1px)] [background-size:22px_22px] opacity-[0.08]" />
+            <span aria-hidden="true" className="pointer-events-none absolute -top-24 -left-24 -z-10 h-80 w-80 rounded-full bg-[#FF4917]/20 blur-3xl" />
+            <span aria-hidden="true" className="pointer-events-none absolute top-1/2 -right-32 -z-10 h-96 w-96 rounded-full bg-[#FF8A5C]/20 blur-3xl" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-1/3 -z-10 h-72 w-72 rounded-full bg-[#111111]/5 blur-3xl" />
+            <div className="mx-auto w-full max-w-7xl px-4 py-10 lg:px-6">
+                <div className="relative isolate overflow-hidden rounded-3xl bg-[#111111] px-6 py-12 text-center shadow-[0_24px_50px_-28px_rgba(17,17,17,0.7)] lg:py-14">
+                    <img src="/images/hero/hero-typing-laptop.jpg" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30" />
+                    <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(255,73,23,0.35),transparent_60%),linear-gradient(180deg,rgba(17,17,17,0.55),#111111)]" />
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#FF4917] to-transparent" />
+                    <h1 className="text-4xl font-extrabold text-white lg:text-5xl">Cart</h1>
+                    <span aria-hidden="true" className="mx-auto mt-4 block h-1 w-16 rounded-full bg-gradient-to-r from-[#FF4917] to-[#FF8A5C]" />
+                    <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-7 text-white/75">{items.length === 0 ? 'Add a publisher or a package, then come back here to review the total before checkout.' : `${count} ${count === 1 ? 'placement' : 'placements'} ready to review. Adjust the quantity, then continue to checkout.`}</p>
                 </div>
-            </aside>
+                <div className="mt-4"><Flash flash={page.flash} errors={page.errors} /></div>
+                <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
+                    <div className="space-y-4">
+                        {items.length === 0 ? (
+                            <div className="panel rounded-2xl border border-[#E3E5E8] bg-white p-8 text-center shadow-[0_10px_28px_-20px_rgba(17,17,17,0.3)]">
+                                <p className="text-sm text-navy/65">The cart is empty. Add a publisher or a package first.</p>
+                                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                                    <A href="/publishers" className="btn-primary">Browse publishers</A>
+                                    <A href="/packages" className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#111111] px-4 text-sm font-extrabold text-[#111111] transition hover:bg-[#111111] hover:text-white">View packages</A>
+                                </div>
+                            </div>
+                        ) : items.map((item) => {
+                            const prefix = (item.price_prefix || '').trim();
+                            const lineTotal = Number(item.price) * Number(item.quantity || 1);
+                            const priced = Number.isFinite(Number(item.price));
+
+                            return (
+                                <article key={item.line || item.domain} className="panel space-y-4 rounded-2xl border border-[#E3E5E8] border-l-4 border-l-[#FF4917] bg-white p-5 shadow-[0_10px_28px_-20px_rgba(17,17,17,0.3)]">
+                                    <div className="flex flex-wrap items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <h2 className="text-lg font-extrabold">{item.kind === 'package' ? (item.display_name || 'Package') : `Publish on ${item.display_name || item.domain}`}</h2>
+                                            <p className="text-sm text-navy/65">{item.order_label || 'Guest post'} · Qty {item.quantity}{Array.isArray(item.websites) && item.websites.length ? ` · ${item.websites.join(', ')}` : ''}</p>
+                                            <p className="mt-1 font-extrabold text-brand-dark">{priced ? `${prefix ? `${prefix} ` : ''}${money(lineTotal)}` : 'Price on request'}</p>
+                                        </div>
+                                        <RemoveButton action="/cart" fields={{ line: item.line, domain: item.domain }} send={send} label="Remove" />
+                                    </div>
+                                    {item.kind !== 'package' ? <QuantityForm item={item} send={send} /> : null}
+                                </article>
+                            );
+                        })}
+                    </div>
+                    <aside className="panel relative h-fit space-y-3 overflow-hidden rounded-2xl border-2 border-[#FF4917]/40 bg-gradient-to-b from-[#FFF4EF] to-white p-5 shadow-[0_18px_40px_-22px_rgba(255,73,23,0.55)] lg:sticky lg:top-24">
+                        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#FF4917] to-[#FF8A5C]" />
+                        <h2 className="flex items-center gap-2 border-b border-dashed border-[#FF4917]/30 pb-3 text-lg font-extrabold"><span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-[#111111] text-sm text-white">🧾</span>Order summary</h2>
+                        <p className="flex justify-between"><span>Items</span><strong>{count}</strong></p>
+                        <p className="flex justify-between"><span>Subtotal</span><strong>{money(page.data.subtotal)}</strong></p>
+                        {page.data.packageDiscount > 0 ? <p className="flex justify-between"><span>Package discount</span><strong>-{money(page.data.packageDiscount)}</strong></p> : null}
+                        {page.data.discount > 0 ? <p className="flex justify-between"><span>{page.data.offerLabel || 'Discount'} {page.data.coupon}</span><strong>-{money(page.data.discount)}</strong></p> : null}
+                        <p className="flex items-center justify-between rounded-xl bg-[#111111] px-4 py-3 text-lg font-extrabold text-white"><span>Total</span><span className="text-[#FF8A5C]">{money(page.data.total)}</span></p>
+                        {page.data.firstOrderOnly ? <p className="text-sm text-navy/70">Your first order includes the required 10% new-customer offer.</p> : <CouponBox coupon={page.data.coupon} send={send} />}
+                        {items.length === 0 ? (
+                            <A href="/publishers" className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4917] to-[#FF7A45] px-5 text-sm font-extrabold tracking-wide text-white uppercase shadow-[0_12px_26px_-10px_rgba(255,73,23,0.7)] ring-1 ring-[#FF4917]/40 transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-10px_rgba(255,73,23,0.85)]">Browse publishers<span aria-hidden="true" className="transition group-hover:translate-x-1">→</span></A>
+                        ) : (
+                            <A href="/cart/checkout" className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4917] to-[#FF7A45] px-5 text-sm font-extrabold tracking-wide text-white uppercase shadow-[0_12px_26px_-10px_rgba(255,73,23,0.7)] ring-1 ring-[#FF4917]/40 transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-10px_rgba(255,73,23,0.85)]">Checkout<span aria-hidden="true" className="transition group-hover:translate-x-1">→</span></A>
+                        )}
+                        {items.length > 0 ? <RemoveButton action="/cart/clear" method="POST" fields={{}} send={send} label="Clear cart" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-[#111111] text-sm font-extrabold text-[#111111] transition hover:bg-[#111111] hover:text-white disabled:opacity-60" /> : null}
+                    </aside>
+                </div>
+            </div>
         </section>
     );
 }
@@ -810,10 +850,10 @@ function CouponBox({ coupon, send }) {
     );
 }
 
-function RemoveButton({ action, method = 'DELETE', fields, send, label }) {
+function RemoveButton({ action, method = 'DELETE', fields, send, label, className = 'btn-outline' }) {
     const { submit, pending } = useSend(send);
 
-    return <button className="btn-outline" type="button" disabled={pending} onClick={() => submit(action, method, fields)}>{label}</button>;
+    return <button className={className} type="button" disabled={pending} onClick={() => submit(action, method, fields)}>{label}</button>;
 }
 
 function CheckoutScreen({ page, send }) {
@@ -862,7 +902,7 @@ function CheckoutScreen({ page, send }) {
                     </div>
                 </div>
             ) : null}
-            <div className="mx-auto w-full max-w-6xl px-4 py-10 lg:px-6">
+            <div className="mx-auto w-full max-w-7xl px-4 py-10 lg:px-6">
                 <div className="relative isolate overflow-hidden rounded-3xl bg-[#111111] px-6 py-12 text-center shadow-[0_24px_50px_-28px_rgba(17,17,17,0.7)] lg:py-14">
                     <img src="/images/hero/hero-typing-laptop.jpg" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30" />
                     <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(255,73,23,0.35),transparent_60%),linear-gradient(180deg,rgba(17,17,17,0.55),#111111)]" />
