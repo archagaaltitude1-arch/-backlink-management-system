@@ -4,11 +4,11 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>Sign in · Backlink Management</title>
+        <title>Sign in · LinksBee</title>
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-canvas font-sans text-navy antialiased">
+    <body class="portal-staff bg-canvas font-sans text-navy antialiased">
         <main class="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)]">
             <section class="relative hidden overflow-hidden bg-navy text-white lg:flex lg:flex-col lg:justify-between">
                 <div class="absolute inset-x-0 top-0 h-1.5 bg-brand"></div>

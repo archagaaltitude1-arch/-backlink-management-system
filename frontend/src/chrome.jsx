@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { createPortal } from 'react-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Flag } from './marks';
 
 export function pathOf(href) {
@@ -52,6 +53,171 @@ export function money(amount) {
     }
 
     return `$${number.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export function partOfDay(date = new Date()) {
+    const hour = date.getHours();
+
+    if (hour < 12) {
+        return 'Good morning';
+    }
+
+    if (hour < 17) {
+        return 'Good afternoon';
+    }
+
+    return 'Good evening';
+}
+
+export function firstName(name) {
+    const first = String(name || '').trim().split(/\s+/)[0];
+
+    return first || '';
+}
+
+function WelcomeBee() {
+    return (
+        <svg viewBox="0 0 200 200" className="h-40 w-40 sm:h-44 sm:w-44" aria-hidden="true">
+            <circle cx="100" cy="104" r="78" fill="#FFF1EC" />
+            <path d="M58 86c-18-22-8-48 16-46 8 14 6 32-4 46" fill="#fff" stroke="#FFD0C0" strokeWidth="3" />
+            <path d="M142 86c18-22 8-48-16-46-8 14-6 32 4 46" fill="#fff" stroke="#FFD0C0" strokeWidth="3" />
+            <ellipse cx="100" cy="118" rx="34" ry="40" fill="#FF4917" />
+            <path d="M70 108h60" stroke="#FFF8F4" strokeWidth="8" strokeLinecap="round" />
+            <path d="M74 124h52" stroke="#171B20" strokeWidth="8" strokeLinecap="round" />
+            <circle cx="100" cy="78" r="22" fill="#171B20" />
+            <circle cx="92" cy="76" r="3.2" fill="#fff" />
+            <circle cx="108" cy="76" r="3.2" fill="#fff" />
+            <path d="M92 86c4 5 12 5 16 0" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+            <path d="M86 60c-2-14 8-20 10-22" fill="none" stroke="#171B20" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M114 60c2-14-8-20-10-22" fill="none" stroke="#171B20" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="78" cy="40" r="3.5" fill="#FF4917" />
+            <circle cx="122" cy="40" r="3.5" fill="#FF4917" />
+            <g transform="translate(132 128)">
+                <rect width="46" height="46" rx="14" fill="#fff" stroke="#FFD0C0" />
+                <path d="M18 23h6a6 6 0 0 0 0-12h-6M28 23h-6a6 6 0 0 1 0-12h6" fill="none" stroke="#FF4917" strokeWidth="2.4" strokeLinecap="round" />
+            </g>
+        </svg>
+    );
+}
+
+function readWelcome(value) {
+    if (!value || typeof value !== 'object' || typeof value.name !== 'string' || typeof value.id !== 'string') {
+        return null;
+    }
+
+    const name = value.name.trim();
+    const id = value.id.trim();
+
+    if (name === '' || id === '') {
+        return null;
+    }
+
+    return { name, id };
+}
+
+function WelcomeGreeting({ name, cartCount = 0 }) {
+    const welcome = readWelcome(name);
+    const label = firstName(welcome?.name);
+    const welcomeId = welcome?.id || '';
+    const [openId, setOpenId] = useState('');
+    const open = openId !== '' && openId === welcomeId;
+    const dialogRef = useRef(null);
+    const navigate = useNavigate();
+    const location = useLocation();
+    const nextHref = Number(cartCount) > 0 ? '/cart/checkout' : '/customer/dashboard';
+
+    useEffect(() => {
+        if (!welcomeId) {
+            return undefined;
+        }
+
+        try {
+            if (sessionStorage.getItem('linksbee-welcome') === welcomeId) {
+                return undefined;
+            }
+
+            sessionStorage.setItem('linksbee-welcome', welcomeId);
+        } catch {
+            // The greeting still shows for this login if storage is blocked.
+        }
+
+        setOpenId(welcomeId);
+
+        return undefined;
+    }, [welcomeId]);
+
+    useEffect(() => {
+        if (!open || !label) {
+            return undefined;
+        }
+
+        const previous = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        dialogRef.current?.focus();
+
+        function onKey(event) {
+            if (event.key === 'Escape') {
+                setOpenId('');
+            }
+        }
+
+        window.addEventListener('keydown', onKey);
+
+        return () => {
+            document.body.style.overflow = previous;
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [open, label]);
+
+    if (!open || !label) {
+        return null;
+    }
+
+    function dismiss(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpenId('');
+    }
+
+    function getStarted(event) {
+        dismiss(event);
+
+        if (location.pathname !== nextHref) {
+            navigate(nextHref);
+        }
+    }
+
+    return createPortal(
+        <div className="fixed inset-0 z-[200] grid place-items-center bg-[#111]/45 px-4 py-8 backdrop-blur-sm" onClick={() => setOpenId('')}>
+            <div
+                ref={dialogRef}
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="welcome-title"
+                className="welcome-card w-full max-w-[640px] rounded-[28px] bg-[#FFF8F4] p-6 shadow-[0_30px_80px_-24px_rgba(17,17,17,0.45)] outline-none sm:p-8"
+                onClick={(event) => event.stopPropagation()}
+            >
+                <div className="flex items-center justify-between gap-4">
+                    <img src="/images/brand/linksbee-logo.png?v=2" alt="LinksBee" width="893" height="251" className="h-8 w-auto" />
+                    <button type="button" className="grid h-9 w-9 place-items-center rounded-full text-xl leading-none text-[#4A5560] transition hover:bg-[#FFF1EC] hover:text-[#171B20]" aria-label="Close welcome" onClick={() => setOpenId('')}>×</button>
+                </div>
+                <div className="mt-4 flex flex-col items-center gap-6 sm:mt-6 sm:flex-row sm:items-center">
+                    <WelcomeBee />
+                    <div className="min-w-0 flex-1 text-center sm:text-left">
+                        <p className="text-xs font-semibold tracking-[0.16em] text-[#D63A10] uppercase">{partOfDay()}</p>
+                        <h2 id="welcome-title" className="mt-2 font-display text-3xl font-bold text-[#171B20]">Welcome, {label}!</h2>
+                        <p className="mt-2 text-sm leading-6 text-[#4A5560]">Trusted publisher sites, guest posts, and your placements are ready when you are.</p>
+                    </div>
+                </div>
+                <div className="relative z-10 mt-6 flex justify-center">
+                    <button type="button" className="inline-flex h-11 min-w-40 items-center justify-center rounded-full bg-[#FF4917] px-8 text-sm font-semibold text-white transition hover:bg-[#e33f13]" onClick={getStarted}>Get started</button>
+                </div>
+                <style>{`@keyframes welcome-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}.welcome-card{animation:welcome-in .35s ease-out}@media (prefers-reduced-motion:reduce){.welcome-card{animation:none}}`}</style>
+            </div>
+        </div>,
+        document.body,
+    );
 }
 
 export function Flash({ flash, errors }) {
@@ -184,17 +350,6 @@ const siteMarks = {
     'organic-keywords-guest-posts': ['hash', 'blue'],
 };
 
-const toolMarks = {
-    'website-authority-checker': ['shield', 'navy'],
-    'backlink-checker': ['link', 'brand'],
-    'domain-rating-checker': ['gauge', 'amber'],
-    'domain-authority-checker': ['award', 'blue'],
-    'traffic-checker': ['chart', 'green'],
-    'spam-score-checker': ['alert', 'rose'],
-    'anchor-text-analyzer': ['anchor', 'violet'],
-    'competitor-backlink-analyzer': ['users', 'teal'],
-};
-
 function MenuMark({ name, tone = 'navy' }) {
     return (
         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[16px] leading-none ${markTones[tone] || markTones.navy}`} aria-hidden="true">
@@ -212,7 +367,6 @@ const navSections = [
     { id: 'niches', label: 'Niches', base: '/niches', all: ['/niches', 'View all niches'] },
     { id: 'packages', label: 'Packages', base: '/packages', all: ['/packages#select', 'View all packages'] },
     { id: 'sites', label: 'Sites', base: '/sites', all: ['/sites', 'Browse all sites'] },
-    { id: 'tools', label: 'Tools', base: '/tools', all: ['/tools', 'Open all tools'] },
 ];
 
 function inSection(base, path) {
@@ -261,11 +415,7 @@ function sectionGroups(id, shell) {
         }) }];
     }
 
-    return [{ items: (shell?.tools || []).map((item) => {
-        const [icon, tone] = mark(toolMarks, item.slug, ['search', 'navy']);
-
-        return { key: item.slug, href: `/tools/${item.slug}`, icon, tone, title: item.label, line: item.summary };
-    }) }];
+    return [];
 }
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark';
@@ -287,9 +437,9 @@ const footerLogoSrc = '/images/brand/backlinkpro-logo-on-dark.png';
 const customerLogoSrc = '/images/brand/linksbee-logo.png?v=2';
 const customerLogoOnDarkSrc = '/images/brand/linksbee-logo-on-dark.png?v=2';
 
-function BrandMark({ onDark = false, useLinksBee: _useLinksBee, ...props }) {
+function BrandMark({ onDark = false, useLinksBee: _useLinksBee, href = '/home', label = 'LinksBee home', ...props }) {
     return (
-        <A href="/home" className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark" aria-label="LinksBee home" {...props}>
+        <A href={href} className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark" aria-label={label} {...props}>
             {onDark
                 ? <img src="/images/brand/linksbee-logo-white.png" alt="LinksBee" width="439" height="118" className="h-9 w-auto sm:h-11" />
                 : <img src="/images/brand/linksbee-logo.png" alt="LinksBee" width="512" height="171" className="-my-2 h-12 w-auto sm:h-14" />}
@@ -347,6 +497,7 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
     const [expanded, setExpanded] = useState(() => currentSection(path));
     const auth = shell?.auth;
     const home = path === '/' || path === '/home';
+    const accountHome = /^\/(customer|orders)(\/|$)/.test(path);
     const wishlistActive = inSection('/wishlist', path);
 
     useEffect(() => {
@@ -430,7 +581,7 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                 <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-brand/25 blur-3xl" aria-hidden="true" />
                 <div className="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-brand/15 blur-3xl" aria-hidden="true" />
                 <div className="relative flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
-                    <BrandMark onDark />
+                    <BrandMark onDark href={accountHome ? '/customer/dashboard' : '/home'} label={accountHome ? 'Customer dashboard' : 'LinksBee home'} />
                     <button ref={closeRef} type="button" className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-white transition hover:rotate-90 hover:border-brand hover:bg-brand motion-reduce:hover:rotate-0 ${focusRing}`} aria-label="Close menu" onClick={() => onClose()}>
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                     </button>
@@ -468,13 +619,13 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                                 <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-brand to-[#FF8A5C] text-[15px] font-bold text-white" aria-hidden="true">{(auth.name || '?').trim().charAt(0).toUpperCase()}</span>
                                 <span className="min-w-0 truncate text-[15px] font-bold">{auth.name}</span>
                             </p>
-                            <A href={auth.dashboard} className="btn-primary w-full">My Dashboard</A>
+                            <A href="/customer/dashboard" className="btn-primary w-full">My Dashboard</A>
                             {shell?.logoutHref ? <button type="button" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-white/20 font-bold text-white transition hover:border-brand hover:text-brand" onClick={() => { onClose(); send(shell.logoutHref, 'POST', {}); }}>Logout</button> : null}
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 gap-2">
                             <A href="/login" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-white/20 font-bold text-white transition hover:border-brand hover:text-brand" aria-current={path === '/login' ? 'page' : undefined}>Login</A>
-                            <a href={shell?.accountHref || '/login'} className="btn-primary w-full">My Account</a>
+                            <A href="/customer/dashboard" className="btn-primary w-full">My Dashboard</A>
                         </div>
                     )}
                 </div>
@@ -610,10 +761,14 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
 .nav-pill::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--nav-a),rgba(255,81,10,.9),rgba(255,255,255,.08) 25%,rgba(255,255,255,.08) 50%,rgba(255,138,92,.8) 70%,rgba(255,255,255,.08) 85%,rgba(255,81,10,.9));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:nav-border 8s linear infinite;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.nav-scan{animation:none;left:33%}.nav-pill::before{animation:none}}`}</style>
                 <div className="relative mx-auto max-w-[1440px] px-3 sm:px-5 lg:px-8">
-                <div className={`nav-pill mx-auto my-2.5 flex items-center justify-between gap-3 rounded-[22px] px-3 transition-[padding] duration-300 sm:px-4 ${scrolled ? "py-1.5" : "py-2.5"}`}>
-                    <span className="relative pl-1 drop-shadow-[0_6px_18px_rgba(255,81,10,0.35)]">
-                        <BrandMark onDark />
-                    </span>
+                <div className={accountPage
+                    ? `flex items-center justify-end gap-2 sm:gap-3 ${scrolled ? 'py-1.5' : 'py-2.5'}`
+                    : `nav-pill mx-auto my-2.5 flex items-center justify-between gap-3 rounded-[22px] px-3 transition-[padding] duration-300 sm:px-4 ${scrolled ? 'py-1.5' : 'py-2.5'}`}>
+                    {accountPage ? null : (
+                        <span className="relative pl-1 drop-shadow-[0_6px_18px_rgba(255,81,10,0.35)]">
+                            <BrandMark onDark />
+                        </span>
+                    )}
                     <div className="flex items-center gap-2 sm:gap-3">
                         <button type="button" className={`group relative grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/5 text-white shadow-sm transition hover:-translate-y-0.5 hover:border-brand hover:bg-brand hover:text-white hover:shadow-[0_10px_24px_-10px_var(--color-brand)] motion-reduce:hover:translate-y-0 ${focusRing}`} aria-label={`Cart, ${shell?.cartCount || 0} items`} onClick={() => setCartOpen(true)}>
                             <CartIcon />
@@ -659,6 +814,7 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
                 path={path}
                 send={send}
             />
+            <WelcomeGreeting name={flash?.welcome} cartCount={shell?.cartCount} />
             {accountPage ? <AccountLayout send={send} path={path} shell={shell}>{children}</AccountLayout> : <main>{children}</main>}
             {view === 'customer.pages.contact' || accountPage || authPage ? null : <Testimonials />}
             {authPage || accountPage ? null : <CountryBrowser countries={shell?.countries || []} />}
@@ -958,7 +1114,7 @@ function AccountSidebar({ send, path, shell }) {
     return (
         <aside className="fixed inset-y-0 left-0 z-[60] hidden w-[4.5rem] flex-col border-r border-white/10 bg-[linear-gradient(180deg,#0D0F12_0%,#14171C_55%,#0E1014_100%)] text-white shadow-[10px_0_32px_-12px_rgba(0,0,0,0.65)] lg:w-64 md:flex" aria-label="Customer navigation">
             <div className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-[radial-gradient(ellipse_at_20%_0%,rgba(255,73,23,0.18),transparent_68%)]" aria-hidden="true" />
-            <A href="/home" className="relative flex h-16 shrink-0 items-center justify-center border-b border-white/10 px-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF4917] lg:justify-start lg:px-4" aria-label="LinksBee home">
+            <A href="/customer/dashboard" className="relative flex h-16 shrink-0 items-center justify-center border-b border-white/10 px-2 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF4917] lg:justify-start lg:px-4" aria-label="Customer dashboard">
                 <img src={customerLogoOnDarkSrc} alt="LinksBee" width="1024" height="341" className="h-9 w-9 object-cover object-left lg:h-9 lg:w-auto lg:max-w-[12.5rem] lg:object-contain" />
             </A>
             <nav aria-label="My account" className="relative min-h-0 flex-1 overflow-y-auto px-2 py-4 lg:px-3">

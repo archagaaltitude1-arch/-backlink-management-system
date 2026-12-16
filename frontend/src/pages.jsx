@@ -552,17 +552,18 @@ function NicheScreen({ page, search, send }) {
 
     return (
         <div>
-            <section className="bg-[#F2F2F2] px-4 py-12 sm:px-6">
-                <div className="mx-auto w-full">
+            <section className="relative overflow-hidden bg-[color-mix(in_srgb,var(--color-brand)_9%,white)] px-4 py-12 text-center sm:px-6">
+                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--color-brand)_18%,transparent),transparent_68%)]" aria-hidden="true" />
+                <div className="relative mx-auto w-full">
                     <nav className="text-sm font-bold" aria-label="Breadcrumb">
                         <A href="/">Home</A> <span aria-hidden="true">/</span> <A href="/niches">Niches</A> <span aria-hidden="true">/</span> <span>{name}</span>
                     </nav>
-                    <div className="mt-6 flex flex-wrap items-center gap-4">
+                    <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
                         <h1 className="text-4xl font-extrabold">{name} Guest Posting Sites</h1>
                         <span className="inline-flex min-h-11 items-center rounded-full bg-[#FFF1EC] px-4 text-sm font-bold text-brand-dark">{page.data.total} Publishers</span>
                     </div>
                     <p className="mt-4"><A href={`/niches/${page.data.slug}?${newest.toString()}`} className="font-bold text-brand-dark">See recently added sites →</A></p>
-                    <div className="mt-4 max-w-3xl text-[17px] leading-8">
+                    <div className="mx-auto mt-4 max-w-3xl text-[17px] leading-8">
                         <p>{intro[0]}</p>
                         <p className="mt-4">
                             {intro[1]}

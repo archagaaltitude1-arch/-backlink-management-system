@@ -10,7 +10,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>@yield('title', 'SEO Team') · Backlink Management</title>
+        <title>@yield('title', 'SEO Team') · LinksBee</title>
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @include('components.site-branding-head', ['applyTheme' => false])

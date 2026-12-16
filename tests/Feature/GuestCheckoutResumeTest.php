@@ -12,13 +12,28 @@ class GuestCheckoutResumeTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_with_a_selected_publisher_opens_the_url_and_anchor_checkout(): void
+    public function test_login_that_asked_for_the_customer_dashboard_opens_it(): void
     {
         $customer = User::factory()->create();
 
         $this->withSession([
             'shopping_cart' => $this->publisherCart(),
             'url.intended' => route('customer.dashboard'),
+        ])->post('/login', [
+            'email' => $customer->email,
+            'password' => 'password',
+        ])->assertRedirect(route('customer.dashboard'));
+
+        $this->get(route('customer.dashboard'))
+            ->assertOk();
+    }
+
+    public function test_login_with_a_selected_publisher_opens_the_url_and_anchor_checkout(): void
+    {
+        $customer = User::factory()->create();
+
+        $this->withSession([
+            'shopping_cart' => $this->publisherCart(),
         ])->post('/login', [
             'email' => $customer->email,
             'password' => 'password',

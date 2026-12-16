@@ -85,7 +85,8 @@ class AdminAuthenticationTest extends TestCase
         $this->post('/login', [
             'email' => 'casey@example.com',
             'password' => 'password-1',
-        ])->assertRedirect(route('customer.dashboard'));
+        ])->assertRedirect(route('customer.dashboard'))
+            ->assertSessionHas('welcome.name', 'Casey Customer');
 
         $this->actingAs($customer)
             ->get('/login')

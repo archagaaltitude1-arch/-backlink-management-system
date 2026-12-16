@@ -132,6 +132,17 @@ class NegotiateSpaResponse
             }
         }
 
+        $welcome = $request->session()->pull('welcome');
+        $welcomeName = is_array($welcome) ? trim((string) ($welcome['name'] ?? '')) : '';
+        $welcomeId = is_array($welcome) ? trim((string) ($welcome['id'] ?? '')) : '';
+
+        if ($welcomeName !== '' && $welcomeId !== '') {
+            $flash['welcome'] = [
+                'name' => $welcomeName,
+                'id' => $welcomeId,
+            ];
+        }
+
         return $flash;
     }
 

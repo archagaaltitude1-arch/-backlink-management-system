@@ -115,13 +115,35 @@ export function PublisherBoard({
                 </div>
             ) : null}
 
-            <div className="mt-4 flex flex-wrap gap-2" aria-label="Website specifications">
+            <MetricGrid>
                 {[['as', 'AS'], ['da', 'DA'], ['dr', 'DR'], ['pa', 'PA'], ['tf', 'TF']].map(([name, label]) => (
-                    <Select key={name} label={`Minimum ${label}`} value={filters[name]} onChange={(value) => setFilter(name, value)}>
+                    <Select key={name} metric label={`Minimum ${label}`} value={filters[name]} onChange={(value) => setFilter(name, value)}>
                         <option value="">{label}</option>
                         {(name === 'dr' ? [...mins, 70] : mins).map((value) => <option key={value} value={value}>{label} {value}+</option>)}
                     </Select>
                 ))}
+                <Select metric label="Minimum Ahrefs traffic" value={filters.traffic} onChange={(value) => setFilter('traffic', value)}>
+                    <option value="">Ahrefs traffic</option>
+                    {trafficBands.map(([value, label]) => <option key={value} value={value}>Ahrefs {label}</option>)}
+                </Select>
+                <Select metric label="Minimum Semrush traffic" value={filters.semrush} onChange={(value) => setFilter('semrush', value)}>
+                    <option value="">Semrush traffic</option>
+                    {trafficBands.map(([value, label]) => <option key={value} value={value}>Semrush {label}</option>)}
+                </Select>
+                <Select metric label="Number of backlinks" value={filters.backlinks} onChange={(value) => setFilter('backlinks', value)}>
+                    <option value="">No. of backlinks</option>
+                    {countBands.map((value) => <option key={value} value={value}>{value.toLocaleString()}+</option>)}
+                </Select>
+                <Select metric label="Number of referring domains" value={filters.referring} onChange={(value) => setFilter('referring', value)}>
+                    <option value="">No. of referring domains</option>
+                    {countBands.map((value) => <option key={value} value={value}>{value.toLocaleString()}+</option>)}
+                </Select>
+                <Select metric label="Spam Score" value={filters.spam} onChange={(value) => setFilter('spam', value)}>
+                    <option value="">Spam Score</option>
+                    {spamBands.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </Select>
+            </MetricGrid>
+            <div className="mt-4 flex flex-wrap gap-2" aria-label="Website specifications">
                 <Select label="Search by niche" value={filters.niche} onChange={(value) => setFilter('niche', value)}>
                     <option value="">Niche</option>
                     {categoryNames.map((name) => <option key={name} value={name}>{name}</option>)}
@@ -129,14 +151,6 @@ export function PublisherBoard({
                 <Select label="Price range" value={filters.price} onChange={(value) => setFilter('price', value)}>
                     <option value="">Price range</option>
                     {[100, 250, 500, 1000].map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
-                </Select>
-                <Select label="Minimum Ahrefs traffic" value={filters.traffic} onChange={(value) => setFilter('traffic', value)}>
-                    <option value="">Ahrefs traffic</option>
-                    {trafficBands.map(([value, label]) => <option key={value} value={value}>Ahrefs {label}</option>)}
-                </Select>
-                <Select label="Minimum Semrush traffic" value={filters.semrush} onChange={(value) => setFilter('semrush', value)}>
-                    <option value="">Semrush traffic</option>
-                    {trafficBands.map(([value, label]) => <option key={value} value={value}>Semrush {label}</option>)}
                 </Select>
                 <Select label="Language" value={filters.language} onChange={(value) => setFilter('language', value)}>
                     <option value="">Language</option>
@@ -149,18 +163,6 @@ export function PublisherBoard({
                         <option value="no">No</option>
                     </Select>
                 ))}
-                <Select label="Number of backlinks" value={filters.backlinks} onChange={(value) => setFilter('backlinks', value)}>
-                    <option value="">No. of backlinks</option>
-                    {countBands.map((value) => <option key={value} value={value}>{value.toLocaleString()}+</option>)}
-                </Select>
-                <Select label="Number of referring domains" value={filters.referring} onChange={(value) => setFilter('referring', value)}>
-                    <option value="">No. of referring domains</option>
-                    {countBands.map((value) => <option key={value} value={value}>{value.toLocaleString()}+</option>)}
-                </Select>
-                <Select label="Spam Score" value={filters.spam} onChange={(value) => setFilter('spam', value)}>
-                    <option value="">Spam Score</option>
-                    {spamBands.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </Select>
                 <Select label="Link type" value={filters.type} onChange={(value) => setFilter('type', value)}>
                     <option value="">Link type</option>
                     {['Guest post', 'Niche edit', 'Contextual', 'Text link'].map((type) => <option key={type}>{type}</option>)}
@@ -214,9 +216,21 @@ export function PublisherBoard({
     );
 }
 
-function Select({ label, value, onChange, children }) {
+function MetricGrid({ children, label = 'SEO metrics' }) {
     return (
-        <select className="field w-auto min-w-36" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+        <div className="mt-4 grid grid-cols-2 gap-1.5 overflow-hidden rounded-2xl bg-[#E7D9D2] p-1.5 shadow-[4px_4px_10px_rgba(21,32,41,0.08),-2px_-2px_6px_#fff] sm:grid-cols-5" aria-label={label}>
+            {children}
+        </div>
+    );
+}
+
+function metricSelectClass() {
+    return 'field h-12 w-full min-w-0 cursor-pointer rounded-lg border-0 bg-white font-semibold shadow-[0_2px_0_#CDBAB2] transition duration-150 hover:-translate-y-px hover:bg-[#FFF6F2] hover:shadow-[0_3px_0_#CDBAB2] active:translate-y-px active:bg-[#FFE8E0] active:shadow-none focus:z-10 focus:border-transparent focus:shadow-[inset_0_0_0_2px_#FF4917]';
+}
+
+function Select({ label, value, onChange, metric = false, children }) {
+    return (
+        <select className={metric ? metricSelectClass() : 'field w-auto min-w-36'} aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
             {children}
         </select>
     );
@@ -341,7 +355,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
         { label: selectable ? 'Select' : 'Buy now', align: 'text-right pl-3 pr-4' },
     );
 
-    const cellBase = 'border-y border-slate-200/85 bg-white transition-colors duration-150 group-hover:border-[#FF4917]/35 group-hover:bg-[#FFFCFB]';
+    const cellBase = 'border-y border-r border-[#E3E8EF] bg-white transition-colors duration-150 group-hover:border-[#FF4917]/25 group-hover:bg-[#FFFCFB]';
 
     return (
         <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-[#F3F5F8] p-2 sm:p-3">
@@ -353,7 +367,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                 <th
                                     key={column.label}
                                     scope="col"
-                                    className={`pt-1.5 pb-2 text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase ${column.align}`}
+                                    className={`border-r border-[#E3E8EF] pt-1.5 pb-2 text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase last:border-r-0 ${column.align}`}
                                 >
                                     {column.label}
                                 </th>
@@ -374,7 +388,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                             const frozen = selectable && limit > 0 && !chosen && picked.length >= limit;
 
                             return (
-                                <tr key={domain} className={`group rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-shadow duration-150 hover:shadow-[0_10px_24px_-12px_rgba(15,23,42,0.16)] ${frozen ? 'opacity-45' : ''}`}>
+                                <tr key={domain} className={`group rounded-xl shadow-[0_1px_2px_rgba(21,32,41,0.05)] transition-shadow duration-150 hover:shadow-[0_4px_12px_rgba(21,32,41,0.08)] ${frozen ? 'opacity-45' : ''}`}>
                                     <td className={`${cellBase} rounded-l-xl border-l py-2.5 pr-3 pl-4 align-middle`}>
                                         <div className="inline-flex items-center gap-2.5">
                                             <span
@@ -487,12 +501,6 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                             </label>
                                         ) : (
                                             <div className="inline-flex items-center justify-end gap-1.5">
-                                                <A
-                                                    href={publish}
-                                                    className="inline-flex h-8 items-center justify-center rounded-full border border-slate-300/90 bg-white px-3 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-slate-700 uppercase transition-all duration-150 hover:border-slate-900 hover:bg-slate-900 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
-                                                >
-                                                    Publish
-                                                </A>
                                                 {send ? (
                                                     <button
                                                         type="button"
@@ -581,67 +589,67 @@ export function NicheFilters({ page, search }) {
                 applyNicheFilters(event.currentTarget, page.data.slug, navigate);
             }
         }}>
-            <div className="flex flex-wrap gap-2">
+            <MetricGrid label="Website filters">
                 {fields.map(([name, label, values]) => (
-                    <select key={name} className="field w-auto min-w-32" name={name} aria-label={`Minimum ${label}`} defaultValue={current.get(name) || ''}>
+                    <select key={name} className={metricSelectClass()} name={name} aria-label={`Minimum ${label}`} defaultValue={current.get(name) || ''}>
                         <option value="">{label}</option>
                         {values.map((value) => <option key={value} value={value}>{label} {value}+</option>)}
                     </select>
                 ))}
-                <select className="field w-auto" name="price_max" aria-label="Price range" defaultValue={current.get('price_max') || ''}>
-                    <option value="">Price range</option>
-                    {[100, 250, 500, 1000].map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
-                </select>
-                <select className="field w-auto" name="traffic_min" aria-label="Minimum Ahrefs traffic" defaultValue={current.get('traffic_min') || ''}>
+                <select className={metricSelectClass()} name="traffic_min" aria-label="Minimum Ahrefs traffic" defaultValue={current.get('traffic_min') || ''}>
                     <option value="">Ahrefs traffic</option>
                     {trafficBands.map(([value, label]) => <option key={value} value={value}>Ahrefs {label}</option>)}
                 </select>
-                <select className="field w-auto" name="semrush_min" aria-label="Minimum Semrush traffic" defaultValue={current.get('semrush_min') || ''}>
+                <select className={metricSelectClass()} name="semrush_min" aria-label="Minimum Semrush traffic" defaultValue={current.get('semrush_min') || ''}>
                     <option value="">Semrush traffic</option>
                     {trafficBands.map(([value, label]) => <option key={value} value={value}>Semrush {label}</option>)}
                 </select>
-                <select className="field w-auto" name="language" aria-label="Language" defaultValue={current.get('language') || ''}>
+                <select className={metricSelectClass()} name="backlinks_min" aria-label="Number of backlinks" defaultValue={current.get('backlinks_min') || ''}>
+                    <option value="">No. of backlinks</option>
+                    {countBands.map((value) => <option key={value} value={value}>{value.toLocaleString()}+</option>)}
+                </select>
+                <select className={metricSelectClass()} name="referring_min" aria-label="Number of referring domains" defaultValue={current.get('referring_min') || ''}>
+                    <option value="">No. of referring domains</option>
+                    {countBands.map((value) => <option key={value} value={value}>{value.toLocaleString()}+</option>)}
+                </select>
+                <select className={metricSelectClass()} name="spam_max" aria-label="Spam Score" defaultValue={current.get('spam_max') || ''}>
+                    <option value="">Spam Score</option>
+                    {spamBands.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+                <select className={metricSelectClass()} name="price_max" aria-label="Price range" defaultValue={current.get('price_max') || ''}>
+                    <option value="">Price range</option>
+                    {[100, 250, 500, 1000].map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
+                </select>
+                <select className={metricSelectClass()} name="language" aria-label="Language" defaultValue={current.get('language') || ''}>
                     <option value="">Language</option>
                     {(page.data.languages || []).map((language) => <option key={language}>{language}</option>)}
                 </select>
                 {[['sports', 'Sports/Gaming allowed?'], ['pharmacy', 'Pharmacy allowed?'], ['crypto', 'Crypto allowed?']].map(([name, label]) => (
-                    <select key={name} className="field w-auto" name={name} aria-label={label} defaultValue={current.get(name) || ''}>
+                    <select key={name} className={metricSelectClass()} name={name} aria-label={label} defaultValue={current.get(name) || ''}>
                         <option value="">{label}</option><option value="yes">Yes</option><option value="no">No</option>
                     </select>
                 ))}
-                <select className="field w-auto" name="backlinks_min" aria-label="Number of backlinks" defaultValue={current.get('backlinks_min') || ''}>
-                    <option value="">No. of backlinks</option>
-                    {countBands.map((value) => <option key={value} value={value}>{value.toLocaleString()}+</option>)}
-                </select>
-                <select className="field w-auto" name="referring_min" aria-label="Number of referring domains" defaultValue={current.get('referring_min') || ''}>
-                    <option value="">No. of referring domains</option>
-                    {countBands.map((value) => <option key={value} value={value}>{value.toLocaleString()}+</option>)}
-                </select>
-                <select className="field w-auto" name="spam_max" aria-label="Spam Score" defaultValue={current.get('spam_max') || ''}>
-                    <option value="">Spam Score</option>
-                    {spamBands.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
-                <select className="field w-auto" name="link_type" aria-label="Link type" defaultValue={current.get('link_type') || ''}>
+                <select className={metricSelectClass()} name="link_type" aria-label="Link type" defaultValue={current.get('link_type') || ''}>
                     <option value="">Link type</option>
                     {['Guest post', 'Niche edit', 'Contextual', 'Text link'].map((type) => <option key={type}>{type}</option>)}
                 </select>
-                <select className="field w-auto" name="link_validity" aria-label="Link validity" defaultValue={current.get('link_validity') || ''}>
+                <select className={metricSelectClass()} name="link_validity" aria-label="Link validity" defaultValue={current.get('link_validity') || ''}>
                     <option value="">Link validity</option>
                     {['Permanent', '12 months', '6 months'].map((item) => <option key={item}>{item}</option>)}
                 </select>
                 {[['google_news', 'Google News'], ['sponsored', 'Marked as sponsored'], ['foreign_language', 'Foreign lang. allowed?']].map(([name, label]) => (
-                    <select key={name} className="field w-auto" name={name} aria-label={label} defaultValue={current.get(name) || ''}>
+                    <select key={name} className={metricSelectClass()} name={name} aria-label={label} defaultValue={current.get(name) || ''}>
                         <option value="">{label}</option><option value="yes">Yes</option><option value="no">No</option>
                     </select>
                 ))}
-                <select className="field w-auto" name="country" aria-label="Country" defaultValue={current.get('country') || ''}>
+                <select className={metricSelectClass()} name="country" aria-label="Country" defaultValue={current.get('country') || ''}>
                     <option value="">Country</option>
                     {(page.data.countries || []).map((country) => <option key={country}>{country}</option>)}
                 </select>
-                <select className="field w-auto" name="per_page" aria-label="Publishers per page" defaultValue={current.get('per_page') || '20'}>
+                <select className={metricSelectClass()} name="per_page" aria-label="Publishers per page" defaultValue={current.get('per_page') || '20'}>
                     {[20, 25, 50, 100].map((size) => <option key={size} value={size}>{size} per page</option>)}
                 </select>
-                <select className="field w-auto" name="sort" aria-label="Sort publishers" defaultValue={current.get('sort') || 'traffic_desc'}>
+                <select className={metricSelectClass()} name="sort" aria-label="Sort publishers" defaultValue={current.get('sort') || 'traffic_desc'}>
                     <option value="traffic_desc">Sort by Ahrefs traffic</option>
                     <option value="semrush_desc">Sort by Semrush traffic</option>
                     <option value="dr_desc">Sort by DR</option>
@@ -651,13 +659,15 @@ export function NicheFilters({ page, search }) {
                     <option value="price_desc">Price: high to low</option>
                     <option value="newest">Newest</option>
                 </select>
-                <select className="field w-auto" name="view" aria-label="Change website view" defaultValue={current.get('view') || 'table'}>
+                <select className={metricSelectClass()} name="view" aria-label="Change website view" defaultValue={current.get('view') || 'table'}>
                     <option value="table">Table</option>
                     <option value="cards">Cards</option>
                 </select>
-                <button className="btn-navy" type="submit">Filter</button>
-                <A href={`/niches/${page.data.slug}`} className="inline-flex min-h-11 items-center text-sm font-bold text-brand-dark">Clear filters</A>
-            </div>
+                <div className="col-span-2 flex h-12 items-center justify-center gap-3 rounded-lg bg-white px-3 shadow-[0_2px_0_#CDBAB2] sm:col-span-1">
+                    <button className="inline-flex h-9 items-center justify-center rounded-lg bg-navy px-4 text-sm font-extrabold text-white shadow-[0_2px_0_#D0BFB6] transition hover:-translate-y-px hover:bg-[#2A2A2A] hover:shadow-[0_3px_0_#D0BFB6] active:translate-y-px active:shadow-none" type="submit">Filter</button>
+                    <A href={`/niches/${page.data.slug}`} className="text-sm font-bold text-brand-dark">Clear filters</A>
+                </div>
+            </MetricGrid>
             <div className="flex flex-wrap gap-2">
                 <input className="field max-w-sm" type="search" name="search" defaultValue={current.get('search') || ''} placeholder="Search by website or niche" aria-label={`Search ${page.data.name} websites`} />
             </div>
