@@ -119,6 +119,7 @@ class AuthController extends Controller
         $user->forceFill(['email_verified_at' => now()])->save();
 
         $this->authenticateAndAdoptCart($request, $user);
+        $this->greet($user);
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -288,6 +289,7 @@ class AuthController extends Controller
         }
 
         $this->authenticateAndAdoptCart($request, $user);
+        $this->greet($user);
 
         if ($request->routeIs('auth.google.firebase')) {
             return response()->json(['redirect' => $this->customerDestination()]);
@@ -345,6 +347,7 @@ class AuthController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
         $this->moveCart($previousSessionId, $request->session()->getId(), $request->user());
+        $this->greet($user);
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -418,6 +421,18 @@ class AuthController extends Controller
         ]);
     }
 
+    private function greet(User $user): void
+    {
+        $name = trim((string) $user->name);
+
+        if ($name !== '') {
+            session()->put('welcome', [
+                'name' => $name,
+                'id' => (string) Str::ulid(),
+            ]);
+        }
+    }
+
     /**
      * Send a customer who already chose a publisher to the URL and anchor checkout.
      * A normal sign-in, with nothing waiting in the cart, still opens the dashboard.
@@ -426,6 +441,10 @@ class AuthController extends Controller
     {
         $intended = session()->pull('url.intended');
         $dashboard = route('customer.dashboard');
+
+        if (is_string($intended) && $this->samePath($intended, $dashboard)) {
+            return $dashboard;
+        }
 
         if ($this->hasCheckoutCart() && $this->shouldOpenCheckout($intended)) {
             return route('shopping.checkout');

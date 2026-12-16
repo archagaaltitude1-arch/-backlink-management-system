@@ -4,18 +4,17 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>Staff Login · Backlink Management</title>
+        <title>Staff Login · LinksBee</title>
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-screen bg-canvas font-sans text-navy antialiased flex flex-col justify-center py-12 sm:px-6 lg:px-8">
         <div class="sm:mx-auto sm:w-full sm:max-w-md">
-            <div class="flex items-center justify-center gap-3">
-                <span class="grid h-12 w-12 place-items-center rounded-2xl bg-brand font-display text-xl font-bold text-white shadow-md">B</span>
-                <div>
-                    <span class="block font-display text-xl font-bold leading-tight text-navy">Backlink Management</span>
-                    <span class="block text-xs font-semibold tracking-wider text-brand uppercase">SEO Staff Portal</span>
-                </div>
+            <div class="flex flex-col items-center gap-2">
+                <a href="{{ route('seo.login') }}" class="inline-flex items-center" aria-label="LinksBee">
+                    <img src="{{ asset('images/brand/linksbee-logo.png') }}?v=2" alt="LinksBee" width="512" height="171" class="h-11 w-auto max-w-[13rem] object-contain">
+                </a>
+                <span class="block text-xs font-semibold tracking-wider text-brand uppercase">SEO Staff Portal</span>
             </div>
             <h2 class="mt-6 text-center font-display text-2xl font-bold tracking-tight text-navy">
                 SEO Staff Sign In
@@ -111,7 +110,7 @@
             </div>
 
             <div class="mt-6 text-center text-xs text-navy/50">
-                Backlink Management System &copy; {{ date('Y') }} · All rights reserved.
+                LinksBee &copy; {{ date('Y') }} · All rights reserved.
             </div>
         </div>
     </body>

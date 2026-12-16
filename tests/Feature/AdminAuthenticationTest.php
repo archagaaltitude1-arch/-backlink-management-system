@@ -85,7 +85,8 @@ class AdminAuthenticationTest extends TestCase
         $this->post('/login', [
             'email' => 'casey@example.com',
             'password' => 'password-1',
-        ])->assertRedirect(route('customer.dashboard'));
+        ])->assertRedirect(route('customer.dashboard'))
+            ->assertSessionHas('welcome.name', 'Casey Customer');
 
         $this->actingAs($customer)
             ->get('/login')
@@ -161,7 +162,7 @@ class AdminAuthenticationTest extends TestCase
             ->assertOk()
             ->assertSee('Avery Admin')
             ->assertSee('Roles & Permissions')
-            ->assertSee('images/brand/backlinkpro-logo-on-dark.png', false)
+            ->assertSee('images/brand/linksbee-logo-on-dark.png', false)
             ->assertSee('max-w-64', false);
 
         $this->post('/admin/logout')->assertRedirect(route('login'));

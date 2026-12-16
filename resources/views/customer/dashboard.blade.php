@@ -1,6 +1,6 @@
 @extends('layouts.customer')
 
-@section('title', 'Customer Dashboard')
+@section('title', 'Customer dashboard')
 
 @section('content')
     <div class="mx-auto max-w-[1320px] space-y-6 sm:space-y-8">

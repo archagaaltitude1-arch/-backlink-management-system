@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Dashboard')
+@section('title', 'Admin dashboard')
 
 @section('content')
     @php
@@ -48,19 +48,20 @@
             </div>
         @endif
 
-        <section class="overflow-hidden rounded-2xl bg-navy text-white shadow-[0_18px_40px_rgba(21,32,41,0.16)]">
-            <div class="h-1.5 bg-brand"></div>
-            <div class="flex flex-col gap-6 bg-[radial-gradient(ellipse_at_0%_0%,rgba(255,73,23,0.22),transparent_42%)] p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                    <p class="text-sm font-medium tracking-wide text-brand uppercase">Welcome, Admin</p>
-                    <h1 class="mt-2 text-3xl font-semibold tracking-tight">{{ $adminName }}</h1>
-                    <p class="mt-3 inline-flex min-h-8 items-center rounded-full bg-white/10 px-3 text-sm text-white/80">{{ now()->format('l, F j, Y') }}</p>
+        <section class="relative isolate overflow-hidden rounded-[1.75rem] border border-white/12 bg-[linear-gradient(130deg,#0E1014_0%,#171A20_55%,#221A18_100%)] px-5 py-7 text-white shadow-[0_22px_48px_-22px_rgba(0,0,0,0.72)] sm:px-8 sm:py-9" aria-labelledby="dashboard-title">
+            <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(46%_65%_at_92%_10%,rgba(255,73,23,0.22),transparent_65%),radial-gradient(40%_55%_at_6%_95%,rgba(45,212,191,0.14),transparent_65%)]" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute -top-24 -right-16 -z-10 h-72 w-72 rounded-full border border-white/10" aria-hidden="true"></div>
+            <div class="pointer-events-none absolute top-3 -right-7 -z-10 h-48 w-48 rounded-full border border-[#FF4917]/30" aria-hidden="true"></div>
+            <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                <div class="max-w-3xl">
+                    <p class="text-xs font-semibold tracking-[0.16em] text-[#ff9d7f] uppercase">Admin workspace</p>
+                    <h1 id="dashboard-title" class="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">Welcome back, {{ \Illuminate\Support\Str::before($adminName, ' ') }}.</h1>
+                    <p class="mt-3 max-w-2xl text-sm leading-6 text-white/65 sm:text-base">Publisher sites, orders, and placements are ready for review. Approve paid orders, then hand each placement to SEO staff.</p>
+                    <p class="mt-4 inline-flex min-h-8 items-center rounded-full bg-white/10 px-3 text-sm text-white/75">{{ now()->format('l, F j, Y') }}</p>
                 </div>
-                <div class="flex flex-wrap gap-2">
-                    <a href="{{ route('admin.websites') }}" class="btn-primary">Add Website</a>
-                    <a href="{{ route('admin.services') }}" class="btn-inverse">Add Service</a>
-                    <a href="{{ route('admin.packages') }}" class="btn-inverse">Add Package</a>
-                    <a href="{{ route('admin.orders') }}" class="btn-inverse">View Orders</a>
+                <div class="flex flex-wrap gap-3">
+                    <a href="{{ route('admin.websites') }}" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#FF4917] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e33f13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Add Website</a>
+                    <a href="{{ route('admin.orders') }}" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">View orders</a>
                 </div>
             </div>
         </section>

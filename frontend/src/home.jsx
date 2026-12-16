@@ -181,7 +181,6 @@ export function HomePage({ page }) {
                                                 <td className={`${td} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>{money(sample.price)}</td>
                                                 <td className={`${td} rounded-r-xl border-r py-2.5 pr-4 pl-3 text-right align-middle`}>
                                                     <div className="inline-flex items-center justify-end gap-1.5">
-                                                        <A href={`/publish/${sample.domain}`} className="inline-flex h-8 items-center justify-center rounded-full border border-slate-300/90 bg-white px-3 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-slate-700 uppercase transition-all hover:border-slate-900 hover:bg-slate-900 hover:text-white">Publish</A>
                                                         <A href={`/publish/${sample.domain}`} className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#FF4917] px-3.5 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-white uppercase shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)] transition-all hover:bg-[#D63A10]">Buy now <span aria-hidden="true">→</span></A>
                                                     </div>
                                                 </td>

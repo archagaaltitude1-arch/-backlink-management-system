@@ -5,7 +5,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>@hasSection('document_title')@yield('document_title')@else @yield('title', 'Home') · BacklinkPro @endif</title>
+        <title>@hasSection('document_title')@yield('document_title')@else @yield('title', 'Home') · LinksBee @endif</title>
         @hasSection('meta_description')
             <meta name="description" content="@yield('meta_description')">
         @endif

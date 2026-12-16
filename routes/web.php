@@ -190,8 +190,6 @@ Route::middleware(['auth', 'admin'])->group(function () {
         ->name('admin.global-settings.branding.destroy');
 });
 
-Route::view('/customer/dashboard', 'customer.dashboard')->name('customer.dashboard');
-Route::view('/customer/profile', 'customer.profile')->name('customer.profile');
 Route::get('/customer/websites', [WebsiteController::class, 'index'])->name('customer.websites');
 Route::view('/customer/services', 'customer.services')->name('customer.services');
 

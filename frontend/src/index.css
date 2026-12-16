@@ -271,6 +271,20 @@
     border-color: #FF4917;
 }
 
+.customer-account-shell .panel .text-\[\#D63A10\] {
+    color: #FF8A5C;
+}
+
+.customer-account-shell :is(.btn-primary, .bg-\[\#FF4917\]):not(header *, #site-nav-drawer *, aside *) {
+    background-color: #C2410C;
+    color: #ffffff;
+}
+
+.customer-account-shell :is(.btn-primary, .bg-\[\#FF4917\]):not(header *, #site-nav-drawer *, aside *):hover {
+    background-color: #9A3009;
+    color: #ffffff;
+}
+
 .customer-account-shell .btn-primary:not(header *, #site-nav-drawer *),
 .customer-account-shell .btn-navy:not(header *, #site-nav-drawer *) {
     border-color: rgba(255, 255, 255, 0.18);

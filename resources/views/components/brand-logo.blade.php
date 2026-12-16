@@ -7,11 +7,11 @@
 <a
     href="{{ $href }}"
     {{ $attributes->class('flex min-w-0 items-center overflow-hidden rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4917]') }}
-    aria-label="BacklinkPro"
+    aria-label="LinksBee"
 >
     <img
-        src="{{ asset($onDark ? 'images/brand/backlinkpro-logo-on-dark.png' : 'images/brand/backlinkpro-logo.png') }}"
-        alt="BacklinkPro"
+        src="{{ asset($onDark ? 'images/brand/linksbee-logo-on-dark.png' : 'images/brand/linksbee-logo.png') }}?v=2"
+        alt="LinksBee"
         @if ($compact)
             width="36"
             height="36"
