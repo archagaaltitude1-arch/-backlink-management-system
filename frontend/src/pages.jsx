@@ -804,7 +804,7 @@ function CouponBox({ coupon, send }) {
     return (
         <div className="flex flex-wrap gap-2">
             <input className="field max-w-xs uppercase" name="coupon_code" maxLength={40} placeholder="Coupon code" aria-label="Coupon code" value={code} onChange={(event) => setCode(event.target.value)} />
-            <button className="btn-navy" type="button" disabled={pending} onClick={() => submit('/cart/coupon', 'POST', { coupon_code: code })}>Apply</button>
+            <button className="btn-navy rounded-xl bg-[#FF4917] px-5 font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(255,73,23,0.7)] hover:bg-[#D63A10]" type="button" disabled={pending} onClick={() => submit('/cart/coupon', 'POST', { coupon_code: code })}>Apply</button>
             {Object.values(errors).flat().slice(0, 1).map((message) => <p key={message} className="w-full text-sm font-bold text-brand-dark" role="alert">{message}</p>)}
         </div>
     );
@@ -844,7 +844,11 @@ function CheckoutScreen({ page, send }) {
     }
 
     return (
-        <section className="bg-canvas">
+        <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#FFF6F2] via-[#F7F8FA] to-[#FFF1EA]">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(#FF4917_1px,transparent_1px)] [background-size:22px_22px] opacity-[0.08]" />
+            <span aria-hidden="true" className="pointer-events-none absolute -top-24 -left-24 -z-10 h-80 w-80 rounded-full bg-[#FF4917]/20 blur-3xl" />
+            <span aria-hidden="true" className="pointer-events-none absolute top-1/2 -right-32 -z-10 h-96 w-96 rounded-full bg-[#FF8A5C]/20 blur-3xl" />
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-1/3 -z-10 h-72 w-72 rounded-full bg-[#111111]/5 blur-3xl" />
             {showCouponChoice ? (
                 <div className="fixed inset-0 z-[100] flex items-center justify-center bg-navy/45 p-4" role="dialog" aria-modal="true" aria-labelledby="saved-coupon-select-title">
                     <div className="w-full max-w-md rounded-2xl border border-navy/10 bg-white p-6">
@@ -858,28 +862,35 @@ function CheckoutScreen({ page, send }) {
                     </div>
                 </div>
             ) : null}
-            <div className="mx-auto w-full px-4 py-10">
-                <h1 className="text-4xl font-extrabold">Checkout</h1>
-                <p className="mt-3 max-w-xl text-navy/70">{page.data.firstOrderOnly ? 'Your first order includes the required 10% new-customer offer. Preview the sample blog here before payment.' : 'Preview the sample blog on this page. Payment stays closed until you choose to continue.'}</p>
+            <div className="mx-auto w-full max-w-6xl px-4 py-10 lg:px-6">
+                <div className="relative isolate overflow-hidden rounded-3xl bg-[#111111] px-6 py-12 text-center shadow-[0_24px_50px_-28px_rgba(17,17,17,0.7)] lg:py-14">
+                    <img src="/images/hero/hero-typing-laptop.jpg" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30" />
+                    <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(255,73,23,0.35),transparent_60%),linear-gradient(180deg,rgba(17,17,17,0.55),#111111)]" />
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#FF4917] to-transparent" />
+                    <h1 className="text-4xl font-extrabold text-white lg:text-5xl">Checkout</h1>
+                    <span aria-hidden="true" className="mx-auto mt-4 block h-1 w-16 rounded-full bg-gradient-to-r from-[#FF4917] to-[#FF8A5C]" />
+                    <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-7 text-white/75">{page.data.firstOrderOnly ? 'Your first order includes the required 10% new-customer offer. Preview the sample blog here before payment.' : 'Preview the sample blog on this page. Payment stays closed until you choose to continue.'}</p>
+                </div>
                 <div className="mt-4"><Flash flash={page.flash} errors={{ ...page.errors, ...errors }} /></div>
                 <form ref={formRef} className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]" onSubmit={(event) => { event.preventDefault(); event.stopPropagation(); }}>
                     <div className="space-y-4">
                         {items.length === 0 ? <p className="panel p-8 text-sm text-navy/60">The cart is empty. Add a publisher or a package first.</p> : items.map((item, index) => <CheckoutItem key={item.line || index} item={item} index={index} page={page} previewAsk={index === 0 ? previewAsk : 0} onPreviewed={() => setPreviewReady(true)} />)}
                     </div>
-                    <aside className="panel h-fit space-y-3 p-5">
-                        <h2 className="text-lg font-extrabold">Order summary</h2>
+                    <aside className="panel relative h-fit space-y-3 overflow-hidden rounded-2xl border-2 border-[#FF4917]/40 bg-gradient-to-b from-[#FFF4EF] to-white p-5 shadow-[0_18px_40px_-22px_rgba(255,73,23,0.55)] lg:sticky lg:top-24">
+                        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#FF4917] to-[#FF8A5C]" />
+                        <h2 className="flex items-center gap-2 border-b border-dashed border-[#FF4917]/30 pb-3 text-lg font-extrabold"><span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-[#111111] text-sm text-white">🧾</span>Order summary</h2>
                         <p className="flex justify-between"><span>Items</span><strong>{page.data.quantity}</strong></p>
                         <p className="flex justify-between"><span>Subtotal</span><strong>{money(page.data.subtotal)}</strong></p>
                         {page.data.packageDiscount > 0 ? <p className="flex justify-between"><span>Package discount</span><strong>-{money(page.data.packageDiscount)}</strong></p> : null}
                         {page.data.discount > 0 ? <p className="flex justify-between"><span>{page.data.offerLabel || 'Discount'} {page.data.coupon}</span><strong>-{money(page.data.discount)}</strong></p> : null}
-                        <p className="flex justify-between border-t border-[#E3E5E8] pt-3 text-lg font-extrabold"><span>Total</span><span>{money(page.data.total)}</span></p>
+                        <p className="flex items-center justify-between rounded-xl bg-[#111111] px-4 py-3 text-lg font-extrabold text-white"><span>Total</span><span className="text-[#FF8A5C]">{money(page.data.total)}</span></p>
                         {page.data.firstOrderOnly ? <p className="text-sm text-navy/70">The 10% first-order offer is included. Other coupons can be used after this order is paid.</p> : <CouponBox coupon={page.data.coupon} send={send} />}
                         {items.length === 0 ? null : previewReady ? (
-                            <button className="btn-primary w-full uppercase" type="button" disabled={pending} onClick={place}>{pending ? 'Placing…' : 'Continue to payment'}</button>
+                            <button className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4917] to-[#FF7A45] px-5 text-sm font-extrabold tracking-wide text-white uppercase shadow-[0_12px_26px_-10px_rgba(255,73,23,0.7)] ring-1 ring-[#FF4917]/40 transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-10px_rgba(255,73,23,0.85)] disabled:opacity-60" type="button" disabled={pending} onClick={place}>{pending ? 'Placing…' : 'Continue to payment'}<span aria-hidden="true" className="transition group-hover:translate-x-1">→</span></button>
                         ) : (
-                            <button className="btn-primary w-full uppercase" type="button" onClick={() => setPreviewAsk((count) => count + 1)}>Preview sample blog</button>
+                            <button className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4917] to-[#FF7A45] px-5 text-sm font-extrabold tracking-wide text-white uppercase shadow-[0_12px_26px_-10px_rgba(255,73,23,0.7)] ring-1 ring-[#FF4917]/40 transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-10px_rgba(255,73,23,0.85)] disabled:opacity-60" type="button" onClick={() => setPreviewAsk((count) => count + 1)}>Preview sample blog</button>
                         )}
-                        <A href="/cart" className="inline-flex text-sm font-extrabold text-brand-dark">Back to cart</A>
+                        <A href="/cart" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-[#111111] text-sm font-extrabold text-[#111111] transition hover:bg-[#111111] hover:text-white">← Back to cart</A>
                     </aside>
                 </form>
             </div>
@@ -917,7 +928,7 @@ function CheckoutItem({ item, index, page, previewAsk = 0, onPreviewed }) {
     }
 
     return (
-        <article ref={articleRef} className="panel space-y-4 p-5">
+        <article ref={articleRef} className="panel space-y-4 rounded-2xl border border-[#E3E5E8] border-l-4 border-l-[#FF4917] bg-white p-5 shadow-[0_10px_28px_-20px_rgba(17,17,17,0.3)]">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 className="text-lg font-extrabold">{item.kind === 'package' ? item.display_name : `Publish on ${item.display_name || item.domain}`}</h2>
@@ -927,7 +938,7 @@ function CheckoutItem({ item, index, page, previewAsk = 0, onPreviewed }) {
                 <button
                     type="button"
                     onClick={openStudio}
-                    className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[#FF4917]/35 bg-[#FFF1EC] px-3.5 text-xs font-bold text-[#D63A10] transition hover:bg-[#FF4917] hover:text-white"
+                    className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-[#111111] px-4 text-xs font-bold text-white shadow-[0_8px_18px_-8px_rgba(17,17,17,0.6)] ring-2 ring-[#FF4917]/50 transition hover:-translate-y-0.5 hover:bg-[#FF4917]"
                 >
                     <span aria-hidden="true">✦</span> AI Sample Blog (Claude)
                 </button>

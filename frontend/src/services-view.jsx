@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { A, Flash, money } from './chrome';
 import { PublisherBoard } from './listings';
+import { FaqSection } from './faq-section';
 
 const marks = {
     check: ['M20 6 9 17l-5-5'],
@@ -397,31 +398,21 @@ export function ServicePage({ page, send }) {
                 </section>
             )}
 
-            <section className="relative overflow-hidden bg-[#F6F7F9] px-6 py-14 text-center lg:px-14 lg:py-20" aria-labelledby="faq-heading">
-                <span aria-hidden="true" className="faq-mark pointer-events-none absolute -left-3 top-2 select-none font-sans text-[190px] leading-none font-extrabold lg:text-[320px]">?</span>
-                <span aria-hidden="true" className="faq-mark pointer-events-none absolute right-0 bottom-0 select-none font-sans text-[150px] leading-none font-extrabold lg:text-[250px]">?</span>
-                <div className="relative">
-                <p className="text-xs font-extrabold tracking-[0.1em] text-brand-dark uppercase">FAQs</p>
-                <h2 id="faq-heading" className="mt-3 text-3xl font-extrabold tracking-tight lg:text-4xl">Questions about {details.name}</h2>
-                <p className="mx-auto mt-4 max-w-[46ch] text-[17px] leading-7 text-[#4A5560]">What is included, how long it takes, and how we confirm the link is live.</p>
-                <div className="mx-auto mt-7 max-w-[820px] text-left">
-                    {(details.faqs || []).map((faq) => (
-                        <details key={faq[0]} className="mt-2.5 rounded-2xl border border-[#E3E5E8] bg-white px-4 first:mt-0">
-                            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-base font-extrabold [&::-webkit-details-marker]:hidden">
-                                {faq[0]}
-                                <span className="text-[22px] font-normal text-brand-dark" aria-hidden="true">+</span>
-                            </summary>
-                            <p className="pb-4 pr-7 text-[15px] leading-7 text-[#4A5560]">{faq[1]}</p>
-                        </details>
-                    ))}
-                </div>
-                <div className="mx-auto mt-7 max-w-[820px]">
-                    <h3 className="text-2xl font-extrabold">Still have a question?</h3>
-                    <p className="mx-auto mt-2 max-w-[46ch] text-[#4A5560]">Tell us the niche, website, or package you want and we will help you choose.</p>
-                    <A href="/contact" className="mt-4 inline-flex min-h-[46px] items-center rounded-full border border-navy px-4 text-[15px] font-extrabold hover:bg-navy hover:text-white">Contact</A>
-                </div>
-                </div>
-            </section>
+            <FaqSection
+                sectionClass="px-6 py-14 lg:px-12 lg:py-16"
+                label="FAQs"
+                centered
+                title={`Questions about ${details.name}`}
+                intro="What is included, how long it takes, and how we confirm the link is live."
+                faqs={(details.faqs || []).map((faq, i) => ({ id: `service-faq-${i}`, question: faq[0], answer: faq[1] }))}
+                footer={(
+                    <div className="mt-6 max-w-md rounded-2xl border border-[#E3E5E8] bg-white p-5 shadow-sm">
+                        <h3 className="text-xl font-extrabold">Still have a question?</h3>
+                        <p className="mt-2 text-[#4A5560]">Tell us the niche, website, or package you want and we will help you choose.</p>
+                        <A href="/contact" className="mt-4 inline-flex min-h-[46px] items-center rounded-full bg-[#111111] px-5 text-[15px] font-extrabold text-white transition hover:bg-brand">Contact</A>
+                    </div>
+                )}
+            />
 
             <section className="border-t-[3px] border-brand bg-navy px-6 py-14 text-white lg:px-14 lg:py-16" aria-labelledby="cta-heading">
                 <p className="text-xs font-extrabold tracking-[0.1em] text-[#FF8A55] uppercase">{details.name}</p>

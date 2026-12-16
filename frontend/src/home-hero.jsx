@@ -111,7 +111,7 @@ export function HomeHero({ publishers, dashboardHref }) {
             <div className="pointer-events-none absolute top-[24%] right-[3%] -z-10 hidden h-20 w-20 lg:block" style={{ backgroundImage: 'radial-gradient(#ffffff55 1.5px, transparent 1.5px)', backgroundSize: '14px 14px' }} />
             <div className="pointer-events-none absolute bottom-[22%] right-[2%] -z-10 hidden h-24 w-24 lg:block" style={{ backgroundImage: 'radial-gradient(#ffffff40 1.5px, transparent 1.5px)', backgroundSize: '14px 14px' }} />
 
-            <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 py-10 lg:min-h-[calc(100dvh-12rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-8 lg:px-12 lg:py-16">
+            <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 pt-20 pb-10 lg:min-h-[calc(100dvh-12rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-8 lg:px-12 lg:pt-28 lg:pb-16">
                 {/* Copy */}
                 <div className="relative z-10">
 

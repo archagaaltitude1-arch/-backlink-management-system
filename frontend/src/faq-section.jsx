@@ -35,7 +35,7 @@ const css = `
  * so the rendered HTML always contains the full text for crawlers.
  * asPage: the /faq page uses an <h1> title and <h2> questions; the home section uses <h2>/<h3>.
  */
-export function FaqSection({ faqs = [], sectionClass = '', asPage = false }) {
+export function FaqSection({ faqs = [], sectionClass = '', asPage = false, label = 'FAQ', title = 'Frequently Asked Questions', intro = null, footer = null, centered = false }) {
     const [open, setOpen] = useState(faqs[0]?.id ?? null);
     const Title = asPage ? 'h1' : 'h2';
     const Question = asPage ? 'h2' : 'h3';
@@ -49,6 +49,15 @@ export function FaqSection({ faqs = [], sectionClass = '', asPage = false }) {
             <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-brand/10 blur-3xl" aria-hidden="true" />
             {/* honeycomb texture, fading toward the centre */}
             <div className="pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_right,#000_0%,transparent_55%)]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8z M14 32l14 8v16 M14 32L0 40v16' fill='none' stroke='%23FF510A' stroke-opacity='.18' stroke-width='1'/%3E%3C/svg%3E\")", backgroundSize: '28px 48px' }} aria-hidden="true" />
+            {centered ? (
+                <div className="relative mx-auto mb-12 max-w-3xl text-center">
+                    <p className="inline-flex items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-4 py-1.5 text-xs font-bold tracking-widest text-brand-dark uppercase shadow-sm">
+                        <span className="h-2 w-2 rounded-full bg-brand" />{label}
+                    </p>
+                    <Title id="faq-heading" className="mt-4 text-4xl font-extrabold text-[#111111] lg:text-[44px] lg:leading-tight">{title}</Title>
+                    {intro ? <p className="mx-auto mt-4 max-w-xl text-[16px] leading-7 text-[#4A5560]">{intro}</p> : null}
+                </div>
+            ) : null}
             <div className="relative mx-auto grid w-full max-w-7xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
                 <header className="lg:sticky lg:top-28 lg:self-start">
                     {/* Chat-bubble illustration */}
@@ -71,10 +80,14 @@ export function FaqSection({ faqs = [], sectionClass = '', asPage = false }) {
                         <span className="absolute -top-6 right-2 font-display text-[110px] leading-none font-black text-brand/15 select-none">?</span>
                         <svg className="absolute top-[64px] left-[46%] z-10 h-10 w-16 text-white drop-shadow" viewBox="0 0 64 40" fill="none"><path className="fq-dash" d="M4 4c18 2 30 12 34 30m0 0-7-6m7 6 5-8" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </div>
+                    {centered ? null : (<>
                     <p className="inline-flex items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-4 py-1.5 text-xs font-bold tracking-widest text-brand-dark uppercase shadow-sm">
-                        <span className="h-2 w-2 rounded-full bg-brand" />FAQ
+                        <span className="h-2 w-2 rounded-full bg-brand" />{label}
                     </p>
-                    <Title id="faq-heading" className="mt-4 text-4xl font-extrabold text-[#111111] lg:text-[44px] lg:leading-tight">Frequently Asked Questions</Title>
+                    <Title id="faq-heading" className="mt-4 text-4xl font-extrabold text-[#111111] lg:text-[44px] lg:leading-tight">{title}</Title>
+                    {intro ? <p className="mt-4 max-w-md text-[16px] leading-7 text-[#4A5560]">{intro}</p> : null}
+                    </>)}
+                    {footer}
                 </header>
 
                 <div className="relative space-y-4 rounded-[28px] border border-white bg-white/50 p-3 shadow-[0_40px_80px_-50px_rgba(17,17,17,.35)] backdrop-blur-sm sm:p-4">
