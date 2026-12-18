@@ -461,19 +461,117 @@
                         </button>
                     </div>
                     <div class="flex items-center gap-2">
-                        <label for="todo-project-select" class="text-[11px] font-semibold uppercase tracking-wider text-navy/55 shrink-0">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-navy/55 shrink-0">
                             Project:
-                        </label>
-                        <select
-                            id="todo-project-select"
-                            class="block w-full rounded-xl border border-navy/20 bg-white px-3 py-1.5 text-xs text-navy focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 transition"
-                        >
-                            <option value="General">General SEO Task</option>
-                            @foreach ($todoProjects as $project)
-                                <option value="{{ $project['id'] }}">{{ $project['label'] }}</option>
-                            @endforeach
-                        </select>
+                        </span>
+                        <div class="relative w-full" id="todo-project-dropdown">
+                            <input type="hidden" id="todo-project-select" value="General">
+                            <button
+                                type="button"
+                                id="todo-project-trigger"
+                                aria-haspopup="listbox"
+                                aria-expanded="false"
+                                class="flex w-full items-center justify-between gap-2 rounded-xl border border-navy/15 bg-[#F7F8FA] px-3 py-2 text-left text-xs font-medium text-navy transition hover:bg-white focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
+                            >
+                                <span id="todo-project-label" class="truncate">General SEO Task</span>
+                                <svg class="h-4 w-4 shrink-0 text-navy/50 transition-transform duration-150" id="todo-project-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                            <ul
+                                id="todo-project-menu"
+                                role="listbox"
+                                class="hidden absolute left-0 right-0 z-30 mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-navy/10 bg-white p-1.5 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.25)] ring-1 ring-black/5"
+                            >
+                                <li>
+                                    <button
+                                        type="button"
+                                        role="option"
+                                        data-value="General"
+                                        data-label="General SEO Task"
+                                        class="todo-project-option flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-brand bg-brand/10 transition"
+                                    >
+                                        <span class="truncate">General SEO Task</span>
+                                        <svg class="h-3.5 w-3.5 shrink-0 text-brand todo-project-check" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                                        </svg>
+                                    </button>
+                                </li>
+                                @foreach ($todoProjects as $project)
+                                    <li>
+                                        <button
+                                            type="button"
+                                            role="option"
+                                            data-value="{{ $project['id'] }}"
+                                            data-label="{{ $project['label'] }}"
+                                            class="todo-project-option flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium text-navy hover:bg-[#F7F8FA] hover:text-brand transition"
+                                        >
+                                            <span class="truncate">{{ $project['label'] }}</span>
+                                            <svg class="hidden h-3.5 w-3.5 shrink-0 text-brand todo-project-check" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                                            </svg>
+                                        </button>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
                     </div>
+                    <script>
+                        (() => {
+                            const root = document.getElementById('todo-project-dropdown');
+                            if (!root) return;
+                            const input = document.getElementById('todo-project-select');
+                            const trigger = document.getElementById('todo-project-trigger');
+                            const labelEl = document.getElementById('todo-project-label');
+                            const chevron = document.getElementById('todo-project-chevron');
+                            const menu = document.getElementById('todo-project-menu');
+                            const options = root.querySelectorAll('.todo-project-option');
+
+                            const closeMenu = () => {
+                                menu.classList.add('hidden');
+                                trigger.setAttribute('aria-expanded', 'false');
+                                chevron.classList.remove('rotate-180');
+                            };
+
+                            trigger.addEventListener('click', () => {
+                                const isOpen = !menu.classList.contains('hidden');
+                                if (isOpen) {
+                                    closeMenu();
+                                } else {
+                                    menu.classList.remove('hidden');
+                                    trigger.setAttribute('aria-expanded', 'true');
+                                    chevron.classList.add('rotate-180');
+                                }
+                            });
+
+                            options.forEach((opt) => {
+                                opt.addEventListener('click', () => {
+                                    const val = opt.dataset.value;
+                                    const lbl = opt.dataset.label;
+                                    input.value = val;
+                                    labelEl.textContent = lbl;
+                                    options.forEach((o) => {
+                                        const active = o === opt;
+                                        o.classList.toggle('bg-brand/10', active);
+                                        o.classList.toggle('text-brand', active);
+                                        o.classList.toggle('font-semibold', active);
+                                        o.classList.toggle('font-medium', !active);
+                                        o.classList.toggle('text-navy', !active);
+                                        o.querySelector('.todo-project-check')?.classList.toggle('hidden', !active);
+                                    });
+                                    closeMenu();
+                                });
+                            });
+
+                            document.addEventListener('click', (e) => {
+                                if (!root.contains(e.target)) closeMenu();
+                            });
+
+                            document.addEventListener('keydown', (e) => {
+                                if (e.key === 'Escape') closeMenu();
+                            });
+                        })();
+                    </script>
                 </form>
 
                 <!-- Filter Controls -->
