@@ -1,6 +1,6 @@
 @extends('layouts.seo')
 
-@section('title', 'SEO Staff Dashboard')
+@section('title', 'SEO dashboard')
 
 @push('head')
 <style>

@@ -562,13 +562,13 @@ function NicheScreen({ page, search, send }) {
                     <A href={`/niches/${page.data.slug}?${newest.toString()}`} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-brand/30 bg-white px-5 text-sm font-bold text-brand-dark shadow-sm transition hover:-translate-y-0.5 hover:border-brand">See recently added sites <span aria-hidden="true">→</span></A>
                 </div>
             </section>
-            <section className="relative -mt-8 px-4 pb-6 sm:px-6">
-                <div className="mx-auto w-full">
+            <section className="relative -mt-8 px-4 pb-6 sm:px-8 lg:px-12">
+                <div className="mx-auto w-full max-w-[1400px]">
                     <NicheFilters page={page} search={search} />
                 </div>
             </section>
-            <section className="bg-[#F7F8F9] px-4 py-6 sm:px-6">
-                <div className="mx-auto w-full space-y-4">
+            <section className="bg-[#F7F8F9] px-4 py-6 sm:px-8 lg:px-12">
+                <div className="mx-auto w-full max-w-[1400px] space-y-4">
                     <p className="font-extrabold">Showing {page.data.websites?.from || 0} – {page.data.websites?.to || 0} of {page.data.websites?.total || page.data.total || 0} publishers</p>
                     {websites.length === 0 ? <p className="panel p-8 text-center font-bold">No {name} websites match these filters.</p> : cards ? (
                         <div className="space-y-3">
@@ -583,10 +583,12 @@ function NicheScreen({ page, search, send }) {
                 </div>
             </section>
             {(page.data.related || []).length ? (
-                <section className="bg-white px-4 pb-14 sm:px-6" aria-labelledby="related-heading">
-                    <h2 id="related-heading" className="text-3xl font-extrabold">Related niches</h2>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                        {page.data.related.map((item) => <A key={item.slug} href={`/niches/${item.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-[#E3E5E8] bg-white px-4 text-[15px] font-bold hover:border-navy">{item.name}</A>)}
+                <section className="bg-white px-4 pb-14 sm:px-8 lg:px-12" aria-labelledby="related-heading">
+                    <div className="mx-auto w-full max-w-[1400px]">
+                        <h2 id="related-heading" className="text-3xl font-extrabold">Related niches</h2>
+                        <div className="mt-5 flex flex-wrap gap-2">
+                            {page.data.related.map((item) => <A key={item.slug} href={`/niches/${item.slug}`} className="inline-flex min-h-11 items-center rounded-full border border-[#E3E5E8] bg-white px-4 text-[15px] font-bold hover:border-navy">{item.name}</A>)}
+                        </div>
                     </div>
                 </section>
             ) : null}
@@ -728,7 +730,7 @@ const cartCss = `@keyframes ct-up{from{opacity:0;transform:translateY(18px)}to{o
 
 function CartScreen({ page, send }) {
     const items = page.data.items || [];
-    const count = items.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+    const count = Number(page.data.quantity || 0);
     const saved = (Number(page.data.packageDiscount) || 0) + (Number(page.data.discount) || 0);
 
     return (
@@ -772,7 +774,9 @@ function CartScreen({ page, send }) {
                         <div className="space-y-4">
                             {items.map((item, index) => {
                                 const name = item.display_name || item.domain || '';
-                                const lineTotal = (Number(item.price) || 0) * (Number(item.quantity) || 1);
+                                const prefix = (item.price_prefix || '').trim();
+                                const lineTotal = Number(item.price) * Number(item.quantity || 1);
+                                const priced = Number.isFinite(Number(item.price));
 
                                 return (
                                     <article key={item.line || item.domain} className="ct-up group relative overflow-hidden rounded-[24px] bg-white p-5 shadow-[0_14px_34px_-24px_rgba(17,17,17,.4)] ring-1 ring-[#E3E5E8] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_26px_50px_-26px_rgba(255,81,10,.5)] hover:ring-brand/40 sm:p-6" style={{ animationDelay: `${index * 90}ms` }}>
@@ -781,12 +785,12 @@ function CartScreen({ page, send }) {
                                             <span className="grid h-12 w-12 shrink-0 place-items-center bg-[#FFF1EC] text-lg font-extrabold text-brand-dark transition duration-300 group-hover:bg-brand group-hover:text-white" style={{ clipPath: 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)' }} aria-hidden="true">{name.trim().charAt(0).toUpperCase() || '?'}</span>
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex flex-wrap items-center gap-2">
-                                                    <h2 className="truncate text-lg font-extrabold">{name}</h2>
+                                                    <h2 className="truncate text-lg font-extrabold">{item.kind === 'package' ? (name || 'Package') : `Publish on ${name}`}</h2>
                                                     <span className="rounded-full bg-[#F2F4F6] px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-navy/60 uppercase">{item.kind === 'package' ? 'Package' : 'Publisher'}</span>
                                                 </div>
-                                                <p className="mt-1 text-sm text-navy/60">{item.quantity} × {money(item.price)}{Array.isArray(item.websites) && item.websites.length ? ` · ${item.websites.join(', ')}` : ''}</p>
+                                                <p className="mt-1 text-sm text-navy/60">{item.order_label || 'Guest post'} · Qty {item.quantity}{Array.isArray(item.websites) && item.websites.length ? ` · ${item.websites.join(', ')}` : ''}</p>
                                             </div>
-                                            <p className="text-xl font-extrabold tabular-nums">{money(lineTotal)}</p>
+                                            <p className="text-xl font-extrabold tabular-nums">{priced ? `${prefix ? `${prefix} ` : ''}${money(lineTotal)}` : 'Price on request'}</p>
                                         </div>
                                         <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-dashed border-[#E3E5E8] pt-4">
                                             {item.kind !== 'package' ? <QuantityForm item={item} send={send} /> : null}
@@ -868,10 +872,10 @@ function CouponBox({ coupon, send }) {
     );
 }
 
-function RemoveButton({ action, method = 'DELETE', fields, send, label }) {
+function RemoveButton({ action, method = 'DELETE', fields, send, label, className = 'btn-outline rounded-full! transition hover:border-brand hover:text-brand-dark' }) {
     const { submit, pending } = useSend(send);
 
-    return <button className="btn-outline rounded-full! transition hover:border-brand hover:text-brand-dark" type="button" disabled={pending} onClick={() => submit(action, method, fields)}>{label}</button>;
+    return <button className={className} type="button" disabled={pending} onClick={() => submit(action, method, fields)}>{label}</button>;
 }
 
 function CheckoutScreen({ page, send }) {
@@ -920,7 +924,7 @@ function CheckoutScreen({ page, send }) {
                     </div>
                 </div>
             ) : null}
-            <div className="mx-auto w-full max-w-6xl px-4 py-10 lg:px-6">
+            <div className="mx-auto w-full max-w-7xl px-4 py-10 lg:px-6">
                 <div className="relative isolate overflow-hidden rounded-3xl bg-[#111111] px-6 py-12 text-center shadow-[0_24px_50px_-28px_rgba(17,17,17,0.7)] lg:py-14">
                     <img src="/images/hero/hero-typing-laptop.jpg" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30" />
                     <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(255,73,23,0.35),transparent_60%),linear-gradient(180deg,rgba(17,17,17,0.55),#111111)]" />

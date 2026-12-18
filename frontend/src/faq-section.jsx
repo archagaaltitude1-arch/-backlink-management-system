@@ -133,7 +133,7 @@ export function FaqPage({ page }) {
 
     useEffect(() => {
         const prevTitle = document.title;
-        document.title = 'LinksBee FAQ: Backlinks, Guest Posts & Link Building';
+        document.title = 'FAQ · LinksBee';
         let meta = document.querySelector('meta[name="description"]');
         const created = !meta;
         if (!meta) {

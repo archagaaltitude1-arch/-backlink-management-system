@@ -118,23 +118,75 @@ function Shell() {
     }
 
     const freshAuth = /^\/(login|forgot-password|reset-password)(\/|$)/.test(location.pathname);
+    const openingDashboard = path === '/customer/dashboard';
     const pageReady = Boolean(page?.view) && shownPath === path;
+
+    useEffect(() => {
+        if (!pageReady) {
+            return;
+        }
+
+        document.title = tabTitle(page?.view, page?.data);
+    }, [page, pageReady]);
 
     if (error) {
         return <p className="p-8 text-sm font-bold text-brand-dark" role="alert">{error}</p>;
     }
 
-    if (!pageReady && (freshAuth || !page?.view)) {
+    if (!pageReady && (freshAuth || !page?.view || openingDashboard)) {
         return <p className="p-8 text-sm text-navy/60">Loading…</p>;
     }
 
     const Screen = screenFor(page.view);
+    const flash = shownPath === path ? page.flash : { ...(page.flash || {}), welcome: undefined };
 
     return (
-        <PublicChrome shell={page.shell} path={location.pathname} view={page.view} flash={page.flash} send={send}>
+        <PublicChrome shell={page.shell} path={location.pathname} view={page.view} flash={flash} send={send}>
             <Screen page={page} path={location.pathname} search={location.search} send={send} />
         </PublicChrome>
     );
+}
+
+const viewTitles = {
+    'customer.pages.home': '',
+    'customer.pages.contact': 'Contact',
+    'customer.pages.return-refund-policy': 'Return and refund policy',
+    'customer.pages.terms-and-conditions': 'Terms and conditions',
+    'customer.pages.privacy-policy': 'Privacy policy',
+    'customer.pages.faq': 'FAQ',
+    'customer.services.index': 'Services',
+    'customer.services.show': 'Service',
+    'customer.packages.index': 'Packages',
+    'customer.packages.show': 'Package',
+    'customer.packages.websites': 'Choose websites',
+    'customer.publishers.index': 'Publishers',
+    'customer.niches.index': 'Niches',
+    'customer.niches.show': 'Niche',
+    'customer.sites.index': 'Sites',
+    'customer.sites.show': 'Sites',
+    'customer.sites.marketplace': 'Marketplace',
+    'customer.wishlist.index': 'Wishlist',
+    'customer.shopping.index': 'Cart',
+    'customer.shopping.checkout': 'Checkout',
+    'customer.publish.show': 'Publish',
+    'customer.marketplace.show': 'Publisher',
+    'auth.login': 'Sign in',
+    'auth.register': 'Create account',
+    'auth.forgot-password': 'Forgot password',
+    'auth.reset-password': 'Reset password',
+    'customer.dashboard': 'Customer dashboard',
+    'orders.order-history': 'Orders',
+    'orders.order-detail': 'Order',
+    'orders.payment': 'Payment',
+    'orders.thanks': 'Thank you',
+};
+
+function tabTitle(view, data) {
+    const brand = 'LinksBee';
+    const named = typeof data?.name === 'string' && data.name.trim() !== '' ? data.name.trim() : '';
+    const label = named || viewTitles[view] || '';
+
+    return label === '' ? brand : `${label} · ${brand}`;
 }
 
 function isMessageBag(value) {
@@ -148,7 +200,7 @@ function follow(payload, navigate) {
         return;
     }
 
-    const target = payload.redirect || '/';
+    const target = appPath(payload.redirect || '/');
     const path = target.split('#')[0];
 
     if (/\/download(\?|$)/.test(path)) {
@@ -168,4 +220,18 @@ function follow(payload, navigate) {
     }
 
     navigate(target, { replace: true });
+}
+
+function appPath(target) {
+    try {
+        const url = new URL(target, window.location.origin);
+
+        if (url.origin !== window.location.origin) {
+            return target;
+        }
+
+        return `${url.pathname}${url.search}${url.hash}` || '/';
+    } catch {
+        return target.startsWith('/') ? target : `/${target}`;
+    }
 }

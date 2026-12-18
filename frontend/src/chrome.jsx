@@ -1,6 +1,7 @@
 import { CookieBanner } from './cookie-banner';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { createPortal } from 'react-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Flag } from './marks';
 
 export function pathOf(href) {
@@ -53,6 +54,171 @@ export function money(amount) {
     }
 
     return `$${number.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export function partOfDay(date = new Date()) {
+    const hour = date.getHours();
+
+    if (hour < 12) {
+        return 'Good morning';
+    }
+
+    if (hour < 17) {
+        return 'Good afternoon';
+    }
+
+    return 'Good evening';
+}
+
+export function firstName(name) {
+    const first = String(name || '').trim().split(/\s+/)[0];
+
+    return first || '';
+}
+
+function WelcomeBee() {
+    return (
+        <svg viewBox="0 0 200 200" className="h-40 w-40 sm:h-44 sm:w-44" aria-hidden="true">
+            <circle cx="100" cy="104" r="78" fill="#FFF1EC" />
+            <path d="M58 86c-18-22-8-48 16-46 8 14 6 32-4 46" fill="#fff" stroke="#FFD0C0" strokeWidth="3" />
+            <path d="M142 86c18-22 8-48-16-46-8 14-6 32 4 46" fill="#fff" stroke="#FFD0C0" strokeWidth="3" />
+            <ellipse cx="100" cy="118" rx="34" ry="40" fill="#FF4917" />
+            <path d="M70 108h60" stroke="#FFF8F4" strokeWidth="8" strokeLinecap="round" />
+            <path d="M74 124h52" stroke="#171B20" strokeWidth="8" strokeLinecap="round" />
+            <circle cx="100" cy="78" r="22" fill="#171B20" />
+            <circle cx="92" cy="76" r="3.2" fill="#fff" />
+            <circle cx="108" cy="76" r="3.2" fill="#fff" />
+            <path d="M92 86c4 5 12 5 16 0" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+            <path d="M86 60c-2-14 8-20 10-22" fill="none" stroke="#171B20" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M114 60c2-14-8-20-10-22" fill="none" stroke="#171B20" strokeWidth="2.5" strokeLinecap="round" />
+            <circle cx="78" cy="40" r="3.5" fill="#FF4917" />
+            <circle cx="122" cy="40" r="3.5" fill="#FF4917" />
+            <g transform="translate(132 128)">
+                <rect width="46" height="46" rx="14" fill="#fff" stroke="#FFD0C0" />
+                <path d="M18 23h6a6 6 0 0 0 0-12h-6M28 23h-6a6 6 0 0 1 0-12h6" fill="none" stroke="#FF4917" strokeWidth="2.4" strokeLinecap="round" />
+            </g>
+        </svg>
+    );
+}
+
+function readWelcome(value) {
+    if (!value || typeof value !== 'object' || typeof value.name !== 'string' || typeof value.id !== 'string') {
+        return null;
+    }
+
+    const name = value.name.trim();
+    const id = value.id.trim();
+
+    if (name === '' || id === '') {
+        return null;
+    }
+
+    return { name, id };
+}
+
+function WelcomeGreeting({ name, cartCount = 0 }) {
+    const welcome = readWelcome(name);
+    const label = firstName(welcome?.name);
+    const welcomeId = welcome?.id || '';
+    const [openId, setOpenId] = useState('');
+    const open = openId !== '' && openId === welcomeId;
+    const dialogRef = useRef(null);
+    const navigate = useNavigate();
+    const location = useLocation();
+    const nextHref = Number(cartCount) > 0 ? '/cart/checkout' : '/customer/dashboard';
+
+    useEffect(() => {
+        if (!welcomeId) {
+            return undefined;
+        }
+
+        try {
+            if (sessionStorage.getItem('linksbee-welcome') === welcomeId) {
+                return undefined;
+            }
+
+            sessionStorage.setItem('linksbee-welcome', welcomeId);
+        } catch {
+            // The greeting still shows for this login if storage is blocked.
+        }
+
+        setOpenId(welcomeId);
+
+        return undefined;
+    }, [welcomeId]);
+
+    useEffect(() => {
+        if (!open || !label) {
+            return undefined;
+        }
+
+        const previous = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        dialogRef.current?.focus();
+
+        function onKey(event) {
+            if (event.key === 'Escape') {
+                setOpenId('');
+            }
+        }
+
+        window.addEventListener('keydown', onKey);
+
+        return () => {
+            document.body.style.overflow = previous;
+            window.removeEventListener('keydown', onKey);
+        };
+    }, [open, label]);
+
+    if (!open || !label) {
+        return null;
+    }
+
+    function dismiss(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpenId('');
+    }
+
+    function getStarted(event) {
+        dismiss(event);
+
+        if (location.pathname !== nextHref) {
+            navigate(nextHref);
+        }
+    }
+
+    return createPortal(
+        <div className="fixed inset-0 z-[200] grid place-items-center bg-[#111]/45 px-4 py-8 backdrop-blur-sm" onClick={() => setOpenId('')}>
+            <div
+                ref={dialogRef}
+                tabIndex={-1}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="welcome-title"
+                className="welcome-card w-full max-w-[640px] rounded-[28px] bg-[#FFF8F4] p-6 shadow-[0_30px_80px_-24px_rgba(17,17,17,0.45)] outline-none sm:p-8"
+                onClick={(event) => event.stopPropagation()}
+            >
+                <div className="flex items-center justify-between gap-4">
+                    <img src="/images/brand/linksbee-logo.png?v=2" alt="LinksBee" width="893" height="251" className="h-8 w-auto" />
+                    <button type="button" className="grid h-9 w-9 place-items-center rounded-full text-xl leading-none text-[#4A5560] transition hover:bg-[#FFF1EC] hover:text-[#171B20]" aria-label="Close welcome" onClick={() => setOpenId('')}>×</button>
+                </div>
+                <div className="mt-4 flex flex-col items-center gap-6 sm:mt-6 sm:flex-row sm:items-center">
+                    <WelcomeBee />
+                    <div className="min-w-0 flex-1 text-center sm:text-left">
+                        <p className="text-xs font-semibold tracking-[0.16em] text-[#D63A10] uppercase">{partOfDay()}</p>
+                        <h2 id="welcome-title" className="mt-2 font-display text-3xl font-bold text-[#171B20]">Welcome, {label}!</h2>
+                        <p className="mt-2 text-sm leading-6 text-[#4A5560]">Trusted publisher sites, guest posts, and your placements are ready when you are.</p>
+                    </div>
+                </div>
+                <div className="relative z-10 mt-6 flex justify-center">
+                    <button type="button" className="inline-flex h-11 min-w-40 items-center justify-center rounded-full bg-[#FF4917] px-8 text-sm font-semibold text-white transition hover:bg-[#e33f13]" onClick={getStarted}>Get started</button>
+                </div>
+                <style>{`@keyframes welcome-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}.welcome-card{animation:welcome-in .35s ease-out}@media (prefers-reduced-motion:reduce){.welcome-card{animation:none}}`}</style>
+            </div>
+        </div>,
+        document.body,
+    );
 }
 
 export function Flash({ flash, errors }) {
@@ -185,17 +351,6 @@ const siteMarks = {
     'organic-keywords-guest-posts': ['hash', 'blue'],
 };
 
-const toolMarks = {
-    'website-authority-checker': ['shield', 'navy'],
-    'backlink-checker': ['link', 'brand'],
-    'domain-rating-checker': ['gauge', 'amber'],
-    'domain-authority-checker': ['award', 'blue'],
-    'traffic-checker': ['chart', 'green'],
-    'spam-score-checker': ['alert', 'rose'],
-    'anchor-text-analyzer': ['anchor', 'violet'],
-    'competitor-backlink-analyzer': ['users', 'teal'],
-};
-
 function MenuMark({ name, tone = 'navy' }) {
     return (
         <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[16px] leading-none ${markTones[tone] || markTones.navy}`} aria-hidden="true">
@@ -213,7 +368,6 @@ const navSections = [
     { id: 'niches', label: 'Niches', base: '/niches', all: ['/niches', 'View all niches'] },
     { id: 'packages', label: 'Packages', base: '/packages', all: ['/packages#select', 'View all packages'] },
     { id: 'sites', label: 'Sites', base: '/sites', all: ['/sites', 'Browse all sites'] },
-    { id: 'tools', label: 'Tools', base: '/tools', all: ['/tools', 'Open all tools'] },
 ];
 
 function inSection(base, path) {
@@ -262,11 +416,7 @@ function sectionGroups(id, shell) {
         }) }];
     }
 
-    return [{ items: (shell?.tools || []).map((item) => {
-        const [icon, tone] = mark(toolMarks, item.slug, ['search', 'navy']);
-
-        return { key: item.slug, href: `/tools/${item.slug}`, icon, tone, title: item.label, line: item.summary };
-    }) }];
+    return [];
 }
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-dark';
@@ -283,14 +433,11 @@ function CountBadge({ count }) {
     return count > 0 ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand-dark px-1.5 text-[11px] font-bold text-white">{count}</span> : null;
 }
 
-const brandLogoSrc = '/images/brand/backlinkpro-logo.png';
-const footerLogoSrc = '/images/brand/backlinkpro-logo-on-dark.png';
-const customerLogoSrc = '/images/brand/linksbee-logo.png?v=2';
 const customerLogoOnDarkSrc = '/images/brand/linksbee-logo-on-dark.png?v=2';
 
-function BrandMark({ onDark = false, useLinksBee: _useLinksBee, ...props }) {
+function BrandMark({ onDark = false, useLinksBee: _useLinksBee, href = '/home', label = 'LinksBee home', ...props }) {
     return (
-        <A href="/home" className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark" aria-label="LinksBee home" {...props}>
+        <A href={href} className="flex shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-dark" aria-label={label} {...props}>
             {onDark
                 ? <img src="/images/brand/linksbee-logo-white.png" alt="LinksBee" width="439" height="118" className="h-9 w-auto sm:h-11" />
                 : <img src="/images/brand/linksbee-logo.png" alt="LinksBee" width="512" height="171" className="-my-2 h-12 w-auto sm:h-14" />}
@@ -431,7 +578,7 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                 <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-brand/25 blur-3xl" aria-hidden="true" />
                 <div className="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-brand/15 blur-3xl" aria-hidden="true" />
                 <div className="relative flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
-                    <BrandMark onDark />
+                    <BrandMark onDark href="/home" label="LinksBee home" />
                     <button ref={closeRef} type="button" className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-white transition hover:rotate-90 hover:border-brand hover:bg-brand motion-reduce:hover:rotate-0 ${focusRing}`} aria-label="Close menu" onClick={() => onClose()}>
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                     </button>
@@ -469,13 +616,13 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                                 <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-brand to-[#FF8A5C] text-[15px] font-bold text-white" aria-hidden="true">{(auth.name || '?').trim().charAt(0).toUpperCase()}</span>
                                 <span className="min-w-0 truncate text-[15px] font-bold">{auth.name}</span>
                             </p>
-                            <A href={auth.dashboard} className="btn-primary w-full">My Dashboard</A>
+                            <A href="/customer/dashboard" className="btn-primary w-full">My Dashboard</A>
                             {shell?.logoutHref ? <button type="button" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-white/20 font-bold text-white transition hover:border-brand hover:text-brand" onClick={() => { onClose(); send(shell.logoutHref, 'POST', {}); }}>Logout</button> : null}
                         </div>
                     ) : (
                         <div className="grid grid-cols-2 gap-2">
                             <A href="/login" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-white/20 font-bold text-white transition hover:border-brand hover:text-brand" aria-current={path === '/login' ? 'page' : undefined}>Login</A>
-                            <a href={shell?.accountHref || '/login'} className="btn-primary w-full">My Account</a>
+                            <A href="/customer/dashboard" className="btn-primary w-full">My Dashboard</A>
                         </div>
                     )}
                 </div>
@@ -611,10 +758,14 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
 .nav-pill::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--nav-a),rgba(255,81,10,.9),rgba(255,255,255,.08) 25%,rgba(255,255,255,.08) 50%,rgba(255,138,92,.8) 70%,rgba(255,255,255,.08) 85%,rgba(255,81,10,.9));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:nav-border 8s linear infinite;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.nav-scan{animation:none;left:33%}.nav-pill::before{animation:none}}`}</style>
                 <div className="relative mx-auto max-w-[1440px] px-3 sm:px-5 lg:px-8">
-                <div className={`nav-pill mx-auto my-2.5 flex items-center justify-between gap-3 rounded-[22px] px-3 transition-[padding] duration-300 sm:px-4 ${scrolled ? "py-1.5" : "py-2.5"}`}>
-                    <span className="relative pl-1 drop-shadow-[0_6px_18px_rgba(255,81,10,0.35)]">
-                        <BrandMark onDark />
-                    </span>
+                <div className={accountPage
+                    ? `flex items-center justify-end gap-2 sm:gap-3 ${scrolled ? 'py-1.5' : 'py-2.5'}`
+                    : `nav-pill mx-auto my-2.5 flex items-center justify-between gap-3 rounded-[22px] px-3 transition-[padding] duration-300 sm:px-4 ${scrolled ? 'py-1.5' : 'py-2.5'}`}>
+                    {accountPage ? null : (
+                        <span className="relative pl-1 drop-shadow-[0_6px_18px_rgba(255,81,10,0.35)]">
+                            <BrandMark onDark />
+                        </span>
+                    )}
                     <div className="flex items-center gap-2 sm:gap-3">
                         <button type="button" className={`group relative grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-white/5 text-white shadow-sm transition hover:-translate-y-0.5 hover:border-brand hover:bg-brand hover:text-white hover:shadow-[0_10px_24px_-10px_var(--color-brand)] motion-reduce:hover:translate-y-0 ${focusRing}`} aria-label={`Cart, ${shell?.cartCount || 0} items`} onClick={() => setCartOpen(true)}>
                             <CartIcon />
@@ -660,6 +811,7 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
                 path={path}
                 send={send}
             />
+            <WelcomeGreeting name={flash?.welcome} cartCount={shell?.cartCount} />
             {accountPage ? <AccountLayout send={send} path={path} shell={shell}>{children}</AccountLayout> : <main>{children}</main>}
             {view === 'customer.pages.contact' || accountPage || authPage ? null : <Testimonials />}
             {view === 'customer.pages.contact' || authPage || accountPage ? null : <CountryBrowser countries={shell?.countries || []} />}
@@ -1287,35 +1439,51 @@ function CartDrawer({ open, shell, send, onClose }) {
     return (
         <div className={`${open ? '' : 'pointer-events-none'} fixed inset-0 z-[80]`} hidden={!open} aria-hidden={!open}>
             <button type="button" className={`absolute inset-0 bg-navy/45 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`} aria-label="Close cart" onClick={onClose} />
-            <aside className={`absolute top-0 right-0 flex h-full w-full max-w-[420px] flex-col bg-white text-navy shadow-2xl transition-transform ${open ? 'translate-x-0' : 'translate-x-full'}`} role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
-                <div className="flex items-center justify-between border-b border-[#E3E5E8] px-5 py-4">
-                    <h2 id="cart-drawer-title" className="text-[22px] font-extrabold">Shopping Cart ({count})</h2>
-                    <button type="button" className="grid h-10 w-10 place-items-center rounded-[10px] hover:bg-[#F2F2F2]" aria-label="Close cart" onClick={onClose}>✕</button>
+            <aside className={`absolute top-0 right-0 flex h-full w-full max-w-[420px] flex-col bg-[#FFF8F4] text-navy shadow-2xl transition-transform ${open ? 'translate-x-0' : 'translate-x-full'}`} role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+                <div className="relative bg-[#111111] px-5 py-4 text-white">
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#FF4917] to-transparent" />
+                    <div className="flex items-center justify-between gap-3">
+                        <div>
+                            <p className="text-[11px] font-bold tracking-[0.16em] text-[#FF8A5C] uppercase">Basket</p>
+                            <h2 id="cart-drawer-title" className="text-[22px] font-extrabold">Cart ({count})</h2>
+                        </div>
+                        <button type="button" className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-white transition hover:border-brand hover:bg-brand ${focusRing}`} aria-label="Close cart" onClick={onClose}>
+                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                        </button>
+                    </div>
                 </div>
-                <div className="flex-1 overflow-auto px-5">
-                    {items.length === 0 ? <p className="mt-7 text-[15px] leading-6 text-[#4A5560]">Your cart is empty. Add a package or publisher to get started.</p> : (
-                        <ul>
+                <div className="flex-1 overflow-auto px-4 py-4">
+                    {items.length === 0 ? (
+                        <div className="rounded-2xl border border-dashed border-[#E3E5E8] bg-white p-6 text-center">
+                            <p className="text-[15px] leading-6 text-[#4A5560]">Your cart is empty. Add a package or publisher to get started.</p>
+                            <A href="/publishers" className="btn-primary mt-4" onClick={onClose}>Browse publishers</A>
+                        </div>
+                    ) : (
+                        <ul className="flex flex-col gap-3">
                             {items.map((item) => (
-                                <li key={item.line} className="grid grid-cols-[72px_minmax(0,1fr)_auto] gap-3 border-b border-[#EDEFF1] py-4">
-                                    <div className="relative h-[72px] overflow-hidden rounded-[10px] bg-navy p-2 text-[10px] font-extrabold text-white uppercase">{item.title}{item.badge ? <b className="absolute top-0 right-0 bg-brand px-1.5 py-0.5">{item.badge}</b> : null}</div>
-                                    <div>
-                                        <h3 className="text-[15px] font-extrabold">{item.title}</h3>
-                                        <p className="mt-1 text-[13px] text-[#4A5560]"><span>Order Type:</span> {item.order_label}</p>
-                                        {item.websites_label ? <p className="text-[13px] text-[#4A5560]">{item.websites_label}</p> : null}
-                                        <strong className="mt-2 block text-base">{item.money}</strong>
+                                <li key={item.line} className="rounded-2xl border border-[#E3E5E8] border-l-4 border-l-[#FF4917] bg-white p-3.5 shadow-[0_10px_28px_-20px_rgba(17,17,17,0.35)]">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <h3 className="truncate text-[15px] font-extrabold">{item.title}</h3>
+                                            <p className="mt-1 text-[13px] text-[#4A5560]">{item.order_label}{item.quantity > 1 ? ` · Qty ${item.quantity}` : ''}</p>
+                                            {item.websites_label ? <p className="text-[13px] text-[#4A5560]">{item.websites_label}</p> : null}
+                                            <strong className="mt-2 block text-base text-brand-dark">{item.money}</strong>
+                                        </div>
+                                        <button type="button" className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#E3E5E8] text-[#4A5560] transition hover:border-brand hover:bg-[#FFF1EC] hover:text-brand-dark ${focusRing}`} aria-label={`Remove ${item.title}`} onClick={() => send('/cart', 'DELETE', { line: item.line, domain: item.domain })}>
+                                            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M8 7l1 13h6l1-13" /></svg>
+                                        </button>
                                     </div>
-                                    <button type="button" className="grid h-9 w-9 place-items-center rounded-lg text-[#4A5560] hover:bg-[#FFF1EC] hover:text-brand-dark" aria-label={`Remove ${item.title}`} onClick={() => send('/cart', 'DELETE', { line: item.line, domain: item.domain })}>✕</button>
                                 </li>
                             ))}
                         </ul>
                     )}
                 </div>
-                <div className="border-t border-[#E3E5E8] px-5 py-4">
+                <div className="border-t border-[#FF4917]/20 bg-gradient-to-b from-[#FFF4EF] to-white px-4 py-4">
                     <p className="mb-2 flex justify-between text-[15px]"><span>Subtotal ({count} {count === 1 ? 'item' : 'items'})</span><span>${Number(shell?.cartSubtotal || 0).toFixed(2)}</span></p>
                     {Number(shell?.cartDiscount) > 0 ? <p className="mb-2 flex justify-between text-[15px] font-bold text-[#17663A]"><span>{shell.cartOfferLabel || '10% new-customer offer'}</span><span>-${Number(shell.cartDiscount).toFixed(2)}</span></p> : null}
-                    <p className="mb-3 flex justify-between text-[15px] font-extrabold"><span>Total</span><span>${Number(shell?.cartTotal ?? shell?.cartSubtotal ?? 0).toFixed(2)}</span></p>
-                    <A href="/cart/checkout" className="btn-primary w-full uppercase" onClick={onClose}>Checkout</A>
-                    <A href="/cart" className="mt-3 block text-center text-[15px] font-bold underline" onClick={onClose}>View Cart</A>
+                    <p className="mb-3 flex items-center justify-between rounded-xl bg-[#111111] px-4 py-3 text-[15px] font-extrabold text-white"><span>Total</span><span className="text-[#FF8A5C]">${Number(shell?.cartTotal ?? shell?.cartSubtotal ?? 0).toFixed(2)}</span></p>
+                    {items.length === 0 ? null : <A href="/cart/checkout" className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4917] to-[#FF7A45] px-5 text-sm font-extrabold tracking-wide text-white uppercase shadow-[0_12px_26px_-10px_rgba(255,73,23,0.7)]" onClick={onClose}>Checkout<span aria-hidden="true" className="transition group-hover:translate-x-1">→</span></A>}
+                    <A href="/cart" className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-[#111111] text-sm font-extrabold text-[#111111] transition hover:bg-[#111111] hover:text-white" onClick={onClose}>View cart</A>
                 </div>
             </aside>
         </div>
