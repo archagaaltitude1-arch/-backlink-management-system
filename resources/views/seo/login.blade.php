@@ -18,7 +18,7 @@
                         </a>
                     </div>
 
-                    <p class="text-sm font-medium tracking-wide text-brand uppercase">SEO sign in</p>
+                    <p class="text-sm font-medium tracking-wide text-brand uppercase">SEO Staff Sign In</p>
                     <h2 class="mt-2 font-display text-3xl font-semibold tracking-tight">Welcome back</h2>
                     <p class="mt-2 text-sm leading-6 text-navy/65">Use the email and password for an active SEO staff account.</p>
 
