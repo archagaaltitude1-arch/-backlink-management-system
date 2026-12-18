@@ -309,6 +309,14 @@ Route::put('/seo/profile/password', [StaffAuthController::class, 'updatePassword
 
 // Staff Dashboard & Order Management
 Route::get('/seo/dashboard', [SeoDashboardController::class, 'index'])->name('seo.dashboard');
+Route::post('/seo/notifications/read-all', function () {
+    $user = auth()->user();
+    if ($user) {
+        $user->unreadNotifications->markAsRead();
+    }
+
+    return response()->json(['unread_count' => 0]);
+})->middleware('auth')->name('seo.notifications.read-all');
 Route::get('/seo/assigned-orders', [StaffOrderController::class, 'index'])->name('seo.assigned-orders');
 Route::match(['put', 'patch'], '/seo/orders/{id}/status', [StaffOrderController::class, 'updateStatus'])->name('seo.orders.status');
 
