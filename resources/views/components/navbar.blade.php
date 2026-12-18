@@ -63,7 +63,7 @@
         @auth
             <form method="POST" action="{{ route(match ($portal ?? null) { 'Admin' => 'logout', 'SEO Team' => 'seo.logout', default => 'auth.logout' }) }}">
                 @csrf
-                <button @class(['rounded-xl text-sm', 'inline-flex min-h-10 items-center px-3 font-semibold text-white/80 hover:bg-white/10 hover:text-white' => ($portal ?? null) === 'Admin', 'btn text-navy hover:bg-canvas' => ($portal ?? null) !== 'Admin']) type="submit">Sign out</button>
+                <button @class(['rounded-xl text-sm', 'inline-flex min-h-10 items-center px-3 font-semibold text-white/80 hover:bg-white/10 hover:text-white' => $isDarkShell, 'btn text-navy hover:bg-canvas' => ! $isDarkShell]) type="submit">Sign out</button>
             </form>
         @elseif (! request()->routeIs('auth.login', 'auth.register'))
             <a class="btn rounded-xl text-sm text-navy hover:bg-canvas" href="{{ route('auth.login') }}">Sign in</a>
