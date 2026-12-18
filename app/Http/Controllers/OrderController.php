@@ -11,6 +11,7 @@ use App\Rules\MaxKeywords;
 use App\Support\CheckoutItemRules;
 use App\Support\CouponCart;
 use App\Support\CustomerDiscounts;
+use App\Support\CustomerOrderTracking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -116,6 +117,17 @@ class OrderController extends Controller
     public function applyCoupon(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validate(['coupon_code' => ['required', 'string', 'max:40']]);
+
+        if (app(CustomerDiscounts::class)->awaitingFirstOrder($request->user())) {
+            $message = 'Your first order uses the 10% new-customer offer.';
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], 422);
+            }
+
+            return back()->withErrors(['coupon_code' => $message]);
+        }
+
         $cart = $this->cartFor($request);
         $coupon = Coupon::findByCode($data['coupon_code']);
         $subtotal = $this->cartSubtotal($cart);
@@ -175,6 +187,10 @@ class OrderController extends Controller
 
     public function placeOrder(Request $request): RedirectResponse|JsonResponse
     {
+        if (is_array($request->input('items'))) {
+            $request->merge(['items' => CheckoutItemRules::normalizeItems($request->input('items'))]);
+        }
+
         $data = $request->validate([
             'items' => ['required', 'array', 'min:1'],
             ...CheckoutItemRules::forItems(),
@@ -188,7 +204,7 @@ class OrderController extends Controller
             $subtotal = $this->cartSubtotal($cart);
             $context = CouponCart::fromNamedItems($cart->items);
 
-            if ($cart->coupon_code) {
+            if ($cart->coupon_code && ! app(CustomerDiscounts::class)->awaitingFirstOrder($request->user())) {
                 $found = Coupon::findByCode($cart->coupon_code);
                 $coupon = $found === null ? null : Coupon::query()->whereKey($found->id)->lockForUpdate()->first();
                 $message = $coupon === null
@@ -246,7 +262,7 @@ class OrderController extends Controller
         return view('orders.order-history', compact('orders'));
     }
 
-    public function show(Request $request, Order $order): View|JsonResponse
+    public function show(Request $request, Order $order, CustomerOrderTracking $orderTracking): View|JsonResponse
     {
         abort_unless($order->customer_id === $request->user()->id, 404);
 
@@ -254,14 +270,26 @@ class OrderController extends Controller
             return response()->json(['data' => $order->load('items', 'payments')]);
         }
 
-        return view('orders.order-detail', ['order' => $order->load('items', 'invoice', 'rewardCoupon')]);
+        $order->load([
+            'items.assignment',
+            'items.project',
+            'items.article',
+            'items.website',
+            'invoice',
+            'rewardCoupon',
+        ]);
+
+        return view('orders.order-detail', [
+            'order' => $order,
+            'tracking' => $orderTracking->present($order),
+        ]);
     }
 
     public function thanks(Request $request, Order $order): View|RedirectResponse
     {
         abort_unless($order->customer_id === $request->user()->id, 404);
 
-        if ($order->payment_status !== 'paid' && $request->query('stripe') !== 'returned') {
+        if ($order->payment_status !== 'paid') {
             return redirect()->route('orders.payment', $order);
         }
 

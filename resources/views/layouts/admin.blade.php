@@ -19,12 +19,15 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>@yield('title', 'Admin') · Backlink Management</title>
+        <title>@yield('title', 'Admin') · LinksBee</title>
         @fonts
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=manrope:400,500,600,700,800&display=swap" rel="stylesheet">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @include('components.site-branding-head', ['applyTheme' => false])
         @stack('head')
     </head>
-    <body class="bg-canvas font-sans text-navy antialiased">
+    <body class="admin-workspace portal-staff font-sans text-[#1A2330] antialiased">
         <div class="flex min-h-screen">
             <div id="sidebar-backdrop" class="fixed inset-x-0 top-16 bottom-0 z-30 hidden bg-navy/50 lg:hidden"></div>
             @include('components.admin-sidebar')

@@ -13,6 +13,7 @@ use App\Services\Customer\NicheListingService;
 use App\Services\Customer\PublishOfferService;
 use App\Support\CheckoutItemRules;
 use App\Support\CouponCart;
+use App\Support\CouponReservation;
 use App\Support\CustomerDiscounts;
 use App\Support\PublicPackages;
 use App\Support\PublicSites;
@@ -61,6 +62,7 @@ class ShoppingController extends Controller
             'discount' => $discount,
             'total' => $quote['total'],
             'coupon' => $quote['coupon_code'] ?? session('shopping_coupon'),
+            'firstOrderOnly' => ($quote['offer_type'] ?? null) === 'first_order',
             'unpriced' => $items->count() - $priced->count(),
             'checkoutHref' => route('shopping.checkout'),
         ]);
@@ -109,9 +111,17 @@ class ShoppingController extends Controller
         $items[$line] = $this->build($line, $details, $type, $topic, $project, $quantity);
         session(['shopping_cart' => $items]);
 
-        return back()
-            ->with('open_cart', true)
-            ->with('shopping_status', 'Publish Guest Post on '.$details['display_name'].' was added to your cart.');
+        $status = 'Publish Guest Post on '.$details['display_name'].' was added to your cart.';
+
+        if ($request->boolean('basket')) {
+            return back()
+                ->with('open_cart', true)
+                ->with('shopping_status', $status);
+        }
+
+        return redirect()
+            ->route('shopping.checkout')
+            ->with('shopping_status', $status);
     }
 
     /**
@@ -266,7 +276,10 @@ class ShoppingController extends Controller
         session(['shopping_cart' => $items]);
 
         return redirect()
-            ->route('packages.show', $slug)
+            ->route('packages.websites', [
+                'slug' => $slug,
+                'backlinks' => $quote['quantity'],
+            ])
             ->with('shopping_status', $item['label'].' is ready. Choose '.$quote['quantity'].' websites next.');
     }
 
@@ -397,6 +410,39 @@ class ShoppingController extends Controller
             ->with('shopping_error', $message);
     }
 
+    private function unfinishedWebsiteSelection(): ?RedirectResponse
+    {
+        foreach ($this->sessionItems() as $item) {
+            if (! is_array($item) || ($item['kind'] ?? '') !== 'package') {
+                continue;
+            }
+
+            $slug = (string) ($item['package_slug'] ?? $item['domain'] ?? '');
+
+            if ($slug === '' || PublicPackages::serviceKey($slug) === null) {
+                continue;
+            }
+
+            $needed = (int) ($item['backlinks'] ?? 0);
+            $chosen = is_array($item['websites'] ?? null) ? count($item['websites']) : 0;
+
+            if ($needed < 1 || $chosen === $needed) {
+                continue;
+            }
+
+            $word = $needed === 1 ? 'website' : 'websites';
+
+            return redirect()
+                ->route('packages.websites', [
+                    'slug' => $slug,
+                    'backlinks' => $needed,
+                ])
+                ->with('shopping_error', 'Choose '.$needed.' '.$word.' for this package before checkout.');
+        }
+
+        return null;
+    }
+
     /**
      * @param  array<string, mixed>  $story
      * @return array{value: string, label: string, help: string}
@@ -520,6 +566,10 @@ class ShoppingController extends Controller
             return redirect()->route('shopping.index')->with('shopping_error', 'Coupons are not available right now.');
         }
 
+        if ($request->user() !== null && app(CustomerDiscounts::class)->awaitingFirstOrder($request->user())) {
+            return back()->withErrors(['coupon_code' => 'Your first order uses the 10% new-customer offer.']);
+        }
+
         $coupon = Coupon::findByCode($data['coupon_code']);
         $subtotal = $this->sessionSubtotal();
         $message = $coupon?->rejectionFor($request->user(), $subtotal, CouponCart::fromShoppingItems($this->sessionItems()))
@@ -552,20 +602,34 @@ class ShoppingController extends Controller
             ->filter(fn ($item) => is_array($item) && filled($item['domain'] ?? null) && is_numeric($item['price'] ?? null))
             ->values();
 
-        if ($items->isEmpty()) {
-            return redirect()->route('shopping.index')->with('shopping_error', 'Add an item before checking out.');
+        if ($items->isNotEmpty()) {
+            if ($blocked = $this->unfinishedWebsiteSelection()) {
+                return $blocked;
+            }
+
+            if ($request->user() === null) {
+                session()->put('url.intended', route('shopping.checkout'));
+                $login = Route::has('auth.login') ? 'auth.login' : (Route::has('login') ? 'login' : null);
+
+                return $login
+                    ? redirect()->route($login)->with('status', 'Sign in to finish your order. Your cart is saved.')
+                    : redirect()->route('shopping.index')->with('shopping_error', 'Sign in to finish your order.');
+            }
         }
 
-        if ($request->user() === null) {
-            session()->put('url.intended', route('shopping.checkout'));
-            $login = Route::has('auth.login') ? 'auth.login' : (Route::has('login') ? 'login' : null);
-
-            return $login
-                ? redirect()->route($login)->with('status', 'Sign in to finish your order. Your cart is saved.')
-                : redirect()->route('shopping.index')->with('shopping_error', 'Sign in to finish your order.');
-        }
-
-        $quote = $this->pricedQuote($request->user());
+        $customer = $request->user();
+        $quote = $this->pricedQuote($customer);
+        $firstOrderOnly = ($quote['offer_type'] ?? null) === 'first_order';
+        $choices = $firstOrderOnly || $customer === null ? collect() : $this->couponChoices($customer, (float) $quote['subtotal']);
+        $applied = $firstOrderOnly ? null : $quote['coupon_code'];
+        $hasOpenChoice = $choices->contains(fn (Coupon $coupon): bool => $coupon->code !== $applied);
+        $couponOffer = $firstOrderOnly || $hasOpenChoice || $applied !== null || $customer === null
+            ? null
+            : app(CouponReservation::class)->offer(
+                $customer,
+                (float) $quote['subtotal'],
+                CouponCart::fromShoppingItems($this->sessionItems()),
+            );
 
         return view('customer.shopping.checkout', [
             'items' => $items,
@@ -575,9 +639,12 @@ class ShoppingController extends Controller
             'offerLabel' => $quote['offer_label'],
             'discount' => $quote['offer_discount'],
             'total' => $quote['total'],
-            'coupon' => $quote['coupon_code'],
-            'couponOffer' => null,
-            'orderRewards' => app(CustomerDiscounts::class)->orderRewards($request->user()),
+            'coupon' => $applied,
+            'firstOrderOnly' => $firstOrderOnly,
+            'couponOffer' => $couponOffer,
+            'couponPopup' => $this->checkoutCouponPopup($firstOrderOnly, $applied, $choices, $couponOffer),
+            'orderRewards' => $firstOrderOnly || $customer === null ? collect() : app(CustomerDiscounts::class)->orderRewards($customer),
+            'couponChoices' => $choices,
             'loginHref' => Route::has('auth.login') ? route('auth.login') : url('/login'),
         ]);
     }
@@ -592,6 +659,10 @@ class ShoppingController extends Controller
             return redirect()->route('shopping.index')->with('shopping_error', 'Add an item before checking out.');
         }
 
+        if ($blocked = $this->unfinishedWebsiteSelection()) {
+            return $blocked;
+        }
+
         if ($request->user() === null) {
             session()->put('url.intended', route('shopping.checkout'));
 
@@ -601,6 +672,10 @@ class ShoppingController extends Controller
 
         if (! Schema::hasTable('orders') || ! Schema::hasTable('order_items')) {
             return redirect()->route('shopping.checkout')->with('shopping_error', 'Checkout is not available right now.');
+        }
+
+        if (is_array($request->input('items'))) {
+            $request->merge(['items' => CheckoutItemRules::normalizeItems($request->input('items'))]);
         }
 
         $data = $request->validate([
@@ -621,12 +696,16 @@ class ShoppingController extends Controller
             }
         }
 
-        if (filled($data['coupon_code'] ?? null)) {
+        $firstOrderOnly = app(CustomerDiscounts::class)->awaitingFirstOrder($request->user());
+
+        if ($firstOrderOnly) {
+            session()->forget('shopping_coupon');
+        } elseif (filled($data['coupon_code'] ?? null)) {
             $code = Str::upper(trim((string) $data['coupon_code']));
             session(['shopping_coupon' => $code]);
         }
 
-        $couponCode = session('shopping_coupon');
+        $couponCode = $firstOrderOnly ? null : session('shopping_coupon');
 
         try {
             $order = DB::transaction(function () use ($request, $sessionItems, $detailsByLine, $couponCode) {
@@ -671,7 +750,7 @@ class ShoppingController extends Controller
                     $details = $detailsByLine->get($line);
                     $name = ($item['kind'] ?? '') === 'package'
                         ? (string) ($item['display_name'] ?? 'Backlink package')
-                        : 'Publish Guest Post on '.$item['domain'].' · '.($item['order_label'] ?? 'Write and publish for me').' · '.($item['content_topic'] ?? 'General');
+                        : 'Publish Guest Post on '.$item['domain'].' · '.($item['order_label'] ?? 'Guest Post').' · '.($item['content_topic'] ?? 'General');
 
                     $order->items()->create([
                         'website_id' => $item['website_id'] ?? null,
@@ -915,7 +994,7 @@ class ShoppingController extends Controller
             }
         }
 
-        return $all[0] ?? ['key' => 'write_and_publish', 'label' => 'Write and publish for me', 'help' => 'Our writers create the article, then we publish it.', 'product_key' => 'guest_post', 'addon' => false];
+        return $all[0] ?? ['key' => 'write_and_publish', 'label' => 'Guest Post', 'help' => 'Our team writes and publishes the article on this website.', 'product_key' => 'guest_post', 'addon' => false];
     }
 
     private function topic(?string $topic): string
@@ -961,6 +1040,68 @@ class ShoppingController extends Controller
         }
 
         return null;
+    }
+
+    /**
+     * One checkout popup. A coupon already on the order suppresses it, and each code is shown only once.
+     *
+     * @param  Collection<int, Coupon>  $choices
+     */
+    private function checkoutCouponPopup(bool $firstOrderOnly, ?string $applied, Collection $choices, ?Coupon $offer): ?Coupon
+    {
+        if ($firstOrderOnly || filled($applied)) {
+            return null;
+        }
+
+        $candidate = $choices
+            ->sortByDesc(fn (Coupon $coupon): int => $coupon->created_at?->getTimestamp() ?? 0)
+            ->first() ?? $offer;
+
+        if (! $candidate instanceof Coupon || ! filled($candidate->code)) {
+            return null;
+        }
+
+        $seen = array_values(array_filter(
+            (array) session('checkout_coupon_popups', []),
+            fn (mixed $code): bool => is_string($code) && $code !== '',
+        ));
+
+        if (in_array($candidate->code, $seen, true)) {
+            return null;
+        }
+
+        session(['checkout_coupon_popups' => [...$seen, $candidate->code]]);
+
+        return $candidate;
+    }
+
+    /**
+     * Coupons the customer can apply on this cart, plus any reward they saved for later.
+     *
+     * @return Collection<int, Coupon>
+     */
+    private function couponChoices(User $customer, float $subtotal): Collection
+    {
+        $saved = app(CustomerDiscounts::class)->orderRewards($customer)
+            ->filter(fn (Coupon $coupon): bool => $coupon->saved_for_later_at !== null);
+
+        if (! Schema::hasTable('coupons')) {
+            return $saved->values();
+        }
+
+        $context = CouponCart::fromShoppingItems($this->sessionItems());
+        $applicable = Coupon::query()
+            ->where('customer_id', $customer->id)
+            ->where('is_active', true)
+            ->where(function ($query): void {
+                $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            })
+            ->whereDoesntHave('usages')
+            ->latest()
+            ->get()
+            ->filter(fn (Coupon $coupon): bool => $coupon->rejectionFor($customer, $subtotal, $context) === null);
+
+        return $saved->concat($applicable)->unique('id')->values();
     }
 
     private function sessionSubtotal(): float

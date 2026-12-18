@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\RegistrationCode;
 use App\Models\Cart;
 use App\Models\Niche;
 use App\Models\Role;
@@ -10,6 +11,7 @@ use App\Models\Website;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -22,10 +24,10 @@ class MergeIntegrationTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertDatabaseCount('websites', 46);
-        $this->assertDatabaseCount('seo_metrics', 46);
+        $this->assertDatabaseCount('websites', 53);
+        $this->assertDatabaseCount('seo_metrics', 53);
         $this->assertDatabaseCount('users', 11);
-        $this->assertDatabaseCount('orders', 8);
+        $this->assertDatabaseCount('orders', 9);
         $this->assertDatabaseCount('wallets', 1);
         $customer = User::query()->where('email', 'customer@example.test')->firstOrFail();
         $this->assertSame('Customer', $customer->role->role_name);
@@ -79,7 +81,7 @@ class MergeIntegrationTest extends TestCase
         $adminRole = Role::query()->firstOrCreate(['role_name' => 'Admin']);
         $admin = User::factory()->create(['role_id' => $adminRole->id]);
         $this->actingAs($admin)->get(route('auth.login'))->assertRedirect(route('admin.dashboard'));
-        $this->get('/')->assertRedirect(route('admin.dashboard'));
+        $this->get('/')->assertOk()->assertSee('Trusted Websites', false);
     }
 
     public function test_admin_website_changes_are_visible_and_purchasable_in_customer_marketplace(): void
@@ -92,6 +94,11 @@ class MergeIntegrationTest extends TestCase
             'website_name' => 'Integrated Publisher', 'domain' => 'integrated.example', 'url' => 'https://integrated.example',
             'price' => 125, 'credit_cost' => 14, 'status' => 'active', 'niche_ids' => [$technology->id, $business->id],
             'DR' => 62, 'DA' => 50, 'TF' => 30, 'CF' => 32, 'traffic' => 42000, 'spam_score' => 2, 'backlinks' => 9000,
+            'language' => 'English', 'google_news' => '1', 'foreign_language' => '0',
+            'countries' => [
+                ['code' => 'US', 'percent' => 70],
+                ['code' => 'UK', 'percent' => 20],
+            ],
         ];
         $this->actingAs($admin)->post(route('admin.websites.store'), $data)->assertSessionHasNoErrors()->assertRedirect();
         $website = Website::query()->where('domain', 'integrated.example')->firstOrFail();
@@ -136,12 +143,26 @@ class MergeIntegrationTest extends TestCase
 
     public function test_public_api_registration_cannot_assign_an_admin_role(): void
     {
+        Mail::fake();
         $adminRole = Role::query()->firstOrCreate(['role_name' => 'Admin']);
         $this->postJson(route('api.auth.register'), [
             'name' => 'New Customer', 'email' => 'new@example.test',
             'password' => 'CustomerPass123!', 'password_confirmation' => 'CustomerPass123!',
             'role_id' => $adminRole->id, 'account_type' => 'admin', 'role' => 'admin',
-        ])->assertCreated()->assertJsonPath('data.role', 'customer');
+        ])->assertOk()->assertJsonPath('verification_required', true);
+
+        $this->assertDatabaseMissing('users', ['email' => 'new@example.test']);
+
+        $code = '';
+        Mail::assertSent(RegistrationCode::class, function (RegistrationCode $mail) use (&$code): bool {
+            $code = $mail->code;
+
+            return $mail->hasTo('new@example.test');
+        });
+
+        $this->postJson(route('api.auth.register.verify'), ['code' => $code])
+            ->assertCreated()
+            ->assertJsonPath('data.role', 'customer');
 
         $user = User::query()->where('email', 'new@example.test')->firstOrFail();
         $this->assertSame('Customer', $user->role->role_name);

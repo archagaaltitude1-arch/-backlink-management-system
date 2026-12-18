@@ -83,7 +83,7 @@
         .co-card, .co-pay { border: 1px solid #E3E5E8; border-radius: 16px; background: #fff; }
         .co-card { padding: 22px 22px 18px; }
         .co-card + .co-card { margin-top: 14px; }
-        .co-card h2 { margin: 0; color: #152029; font-family: Montserrat, sans-serif; font-size: 22px; font-weight: 800; line-height: 1.25; word-break: break-word; }
+        .co-card h2 { margin: 0; color: #152029; font-family: var(--font-sans), sans-serif; font-size: 22px; font-weight: 800; line-height: 1.25; word-break: break-word; }
         .co-top { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; margin-top: 16px; }
         .co-preview { position: relative; overflow: hidden; border: 1px solid #E3E5E8; border-radius: 8px; background: #F4F7FB; aspect-ratio: 16 / 10; }
         .co-preview img { width: 100%; height: 100%; object-fit: cover; }
@@ -99,7 +99,7 @@
         .co-tile strong { display: block; color: #152029; font-size: 16px; word-break: break-word; }
         .co-tile strong.is-follow { color: #17663A; }
         .co-tile span { color: #4A5560; font-size: 12px; }
-        .co-price { margin: 0 4px 0 auto; color: #152029; font-family: Montserrat, sans-serif; font-size: 20px; font-weight: 800; }
+        .co-price { margin: 0 4px 0 auto; color: #152029; font-family: var(--font-sans), sans-serif; font-size: 20px; font-weight: 800; }
         .co-trash { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border: 0; background: transparent; color: #4A5560; }
         .co-rules { margin-top: 14px; border-radius: 12px; background: #EEF5FC; padding: 14px 16px; }
         .co-rules h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: #152029; font-size: 15px; font-weight: 800; }
@@ -113,7 +113,7 @@
         .co-row + .co-row { margin-top: 12px; }
         .co-row strong { font-weight: 700; }
         .co-total { margin-top: 12px; border-top: 1px solid #E3E5E8; padding-top: 12px; font-weight: 800; }
-        .co-total strong { font-family: Montserrat, sans-serif; font-size: 20px; }
+        .co-total strong { font-family: var(--font-sans), sans-serif; font-size: 20px; }
         .co-go { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; margin-top: 16px; border: 0; border-radius: 8px; background: #FF7A45; color: #fff; font-size: 16px; font-weight: 800; text-decoration: none; }
         .co-go:hover { background: #D63A10; color: #fff; }
         .co-pay p { margin: 12px 0 0; color: #4A5560; font-size: 13px; line-height: 1.5; }
@@ -198,7 +198,7 @@
                                             <input form="cart-update" type="hidden" name="lines[{{ $line }}][quantity]" value="{{ (int) $item['quantity'] }}">
                                             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10-10-4-4L4 16v4Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m13 7 4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
                                         </p>
-                                        <p><span class="co-k">Order type:</span> {{ $item['order_label'] ?? 'Write and publish for me' }}@if (! empty($item['order_help'])) ({{ $item['order_help'] }})@endif</p>
+                                        <p><span class="co-k">Order type:</span> {{ $item['order_label'] ?? 'Guest Post' }}@if (! empty($item['order_help'])) ({{ $item['order_help'] }})@endif</p>
                                         @if (($item['kind'] ?? '') === 'package' && is_array($item['websites'] ?? null) && $item['websites'] !== [])
                                             <p><span class="co-k">Websites:</span> {{ implode(', ', $item['websites']) }}</p>
                                         @endif
@@ -240,11 +240,13 @@
                         @endforeach
 
                         <div class="co-tools">
+                            @unless ($firstOrderOnly ?? false)
                             <form method="POST" action="{{ route('shopping.coupon') }}" style="display:flex;flex-wrap:wrap;gap:10px;flex:1">
                                 @csrf
                                 <input type="text" name="coupon_code" value="{{ $coupon }}" placeholder="Coupon code" aria-label="Coupon code" maxlength="40">
                                 <button class="co-apply" type="submit">Apply coupon</button>
                             </form>
+                            @endunless
                             <form method="POST" action="{{ route('shopping.clear') }}">
                                 @csrf
                                 <button class="co-text" type="submit">Clear cart</button>

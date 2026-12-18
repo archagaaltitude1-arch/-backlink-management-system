@@ -39,13 +39,13 @@ class OrderItem extends Model
         return $this->hasOne(OrderAssignment::class);
     }
 
-    public function project(): HasOne
-    {
-        return $this->hasOne(CustomerProject::class);
-    }
-
     public function article(): HasOne
     {
         return $this->hasOne(Article::class);
+    }
+
+    public function project(): HasOne
+    {
+        return $this->hasOne(CustomerProject::class);
     }
 }

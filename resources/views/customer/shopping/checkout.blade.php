@@ -6,11 +6,11 @@
 @section('content')
     <style>
         .ck { background: #F7F8FA; color: #152029; }
-        .ck-wrap { max-width: none; margin: 0 auto; padding: 28px 20px 72px; }
+        .ck-wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 72px; }
         .ck-crumb { margin: 0 0 18px; color: #4A5560; font-size: 14px; font-weight: 700; }
         .ck-crumb a { color: inherit; text-decoration: none; }
         .ck-crumb a:hover { color: #C0340D; }
-        .ck-title { margin: 0; font-family: Montserrat, sans-serif; font-size: clamp(28px, 4vw, 40px); font-weight: 800; line-height: 1.15; }
+        .ck-title { margin: 0; font-family: var(--font-sans), sans-serif; font-size: clamp(28px, 4vw, 40px); font-weight: 800; line-height: 1.15; }
         .ck-lead { margin: 10px 0 0; max-width: 620px; color: #4A5560; font-size: 16px; line-height: 1.6; }
         .ck-note { margin: 16px 0 0; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700; }
         .ck-note-ok { background: #E8F7EE; color: #146C43; }
@@ -25,7 +25,7 @@
         .ck-card + .ck-card { margin-top: 14px; }
         .ck-card h2, .ck-side h2 {
             margin: 0;
-            font-family: Montserrat, sans-serif;
+            font-family: var(--font-sans), sans-serif;
             font-size: 18px;
             font-weight: 800;
         }
@@ -33,7 +33,10 @@
         .ck-price { margin: 10px 0 0; color: #C0340D; font-size: 18px; font-weight: 800; }
         .ck-fields { display: grid; gap: 12px; margin-top: 16px; }
         .ck-fields label { display: grid; gap: 6px; font-size: 13px; font-weight: 800; }
-        .ck-fields input, .ck-fields textarea {
+        .ck-url { display: flex; gap: 8px; }
+        .ck-url input { min-width: 0; flex: 1; }
+        .ck-url select { width: 9.5rem; flex: none; }
+        .ck-fields input, .ck-fields select, .ck-fields textarea {
             min-height: 46px;
             border: 1px solid #E3E5E8;
             border-radius: 12px;
@@ -45,7 +48,7 @@
             font-weight: 500;
         }
         .ck-fields textarea { min-height: 90px; resize: vertical; }
-        .ck-fields input:focus, .ck-fields textarea:focus {
+        .ck-fields input:focus, .ck-fields select:focus, .ck-fields textarea:focus {
             outline: none;
             border-color: #FF4917;
             background: #fff;
@@ -106,7 +109,7 @@
         .ck-submit:hover { background: #FF4917; color: #fff; }
         .ck-row { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; color: #4A5560; font-size: 15px; }
         .ck-row strong { color: #152029; }
-        .ck-total { margin-top: 14px; padding-top: 14px; border-top: 1px solid #E3E5E8; font-family: Montserrat, sans-serif; font-size: 18px; font-weight: 800; }
+        .ck-total { margin-top: 14px; padding-top: 14px; border-top: 1px solid #E3E5E8; font-family: var(--font-sans), sans-serif; font-size: 18px; font-weight: 800; }
         .ck-side > p { margin: 14px 0 0; color: #4A5560; font-size: 13px; line-height: 1.55; }
         .ck-back { display: inline-flex; margin-top: 14px; color: #C0340D; font-size: 14px; font-weight: 700; text-decoration: none; }
         .ck-back:hover { text-decoration: underline; }
@@ -128,7 +131,7 @@
             background: #fff;
             padding: 22px;
         }
-        .ck-popup-card h2 { margin: 0; font-family: Montserrat, sans-serif; font-size: 22px; font-weight: 800; }
+        .ck-popup-card h2 { margin: 0; font-family: var(--font-sans), sans-serif; font-size: 22px; font-weight: 800; }
         .ck-popup-card p { margin: 10px 0 0; color: #4A5560; font-size: 14px; line-height: 1.5; }
         .ck-popup-code {
             margin: 16px 0;
@@ -136,7 +139,7 @@
             background: #F7F8FA;
             padding: 14px;
             text-align: center;
-            font-family: Montserrat, sans-serif;
+            font-family: var(--font-sans), sans-serif;
             font-size: 26px;
             font-weight: 800;
             letter-spacing: 0.04em;
@@ -152,27 +155,10 @@
     </style>
 
     @include('customer.coupons.select-saved-popup', [
-        'savedRewards' => $orderRewards ?? [],
+        'couponPopup' => $couponPopup ?? null,
+        'couponPopupTitle' => ($couponOffer ?? null) && ($couponPopup ?? null) && $couponOffer->code === $couponPopup->code ? 'Your coupon code' : 'Your new coupon',
         'applyUrl' => route('shopping.coupon'),
-        'appliedCode' => $coupon,
     ])
-    @if ($couponOffer)
-        <div class="ck-popup" data-coupon-popup role="dialog" aria-modal="true" aria-labelledby="coupon-popup-title">
-            <div class="ck-popup-card">
-                <h2 id="coupon-popup-title">Your coupon code</h2>
-                <p>{{ $couponOffer->discountSummary() }} for {{ $couponOffer->packageLabel() }}. Apply this code before you place the order.</p>
-                <p class="ck-popup-code">{{ $couponOffer->code }}</p>
-                <div class="ck-popup-actions">
-                    <form method="POST" action="{{ route('shopping.coupon') }}">
-                        @csrf
-                        <input type="hidden" name="coupon_code" value="{{ $couponOffer->code }}">
-                        <button class="ck-apply" type="submit">Apply</button>
-                    </form>
-                    <button class="ck-remove" type="button" onclick="this.closest('[data-coupon-popup]').remove()">Close</button>
-                </div>
-            </div>
-        </div>
-    @endif
     <section class="ck">
         <div class="ck-wrap">
             <nav class="ck-crumb" aria-label="Breadcrumb">
@@ -184,7 +170,7 @@
             </nav>
 
             <h1 class="ck-title">Checkout</h1>
-            <p class="ck-lead">Add your website URL, anchor text and target details for each item. Have a coupon? Enter your code before you place the order.</p>
+            <p class="ck-lead">{{ ($firstOrderOnly ?? false) ? 'Your first order includes the required 10% new-customer offer.' : 'Add your website URL, anchor text and target details for each item. Have a coupon? Enter your code before you place the order.' }}</p>
 
             @if (session('shopping_status'))
                 <p class="ck-note ck-note-ok" role="status">{{ session('shopping_status') }}</p>
@@ -199,6 +185,9 @@
             <form method="POST" action="{{ route('shopping.checkout.store') }}" class="ck-grid">
                 @csrf
                 <div>
+                    @if ($items->isEmpty())
+                        <p class="ck-note">The cart is empty. Add a publisher or a package first.</p>
+                    @endif
                     @foreach ($items as $index => $item)
                         @php
                             $line = (string) ($item['line'] ?? md5((string) $item['domain']));
@@ -225,7 +214,16 @@
                             <div class="ck-fields">
                                 <label>
                                     Target URL *
-                                    <input type="url" name="items[{{ $index }}][target_url]" value="{{ old('items.'.$index.'.target_url') }}" required maxlength="2048" placeholder="https://your-site.com/page">
+                                    @php $urlFormat = old('items.'.$index.'.url_format', 'https'); @endphp
+                                    <span class="ck-url">
+                                        <input type="text" name="items[{{ $index }}][target_url]" value="{{ old('items.'.$index.'.target_url') }}" required maxlength="2048" placeholder="your-site.com/page" autocomplete="url" data-target-url>
+                                        <select name="items[{{ $index }}][url_format]" data-url-format aria-label="URL format">
+                                            <option value="https" @selected($urlFormat === 'https')>https://</option>
+                                            <option value="www" @selected($urlFormat === 'www')>www</option>
+                                            <option value="domain" @selected($urlFormat === 'domain')>Domain name</option>
+                                        </select>
+                                    </span>
+                                    <span class="ck-hint" data-target-url-preview>Choose https://, www, or the domain name.</span>
                                     @error('items.'.$index.'.target_url')<p class="ck-error">{{ $message }}</p>@enderror
                                 </label>
                                 <label>
@@ -268,7 +266,9 @@
                     <div class="ck-row ck-total"><span>Total</span><span>${{ number_format($total, 2) }}</span></div>
 
                     <div class="ck-coupon-box">
-                        @if ($coupon)
+                        @if ($firstOrderOnly ?? false)
+                            <p>The 10% first-order offer is included. Other coupons can be used after this order is paid.</p>
+                        @elseif ($coupon)
                             <p>Coupon {{ $coupon }} is applied to this order.</p>
                             <div class="ck-coupon-row">
                                 <button class="ck-remove" form="checkout-coupon-remove" type="submit">Remove</button>
@@ -284,8 +284,10 @@
                     </div>
 
                     <input type="hidden" name="coupon_code" value="{{ $coupon }}">
-                    <button class="ck-submit" type="submit">Place order</button>
-                    <p>After you place the order you can complete payment. Your target URL, anchor text and requirements stay with the order.</p>
+                    @if ($items->isNotEmpty())
+                        <button class="ck-submit" type="submit">Place order</button>
+                        <p>After you place the order you can complete payment. Your target URL, anchor text and requirements stay with the order.</p>
+                    @endif
                     <a class="ck-back" href="{{ route('shopping.index') }}">← Back to cart</a>
                 </aside>
             </form>
@@ -300,4 +302,5 @@
         </div>
     </section>
     <x-limit-keywords-script />
+    <x-format-target-url-script />
 @endsection

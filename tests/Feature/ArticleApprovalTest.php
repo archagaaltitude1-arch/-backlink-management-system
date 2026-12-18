@@ -19,13 +19,12 @@ class ArticleApprovalTest extends TestCase
     {
         $this->get(route('seo.articles'))
             ->assertOk()
-            ->assertSee('Article Review')
-            ->assertSee('Preview Content')
-            ->assertSee('Reviewer Feedback')
-            ->assertSee('Customer Submitted')
-            ->assertSee('Approve Article')
-            ->assertSee('Request Edits')
-            ->assertSee('Reject');
+            ->assertSee('Article Writing & Admin Approval', false)
+            ->assertSee('+ Write New Article', false)
+            ->assertSee('My Articles')
+            ->assertSee('Pending Admin Approval')
+            ->assertSee('Revisions Requested')
+            ->assertSee('Admin Approved');
     }
 
     public function test_seo_articles_and_the_admin_blog_section_stay_separate(): void
@@ -38,8 +37,8 @@ class ArticleApprovalTest extends TestCase
         $this->actingAs($admin)
             ->get(route('seo.articles'))
             ->assertOk()
-            ->assertSee('Article Review')
-            ->assertSee('Approve Article');
+            ->assertSee('Article Writing & Admin Approval', false)
+            ->assertSee('Pending Admin Approval');
 
         $this->actingAs($staff)
             ->get(route('admin.articles'))
@@ -55,9 +54,9 @@ class ArticleApprovalTest extends TestCase
         $this->actingAs($staff)
             ->get(route('seo.articles'))
             ->assertOk()
-            ->assertSee('Article Review')
-            ->assertSee('Customer Submitted')
-            ->assertSee('Approve Article');
+            ->assertSee('Article Writing & Admin Approval', false)
+            ->assertSee('Pending Admin Approval')
+            ->assertSee('Admin Approved');
 
         $this->actingAs($admin)
             ->get(route('admin.dashboard'))
@@ -83,9 +82,8 @@ class ArticleApprovalTest extends TestCase
         $this->actingAs($staff)
             ->get(route('seo.articles'))
             ->assertOk()
-            ->assertSee('Article Review')
-            ->assertSee('Request Edits')
-            ->assertSee('Reject');
+            ->assertSee('Article Writing & Admin Approval', false)
+            ->assertSee('Revisions Requested');
     }
 
     public function test_customer_cannot_send_a_blog_for_approval(): void
@@ -125,8 +123,8 @@ class ArticleApprovalTest extends TestCase
         $this->actingAs($staff)
             ->get(route('seo.articles'))
             ->assertOk()
-            ->assertSee('Article Review')
-            ->assertSee('Approve Article')
+            ->assertSee('Article Writing & Admin Approval', false)
+            ->assertSee('Pending Admin Approval')
             ->assertDontSee('<script>alert(1)</script>', false);
 
         $this->actingAs($staff)
@@ -244,9 +242,8 @@ class ArticleApprovalTest extends TestCase
         $this->actingAs($staff)
             ->get(route('seo.articles'))
             ->assertOk()
-            ->assertSee('Article Review')
-            ->assertSee('Approve Article')
-            ->assertSee('Request Edits');
+            ->assertSee('Article Writing & Admin Approval', false)
+            ->assertSee('Admin Approved');
 
         $this->actingAs($staff)
             ->post(route('seo.articles.publish', $article), [
@@ -304,9 +301,8 @@ class ArticleApprovalTest extends TestCase
         $this->actingAs($staff)
             ->get(route('seo.articles'))
             ->assertOk()
-            ->assertSee('Article Review')
-            ->assertSee('Request Edits')
-            ->assertSee('Reject');
+            ->assertSee('Article Writing & Admin Approval', false)
+            ->assertSee('Revisions Requested');
     }
 
     public function test_publishing_from_assigned_orders_requires_admin_approval_and_seo_staff(): void

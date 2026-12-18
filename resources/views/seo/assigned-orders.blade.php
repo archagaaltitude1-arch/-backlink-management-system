@@ -189,11 +189,54 @@
                                 @csrf
                                 @method('PUT')
                                 <input type="hidden" name="order_item_id" value="{{ $order['order_item_id'] }}">
-                                <select name="status" class="block w-full rounded-lg border border-navy/20 bg-white px-2.5 py-1.5 text-xs text-navy focus:border-brand focus:outline-none">
-                                    <option value="assigned" @selected($order['status'] === 'assigned')>Assigned</option>
-                                    <option value="in_progress" @selected($order['status'] === 'in_progress')>In Progress</option>
-                                    <option value="published" @selected($order['status'] === 'published')>Published for customer approval</option>
-                                </select>
+                                @php
+                                    $statusOptions = [
+                                        'assigned' => 'Assigned',
+                                        'in_progress' => 'In Progress',
+                                        'published' => 'Published for customer approval',
+                                    ];
+                                    $currentStatusLabel = $statusOptions[$order['status']] ?? 'Assigned';
+                                @endphp
+                                <div class="relative w-full" data-status-dropdown>
+                                    <input type="hidden" name="status" value="{{ $order['status'] }}" class="status-dropdown-input">
+                                    <button
+                                        type="button"
+                                        aria-haspopup="listbox"
+                                        aria-expanded="false"
+                                        class="status-dropdown-trigger flex w-full items-center justify-between gap-2 rounded-xl border border-navy/15 bg-white px-3 py-2 text-left text-xs font-medium text-navy transition hover:border-navy/25 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+                                    >
+                                        <span class="status-dropdown-label truncate">{{ $currentStatusLabel }}</span>
+                                        <svg class="status-dropdown-chevron h-4 w-4 shrink-0 text-navy/50 transition-transform duration-150" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                                        </svg>
+                                    </button>
+                                    <ul
+                                        role="listbox"
+                                        class="status-dropdown-menu hidden absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-2xl border border-navy/10 bg-white p-1.5 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.25)] ring-1 ring-black/5"
+                                    >
+                                        @foreach ($statusOptions as $optValue => $optLabel)
+                                            @php($isSelected = $order['status'] === $optValue)
+                                            <li>
+                                                <button
+                                                    type="button"
+                                                    role="option"
+                                                    data-value="{{ $optValue }}"
+                                                    data-label="{{ $optLabel }}"
+                                                    @class([
+                                                        'status-dropdown-option flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs transition',
+                                                        'bg-brand/10 font-semibold text-brand' => $isSelected,
+                                                        'font-medium text-navy hover:bg-[#F7F8FA] hover:text-brand' => ! $isSelected,
+                                                    ])
+                                                >
+                                                    <span class="truncate">{{ $optLabel }}</span>
+                                                    <svg @class(['status-dropdown-check h-3.5 w-3.5 shrink-0 text-brand', 'hidden' => ! $isSelected]) viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                        <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                                                    </svg>
+                                                </button>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
                                 <input name="published_url" type="url" value="{{ $order['published_url'] }}" placeholder="Published URL, required when publishing" class="block w-full rounded-lg border border-navy/20 bg-white px-2.5 py-1.5 text-xs text-navy focus:border-brand focus:outline-none">
                                 <textarea name="notes" rows="2" placeholder="Work notes (optional)" class="block w-full rounded-lg border border-navy/20 bg-white px-2.5 py-1.5 text-xs text-navy focus:border-brand focus:outline-none">{{ $order['notes'] }}</textarea>
                                 <button type="submit" class="btn-primary w-full text-xs py-1.5">
@@ -229,3 +272,59 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (() => {
+        const dropdowns = document.querySelectorAll('[data-status-dropdown]');
+        const closeAll = (except = null) => {
+            dropdowns.forEach((dd) => {
+                if (dd === except) return;
+                dd.querySelector('.status-dropdown-menu')?.classList.add('hidden');
+                dd.querySelector('.status-dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+                dd.querySelector('.status-dropdown-chevron')?.classList.remove('rotate-180');
+            });
+        };
+
+        dropdowns.forEach((dd) => {
+            const input = dd.querySelector('.status-dropdown-input');
+            const trigger = dd.querySelector('.status-dropdown-trigger');
+            const labelEl = dd.querySelector('.status-dropdown-label');
+            const chevron = dd.querySelector('.status-dropdown-chevron');
+            const menu = dd.querySelector('.status-dropdown-menu');
+            const options = dd.querySelectorAll('.status-dropdown-option');
+
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = !menu.classList.contains('hidden');
+                closeAll(dd);
+                menu.classList.toggle('hidden', isOpen);
+                trigger.setAttribute('aria-expanded', String(!isOpen));
+                chevron.classList.toggle('rotate-180', !isOpen);
+            });
+
+            options.forEach((opt) => {
+                opt.addEventListener('click', () => {
+                    input.value = opt.dataset.value;
+                    labelEl.textContent = opt.dataset.label;
+                    options.forEach((o) => {
+                        const active = o === opt;
+                        o.classList.toggle('bg-brand/10', active);
+                        o.classList.toggle('text-brand', active);
+                        o.classList.toggle('font-semibold', active);
+                        o.classList.toggle('font-medium', !active);
+                        o.classList.toggle('text-navy', !active);
+                        o.querySelector('.status-dropdown-check')?.classList.toggle('hidden', !active);
+                    });
+                    closeAll();
+                });
+            });
+        });
+
+        document.addEventListener('click', () => closeAll());
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeAll();
+        });
+    })();
+</script>
+@endpush

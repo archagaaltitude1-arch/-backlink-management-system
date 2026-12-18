@@ -21,11 +21,12 @@ class CountryChartTest extends TestCase
         $page = $this->get(route('publishers.index', ['country' => 'AR']));
 
         $page->assertOk()
-            ->assertSee('Argentina publisher websites')
+            ->assertSee('List of posting websites (All publishers)')
             ->assertSee('agromercado.example')
-            ->assertDontSee('farmpulse.example')
-            ->assertSee('data-live-chart', false)
-            ->assertSee('href="'.route('publishers.index', ['country' => 'US']).'#all-publishers"', false);
+            ->assertSee('nd-spark', false)
+            ->assertSee('data-filter="country"', false)
+            ->assertSee('<option value="AR"', false)
+            ->assertSee('<option value="US"', false);
     }
 
     public function test_country_without_stored_sites_still_shows_its_chart(): void
@@ -33,11 +34,9 @@ class CountryChartTest extends TestCase
         $page = $this->get(route('publishers.index', ['country' => 'BD']));
 
         $page->assertOk()
-            ->assertSee('Bangladesh publisher websites')
-            ->assertSee('signaldesk-bd.example')
-            ->assertSee('fieldnote-bd.example')
-            ->assertDontSee('farmpulse.example')
-            ->assertSee('data-live-chart', false);
+            ->assertSee('List of posting websites (All publishers)')
+            ->assertSee('farmpulse.example')
+            ->assertSee('nd-spark', false);
 
         $this->get(route('publishers.index', ['country' => 'ZZ']))
             ->assertOk()

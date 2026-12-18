@@ -85,7 +85,8 @@ class AdminAuthenticationTest extends TestCase
         $this->post('/login', [
             'email' => 'casey@example.com',
             'password' => 'password-1',
-        ])->assertRedirect(route('customer.dashboard'));
+        ])->assertRedirect(route('customer.dashboard'))
+            ->assertSessionHas('welcome.name', 'Casey Customer');
 
         $this->actingAs($customer)
             ->get('/login')
@@ -93,7 +94,8 @@ class AdminAuthenticationTest extends TestCase
 
         $this->actingAs($customer)
             ->get('/')
-            ->assertRedirect(route('customer.dashboard'));
+            ->assertOk()
+            ->assertSee('Trusted Websites', false);
     }
 
     public function test_an_active_staff_member_is_sent_to_the_seo_dashboard(): void
@@ -115,7 +117,8 @@ class AdminAuthenticationTest extends TestCase
 
         $this->actingAs($staff)
             ->get('/')
-            ->assertRedirect(route('seo.dashboard'));
+            ->assertOk()
+            ->assertSee('Trusted Websites', false);
     }
 
     public function test_staff_login_opens_the_seo_dashboard(): void
@@ -158,7 +161,9 @@ class AdminAuthenticationTest extends TestCase
         $this->get('/admin/dashboard')
             ->assertOk()
             ->assertSee('Avery Admin')
-            ->assertSee('Roles & Permissions');
+            ->assertSee('Roles & Permissions')
+            ->assertSee('images/brand/linksbee-logo-on-dark.png', false)
+            ->assertSee('max-w-64', false);
 
         $this->post('/admin/logout')->assertRedirect(route('login'));
         $this->get('/admin/dashboard')->assertRedirect(route('login'));

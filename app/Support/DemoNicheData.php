@@ -2,8 +2,11 @@
 
 namespace App\Support;
 
+use App\Models\Niche;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Throwable;
 
 class DemoNicheData
 {
@@ -28,7 +31,6 @@ class DemoNicheData
             'Sports',
             'Food',
             'Agriculture & Farming',
-            'Legal',
         ];
     }
 
@@ -38,15 +40,105 @@ class DemoNicheData
     public static function intros(): array
     {
         return [
+            'technology' => [
+                'Reach readers who follow devices, software products and technology news with guest posts, contextual links and niche edits on technology websites.',
+                'Compare technology publishers by DR, DA, traffic and price, then choose the sites that fit your product, launch or news story.',
+            ],
+            'software-and-it' => [
+                'Place links on websites read by software buyers, IT teams and developers, from product news to infrastructure and services.',
+                'Compare software and IT publishers by DR, DA, traffic and price, and pick the sites that match your product or service.',
+            ],
+            'business' => [
+                'Reach founders, managers and operators with guest posts and links on websites about startups, management and business operations.',
+                'Compare business publishers by DR, DA, traffic and price, then choose the sites that suit your campaign.',
+            ],
+            'finance' => [
+                'Publish on websites covering banking, investing and personal finance, where readers already compare products and advice.',
+                'Compare finance publishers by DR, DA, traffic and price, and choose the sites that fit your offer.',
+            ],
+            'health' => [
+                'Reach people reading about wellness, medical topics and healthcare with guest posts and contextual links on health websites.',
+                'Compare health publishers by DR, DA, traffic and price, then choose the sites that match your topic.',
+            ],
+            'education' => [
+                'Place links on websites about learning, schools and training, from classroom resources to courses and education news.',
+                'Compare education publishers by DR, DA, traffic and price, and pick the sites that suit your programme.',
+            ],
+            'travel' => [
+                'Reach travellers and planners on websites about destinations, hospitality and trip planning.',
+                'Compare travel publishers by DR, DA, traffic and price, then choose the sites that fit your destination or brand.',
+            ],
+            'fashion-and-beauty' => [
+                'Publish on websites about apparel, style and beauty products, where readers look for what to wear and what to buy.',
+                'Compare fashion and beauty publishers by DR, DA, traffic and price, and choose the sites that match your brand.',
+            ],
+            'lifestyle' => [
+                'Reach readers of everyday living, culture and personal-interest websites with guest posts and contextual links.',
+                'Compare lifestyle publishers by DR, DA, traffic and price, then choose the sites that fit your story.',
+            ],
+            'real-estate' => [
+                'Place links on websites about property, housing and commercial real estate, read by buyers, renters and agents.',
+                'Compare real estate publishers by DR, DA, traffic and price, and pick the sites that suit your listing or brand.',
+            ],
+            'e-commerce' => [
+                'Reach shoppers and store owners on websites about online retail and digital storefronts.',
+                'Compare e-commerce publishers by DR, DA, traffic and price, then choose the sites that fit your store.',
+            ],
+            'automotive' => [
+                'Publish on websites about vehicles, repairs and the automotive industry, from car news to maintenance.',
+                'Compare automotive publishers by DR, DA, traffic and price, and choose the sites that match your brand.',
+            ],
+            'sports' => [
+                'Reach fans on websites about teams, fitness and sporting events.',
+                'Compare sports publishers by DR, DA, traffic and price, then choose the sites that fit your campaign.',
+            ],
+            'food' => [
+                'Place links on websites about recipes, restaurants and food products, where readers already look for what to cook and where to eat.',
+                'Compare food publishers by DR, DA, traffic and price, and pick the sites that suit your brand.',
+            ],
+            'legal' => [
+                'Reach people looking for law firms, compliance and legal services with guest posts and links on legal websites.',
+                'Compare legal publishers by DR, DA, traffic and price, then choose the sites that match your practice.',
+            ],
             'agriculture-farming' => [
                 'Grow your reach in agriculture and farming with guest posts, contextual links and niche edits on websites read by farmers, agronomists and food producers.',
                 'From sustainable growing and livestock to farm technology and rural business, compare publishers by DR, DA, traffic and price, and pick the sites that suit your campaign.',
             ],
-            'legal' => [
-                'Reach people researching law firms, compliance and legal services with guest posts, contextual links and niche edits on checked legal publishers.',
-                'From practice-area guides to business law and consumer rights, compare publishers by DR, DA, traffic and price, and pick the sites that suit your campaign.',
-            ],
         ];
+    }
+
+    /**
+     * @return array{0: string, 1: string}|null
+     */
+    public static function introFor(string $name): ?array
+    {
+        $intros = self::intros();
+
+        foreach (self::slugsFor($name) as $slug) {
+            if (isset($intros[$slug])) {
+                return $intros[$slug];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Slugs for both "and" and "&" names, so menu links and stored names open the same niche.
+     *
+     * @return list<string>
+     */
+    public static function slugsFor(string $name): array
+    {
+        $normalized = trim(preg_replace('/\s+/', ' ', $name) ?? $name);
+        $withAnd = trim(preg_replace('/\s*&\s*/', ' and ', $normalized) ?? $normalized);
+        $withAmpersand = trim(preg_replace('/\band\b/i', '&', $normalized) ?? $normalized);
+
+        return array_values(array_unique(array_filter([
+            Str::slug($normalized),
+            Str::slug($withAnd),
+            Str::slug($withAmpersand),
+        ])));
     }
 
     /**
@@ -54,13 +146,99 @@ class DemoNicheData
      */
     public static function find(string $domain): ?array
     {
+        $domain = mb_strtolower(trim($domain));
+
         foreach (self::rowsFor(self::names()[0]) as $row) {
-            if ($row['domain'] === $domain) {
+            if (mb_strtolower((string) $row['domain']) === $domain) {
+                return $row;
+            }
+        }
+
+        return self::extraFor($domain);
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private static function extraFor(string $domain): ?array
+    {
+        if (! preg_match('/^([a-z0-9]+)-([a-z0-9-]+)\.example$/', $domain, $matches)) {
+            return null;
+        }
+
+        $stems = ['signaldesk', 'northbyte', 'harborstack', 'pixelroute', 'brightcircuit', 'fieldnote', 'orbitpress', 'lanternlab'];
+
+        if (! in_array($matches[1], $stems, true)) {
+            return null;
+        }
+
+        $name = self::nameForExtraSlug($matches[2]);
+
+        if ($name === null) {
+            return null;
+        }
+
+        foreach (self::extraRows($name) as $row) {
+            if (mb_strtolower((string) $row['domain']) === $domain) {
                 return $row;
             }
         }
 
         return null;
+    }
+
+    /**
+     * The domain slug has to match the niche name that generated the row.
+     * "Software and IT" and "Software & IT" share menu slugs but not publisher domains.
+     */
+    private static function nameForExtraSlug(string $slug): ?string
+    {
+        foreach (self::candidateNames() as $name) {
+            if (Str::slug($name) === $slug) {
+                return $name;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function candidateNames(): array
+    {
+        return array_values(array_unique([
+            ...self::storedNames(),
+            ...self::names(),
+            'Software and IT',
+            'Fashion and Beauty',
+            'Legal',
+        ]));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function storedNames(): array
+    {
+        if (! class_exists(Niche::class) || ! Schema::hasTable('niches')) {
+            return [];
+        }
+
+        try {
+            $query = Niche::query();
+
+            if (Schema::hasColumn('niches', 'status')) {
+                $query->where('status', 'active');
+            }
+
+            return $query->pluck('niche_name')
+                ->filter(fn ($name) => is_string($name) && $name !== '')
+                ->values()
+                ->all();
+        } catch (Throwable) {
+            return [];
+        }
     }
 
     /**
@@ -97,8 +275,6 @@ class DemoNicheData
                 'language' => $row['language'],
                 'dr' => $row['dr'],
                 'da' => $row['da'],
-                'pa' => max(1, (int) $row['da'] - 5 - ($index % 4)),
-                'tf' => max(1, (int) round(((int) $row['dr'] + (int) $row['da']) / 2) - 4),
                 'as' => max(1, (int) $row['da'] - ($index % 8)),
                 'spam' => $row['spam'],
                 'traffic' => $row['traffic'],

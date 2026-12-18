@@ -6,13 +6,13 @@
 @section('content')
     <style>
         .site-front { background: #fff; }
-        .site-front-wrap { max-width: none; margin: 0 auto; padding: 28px 20px 8px; color: #152029; }
+        .site-front-wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 8px; color: #152029; }
         .site-front-crumb { margin: 0 0 18px; color: #4A5560; font-size: 14px; font-weight: 700; }
         .site-front-crumb a { color: inherit; text-decoration: none; }
         .site-front-crumb a:hover { color: #C0340D; }
         .site-front h1 {
             margin: 0;
-            font-family: Montserrat, sans-serif;
+            font-family: var(--font-sans), sans-serif;
             font-size: clamp(28px, 4vw, 40px);
             font-weight: 800;
             line-height: 1.15;
@@ -27,7 +27,7 @@
         .site-front h2 {
             margin: 28px 0 0;
             max-width: 820px;
-            font-family: Montserrat, sans-serif;
+            font-family: var(--font-sans), sans-serif;
             font-size: 22px;
             font-weight: 800;
             line-height: 1.3;

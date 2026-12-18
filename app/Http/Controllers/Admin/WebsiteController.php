@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\WebsiteRequest;
 use App\Models\Niche;
 use App\Models\Website;
+use App\Support\BrowseCountries;
+use App\Support\PublisherFacts;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -48,6 +50,8 @@ class WebsiteController extends Controller
         return view('admin.websites.form', [
             'website' => new Website,
             'niches' => Niche::query()->orderBy('niche_name')->get(),
+            'languages' => PublisherFacts::languages(),
+            'countries' => BrowseCountries::all(),
         ]);
     }
 
@@ -84,6 +88,8 @@ class WebsiteController extends Controller
         return view('admin.websites.form', [
             'website' => $website,
             'niches' => Niche::query()->orderBy('niche_name')->get(),
+            'languages' => PublisherFacts::languages(),
+            'countries' => BrowseCountries::all(),
         ]);
     }
 
@@ -103,7 +109,9 @@ class WebsiteController extends Controller
         return redirect()->route('admin.websites.show', $website)->with('success', 'Website updated.');
     }
 
-    /** @return array<string, int|float|string> */
+    /**
+     * @return array<string, mixed>
+     */
     private function marketplaceAttributes(WebsiteRequest $request): array
     {
         return [
@@ -115,6 +123,13 @@ class WebsiteController extends Controller
             'monthly_traffic' => $request->integer('traffic'),
             'spam_score' => $request->float('spam_score'),
             'backlinks' => $request->integer('backlinks'),
+            'language' => $request->string('language')->toString(),
+            'google_news' => $request->boolean('google_news'),
+            'foreign_language' => $request->boolean('foreign_language'),
+            'top_countries' => collect($request->validated('countries'))
+                ->map(fn (array $row): array => [strtoupper($row['code']), round((float) $row['percent'], 2)])
+                ->values()
+                ->all(),
         ];
     }
 

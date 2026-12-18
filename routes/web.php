@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CreditPricingController;
 use App\Http\Controllers\Admin\CustomerStatisticController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GlobalSettingController;
 use App\Http\Controllers\Admin\NicheController;
 use App\Http\Controllers\Admin\NicheSpecificationController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
@@ -20,8 +21,10 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StaffPerformanceController;
 use App\Http\Controllers\Admin\WebsiteController as AdminWebsiteController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Customer\PageController;
+use App\Http\Controllers\Customer\SampleBlogController;
 use App\Http\Controllers\CustomerAccountController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
@@ -33,19 +36,27 @@ use App\Http\Controllers\WebsiteController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    if (auth()->check()) {
-        return redirect()->to(auth()->user()->dashboardUrl());
-    }
-
-    return app(PageController::class)->home();
-});
+Route::get('/', [PageController::class, 'home']);
+Route::post('/api/sample-blog/generate', [SampleBlogController::class, 'generate'])
+    ->middleware('throttle:6,1')
+    ->name('customer.sample-blog.generate');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('auth.register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('auth.register.store');
+    Route::post('/register/verify', [AuthController::class, 'verifyRegistration'])->middleware('throttle:6,1')->name('auth.register.verify');
+    Route::post('/register/resend', [AuthController::class, 'resendRegistration'])->middleware('throttle:6,1')->name('auth.register.resend');
+    Route::post('/register/cancel', [AuthController::class, 'cancelRegistration'])->name('auth.register.cancel');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('auth.login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('auth.authenticate');
+    Route::get('/forgot-password', [PasswordResetController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'store'])->middleware('throttle:6,1')->name('password.email');
+    Route::post('/forgot-password/verify', [PasswordResetController::class, 'verify'])->middleware('throttle:6,1')->name('password.verify');
+    Route::post('/forgot-password/resend', [PasswordResetController::class, 'resend'])->middleware('throttle:6,1')->name('password.resend');
+    Route::post('/forgot-password/cancel', [PasswordResetController::class, 'cancel'])->name('password.cancel');
+    Route::post('/forgot-password/password', [PasswordResetController::class, 'save'])->middleware('throttle:6,1')->name('password.save');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:6,1')->name('password.update');
     Route::get('/login/google', [AuthController::class, 'redirectToGoogle'])->middleware('throttle:10,1')->name('auth.google');
     Route::get('/login/google/callback', [AuthController::class, 'handleGoogleCallback'])->middleware('throttle:10,1')->name('auth.google.callback');
     Route::post('/login/google/firebase', [AuthController::class, 'loginWithFirebase'])->middleware('throttle:10,1')->name('auth.google.firebase');
@@ -53,6 +64,8 @@ Route::middleware('guest')->group(function () {
 
 Route::prefix('/api/auth')->name('api.auth.')->middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:6,1')->name('register');
+    Route::post('/register/verify', [AuthController::class, 'verifyRegistration'])->middleware('throttle:6,1')->name('register.verify');
+    Route::post('/register/resend', [AuthController::class, 'resendRegistration'])->middleware('throttle:6,1')->name('register.resend');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login');
 });
 
@@ -133,6 +146,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::delete('/admin/packages/{package}', [PackageController::class, 'destroy'])->name('admin.packages.destroy');
 
     Route::get('/admin/coupons', [CouponController::class, 'index'])->name('admin.coupons');
+    Route::post('/admin/coupons/customers/{customer}/loyalty', [CouponController::class, 'issueLoyalty'])->name('admin.coupons.customers.loyalty');
     Route::put('/admin/coupons/campaigns/{campaign}', [CouponController::class, 'updateCampaign'])->name('admin.coupons.campaigns.update');
     Route::get('/admin/coupons/create', [CouponController::class, 'create'])->name('admin.coupons.create');
     Route::post('/admin/coupons', [CouponController::class, 'store'])->name('admin.coupons.store');
@@ -166,10 +180,16 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/settings', [SettingController::class, 'edit'])->name('admin.settings');
     Route::put('/admin/settings', [SettingController::class, 'update'])->name('admin.settings.update');
     Route::get('/admin/profile-photo', [SettingController::class, 'photo'])->name('admin.profile-photo');
+    Route::get('/admin/global-settings', [GlobalSettingController::class, 'edit'])->name('admin.global-settings');
+    Route::put('/admin/global-settings', [GlobalSettingController::class, 'update'])->name('admin.global-settings.update');
+    Route::post('/admin/global-settings/branding/{asset}', [GlobalSettingController::class, 'storeBranding'])
+        ->whereIn('asset', ['logo', 'wallpaper', 'favicon'])
+        ->name('admin.global-settings.branding.store');
+    Route::delete('/admin/global-settings/branding/{asset}', [GlobalSettingController::class, 'destroyBranding'])
+        ->whereIn('asset', ['logo', 'wallpaper', 'favicon'])
+        ->name('admin.global-settings.branding.destroy');
 });
 
-Route::view('/customer/dashboard', 'customer.dashboard')->name('customer.dashboard');
-Route::view('/customer/profile', 'customer.profile')->name('customer.profile');
 Route::get('/customer/websites', [WebsiteController::class, 'index'])->name('customer.websites');
 Route::view('/customer/services', 'customer.services')->name('customer.services');
 
@@ -181,6 +201,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/customer/wallet', [CustomerAccountController::class, 'wallet'])->name('customer.wallet');
     Route::get('/customer/payment-methods', [CustomerAccountController::class, 'paymentMethods'])->name('customer.payment-methods');
     Route::post('/customer/payment-methods', [CustomerAccountController::class, 'storePaymentMethod'])->name('customer.payment-methods.store');
+    Route::post('/customer/payment-methods/{paymentMethod}/default', [CustomerAccountController::class, 'defaultPaymentMethod'])->name('customer.payment-methods.default');
     Route::delete('/customer/payment-methods/{paymentMethod}', [CustomerAccountController::class, 'destroyPaymentMethod'])->name('customer.payment-methods.destroy');
     Route::get('/customer/payment-history', [PaymentController::class, 'history'])->name('customer.payment-history');
     Route::get('/customer/invoices', [CustomerAccountController::class, 'invoices'])->name('customer.invoices');
@@ -196,6 +217,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/customer/coupons/{coupon}/apply', [CustomerAccountController::class, 'applyCoupon'])->name('customer.coupons.apply');
     Route::post('/customer/coupons/{coupon}/save', [CustomerAccountController::class, 'saveCoupon'])->name('customer.coupons.save');
     Route::get('/customer/notifications', [CustomerAccountController::class, 'notifications'])->name('customer.notifications');
+    Route::patch('/customer/notifications/read', [CustomerAccountController::class, 'markNotificationsRead'])->name('customer.notifications.read-all');
     Route::patch('/customer/notifications/{notification}/read', [CustomerAccountController::class, 'markNotificationRead'])->name('customer.notifications.read');
     Route::get('/customer/projects', [CustomerAccountController::class, 'projects'])->name('customer.projects');
     Route::get('/customer/backlinks', [CustomerAccountController::class, 'backlinks'])->name('customer.backlinks');
@@ -216,6 +238,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/orders/{order}/coupon', [PaymentController::class, 'applyCoupon'])->name('orders.payment.coupon');
     Route::delete('/orders/{order}/coupon', [PaymentController::class, 'removeCoupon'])->name('orders.payment.coupon.destroy');
     Route::post('/orders/{order}/payment', [PaymentController::class, 'payOrder'])->name('orders.payment.process');
+    Route::get('/stripe/checkout/return', [PaymentController::class, 'returned'])
+        ->middleware('throttle:30,1')
+        ->name('stripe.checkout.return');
+    Route::get('/stripe/setup/return', [PaymentController::class, 'cardReturned'])
+        ->middleware('throttle:30,1')
+        ->name('stripe.setup.return');
     Route::get('/orders/{order}/thanks', [OrderController::class, 'thanks'])->name('orders.thanks');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
 
@@ -281,6 +309,14 @@ Route::put('/seo/profile/password', [StaffAuthController::class, 'updatePassword
 
 // Staff Dashboard & Order Management
 Route::get('/seo/dashboard', [SeoDashboardController::class, 'index'])->name('seo.dashboard');
+Route::post('/seo/notifications/read-all', function () {
+    $user = auth()->user();
+    if ($user) {
+        $user->unreadNotifications->markAsRead();
+    }
+
+    return response()->json(['unread_count' => 0]);
+})->middleware('auth')->name('seo.notifications.read-all');
 Route::get('/seo/assigned-orders', [StaffOrderController::class, 'index'])->name('seo.assigned-orders');
 Route::match(['put', 'patch'], '/seo/orders/{id}/status', [StaffOrderController::class, 'updateStatus'])->name('seo.orders.status');
 

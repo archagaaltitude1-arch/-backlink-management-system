@@ -6,9 +6,9 @@ use App\Models\OrderItem;
 use App\Models\PublisherReview;
 use App\Models\User;
 use App\Models\Website;
-use App\Support\BrowseCountries;
 use App\Support\DemoNicheData;
 use App\Support\DemoPublisherData;
+use App\Support\PublisherFacts;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -21,82 +21,38 @@ class PublishOfferService
      */
     public function resolve(string $site): ?array
     {
-        if (ctype_digit($site)) {
-            if (! class_exists(Website::class) || ! Schema::hasTable('websites')) {
-                return null;
-            }
+        $model = $this->storedWebsite($site);
 
-            $model = Website::query()->find($site);
-
-            if ($model === null) {
-                return null;
-            }
-
-            if (Schema::hasColumn('websites', 'status') && strtolower((string) ($model->status ?? '')) !== 'active') {
-                return null;
-            }
-
+        if ($model !== null) {
             return $this->build($model);
         }
 
-        $row = $this->comparisonRow($site);
+        $row = DemoPublisherData::find($site);
 
-        if ($row !== null) {
-            return $this->build($row);
-        }
+        return $row === null ? null : $this->build($row);
+    }
 
+    private function storedWebsite(string $site): ?Website
+    {
         if (! class_exists(Website::class) || ! Schema::hasTable('websites')) {
             return null;
         }
 
-        $model = Website::query()->where('domain', $site)->first();
+        $query = Website::query();
 
-        if ($model === null) {
+        if (Schema::hasColumn('websites', 'status')) {
+            $query->where('status', 'active');
+        }
+
+        if (ctype_digit($site)) {
+            return $query->find($site);
+        }
+
+        if (! Schema::hasColumn('websites', 'domain')) {
             return null;
         }
 
-        if (Schema::hasColumn('websites', 'status') && strtolower((string) ($model->status ?? '')) !== 'active') {
-            return null;
-        }
-
-        return $this->build($model);
-    }
-
-    /**
-     * @return array<string, mixed>|null
-     */
-    private function comparisonRow(string $domain): ?array
-    {
-        $domain = mb_strtolower(trim($domain));
-        $listed = DemoPublisherData::find($domain);
-
-        if ($listed !== null) {
-            return $listed;
-        }
-
-        $country = BrowseCountries::findChartRow($domain);
-
-        if ($country !== null) {
-            return $country;
-        }
-
-        if (! preg_match('/^[a-z]+-([a-z0-9-]+)\.example$/', $domain, $matches)) {
-            return null;
-        }
-
-        foreach (DemoNicheData::names() as $name) {
-            if (Str::slug($name) !== $matches[1]) {
-                continue;
-            }
-
-            foreach (DemoNicheData::extraRows($name) as $row) {
-                if (mb_strtolower((string) $row['domain']) === $domain) {
-                    return $row;
-                }
-            }
-        }
-
-        return null;
+        return $query->where('domain', $site)->first();
     }
 
     /**
@@ -130,7 +86,14 @@ class PublishOfferService
             : $this->boolish($site, 'google_news');
         $foreign = array_key_exists('foreign_language_accepted', $extras)
             ? (bool) $extras['foreign_language_accepted']
-            : $this->boolish($site, 'foreign_language_accepted');
+            : ($this->boolish($site, 'foreign_language_accepted') ?? $this->boolish($site, 'foreign_language'));
+
+        if (! $demo) {
+            $facts = PublisherFacts::complete($language, $googleNews, $foreign, $domain);
+            $language = $facts['language'];
+            $googleNews = $facts['google_news'];
+            $foreign = $facts['foreign_language_accepted'];
+        }
         $allowed = $extras['backlinks_allowed'] ?? $this->number($site, 'backlinks_allowed', 'backlinks_allowed');
         $articleLength = $extras['article_length'] ?? $this->text($site, 'article_length');
         $tat = $extras['tat_days'] ?? $this->number($site, 'tat_days', 'tat_days');
@@ -200,7 +163,7 @@ class PublishOfferService
         ];
 
         $offer['lead'] = sprintf(
-            'Order a %s placement on %s, a %s-language website in %s. Our writers can create the article, or you can order a contextual link, text link, or niche edit.',
+            'Order a %s placement on %s, a %s-language website in %s. Publish your own article, let our writers create one, or add your link to an existing post.',
             $offer['link_type'],
             $offer['display_name'],
             $offer['language'],
@@ -458,22 +421,24 @@ class PublishOfferService
             return ['rows' => [], 'others' => 0.0];
         }
 
-        $pool = ['DE', 'FR', 'CA', 'AU', 'IN', 'BR', 'ES', 'IT', 'SE', 'PL', 'JP', 'MX'];
-        $used = array_column($rows, 'code');
-        $sum = array_sum(array_column($rows, 'percent'));
-        $remaining = max(0, 100 - $sum);
+        if (is_array($site)) {
+            $pool = ['DE', 'FR', 'CA', 'AU', 'IN', 'BR', 'ES', 'IT', 'SE', 'PL', 'JP', 'MX'];
+            $used = array_column($rows, 'code');
+            $sum = array_sum(array_column($rows, 'percent'));
+            $remaining = max(0, 100 - $sum);
 
-        while (count($rows) < 5 && $pool !== []) {
-            $code = array_shift($pool);
+            while (count($rows) < 5 && $pool !== []) {
+                $code = array_shift($pool);
 
-            if (in_array($code, $used, true)) {
-                continue;
+                if (in_array($code, $used, true)) {
+                    continue;
+                }
+
+                $share = $remaining > 0 ? min(8, round($remaining / 2, 2)) : 1;
+                $rows[] = ['code' => $code, 'percent' => $share];
+                $remaining = max(0, $remaining - $share);
+                $used[] = $code;
             }
-
-            $share = $remaining > 0 ? min(8, round($remaining / 2, 2)) : 1;
-            $rows[] = ['code' => $code, 'percent' => $share];
-            $remaining = max(0, $remaining - $share);
-            $used[] = $code;
         }
 
         $rows = array_slice($rows, 0, 5);
@@ -502,7 +467,7 @@ class PublishOfferService
             'JP' => 'Japan', 'MX' => 'Mexico', 'CH' => 'Switzerland', 'PT' => 'Portugal', 'AR' => 'Argentina',
             'UY' => 'Uruguay', 'RO' => 'Romania', 'KE' => 'Kenya', 'PK' => 'Pakistan', 'HU' => 'Hungary',
             'ID' => 'Indonesia', 'IE' => 'Ireland', 'BE' => 'Belgium', 'NG' => 'Nigeria', 'KW' => 'Kuwait',
-            'NP' => 'Nepal', 'BD' => 'Bangladesh', 'CO' => 'Colombia', 'TW' => 'Taiwan',
+            'NP' => 'Nepal', 'BD' => 'Bangladesh', 'CO' => 'Colombia', 'TW' => 'Taiwan', 'AE' => 'UAE',
         ];
 
         return $names[$code] ?? $code;
@@ -591,9 +556,10 @@ class PublishOfferService
         }
 
         return [
-            "Our team writes and publishes the article for {$category} or a closely related topic.",
-            'We do not publish adult content or hate speech.',
-            'Our team sets the title, images, and wording so the article matches the website.',
+            "Articles must be relevant to {$category} or closely related topics.",
+            'Topics the publisher does not accept are listed under Restricted topics below.',
+            'Adult content and hate speech are never accepted.',
+            "The publisher's editors may adjust titles, images or wording to match their quality and style.",
         ];
     }
 

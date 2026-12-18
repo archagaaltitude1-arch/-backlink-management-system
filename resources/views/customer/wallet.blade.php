@@ -4,7 +4,6 @@
 
 @section('content')
     @php
-        $demo = \App\Http\StripeCheckout::usesDemo();
         $stripe = \App\Http\StripeCheckout::isConfigured();
     @endphp
     <div class="mx-auto max-w-6xl space-y-6">
@@ -22,10 +21,6 @@
         @if ($errors->any())
             <div class="rounded-xl bg-red-50 p-4 text-sm text-red-800">{{ $errors->first() }}</div>
         @endif
-        @if (request()->query('stripe') === 'returned')
-            <p class="rounded-xl bg-sky-50 p-4 text-sm text-sky-900" role="status">Credits appear in your wallet once Stripe confirms payment.</p>
-        @endif
-
         <div class="grid gap-4 sm:grid-cols-2">
             <section class="panel p-6"><p class="text-sm text-navy/55">Available credits</p><p class="mt-2 text-4xl font-semibold">{{ number_format($wallet->available_balance) }}</p></section>
             <section class="panel p-6"><p class="text-sm text-navy/55">Reserved credits</p><p class="mt-2 text-4xl font-semibold">{{ number_format($wallet->reserved_balance) }}</p></section>
@@ -33,10 +28,7 @@
 
         <section id="credit-packages" class="space-y-4">
             <h2 class="text-xl font-semibold">Credit packages</h2>
-            @if ($demo)
-                <p class="text-sm text-navy/65">Dummy payment gateway. No money is charged. Use this until Stripe is connected.</p>
-            @endif
-            @if (! $stripe && ! $demo)
+            @if (! $stripe)
                 <p class="text-sm text-navy/65" role="status">Stripe checkout is currently unavailable.</p>
             @endif
             <div class="grid gap-4 md:grid-cols-3">
@@ -51,12 +43,6 @@
                                     @csrf
                                     <input type="hidden" name="payment_method" value="stripe">
                                     <button class="btn-primary w-full" type="submit">Buy with Stripe</button>
-                                </form>
-                            @endif
-                            @if ($demo)
-                                <form method="POST" action="{{ route('customer.wallet.purchase', $package) }}">
-                                    @csrf
-                                    <button class="btn-primary w-full" type="submit">Buy with dummy gateway</button>
                                 </form>
                             @endif
                         </div>
