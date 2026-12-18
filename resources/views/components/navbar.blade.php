@@ -74,17 +74,28 @@
                         <path d="M10 21h4" />
                     </svg>
                     @if ($seoUnreadCount > 0)
-                        <span class="absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#FF4917] px-1 text-[10px] font-semibold text-white">{{ $seoUnreadCount }}</span>
+                        <span id="seo-notification-badge" class="absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#FF4917] px-1 text-[10px] font-semibold text-white">{{ $seoUnreadCount }}</span>
                     @endif
                 </button>
                 <div
                     id="seo-notification-popup"
                     class="hidden absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-navy/10 bg-white text-navy shadow-[0_20px_48px_-14px_rgba(15,23,42,0.3)] ring-1 ring-black/5"
                 >
-                    <div class="flex items-center justify-between border-b border-navy/10 bg-[#F7F8FA] px-4 py-3">
-                        <p class="text-xs font-bold uppercase tracking-wider text-navy">Notifications</p>
+                    <div class="flex items-center justify-between gap-2 border-b border-navy/10 bg-[#F7F8FA] px-4 py-3">
+                        <div class="flex items-center gap-2">
+                            <p class="text-xs font-bold uppercase tracking-wider text-navy">Notifications</p>
+                            @if ($seoUnreadCount > 0)
+                                <span id="seo-notification-pill" class="rounded-full bg-[#FF4917]/10 px-2 py-0.5 text-[11px] font-semibold text-[#FF4917]">{{ $seoUnreadCount }} new</span>
+                            @endif
+                        </div>
                         @if ($seoUnreadCount > 0)
-                            <span class="rounded-full bg-[#FF4917]/10 px-2 py-0.5 text-[11px] font-semibold text-[#FF4917]">{{ $seoUnreadCount }} new</span>
+                            <button
+                                type="button"
+                                id="seo-notification-clear"
+                                class="text-[11px] font-semibold text-navy/60 hover:text-[#FF4917] transition"
+                            >
+                                Clear all
+                            </button>
                         @endif
                     </div>
                     <div class="max-h-72 divide-y divide-navy/10 overflow-y-auto">
@@ -125,6 +136,32 @@
                         popup.classList.toggle('hidden', isOpen);
                         trigger.setAttribute('aria-expanded', String(!isOpen));
                     });
+                    const clearBtn = document.getElementById('seo-notification-clear');
+                    const badge = document.getElementById('seo-notification-badge');
+                    const pill = document.getElementById('seo-notification-pill');
+                    if (clearBtn) {
+                        clearBtn.addEventListener('click', async (e) => {
+                            e.stopPropagation();
+                            clearBtn.disabled = true;
+                            try {
+                                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                                const res = await fetch('{{ route('seo.notifications.read-all') }}', {
+                                    method: 'POST',
+                                    headers: {
+                                        'X-CSRF-TOKEN': token,
+                                        'Accept': 'application/json',
+                                    },
+                                });
+                                if (res.ok) {
+                                    badge?.remove();
+                                    pill?.remove();
+                                    clearBtn.remove();
+                                }
+                            } finally {
+                                clearBtn.disabled = false;
+                            }
+                        });
+                    }
                     document.addEventListener('click', (e) => {
                         if (!wrap.contains(e.target)) closePopup();
                     });
