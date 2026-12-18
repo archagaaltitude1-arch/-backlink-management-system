@@ -52,6 +52,85 @@
                     <span class="absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-semibold text-white">{{ $adminUnreadNotifications }}</span>
                 @endif
             </a>
+        @elseif (($portal ?? null) === 'SEO Team')
+            @php
+                $seoUser = auth()->user();
+                $seoUnreadCount = $seoUser ? $seoUser->unreadNotifications()->count() : 0;
+                $seoNotifications = $seoUser ? $seoUser->notifications()->latest()->take(5)->get() : collect();
+            @endphp
+            <div class="relative" id="seo-notification-wrapper">
+                <button
+                    type="button"
+                    id="seo-notification-trigger"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-label="SEO notifications"
+                    class="relative grid h-10 w-10 place-items-center rounded-xl text-white hover:bg-white/10 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
+                >
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9" />
+                        <path d="M10 21h4" />
+                    </svg>
+                    @if ($seoUnreadCount > 0)
+                        <span class="absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#FF4917] px-1 text-[10px] font-semibold text-white">{{ $seoUnreadCount }}</span>
+                    @endif
+                </button>
+                <div
+                    id="seo-notification-popup"
+                    class="hidden absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-navy/10 bg-white text-navy shadow-[0_20px_48px_-14px_rgba(15,23,42,0.3)] ring-1 ring-black/5"
+                >
+                    <div class="flex items-center justify-between border-b border-navy/10 bg-[#F7F8FA] px-4 py-3">
+                        <p class="text-xs font-bold uppercase tracking-wider text-navy">Notifications</p>
+                        @if ($seoUnreadCount > 0)
+                            <span class="rounded-full bg-[#FF4917]/10 px-2 py-0.5 text-[11px] font-semibold text-[#FF4917]">{{ $seoUnreadCount }} new</span>
+                        @endif
+                    </div>
+                    <div class="max-h-72 divide-y divide-navy/10 overflow-y-auto">
+                        @forelse ($seoNotifications as $notification)
+                            @php($data = is_array($notification->data) ? $notification->data : [])
+                            <a href="{{ route('seo.assigned-orders') }}" class="block px-4 py-3 transition hover:bg-[#F7F8FA]">
+                                <p class="text-xs font-semibold text-navy">{{ $data['title'] ?? $data['message'] ?? 'Order update' }}</p>
+                                @if (! empty($data['body']))
+                                    <p class="mt-0.5 line-clamp-2 text-[11px] text-navy/60">{{ $data['body'] }}</p>
+                                @endif
+                                <p class="mt-1 text-[10px] text-navy/45">{{ $notification->created_at?->diffForHumans() }}</p>
+                            </a>
+                        @empty
+                            <div class="px-4 py-6 text-center">
+                                <p class="text-xs font-medium text-navy/60">No notifications yet.</p>
+                                <p class="mt-1 text-[11px] text-navy/45">Assigned order updates will appear here.</p>
+                            </div>
+                        @endforelse
+                    </div>
+                    <div class="border-t border-navy/10 bg-[#F7F8FA] px-4 py-2.5 text-center">
+                        <a href="{{ route('seo.assigned-orders') }}" class="text-xs font-semibold text-[#FF4917] hover:underline">View assigned orders &rarr;</a>
+                    </div>
+                </div>
+            </div>
+            <script>
+                (() => {
+                    const wrap = document.getElementById('seo-notification-wrapper');
+                    if (!wrap) return;
+                    const trigger = document.getElementById('seo-notification-trigger');
+                    const popup = document.getElementById('seo-notification-popup');
+                    const closePopup = () => {
+                        popup.classList.add('hidden');
+                        trigger.setAttribute('aria-expanded', 'false');
+                    };
+                    trigger.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const isOpen = !popup.classList.contains('hidden');
+                        popup.classList.toggle('hidden', isOpen);
+                        trigger.setAttribute('aria-expanded', String(!isOpen));
+                    });
+                    document.addEventListener('click', (e) => {
+                        if (!wrap.contains(e.target)) closePopup();
+                    });
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape') closePopup();
+                    });
+                })();
+            </script>
         @endif
         @if (($portal ?? null) === 'Admin' && ! empty($adminPhotoUrl))
             <img src="{{ $adminPhotoUrl }}" alt="" class="h-10 w-10 rounded-full object-cover">
