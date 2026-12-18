@@ -1,4 +1,6 @@
-@php($isDarkShell = in_array($portal ?? null, ['Admin', 'SEO Team'], true))
+@php
+    $isDarkShell = in_array($portal ?? null, ['Admin', 'SEO Team'], true);
+@endphp
 <header @class([
     'sticky top-0 z-50 flex h-16 items-center justify-between gap-4 border-b px-4 sm:px-6',
     'border-white/10 bg-[#171B20] text-white shadow-[0_12px_34px_-18px_rgba(0,0,0,0.65)]' => $isDarkShell,
