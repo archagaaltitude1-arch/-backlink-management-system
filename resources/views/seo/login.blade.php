@@ -4,114 +4,116 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>Staff Login · LinksBee</title>
+        <title>SEO Sign in · LinksBee</title>
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-canvas font-sans text-navy antialiased flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-        <div class="sm:mx-auto sm:w-full sm:max-w-md">
-            <div class="flex flex-col items-center gap-2">
-                <a href="{{ route('seo.login') }}" class="inline-flex items-center" aria-label="LinksBee">
-                    <img src="{{ asset('images/brand/linksbee-logo.png') }}?v=2" alt="LinksBee" width="512" height="171" class="h-11 w-auto max-w-[13rem] object-contain">
-                </a>
-                <span class="block text-xs font-semibold tracking-wider text-brand uppercase">SEO Staff Portal</span>
-            </div>
-            <h2 class="mt-6 text-center font-display text-2xl font-bold tracking-tight text-navy">
-                SEO Staff Sign In
-            </h2>
-            <p class="mt-2 text-center text-sm text-navy/70">
-                Fulfillment, content review & backlink verification workspace
-            </p>
-        </div>
+    <body class="portal-staff bg-canvas font-sans text-navy antialiased">
+        <main class="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)]">
+            <section class="relative hidden overflow-hidden bg-navy text-white lg:flex lg:flex-col lg:justify-between">
+                <div class="absolute inset-x-0 top-0 h-1.5 bg-brand"></div>
+                <div class="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand/20 blur-3xl"></div>
+                <div class="pointer-events-none absolute bottom-0 -left-20 h-64 w-64 rounded-full bg-white/5 blur-2xl"></div>
 
-        <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-            <div class="panel p-8 sm:p-10">
-                @if (session('info'))
-                    <div class="mb-5 rounded-xl bg-sky-50 p-4 text-sm font-medium text-sky-800 ring-1 ring-sky-200">
-                        {{ session('info') }}
+                <div class="relative px-12 pt-12">
+                    <a href="{{ route('seo.login') }}" class="inline-flex items-center" aria-label="LinksBee">
+                        <img src="{{ asset('images/brand/linksbee-logo-on-dark.png') }}?v=2" alt="LinksBee" width="1024" height="341" class="h-10 w-auto max-w-[13rem] object-contain">
+                    </a>
+                </div>
+
+                <div class="relative px-12">
+                    <p class="text-sm font-medium tracking-wide text-brand uppercase">SEO workspace</p>
+                    <h1 class="mt-4 max-w-md font-display text-4xl leading-tight font-semibold">Fulfill placements, articles, and live links in one place.</h1>
+                    <p class="mt-4 max-w-md text-sm leading-6 text-white/70">Sign in with your active SEO staff account to manage assigned orders, target URLs, and publisher submissions.</p>
+                    <ul class="mt-8 space-y-3 text-sm text-white/80">
+                        <li class="flex items-center gap-3">
+                            <span class="grid h-6 w-6 place-items-center rounded-full bg-brand/20 text-brand" aria-hidden="true">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5 9.5 17 19 7" /></svg>
+                            </span>
+                            Assigned backlink orders &amp; anchor targets
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="grid h-6 w-6 place-items-center rounded-full bg-brand/20 text-brand" aria-hidden="true">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5 9.5 17 19 7" /></svg>
+                            </span>
+                            Article drafts &amp; publisher submissions
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="grid h-6 w-6 place-items-center rounded-full bg-brand/20 text-brand" aria-hidden="true">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5 9.5 17 19 7" /></svg>
+                            </span>
+                            Live URL verification &amp; status updates
+                        </li>
+                    </ul>
+                </div>
+
+                <p class="relative px-12 pb-10 text-xs text-white/45">&copy; {{ date('Y') }} LinksBee</p>
+            </section>
+
+            <section class="flex items-center justify-center px-4 py-10 sm:px-8">
+                <div class="w-full max-w-md">
+                    <div class="mb-8 lg:hidden">
+                        <a href="{{ route('seo.login') }}" class="inline-flex items-center" aria-label="LinksBee">
+                            <img src="{{ asset('images/brand/linksbee-logo.png') }}?v=2" alt="LinksBee" width="512" height="171" class="h-10 w-auto max-w-[12rem] object-contain">
+                        </a>
                     </div>
-                @endif
 
-                @if ($errors->any())
-                    <div class="mb-5 rounded-xl bg-rose-50 p-4 text-sm font-medium text-rose-800 ring-1 ring-rose-200">
-                        <ul class="list-disc pl-5 space-y-1">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+                    <p class="text-sm font-medium tracking-wide text-brand uppercase">SEO sign in</p>
+                    <h2 class="mt-2 font-display text-3xl font-semibold tracking-tight">Welcome back</h2>
+                    <p class="mt-2 text-sm leading-6 text-navy/65">Use the email and password for an active SEO staff account.</p>
 
-                <form action="{{ route('seo.login.post') }}" method="POST" class="space-y-5">
-                    @csrf
+                    <form method="POST" action="{{ route('seo.login.post') }}" class="panel mt-8 space-y-5 p-6 sm:p-8">
+                        @csrf
 
-                    <div>
-                        <label for="email" class="block text-sm font-medium text-navy">Email Address</label>
-                        <div class="mt-1.5">
+                        @if ($errors->any())
+                            <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                                {{ $errors->first() }}
+                            </div>
+                        @endif
+
+                        <div>
+                            <label for="email" class="text-sm font-medium">Email</label>
                             <input
                                 id="email"
                                 name="email"
                                 type="email"
-                                autocomplete="email"
+                                value="{{ old('email') }}"
                                 required
-                                value="{{ old('email', 'maya.chen@example.com') }}"
-                                class="block w-full rounded-xl border border-navy/20 bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-navy/40 shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 transition"
-                                placeholder="staff@example.com"
+                                autofocus
+                                autocomplete="username"
+                                placeholder="name@company.com"
+                                class="mt-2 w-full rounded-xl border border-navy/15 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-navy/35 focus:border-brand focus:ring-2 focus:ring-brand/30"
                             >
                         </div>
-                    </div>
 
-                    <div>
-                        <div class="flex items-center justify-between">
-                            <label for="password" class="block text-sm font-medium text-navy">Password</label>
-                            <span class="text-xs text-navy/50">Default: Password123</span>
+                        <div>
+                            <label for="password" class="text-sm font-medium">Password</label>
+                            <div class="relative mt-2">
+                                <input
+                                    id="password"
+                                    name="password"
+                                    type="password"
+                                    required
+                                    autocomplete="current-password"
+                                    placeholder="Enter your password"
+                                    class="w-full rounded-xl border border-navy/15 bg-white px-4 py-3 pr-16 text-sm outline-none transition placeholder:text-navy/35 focus:border-brand focus:ring-2 focus:ring-brand/30"
+                                >
+                                <button
+                                    type="button"
+                                    id="toggle-password"
+                                    class="absolute inset-y-0 right-0 px-4 text-xs font-semibold text-navy/55 hover:text-navy"
+                                    aria-label="Show password"
+                                >
+                                    Show
+                                </button>
+                            </div>
                         </div>
-                        <div class="mt-1.5">
-                            <input
-                                id="password"
-                                name="password"
-                                type="password"
-                                autocomplete="current-password"
-                                required
-                                value="Password123"
-                                class="block w-full rounded-xl border border-navy/20 bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-navy/40 shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 transition"
-                                placeholder="••••••••"
-                            >
-                        </div>
-                    </div>
 
-                    <div class="flex items-center justify-between">
-                        <label class="flex items-center gap-2 cursor-pointer">
-                            <input
-                                type="checkbox"
-                                name="remember"
-                                class="h-4 w-4 rounded border-navy/20 text-brand focus:ring-brand"
-                                checked
-                            >
-                            <span class="text-xs text-navy/70">Remember this device</span>
-                        </label>
-                    </div>
-
-                    <div>
-                        <button type="submit" class="btn-primary w-full shadow-md py-3 text-sm font-semibold">
-                            Sign In to SEO Dashboard
-                        </button>
-                    </div>
-                </form>
-
-                <div class="mt-6 border-t border-navy/10 pt-5 text-center">
-                    <p class="text-xs text-navy/60">
-                        Staff portal: <a href="{{ route('seo.home') }}" class="font-semibold text-brand hover:underline">{{ url('/seo') }}</a>
-                    </p>
-                    <p class="mt-2 text-xs text-navy/60">
-                        Demo account: <strong class="text-navy">maya.chen@example.com</strong> / <strong class="text-navy">Password123</strong>
-                    </p>
+                        <button type="submit" class="btn-primary w-full py-3">Sign in</button>
+                        <p class="text-center text-xs leading-5 text-navy/50">Only active SEO staff accounts can open this workspace.</p>
+                    </form>
                 </div>
-            </div>
-
-            <div class="mt-6 text-center text-xs text-navy/50">
-                LinksBee &copy; {{ date('Y') }} · All rights reserved.
-            </div>
-        </div>
+            </section>
+        </main>
     </body>
 </html>
