@@ -9,47 +9,7 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="portal-staff bg-canvas font-sans text-navy antialiased">
-        <main class="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)]">
-            <section class="relative hidden overflow-hidden bg-navy text-white lg:flex lg:flex-col lg:justify-between">
-                <div class="absolute inset-x-0 top-0 h-1.5 bg-brand"></div>
-                <div class="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand/20 blur-3xl"></div>
-                <div class="pointer-events-none absolute bottom-0 -left-20 h-64 w-64 rounded-full bg-white/5 blur-2xl"></div>
-
-                <div class="relative px-12 pt-12">
-                    <a href="{{ route('seo.login') }}" class="inline-flex items-center" aria-label="LinksBee">
-                        <img src="{{ asset('images/brand/linksbee-logo-on-dark.png') }}?v=2" alt="LinksBee" width="1024" height="341" class="h-10 w-auto max-w-[13rem] object-contain">
-                    </a>
-                </div>
-
-                <div class="relative px-12">
-                    <p class="text-sm font-medium tracking-wide text-brand uppercase">SEO workspace</p>
-                    <h1 class="mt-4 max-w-md font-display text-4xl leading-tight font-semibold">Fulfill placements, articles, and live links in one place.</h1>
-                    <p class="mt-4 max-w-md text-sm leading-6 text-white/70">Sign in with your active SEO staff account to manage assigned orders, target URLs, and publisher submissions.</p>
-                    <ul class="mt-8 space-y-3 text-sm text-white/80">
-                        <li class="flex items-center gap-3">
-                            <span class="grid h-6 w-6 place-items-center rounded-full bg-brand/20 text-brand" aria-hidden="true">
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5 9.5 17 19 7" /></svg>
-                            </span>
-                            Assigned backlink orders &amp; anchor targets
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <span class="grid h-6 w-6 place-items-center rounded-full bg-brand/20 text-brand" aria-hidden="true">
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5 9.5 17 19 7" /></svg>
-                            </span>
-                            Article drafts &amp; publisher submissions
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <span class="grid h-6 w-6 place-items-center rounded-full bg-brand/20 text-brand" aria-hidden="true">
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5 9.5 17 19 7" /></svg>
-                            </span>
-                            Live URL verification &amp; status updates
-                        </li>
-                    </ul>
-                </div>
-
-                <p class="relative px-12 pb-10 text-xs text-white/45">&copy; {{ date('Y') }} LinksBee</p>
-            </section>
-
+        <main class="grid min-h-screen lg:grid-cols-2">
             <section class="flex items-center justify-center px-4 py-10 sm:px-8">
                 <div class="w-full max-w-md">
                     <div class="mb-8 lg:hidden">
@@ -113,6 +73,46 @@
                         <p class="text-center text-xs leading-5 text-navy/50">Only active SEO staff accounts can open this workspace.</p>
                     </form>
                 </div>
+            </section>
+
+            <section class="relative hidden overflow-hidden bg-navy text-white lg:flex lg:flex-col lg:justify-between">
+                <div class="absolute inset-x-0 top-0 h-1.5 bg-brand"></div>
+                <div class="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand/20 blur-3xl"></div>
+                <div class="pointer-events-none absolute bottom-0 -left-20 h-64 w-64 rounded-full bg-white/5 blur-2xl"></div>
+
+                <div class="relative px-12 pt-12">
+                    <a href="{{ route('seo.login') }}" class="inline-flex items-center" aria-label="LinksBee">
+                        <img src="{{ asset('images/brand/linksbee-logo-on-dark.png') }}?v=2" alt="LinksBee" width="1024" height="341" class="h-10 w-auto max-w-[13rem] object-contain">
+                    </a>
+                </div>
+
+                <div class="relative px-12">
+                    <p class="text-sm font-medium tracking-wide text-brand uppercase">SEO workspace</p>
+                    <h1 class="mt-4 max-w-md font-display text-4xl leading-tight font-semibold">Fulfill placements, articles, and live links in one place.</h1>
+                    <p class="mt-4 max-w-md text-sm leading-6 text-white/70">Sign in with your active SEO staff account to manage assigned orders, target URLs, and publisher submissions.</p>
+                    <ul class="mt-8 space-y-3 text-sm text-white/80">
+                        <li class="flex items-center gap-3">
+                            <span class="grid h-6 w-6 place-items-center rounded-full bg-brand/20 text-brand" aria-hidden="true">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5 9.5 17 19 7" /></svg>
+                            </span>
+                            Assigned backlink orders &amp; anchor targets
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="grid h-6 w-6 place-items-center rounded-full bg-brand/20 text-brand" aria-hidden="true">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5 9.5 17 19 7" /></svg>
+                            </span>
+                            Article drafts &amp; publisher submissions
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="grid h-6 w-6 place-items-center rounded-full bg-brand/20 text-brand" aria-hidden="true">
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5 9.5 17 19 7" /></svg>
+                            </span>
+                            Live URL verification &amp; status updates
+                        </li>
+                    </ul>
+                </div>
+
+                <p class="relative px-12 pb-10 text-xs text-white/45">&copy; {{ date('Y') }} LinksBee</p>
             </section>
         </main>
     </body>
