@@ -75,38 +75,28 @@
 @section('content')
 <div class="space-y-6">
     <!-- Header Banner -->
-    <div class="panel p-6 sm:p-8 bg-gradient-to-r from-navy via-navy to-navy-soft text-white relative overflow-hidden">
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div>
-                <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-brand/20 px-3 py-1 text-xs font-semibold text-brand ring-1 ring-brand/30">
-                        <span class="h-1.5 w-1.5 rounded-full bg-brand animate-pulse"></span>
-                        Fulfillment & Verification
-                    </span>
-                    <span class="text-xs text-white/60">Live Portal</span>
-                </div>
-                <h1 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                    SEO Staff Dashboard
-                </h1>
-                <p class="mt-1.5 max-w-2xl text-sm text-white/70">
-                    Welcome back, <strong class="text-white">{{ $currentStaff }}</strong>. Review your assigned backlink orders, inspect target URLs, anchor texts & customer requirements, and update your work status.
-                </p>
+    <section class="relative isolate overflow-hidden rounded-[1.75rem] border border-white/12 bg-[linear-gradient(130deg,#0E1014_0%,#171A20_55%,#221A18_100%)] px-5 py-7 text-white shadow-[0_22px_48px_-22px_rgba(0,0,0,0.72)] sm:px-8 sm:py-9" aria-labelledby="seo-dashboard-title">
+        <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(46%_65%_at_92%_10%,rgba(255,73,23,0.22),transparent_65%),radial-gradient(40%_55%_at_6%_95%,rgba(45,212,191,0.14),transparent_65%)]" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -top-24 -right-16 -z-10 h-72 w-72 rounded-full border border-white/10" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute top-3 -right-7 -z-10 h-48 w-48 rounded-full border border-[#FF4917]/30" aria-hidden="true"></div>
+        <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div class="max-w-3xl">
+                <p class="text-xs font-semibold tracking-[0.16em] text-[#ff9d7f] uppercase">SEO workspace</p>
+                <h1 id="seo-dashboard-title" class="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">Welcome back, {{ \Illuminate\Support\Str::before($currentStaff, ' ') }}.</h1>
+                <p class="mt-3 max-w-2xl text-sm leading-6 text-white/65 sm:text-base">Review your assigned backlink orders, inspect target URLs, anchor texts &amp; customer requirements, and update your work status.</p>
+                <p class="mt-4 inline-flex min-h-8 items-center rounded-full bg-white/10 px-3 text-sm text-white/75">{{ now()->format('l, F j, Y') }}</p>
             </div>
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('seo.assigned-orders') }}" class="btn-primary shadow-lg shadow-brand/20 text-sm">
+            <div class="flex flex-wrap gap-3">
+                <a href="{{ route('seo.assigned-orders') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#FF4917] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e33f13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                     </svg>
                     Assigned Orders
                 </a>
-                <a href="{{ route('seo.profile') }}" class="btn-inverse text-sm">
-                    Staff Profile
-                </a>
+                <a href="{{ route('seo.profile') }}" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Staff Profile</a>
             </div>
         </div>
-        <!-- Decorative subtle background shape -->
-        <div class="absolute -right-10 -bottom-10 h-64 w-64 rounded-full bg-brand/10 blur-3xl pointer-events-none"></div>
-    </div>
+    </section>
 
     @if (session('success'))
         <div class="rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200 flex items-center justify-between">
@@ -131,7 +121,7 @@
 
     <!-- Key Metrics Cards -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="panel p-5 relative overflow-hidden border-t-4 border-t-brand">
+        <div class="panel p-5 relative overflow-hidden border-t-[3px] border-t-brand bg-gradient-to-b from-brand/5 to-transparent">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-navy/60">Total Assigned</p>
@@ -146,7 +136,7 @@
             <p class="mt-3 text-xs text-navy/55">Active customer order items</p>
         </div>
 
-        <div class="panel p-5 relative overflow-hidden border-t-4 border-t-sky-500">
+        <div class="panel p-5 relative overflow-hidden border-t-[3px] border-t-sky-500 bg-gradient-to-b from-sky-50/70 to-transparent">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-navy/60">In Progress</p>
@@ -161,7 +151,7 @@
             <p class="mt-3 text-xs text-navy/55">Content placement & outreach</p>
         </div>
 
-        <div class="panel p-5 relative overflow-hidden border-t-4 border-t-amber-500">
+        <div class="panel p-5 relative overflow-hidden border-t-[3px] border-t-amber-500 bg-gradient-to-b from-amber-50/70 to-transparent">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-navy/60">Pending Review</p>
@@ -176,7 +166,7 @@
             <p class="mt-3 text-xs text-navy/55">Articles & anchor targets</p>
         </div>
 
-        <div class="panel p-5 relative overflow-hidden border-t-4 border-t-emerald-500">
+        <div class="panel p-5 relative overflow-hidden border-t-[3px] border-t-emerald-500 bg-gradient-to-b from-emerald-50/70 to-transparent">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-navy/60">Verified Live</p>
@@ -194,12 +184,13 @@
 
     <!-- Assigned Orders Section -->
     <div class="panel overflow-hidden">
-        <div class="flex items-center justify-between p-5 border-b border-navy/10 bg-canvas/30">
+        <div class="flex flex-col gap-3 border-t-[3px] border-t-amber-500 bg-gradient-to-r from-amber-50 to-transparent px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6">
             <div>
-                <h2 class="text-base font-bold text-navy">Assigned Orders</h2>
-                <p class="text-xs text-navy/60 mt-0.5">Orders assigned to you with target URLs, anchor texts, and customer requirements</p>
+                <p class="text-xs font-semibold tracking-wider text-amber-800 uppercase">Queue</p>
+                <h2 class="mt-1 text-lg font-semibold text-navy">Assigned Orders</h2>
+                <p class="mt-1 text-sm text-navy/60">Orders assigned to you with target URLs, anchor texts, and customer requirements.</p>
             </div>
-            <a href="{{ route('seo.assigned-orders') }}" class="text-xs font-semibold text-brand hover:underline">
+            <a href="{{ route('seo.assigned-orders') }}" class="text-xs font-semibold text-brand hover:underline shrink-0">
                 View All Assigned Orders &rarr;
             </a>
         </div>
