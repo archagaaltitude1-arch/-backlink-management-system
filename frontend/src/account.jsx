@@ -238,7 +238,7 @@ function SectionBand({ eyebrow, title, text, stat, statLabel, action, id, headin
             <div className="pointer-events-none absolute top-4 -right-3 h-20 w-20 rounded-full border border-[#FF4917]/25" aria-hidden="true" />
             <div className="relative flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0 max-w-2xl">
-                    <p className={`inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase ${teal ? 'text-[#0F766E]' : 'text-[#D63A10]'}`}>{live ? <StatusDot color={live === true ? (teal ? 'teal' : 'orange') : live} live /> : null}{eyebrow}</p>
+                    <p className={`inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase ${teal ? 'text-[#0F766E]' : 'text-[#D63A10]'}`}>{eyebrow}</p>
                     <Tag id={id} className="mt-1.5 font-display text-2xl font-bold leading-tight text-[#1A2330]">{title}</Tag>
                     {text ? <p className="mt-1.5 text-sm leading-6 text-[#5C6B78]">{text}</p> : null}
                 </div>

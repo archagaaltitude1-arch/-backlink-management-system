@@ -31,10 +31,6 @@ export function TrustedMarquee({ niches }) {
             <style>{css}</style>
             <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center gap-4 px-6 md:flex-row md:gap-8 lg:px-12">
                 <p className="eyebrow flex shrink-0 items-center gap-2 whitespace-nowrap text-white/60">
-                    <span className="relative flex h-2 w-2" aria-hidden="true">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand opacity-75 motion-reduce:animate-none" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-brand" />
-                    </span>
                     Trusted by brands across
                 </p>
 

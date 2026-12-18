@@ -91,13 +91,6 @@
             font-size: 13px;
             font-weight: 700;
         }
-        .svc-meta::before {
-            content: "";
-            width: 7px;
-            height: 7px;
-            border-radius: 99px;
-            background: #FF4917;
-        }
         .svc-more {
             display: inline-flex;
             align-items: center;

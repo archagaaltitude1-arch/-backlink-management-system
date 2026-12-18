@@ -63,13 +63,6 @@ export function PublishView({ page, send }) {
     return (
         <section className="bg-[#F7F8F9] px-4 py-8 text-navy sm:px-6">
             <div className="mx-auto w-full">
-                <nav className="flex flex-wrap gap-1.5 text-sm font-bold text-[#4A5560]" aria-label="Breadcrumb">
-                    <A href="/">Home</A>
-                    <span aria-hidden="true">/</span>
-                    {offer.primary_slug ? <A href={`/niches/${offer.primary_slug}`}>{offer.primary_category}</A> : <span>{offer.primary_category || '—'}</span>}
-                    <span aria-hidden="true">/</span>
-                    <span>{offer.display_name}</span>
-                </nav>
                 {offer.demo ? <p className="mt-3 text-sm text-[#4A5560]">Sample data for preview</p> : null}
 
                 <div className="mt-4 grid gap-4 lg:grid-cols-2">

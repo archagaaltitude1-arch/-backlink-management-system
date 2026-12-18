@@ -51,7 +51,7 @@ export function PublisherBoard({
     priceHeading = 'Price',
 }) {
     const [filters, setFilters] = useState({
-        as: '', da: '', dr: defaults.dr || '', pa: '', tf: '', niche: defaults.niche || '', price: '',
+        as: '', da: '', dr: defaults.dr || '', pa: '', tf: '', niche: defaults.niche || '', price_min: '', price: '',
         traffic: '', semrush: '', language: '', sports: '', pharmacy: '', crypto: '', backlinks: '',
         referring: '', spam: '', type: defaults.type || '', validity: '', news: '', sponsored: '',
         country: defaults.country || '', foreign: '',
@@ -95,27 +95,19 @@ export function PublisherBoard({
                     {lead ? <p className="mx-auto mt-4 text-[17px] leading-7 text-[#4A5560]">{lead}</p> : null}
                 </div>
             ) : (
-                <>
-                    <nav className="text-sm font-bold text-[#4A5560]" aria-label="Breadcrumb"><A href="/">Home</A> <span aria-hidden="true"> / </span> <span>{breadcrumb}</span></nav>
-                    <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-                        <h1 className="max-w-3xl text-3xl font-extrabold lg:text-4xl">{title}</h1>
-                        <button type="button" className="btn-outline border-brand text-brand" onClick={() => { setSort('added'); setPage(1); document.getElementById('all-publishers')?.scrollIntoView({ behavior: 'smooth' }); }}>See recently added sites</button>
-                    </div>
-                    <p className="mt-3 max-w-3xl text-[#4A5560]">{lead}</p>
-                </>
-            )}
-            {demo ? <p className="mt-3 text-sm font-bold text-brand-dark">Sample data for preview. These figures belong to fictional .example publishers.</p> : null}
-            {sampleNote && !selectable ? <p className="mt-3 text-sm font-bold text-brand-dark">Language, country, keywords, Semrush, referring domains and link details are sample figures until they are stored on each website.</p> : null}
-            {selectable ? <p className="mt-3 max-w-3xl text-sm font-bold text-[#17663A]">Backlink charts use the DataForSEO counts after a publisher is refreshed. Until then, the chart uses the stored sample count. AS, DA, DR, Ahrefs, Semrush and country bars stay on every row.</p> : null}
-
-            {selectable ? (
-                <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E3E5E8] bg-white p-4">
-                    <p className="font-extrabold" id="selection-count">{limit > 0 ? `${picked.length}/${limit}` : `${picked.length} selected`}</p>
-                    <button type="button" className="btn-navy" disabled={pending || (limit > 0 ? picked.length !== limit : picked.length < 1)} onClick={onSubmit}>{pending ? 'Saving…' : submitLabel}</button>
+                <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
+                    <h1 className="text-3xl font-extrabold text-balance lg:text-4xl">{title}</h1>
+                    {lead ? <p className="mt-3 text-[#4A5560]">{lead}</p> : null}
                 </div>
-            ) : null}
+            )}
+            {sampleNote && !selectable ? <p className="mt-3 text-sm font-bold text-brand-dark">Language, country, keywords, Semrush, referring domains and link details are sample figures until they are stored on each website.</p> : null}
 
-            <div className="mt-4 flex flex-wrap gap-2" aria-label="Website specifications">
+            <div className="nf relative isolate mt-5 overflow-hidden rounded-[30px] bg-[#151A20] p-5 text-white shadow-[0_34px_70px_-36px_rgba(255,81,10,.55)] ring-1 ring-white/10 sm:p-7">
+            <style>{nfCss}</style>
+            <span className="pointer-events-none absolute -top-32 -right-24 -z-10 h-80 w-80 rounded-full bg-brand/30 blur-[100px]" aria-hidden="true" />
+            <span className="pointer-events-none absolute -bottom-36 -left-24 -z-10 h-72 w-72 rounded-full bg-[#3D7BC4]/20 blur-[100px]" aria-hidden="true" />
+            <span className="pointer-events-none absolute inset-0 -z-10 opacity-[.06] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_top_right,#000_10%,transparent_70%)]" aria-hidden="true" />
+            <div className="relative grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6" aria-label="Website specifications">
                 {[['as', 'AS'], ['da', 'DA'], ['dr', 'DR'], ['pa', 'PA'], ['tf', 'TF']].map(([name, label]) => (
                     <Select key={name} label={`Minimum ${label}`} value={filters[name]} onChange={(value) => setFilter(name, value)}>
                         <option value="">{label}</option>
@@ -125,6 +117,10 @@ export function PublisherBoard({
                 <Select label="Search by niche" value={filters.niche} onChange={(value) => setFilter('niche', value)}>
                     <option value="">Niche</option>
                     {categoryNames.map((name) => <option key={name} value={name}>{name}</option>)}
+                </Select>
+                <Select label="Minimum price" value={filters.price_min} onChange={(value) => setFilter('price_min', value)}>
+                    <option value="">Price from</option>
+                    {[50, 100, 250, 500].map((value) => <option key={value} value={value}>From ${value.toLocaleString()}</option>)}
                 </Select>
                 <Select label="Price range" value={filters.price} onChange={(value) => setFilter('price', value)}>
                     <option value="">Price range</option>
@@ -173,24 +169,24 @@ export function PublisherBoard({
                     <option value="">Country</option>
                     {countries.map((country) => <option key={country}>{country}</option>)}
                 </Select>
-                <button type="button" className="btn-outline border-brand text-brand uppercase" aria-expanded={bulkOpen} onClick={() => setBulkOpen((open) => !open)}>Bulk search</button>
+                <button type="button" className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-brand/70 bg-brand/10 px-4 text-sm font-extrabold text-[#FF8A5C] uppercase transition hover:bg-brand hover:text-white aria-expanded:bg-brand aria-expanded:text-white" aria-expanded={bulkOpen} onClick={() => setBulkOpen((open) => !open)}>Bulk search</button>
                 {bulkOpen ? (
-                    <label className="basis-full text-sm font-bold">Domains to search, one per line
-                        <textarea className="field mt-2 min-h-24" value={bulk} placeholder="One domain per line" onChange={(event) => { setBulk(event.target.value); setPage(1); }} />
+                    <label className="col-span-full text-sm font-bold text-white/80">Domains to search, one per line
+                        <textarea className="mt-2 min-h-24 w-full rounded-xl border border-white/15 bg-white/[0.07] p-3 text-white placeholder:text-white/40 outline-none focus:border-brand focus:ring-4 focus:ring-brand/25" value={bulk} placeholder="One domain per line" onChange={(event) => { setBulk(event.target.value); setPage(1); }} />
                     </label>
                 ) : null}
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-                <p className="text-sm font-semibold text-slate-800" aria-live="polite">
-                    Showing <span className="font-bold text-slate-950">{from}–{start + shown.length}</span> of <span className="font-bold text-slate-950">{visible.length}</span> publishers
+            <div className="relative mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
+                <p className="text-sm font-semibold text-white/70" aria-live="polite">
+                    Showing <span className="font-bold text-white">{from}–{start + shown.length}</span> of <span className="font-bold text-white">{visible.length}</span> publishers
                 </p>
                 <div className="flex flex-1 flex-wrap items-center justify-end gap-2.5">
-                    <input className="field h-10 min-h-10 max-w-xs rounded-xl border-slate-200 bg-slate-50/80 text-sm focus:bg-white" type="search" placeholder="Search by website or niche" aria-label="Search by website or niche" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-                    <select className="field h-10 min-h-10 w-auto min-w-[132px] rounded-xl border-slate-200 bg-slate-50/80 text-sm focus:bg-white" aria-label="Rows per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}>
+                    <input className="min-h-11 w-full max-w-xs rounded-full border border-white/15 bg-white/[0.07] px-4 text-sm text-white placeholder:text-white/45 outline-none transition focus:border-brand focus:bg-white/10 focus:ring-4 focus:ring-brand/25" type="search" placeholder="Search by website or niche" aria-label="Search by website or niche" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                    <select className="nf-pill nf-plain w-auto! min-w-[132px]" aria-label="Rows per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}>
                         {[10, 25, 50].map((size) => <option key={size} value={size}>{size} per page</option>)}
                     </select>
-                    <select className="field h-10 min-h-10 w-auto min-w-[164px] rounded-xl border-slate-200 bg-slate-50/80 text-sm focus:bg-white" aria-label="Sort publishers" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
+                    <select className="nf-pill nf-plain w-auto! min-w-[180px]" aria-label="Sort publishers" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
                         <option value="traffic">Sort by traffic</option>
                         <option value="dr">Sort by DR</option>
                         <option value="da">Sort by DA</option>
@@ -198,6 +194,7 @@ export function PublisherBoard({
                         <option value="added">Sort by recently added</option>
                     </select>
                 </div>
+            </div>
             </div>
 
             <div id="all-publishers" className="mt-4">
@@ -210,13 +207,27 @@ export function PublisherBoard({
                     ))}
                 </div>
             ) : null}
+            {selectable ? (
+                <div className="relative mt-6 flex flex-col items-center justify-between gap-4 overflow-hidden rounded-[24px] bg-[#151A20] p-5 text-white shadow-[0_28px_60px_-30px_rgba(255,81,10,.7)] ring-1 ring-brand/40 sm:flex-row sm:p-6">
+                    <span className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-brand/35 blur-3xl" aria-hidden="true" />
+                    <p className="relative flex items-center gap-3 font-extrabold" id="selection-count">
+                        <span className="grid min-h-11 min-w-11 place-items-center rounded-full bg-white/10 px-3 text-lg tabular-nums ring-1 ring-white/15">{limit > 0 ? `${picked.length}/${limit}` : picked.length}</span>
+                        <span className="text-white/75">{limit > 0 ? 'websites selected' : 'selected'}</span>
+                    </p>
+                    <button type="button" className="group relative inline-flex min-h-14 w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-brand to-[#FF8A5C] px-8 text-base font-extrabold text-white shadow-[0_0_0_4px_rgba(255,81,10,0.25),0_16px_36px_-10px_rgba(255,81,10,0.95)] transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0 sm:w-auto" disabled={pending || (limit > 0 ? picked.length !== limit : picked.length < 1)} onClick={onSubmit}>
+                        <span className="pointer-events-none absolute -top-1/2 -left-1/3 h-[200%] w-1/4 rotate-12 bg-white/40 blur-md transition-all duration-700 group-hover:left-[120%]" aria-hidden="true" />
+                        <span className="relative">{pending ? 'Saving…' : submitLabel}</span>
+                        <span className="relative grid h-8 w-8 place-items-center rounded-full bg-white text-brand transition group-hover:translate-x-0.5" aria-hidden="true">→</span>
+                    </button>
+                </div>
+            ) : null}
         </section>
     );
 }
 
 function Select({ label, value, onChange, children }) {
     return (
-        <select className="field w-auto min-w-36" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+        <select className="nf-pill" aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
             {children}
         </select>
     );
@@ -239,6 +250,10 @@ function matches(row, filters, query, terms) {
         if (filters[filter] !== '' && number(row, field) < Number(filters[filter])) {
             return false;
         }
+    }
+
+    if (filters.price_min && number(row, 'price') < Number(filters.price_min)) {
+        return false;
     }
 
     if (filters.price !== '' && number(row, 'price') > Number(filters.price)) {
@@ -341,19 +356,19 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
         { label: selectable ? 'Select' : 'Buy now', align: 'text-right pl-3 pr-4' },
     );
 
-    const cellBase = 'border-y border-slate-200/85 bg-white transition-colors duration-150 group-hover:border-[#FF4917]/35 group-hover:bg-[#FFFCFB]';
+    const cellBase = 'border border-slate-200 bg-white transition-colors duration-150 group-hover:bg-[#FFF8F5]';
 
     return (
-        <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-[#F3F5F8] p-2 sm:p-3">
-            <div className="overflow-x-auto">
-                <table className="w-full min-w-[1320px] border-separate border-spacing-y-2 text-left text-[13px]">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white" style={{ zoom: 0.85 }}>
+            <div className="overflow-x-auto xl:overflow-x-visible">
+                <table className="-m-px w-[calc(100%+2px)] min-w-[1320px] border-collapse text-left text-[13px] xl:min-w-0">
                     <thead>
                         <tr>
                             {columns.map((column) => (
                                 <th
                                     key={column.label}
                                     scope="col"
-                                    className={`pt-1.5 pb-2 text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase ${column.align}`}
+                                    className={`border border-slate-200 bg-slate-50 py-3 text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase ${column.align}`}
                                 >
                                     {column.label}
                                 </th>
@@ -374,8 +389,8 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                             const frozen = selectable && limit > 0 && !chosen && picked.length >= limit;
 
                             return (
-                                <tr key={domain} className={`group rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-shadow duration-150 hover:shadow-[0_10px_24px_-12px_rgba(15,23,42,0.16)] ${frozen ? 'opacity-45' : ''}`}>
-                                    <td className={`${cellBase} rounded-l-xl border-l py-2.5 pr-3 pl-4 align-middle`}>
+                                <tr key={domain} className={`group ${frozen ? 'opacity-45' : ''}`}>
+                                    <td className={`${cellBase} py-2.5 pr-3 pl-4 align-middle`}>
                                         <div className="inline-flex items-center gap-2.5">
                                             <span
                                                 className="grid size-7 shrink-0 place-items-center bg-[#FFF1EC] text-[11px] font-extrabold text-[#D63A10] transition-colors duration-150 group-hover:bg-[#FF4917] group-hover:text-white"
@@ -479,7 +494,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                     <td className={`${cellBase} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>
                                         {row.price == null ? '' : `$${Number(row.price).toFixed(2)}`}
                                     </td>
-                                    <td className={`${cellBase} rounded-r-xl border-r py-2.5 pr-4 pl-3 text-right align-middle`}>
+                                    <td className={`${cellBase} py-2.5 pr-4 pl-3 text-right align-middle`}>
                                         {selectable ? (
                                             <label className="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center">
                                                 <input type="checkbox" className="size-4 rounded border-slate-300 accent-[#FF4917]" name="websites[]" value={domain} checked={chosen} disabled={frozen} onChange={() => onToggle?.(domain)} />
@@ -561,6 +576,8 @@ function applyNicheFilters(form, slug, navigate) {
     navigate(`/niches/${slug}?${next.toString()}`);
 }
 
+const nfCss = `.nf .nf-pill{appearance:none;-webkit-appearance:none;width:100%;min-width:0;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-opacity='.7' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;padding:0 36px 0 16px;color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:background-color .2s,border-color .2s,transform .2s,box-shadow .2s}.nf .nf-pill:hover{border-color:rgba(255,138,92,.7);transform:translateY(-1px)}.nf .nf-pill:focus-visible{outline:none;border-color:#FF510A;box-shadow:0 0 0 4px rgba(255,81,10,.3)}.nf .nf-pill option{color:#111;background:#fff}.nf .nf-pill:not(.nf-plain):has(option:checked:not([value=''])){background-color:#FF510A;border-color:#FF510A;box-shadow:0 8px 20px -8px rgba(255,81,10,.9)}@media (prefers-reduced-motion:reduce){.nf .nf-pill{transition:none}.nf .nf-pill:hover{transform:none}}`;
+
 export function NicheFilters({ page, search }) {
     const navigate = useNavigate();
     const current = new URLSearchParams(search);
@@ -571,9 +588,10 @@ export function NicheFilters({ page, search }) {
         ['pa_min', 'PA', mins],
         ['tf_min', 'TF', mins],
     ];
+    const active = [...current.entries()].filter(([key, value]) => value && !['sort', 'per_page', 'view', 'page'].includes(key)).length;
 
     return (
-        <form key={search} className="space-y-3" onSubmit={(event) => {
+        <form key={search} className="nf relative isolate overflow-hidden rounded-[30px] bg-[#151A20] p-5 text-white shadow-[0_34px_70px_-36px_rgba(255,81,10,.55)] ring-1 ring-white/10 sm:p-7" onSubmit={(event) => {
             event.preventDefault();
             applyNicheFilters(event.currentTarget, page.data.slug, navigate);
         }} onChange={(event) => {
@@ -581,89 +599,111 @@ export function NicheFilters({ page, search }) {
                 applyNicheFilters(event.currentTarget, page.data.slug, navigate);
             }
         }}>
-            <div className="flex flex-wrap gap-2">
-                {fields.map(([name, label, values]) => (
-                    <select key={name} className="field w-auto min-w-32" name={name} aria-label={`Minimum ${label}`} defaultValue={current.get(name) || ''}>
+            <style>{nfCss}</style>
+            <span className="pointer-events-none absolute -top-32 -right-24 -z-10 h-80 w-80 rounded-full bg-brand/30 blur-[100px]" aria-hidden="true" />
+            <span className="pointer-events-none absolute -bottom-36 -left-24 -z-10 h-72 w-72 rounded-full bg-[#3D7BC4]/20 blur-[100px]" aria-hidden="true" />
+            <span className="pointer-events-none absolute inset-0 -z-10 opacity-[.06] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_top_right,#000_10%,transparent_70%)]" aria-hidden="true" />
+            <p className="mb-4 flex items-center gap-2 font-display text-lg font-extrabold text-white"><span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-brand to-[#FF8A5C] text-sm" aria-hidden="true">⚲</span>Find your perfect publisher</p>
+            <div className="relative flex flex-col gap-3 lg:flex-row lg:items-center">
+                <label className="relative flex-1">
+                    <span className="sr-only">Search {page.data.name} websites</span>
+                    <svg className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-white/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                    <input className="min-h-12 w-full rounded-full border border-white/15 bg-white/[0.07] pr-4 pl-11 text-[15px] text-white placeholder:text-white/45 outline-none transition focus:border-brand focus:bg-white/10 focus:ring-4 focus:ring-brand/25" type="search" name="search" defaultValue={current.get('search') || ''} placeholder="Search by website or niche" />
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                    {active > 0 ? <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white/10 px-3 text-xs font-extrabold text-white ring-1 ring-white/15"><span className="grid h-5 w-5 place-items-center rounded-full bg-brand text-[11px] text-white">{active}</span>active {active === 1 ? 'filter' : 'filters'}</span> : null}
+                    <button className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-gradient-to-r from-brand to-[#FF8A5C] px-6 text-[15px] font-extrabold text-white shadow-[0_12px_28px_-10px_rgba(255,81,10,.8)] transition hover:-translate-y-0.5" type="submit">Apply filters <span aria-hidden="true" className="transition group-hover:translate-x-0.5">→</span></button>
+                    <A href={`/niches/${page.data.slug}`} className="inline-flex min-h-12 items-center rounded-full px-4 text-sm font-bold text-white/60 transition hover:bg-white/10 hover:text-white">Clear all</A>
+                </div>
+            </div>
+            <div className="relative mt-5 grid grid-cols-1 gap-3 border-t border-white/10 pt-5 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                        {fields.map(([name, label, values]) => (
+                        <select key={name} className="nf-pill" name={name} aria-label={`Minimum ${label}`} defaultValue={current.get(name) || ''}>
                         <option value="">{label}</option>
                         {values.map((value) => <option key={value} value={value}>{label} {value}+</option>)}
-                    </select>
-                ))}
-                <select className="field w-auto" name="price_max" aria-label="Price range" defaultValue={current.get('price_max') || ''}>
-                    <option value="">Price range</option>
-                    {[100, 250, 500, 1000].map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
-                </select>
-                <select className="field w-auto" name="traffic_min" aria-label="Minimum Ahrefs traffic" defaultValue={current.get('traffic_min') || ''}>
-                    <option value="">Ahrefs traffic</option>
-                    {trafficBands.map(([value, label]) => <option key={value} value={value}>Ahrefs {label}</option>)}
-                </select>
-                <select className="field w-auto" name="semrush_min" aria-label="Minimum Semrush traffic" defaultValue={current.get('semrush_min') || ''}>
-                    <option value="">Semrush traffic</option>
-                    {trafficBands.map(([value, label]) => <option key={value} value={value}>Semrush {label}</option>)}
-                </select>
-                <select className="field w-auto" name="language" aria-label="Language" defaultValue={current.get('language') || ''}>
-                    <option value="">Language</option>
-                    {(page.data.languages || []).map((language) => <option key={language}>{language}</option>)}
-                </select>
-                {[['sports', 'Sports/Gaming allowed?'], ['pharmacy', 'Pharmacy allowed?'], ['crypto', 'Crypto allowed?']].map(([name, label]) => (
-                    <select key={name} className="field w-auto" name={name} aria-label={label} defaultValue={current.get(name) || ''}>
+                        </select>
+                        ))}
+                        <select className="nf-pill" name="price_min" aria-label="Minimum price" defaultValue={current.get('price_min') || ''}>
+                            <option value="">Price from</option>
+                            {[50, 100, 250, 500].map((value) => <option key={value} value={value}>From ${value.toLocaleString()}</option>)}
+                        </select>
+                        <select className="nf-pill" name="price_max" aria-label="Price range" defaultValue={current.get('price_max') || ''}>
+                        <option value="">Price range</option>
+                        {[100, 250, 500, 1000].map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
+                        </select>
+                        <select className="nf-pill" name="traffic_min" aria-label="Minimum Ahrefs traffic" defaultValue={current.get('traffic_min') || ''}>
+                        <option value="">Ahrefs traffic</option>
+                        {trafficBands.map(([value, label]) => <option key={value} value={value}>Ahrefs {label}</option>)}
+                        </select>
+                        <select className="nf-pill" name="semrush_min" aria-label="Minimum Semrush traffic" defaultValue={current.get('semrush_min') || ''}>
+                        <option value="">Semrush traffic</option>
+                        {trafficBands.map(([value, label]) => <option key={value} value={value}>Semrush {label}</option>)}
+                        </select>
+                        <select className="nf-pill" name="link_type" aria-label="Link type" defaultValue={current.get('link_type') || ''}>
+                        <option value="">Link type</option>
+                        {['Guest post', 'Niche edit', 'Contextual', 'Text link'].map((type) => <option key={type}>{type}</option>)}
+                        </select>
+                        <select className="nf-pill" name="link_validity" aria-label="Link validity" defaultValue={current.get('link_validity') || ''}>
+                        <option value="">Link validity</option>
+                        {['Permanent', '12 months', '6 months'].map((item) => <option key={item}>{item}</option>)}
+                        </select>
+                        <select className="nf-pill" name="backlinks_min" aria-label="Number of backlinks" defaultValue={current.get('backlinks_min') || ''}>
+                        <option value="">No. of backlinks</option>
+                        {countBands.map((value) => <option key={value} value={value}>{value.toLocaleString()}+</option>)}
+                        </select>
+                        <select className="nf-pill" name="referring_min" aria-label="Number of referring domains" defaultValue={current.get('referring_min') || ''}>
+                        <option value="">No. of referring domains</option>
+                        {countBands.map((value) => <option key={value} value={value}>{value.toLocaleString()}+</option>)}
+                        </select>
+                        <select className="nf-pill" name="spam_max" aria-label="Spam Score" defaultValue={current.get('spam_max') || ''}>
+                        <option value="">Spam Score</option>
+                        {spamBands.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                        </select>
+                        {[['sports', 'Sports/Gaming allowed?'], ['pharmacy', 'Pharmacy allowed?'], ['crypto', 'Crypto allowed?']].map(([name, label]) => (
+                        <select key={name} className="nf-pill" name={name} aria-label={label} defaultValue={current.get(name) || ''}>
                         <option value="">{label}</option><option value="yes">Yes</option><option value="no">No</option>
-                    </select>
-                ))}
-                <select className="field w-auto" name="backlinks_min" aria-label="Number of backlinks" defaultValue={current.get('backlinks_min') || ''}>
-                    <option value="">No. of backlinks</option>
-                    {countBands.map((value) => <option key={value} value={value}>{value.toLocaleString()}+</option>)}
-                </select>
-                <select className="field w-auto" name="referring_min" aria-label="Number of referring domains" defaultValue={current.get('referring_min') || ''}>
-                    <option value="">No. of referring domains</option>
-                    {countBands.map((value) => <option key={value} value={value}>{value.toLocaleString()}+</option>)}
-                </select>
-                <select className="field w-auto" name="spam_max" aria-label="Spam Score" defaultValue={current.get('spam_max') || ''}>
-                    <option value="">Spam Score</option>
-                    {spamBands.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                </select>
-                <select className="field w-auto" name="link_type" aria-label="Link type" defaultValue={current.get('link_type') || ''}>
-                    <option value="">Link type</option>
-                    {['Guest post', 'Niche edit', 'Contextual', 'Text link'].map((type) => <option key={type}>{type}</option>)}
-                </select>
-                <select className="field w-auto" name="link_validity" aria-label="Link validity" defaultValue={current.get('link_validity') || ''}>
-                    <option value="">Link validity</option>
-                    {['Permanent', '12 months', '6 months'].map((item) => <option key={item}>{item}</option>)}
-                </select>
-                {[['google_news', 'Google News'], ['sponsored', 'Marked as sponsored'], ['foreign_language', 'Foreign lang. allowed?']].map(([name, label]) => (
-                    <select key={name} className="field w-auto" name={name} aria-label={label} defaultValue={current.get(name) || ''}>
+                        </select>
+                        ))}
+                        {[['google_news', 'Google News'], ['sponsored', 'Marked as sponsored'], ['foreign_language', 'Foreign lang. allowed?']].map(([name, label]) => (
+                        <select key={name} className="nf-pill" name={name} aria-label={label} defaultValue={current.get(name) || ''}>
                         <option value="">{label}</option><option value="yes">Yes</option><option value="no">No</option>
-                    </select>
-                ))}
-                <select className="field w-auto" name="country" aria-label="Country" defaultValue={current.get('country') || ''}>
-                    <option value="">Country</option>
-                    {(page.data.countries || []).map((country) => <option key={country}>{country}</option>)}
-                </select>
-                <select className="field w-auto" name="per_page" aria-label="Publishers per page" defaultValue={current.get('per_page') || '20'}>
-                    {[20, 25, 50, 100].map((size) => <option key={size} value={size}>{size} per page</option>)}
-                </select>
-                <select className="field w-auto" name="sort" aria-label="Sort publishers" defaultValue={current.get('sort') || 'traffic_desc'}>
-                    <option value="traffic_desc">Sort by Ahrefs traffic</option>
-                    <option value="semrush_desc">Sort by Semrush traffic</option>
-                    <option value="dr_desc">Sort by DR</option>
-                    <option value="da_desc">Sort by DA</option>
-                    <option value="as_desc">Sort by AS</option>
-                    <option value="price_asc">Price: low to high</option>
-                    <option value="price_desc">Price: high to low</option>
-                    <option value="newest">Newest</option>
-                </select>
-                <select className="field w-auto" name="view" aria-label="Change website view" defaultValue={current.get('view') || 'table'}>
-                    <option value="table">Table</option>
-                    <option value="cards">Cards</option>
-                </select>
-                <button className="btn-navy" type="submit">Filter</button>
-                <A href={`/niches/${page.data.slug}`} className="inline-flex min-h-11 items-center text-sm font-bold text-brand-dark">Clear filters</A>
+                        </select>
+                        ))}
+                        <select className="nf-pill" name="language" aria-label="Language" defaultValue={current.get('language') || ''}>
+                        <option value="">Language</option>
+                        {(page.data.languages || []).map((language) => <option key={language}>{language}</option>)}
+                        </select>
+                        <select className="nf-pill" name="country" aria-label="Country" defaultValue={current.get('country') || ''}>
+                        <option value="">Country</option>
+                        {(page.data.countries || []).map((country) => <option key={country}>{country}</option>)}
+                        </select>
+                        <select className="nf-pill nf-plain" name="sort" aria-label="Sort publishers" defaultValue={current.get('sort') || 'traffic_desc'}>
+                        <option value="traffic_desc">Sort by Ahrefs traffic</option>
+                        <option value="semrush_desc">Sort by Semrush traffic</option>
+                        <option value="dr_desc">Sort by DR</option>
+                        <option value="da_desc">Sort by DA</option>
+                        <option value="as_desc">Sort by AS</option>
+                        <option value="price_asc">Price: low to high</option>
+                        <option value="price_desc">Price: high to low</option>
+                        <option value="newest">Newest</option>
+                        </select>
+                        <select className="nf-pill nf-plain" name="per_page" aria-label="Publishers per page" defaultValue={current.get('per_page') || '20'}>
+                        {[20, 25, 50, 100].map((size) => <option key={size} value={size}>{size} per page</option>)}
+                        </select>
+                        <select className="nf-pill nf-plain" name="view" aria-label="Change website view" defaultValue={current.get('view') || 'table'}>
+                        <option value="table">Table</option>
+                        <option value="cards">Cards</option>
+                        </select>
             </div>
-            <div className="flex flex-wrap gap-2">
-                <input className="field max-w-sm" type="search" name="search" defaultValue={current.get('search') || ''} placeholder="Search by website or niche" aria-label={`Search ${page.data.name} websites`} />
-            </div>
-            <label className="block text-sm font-bold">Bulk domains, one per line
-                <textarea className="field mt-2 min-h-24" name="bulk" defaultValue={current.get('bulk') || ''} placeholder="One domain per line" />
-            </label>
+            <details className="group mt-4 relative rounded-2xl border border-dashed border-white/20 open:border-solid open:bg-white/[0.04]" open={Boolean(current.get('bulk'))}>
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-bold text-white/80 [&::-webkit-details-marker]:hidden">
+                    Check a list of domains in bulk
+                    <span className="grid h-7 w-7 place-items-center rounded-full bg-white/10 transition group-open:rotate-45" aria-hidden="true">+</span>
+                </summary>
+                <label className="block px-4 pb-4 text-sm font-bold text-white/80">Bulk domains, one per line
+                    <textarea className="mt-2 min-h-24 w-full rounded-xl border border-white/15 bg-white/[0.07] p-3 text-white placeholder:text-white/40 outline-none focus:border-brand focus:ring-4 focus:ring-brand/25" name="bulk" defaultValue={current.get('bulk') || ''} placeholder="One domain per line" />
+                </label>
+            </details>
         </form>
     );
 }

@@ -662,7 +662,7 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
             />
             {accountPage ? <AccountLayout send={send} path={path} shell={shell}>{children}</AccountLayout> : <main>{children}</main>}
             {view === 'customer.pages.contact' || accountPage || authPage ? null : <Testimonials />}
-            {authPage || accountPage ? null : <CountryBrowser countries={shell?.countries || []} />}
+            {view === 'customer.pages.contact' || authPage || accountPage ? null : <CountryBrowser countries={shell?.countries || []} />}
             {authPage || accountPage ? null : <SiteFooter shell={shell} />}
             <CartDrawer open={cartOpen} shell={shell} send={send} onClose={() => setCartOpen(false)} />
             {accountPage ? null : <CookieBanner />}

@@ -76,7 +76,6 @@
         {{-- Top annotation row --}}
         <div class="kh-fade flex flex-wrap items-center justify-between gap-3 text-[12px] font-semibold uppercase tracking-[.18em] text-[#101010]/60" style="--d:.1s">
             <p class="eyebrow inline-flex items-center gap-2 text-[#101010]">
-                <span class="h-2 w-2 rounded-full bg-[#FF7518]"></span>
                 Link Building Agency · White-Hat Only
             </p>
             <span class="hidden sm:inline">( {{ $publishers }} Checked Publishers )</span>
