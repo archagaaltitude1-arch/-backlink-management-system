@@ -283,14 +283,14 @@ export function ServicePage({ page, send }) {
                 <div className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-brand/10 blur-[110px]" aria-hidden="true" />
                 <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(#E3E5E8_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_top_right,#000_0%,transparent_60%)]" aria-hidden="true" />
 
-                <div className="relative">
+                <div className="relative mx-auto max-w-3xl text-center">
                     <p className="text-xs font-extrabold tracking-[0.1em] text-brand-dark uppercase">Our key areas</p>
                     <h2 id="areas-heading" className="mt-3 text-3xl font-extrabold tracking-tight lg:text-4xl">{details.areas_title}</h2>
-                    {details.areas_intro ? <p className="mt-4 max-w-[46ch] text-[17px] leading-7 text-[#4A5560]">{details.areas_intro}</p> : null}
+                    {details.areas_intro ? <p className="mx-auto mt-4 max-w-[46ch] text-[17px] leading-7 text-[#4A5560]">{details.areas_intro}</p> : null}
                 </div>
 
                 {(details.areas_points || []).length > 0 ? (
-                    <ul className="relative mt-6 flex flex-wrap gap-2.5">
+                    <ul className="relative mt-6 flex flex-wrap justify-center gap-2.5">
                         {details.areas_points.map((point, index) => (
                             <li key={point} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-3.5 text-sm font-bold shadow-[0_6px_16px_-10px_rgba(17,17,17,.3)]">
                                 <span className={`grid h-[22px] w-[22px] place-items-center rounded-full ${pointTones[index % pointTones.length]}`}><Mark name="check" className="h-3.5 w-3.5" /></span>
@@ -533,7 +533,6 @@ export function PackageTabs({ tabs, send }) {
                         <p className="flex justify-between gap-3"><span>Quantity</span><strong className="font-extrabold! text-white">{priced.quantity}</strong></p>
                         {priced.custom ? <p className="flex justify-between gap-3"><span>Pricing</span><strong className="font-extrabold! text-white">Custom quotation</strong></p> : (
                             <>
-                                <p className="flex justify-between gap-3"><span>Price per backlink</span><strong className="font-extrabold! text-white">{money(priced.unit)}</strong></p>
                                 <p className="flex justify-between gap-3"><span>Subtotal</span><strong className="font-extrabold! text-white">{money(priced.subtotal)}</strong></p>
                                 <p className="flex justify-between gap-3 text-[#8DDBA8]"><span>Discount ({tab.discount}%)</span><strong className="font-extrabold!">-{money(priced.discount)}</strong></p>
                             </>
@@ -560,12 +559,14 @@ function tierDisplay(tab, quantity) {
         return { custom: true, quantity, final: quote.final };
     }
 
-    const unit = Number(quote.unit || 0);
+    // Mirrors PublicPackages::quote(): whole dollars, starting at the package price
+    // for the tab's first link count and capped at $15.
+    const base = Number(quote.subtotal || 0);
     const rate = Number(tab.discount || quote.discount_percent || 0) / 100;
-    const subtotal = Math.round(unit * quantity * 100) / 100;
-    const discount = Math.round(subtotal * rate * 100) / 100;
+    const subtotal = Math.min(15, Math.round((base * quantity) / Math.max(1, Number(tab.min) || 1)));
+    const discount = Math.round(subtotal * rate);
 
-    return { custom: false, quantity, unit, subtotal, discount, final: Math.round((subtotal - discount) * 100) / 100 };
+    return { custom: false, quantity, subtotal, discount, final: subtotal - discount };
 }
 
 const stepsCss = `@keyframes hw-glow{0%,100%{box-shadow:0 0 0 0 rgba(255,81,10,.55)}50%{box-shadow:0 0 0 10px rgba(255,81,10,0)}}.hw-glow{animation:hw-glow 1.8s ease-out infinite}@keyframes hw-shine{from{transform:translateX(-100%)}to{transform:translateX(250%)}}.hw-shine{animation:hw-shine 2.4s ease-in-out infinite}@keyframes hw-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}.hw-float{animation:hw-float 7s ease-in-out infinite}.hw-in{transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}@media (prefers-reduced-motion:reduce){.hw-glow,.hw-shine,.hw-float{animation:none}.hw-in{transition:none;opacity:1!important;transform:none!important}}`;

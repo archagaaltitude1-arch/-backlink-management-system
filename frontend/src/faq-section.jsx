@@ -67,7 +67,7 @@ export function FaqSection({ faqs = [], sectionClass = '', asPage = false, label
                         <div className="absolute inset-x-6 top-10 bottom-0 overflow-hidden rounded-[28px] p-[5px] bg-gradient-to-br from-white/70 via-brand/40 to-[#FF8A5C]/60 shadow-[0_30px_60px_-30px_rgba(255,81,10,.65),inset_0_1px_0_rgba(255,255,255,.6)] backdrop-blur-md ring-1 ring-brand/30">
                             <img src="/images/hero/hero-businesswoman.jpg" alt="" className="h-full w-full rounded-[23px] object-cover" loading="lazy" />
                             <div className="absolute inset-[5px] rounded-[23px] bg-gradient-to-t from-[#FF510A]/45 via-[#171B20]/10 to-transparent" />
-                            <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/25 px-3 py-1.5 text-xs font-bold text-white shadow backdrop-blur-md"><span className="h-2 w-2 rounded-full bg-[#22A85A]" />Support team online</span>
+                            <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/25 px-3 py-1.5 text-xs font-bold text-white shadow backdrop-blur-md">Support team online</span>
                         </div>
                         <div className="fq-float absolute top-0 left-0 z-10 flex items-center gap-3 rounded-2xl rounded-bl-sm bg-white px-4 py-3 shadow-[0_18px_40px_-22px_rgba(17,17,17,.5)] ring-1 ring-[#E3E5E8]">
                             <span className="grid h-9 w-9 place-items-center rounded-full bg-[#111111] font-display text-lg font-extrabold text-white">?</span>

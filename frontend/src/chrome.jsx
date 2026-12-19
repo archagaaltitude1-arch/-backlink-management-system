@@ -53,7 +53,9 @@ export function money(amount) {
         return '—';
     }
 
-    return `$${number.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const digits = Number.isInteger(number) ? 0 : 2;
+
+    return `$${number.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
 export function partOfDay(date = new Date()) {

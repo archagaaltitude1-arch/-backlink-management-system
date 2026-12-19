@@ -360,7 +360,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
 
     const cellBase = 'border border-slate-200 bg-white transition-colors duration-150 group-hover:bg-[#FFF8F5]';
     return (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white" style={{ zoom: 0.85 }}>
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white" style={{ zoom: 0.75 }}>
             <div className="overflow-x-auto xl:overflow-x-visible">
                 <table className="-m-px w-[calc(100%+2px)] min-w-[1320px] border-collapse text-left text-[13px] xl:min-w-0">
                     <thead>

@@ -191,7 +191,7 @@ export function HomePage({ page }) {
                             </table>
                         </div>
                     </div>
-                    <div className="mt-6"><A href="/publishers#all-publishers" className="btn-primary">See the publisher list</A></div>
+                    <div className="mt-14 lg:mt-16"><A href="/publishers#all-publishers" className="btn-primary">See the publisher list</A></div>
                 </div>
             </section>
         </div>
