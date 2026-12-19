@@ -60,7 +60,6 @@ export function GetStarted({ sectionClass, startHref }) {
 
                     <div className="relative">
                         <p className="gs-rv inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-4 py-1.5 text-xs font-extrabold tracking-widest text-brand-dark uppercase">
-                            <span className="relative flex h-2 w-2"><span className="absolute inset-0 rounded-full bg-brand motion-safe:animate-ping" /><span className="relative h-2 w-2 rounded-full bg-brand" /></span>
                             Get started
                         </p>
                         <h2 className="gs-rv mt-5 max-w-xl text-4xl font-extrabold leading-[1.08] text-[#111111] lg:text-[52px]" style={{ transitionDelay: '.1s' }}>

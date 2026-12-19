@@ -132,18 +132,12 @@ function ContactScreen({ page }) {
             <section className="relative bg-[linear-gradient(145deg,#152029_0%,#1E303C_48%,#243844_100%)] px-6 pt-8 pb-24 text-white lg:px-14 lg:pt-10 lg:pb-28" aria-labelledby="contact-heading">
                 <span className="pointer-events-none absolute -top-20 right-[-4rem] h-80 w-80 rounded-full bg-brand" aria-hidden="true" />
                 <div className="relative mx-auto w-full max-w-[1120px]">
-                    <nav className="text-sm font-bold text-white/70" aria-label="Breadcrumb">
-                        <A href="/" className="hover:text-white">Home</A>
-                        <span aria-hidden="true"> / </span>
-                        <span>Contact</span>
-                    </nav>
-                    <p className="mt-7 text-xs font-extrabold! tracking-[0.1em] text-[#FFB399] uppercase">BacklinkPro support</p>
+                    <p className="text-xs font-extrabold! tracking-[0.1em] text-[#FFB399] uppercase">BacklinkPro support</p>
                     <h1 id="contact-heading" className="mt-3 max-w-[14ch] text-4xl font-extrabold! tracking-tight text-white lg:text-6xl">Let’s plan your next backlink campaign</h1>
                     <p className="mt-4 max-w-xl text-base leading-7 text-white/80">Ask about guest posts, niche edits, packages, or a custom order. Our SEO team replies within one business day.</p>
                     <ul className="mt-7 flex flex-wrap gap-2.5">
                         {['Real publisher placements', 'Verified live URLs', 'Agency-ready reports'].map((item) => (
                             <li key={item} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 text-sm font-bold">
-                                <span className="h-2 w-2 rounded-full bg-brand shadow-[0_0_0_3px_rgba(255,73,23,0.28)]" aria-hidden="true" />
                                 {item}
                             </li>
                         ))}
@@ -327,9 +321,6 @@ function PackageScreen({ page, search }) {
         <section className="bg-[#F7F8FA] px-5 py-7 text-navy">
             <div className="w-full">
                 <Flash flash={page.flash} errors={page.errors} />
-                <nav className="mb-4 text-sm font-bold text-[#4A5560]" aria-label="Breadcrumb">
-                    <A href="/">Home</A> <span aria-hidden="true">/</span> <A href="/packages">Packages</A> <span aria-hidden="true">/</span> <span>{pack.name || title}</span>
-                </nav>
                 <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
                     <aside className="relative min-h-[420px] overflow-hidden rounded-2xl border border-[#C6A15B]/45 bg-[linear-gradient(160deg,#152029_0%,#0c0c0e_62%,#2a2114_100%)] px-7 py-9 text-white" aria-label={title}>
                         <div className="absolute top-0 right-0 h-[180px] w-[180px] bg-[#C6A15B]" style={{ clipPath: 'polygon(100% 0, 0 0, 100% 100%)' }} aria-hidden="true" />
@@ -552,18 +543,12 @@ function NicheScreen({ page, search, send }) {
 
     return (
         <div>
-            <section className="relative overflow-hidden bg-[color-mix(in_srgb,var(--color-brand)_9%,white)] px-4 py-12 text-center sm:px-6">
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_srgb,var(--color-brand)_18%,transparent),transparent_68%)]" aria-hidden="true" />
-                <div className="relative mx-auto w-full">
-                    <nav className="text-sm font-bold" aria-label="Breadcrumb">
-                        <A href="/">Home</A> <span aria-hidden="true">/</span> <A href="/niches">Niches</A> <span aria-hidden="true">/</span> <span>{name}</span>
-                    </nav>
-                    <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-                        <h1 className="text-4xl font-extrabold">{name} Guest Posting Sites</h1>
-                        <span className="inline-flex min-h-11 items-center rounded-full bg-[#FFF1EC] px-4 text-sm font-bold text-brand-dark">{page.data.total} Publishers</span>
-                    </div>
-                    <p className="mt-4"><A href={`/niches/${page.data.slug}?${newest.toString()}`} className="font-bold text-brand-dark">See recently added sites →</A></p>
-                    <div className="mx-auto mt-4 max-w-3xl text-[17px] leading-8">
+            <section className="relative overflow-hidden bg-[#F2F2F2] px-4 py-14 sm:px-6 lg:py-20">
+                <div className="pointer-events-none absolute -top-32 left-1/2 h-80 w-[40rem] -translate-x-1/2 rounded-full bg-brand/10 blur-[110px]" aria-hidden="true" />
+                <div className="relative mx-auto flex w-full max-w-3xl flex-col items-center text-center">
+                    <span className="inline-flex min-h-9 items-center rounded-full border border-brand/20 bg-[#FFF1EC] px-4 text-sm font-bold text-brand-dark">{page.data.total} Publishers</span>
+                    <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-balance lg:text-5xl">{name} Guest Posting Sites</h1>
+                    <div className="mt-5 text-[17px] leading-8 text-[#4A5560]">
                         <p>{intro[0]}</p>
                         <p className="mt-4">
                             {intro[1]}
@@ -574,9 +559,10 @@ function NicheScreen({ page, search, send }) {
                             ) : null}
                         </p>
                     </div>
+                    <A href={`/niches/${page.data.slug}?${newest.toString()}`} className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-brand/30 bg-white px-5 text-sm font-bold text-brand-dark shadow-sm transition hover:-translate-y-0.5 hover:border-brand">See recently added sites <span aria-hidden="true">→</span></A>
                 </div>
             </section>
-            <section className="border-b border-[#E3E5E8] bg-white px-4 py-5 sm:px-8 lg:px-12">
+            <section className="relative -mt-8 px-4 pb-6 sm:px-8 lg:px-12">
                 <div className="mx-auto w-full max-w-[1400px]">
                     <NicheFilters page={page} search={search} />
                 </div>
@@ -661,11 +647,6 @@ function SitesScreen({ page }) {
     return (
         <section className="bg-[#F7F8FA]">
             <div className="w-full px-4 py-14 lg:px-6 lg:py-20">
-                <nav className="text-sm font-bold text-[#4A5560]" aria-label="Breadcrumb">
-                    <A href="/" className="hover:text-brand-dark">Home</A>
-                    <span aria-hidden="true"> / </span>
-                    <span className="text-navy">Sites</span>
-                </nav>
                 <p className="eyebrow mt-6 text-brand">Publisher lists</p>
                 <h1 className="mt-3 text-4xl font-extrabold text-navy lg:text-5xl">Sites</h1>
                 <p className="mt-4 max-w-[68ch] text-[17px] leading-7 text-[#4A5560]">Choose a publisher list. Each one opens the websites that match.</p>
@@ -745,75 +726,116 @@ function WishlistScreen({ page, send }) {
     );
 }
 
+const cartCss = `@keyframes ct-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}.ct-up{animation:ct-up .6s cubic-bezier(.22,1,.36,1) both}@keyframes ct-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}.ct-float{animation:ct-float 6s ease-in-out infinite}@keyframes ct-shine{from{transform:translateX(-120%) skewX(-12deg)}to{transform:translateX(320%) skewX(-12deg)}}.ct-shine{animation:ct-shine 3.2s ease-in-out infinite}@keyframes ct-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}.ct-bob{animation:ct-bob 2.6s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.ct-up,.ct-float,.ct-shine,.ct-bob{animation:none}}`;
+
 function CartScreen({ page, send }) {
     const items = page.data.items || [];
     const count = Number(page.data.quantity || 0);
+    const saved = (Number(page.data.packageDiscount) || 0) + (Number(page.data.discount) || 0);
 
     return (
-        <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#FFF6F2] via-[#F7F8FA] to-[#FFF1EA]">
-            <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(#FF4917_1px,transparent_1px)] [background-size:22px_22px] opacity-[0.08]" />
-            <span aria-hidden="true" className="pointer-events-none absolute -top-24 -left-24 -z-10 h-80 w-80 rounded-full bg-[#FF4917]/20 blur-3xl" />
-            <span aria-hidden="true" className="pointer-events-none absolute top-1/2 -right-32 -z-10 h-96 w-96 rounded-full bg-[#FF8A5C]/20 blur-3xl" />
-            <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-1/3 -z-10 h-72 w-72 rounded-full bg-[#111111]/5 blur-3xl" />
-            <div className="mx-auto w-full max-w-7xl px-4 py-10 lg:px-6">
-                <div className="relative isolate overflow-hidden rounded-3xl bg-[#111111] px-6 py-12 text-center shadow-[0_24px_50px_-28px_rgba(17,17,17,0.7)] lg:py-14">
-                    <img src="/images/hero/hero-typing-laptop.jpg" alt="" aria-hidden="true" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-30" />
-                    <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,rgba(255,73,23,0.35),transparent_60%),linear-gradient(180deg,rgba(17,17,17,0.55),#111111)]" />
-                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#FF4917] to-transparent" />
-                    <h1 className="text-4xl font-extrabold text-white lg:text-5xl">Cart</h1>
-                    <span aria-hidden="true" className="mx-auto mt-4 block h-1 w-16 rounded-full bg-gradient-to-r from-[#FF4917] to-[#FF8A5C]" />
-                    <p className="mx-auto mt-4 max-w-2xl text-[15px] leading-7 text-white/75">{items.length === 0 ? 'Add a publisher or a package, then come back here to review the total before checkout.' : `${count} ${count === 1 ? 'placement' : 'placements'} ready to review. Adjust the quantity, then continue to checkout.`}</p>
+        <div className="bg-[#F6F7F9]">
+            <style>{cartCss}</style>
+            <section className="relative isolate overflow-hidden bg-[#151A20] px-4 pt-14 pb-28 text-white sm:px-6">
+                <span className="ct-float pointer-events-none absolute -top-32 -left-24 -z-10 h-96 w-96 rounded-full bg-brand/30 blur-[110px]" aria-hidden="true" />
+                <span className="ct-float pointer-events-none absolute -right-24 -bottom-40 -z-10 h-96 w-96 rounded-full bg-[#3D7BC4]/25 blur-[110px]" style={{ animationDelay: '-3s' }} aria-hidden="true" />
+                <span className="pointer-events-none absolute inset-0 -z-10 opacity-[.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,#000_20%,transparent_75%)]" aria-hidden="true" />
+                <div className="ct-up mx-auto flex max-w-6xl flex-col items-center text-center">
+                    <span className="ct-bob grid h-16 w-16 place-items-center rounded-[20px] bg-gradient-to-br from-brand to-[#FF8A5C] shadow-[0_18px_40px_-12px_rgba(255,81,10,.9)]" aria-hidden="true">
+                        <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" /><circle cx="10" cy="20" r="1.3" /><circle cx="17" cy="20" r="1.3" /></svg>
+                    </span>
+                    <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white lg:text-5xl">Cart</h1>
+                    <p className="mt-3 text-white/65">{items.length === 0 ? 'Nothing here yet.' : `${count} ${count === 1 ? 'item' : 'items'} ready for checkout`}</p>
+                    {items.length > 0 ? (
+                        <ol className="mt-7 flex items-center gap-2 text-xs font-bold text-white/60" aria-label="Order steps">
+                            <li className="inline-flex items-center gap-2 rounded-full bg-brand px-3 py-1.5 text-white">1 · Cart</li>
+                            <li aria-hidden="true" className="h-px w-8 bg-white/25" />
+                            <li className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">2 · Checkout</li>
+                            <li aria-hidden="true" className="h-px w-8 bg-white/25" />
+                            <li className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">3 · Live links</li>
+                        </ol>
+                    ) : null}
                 </div>
-                <div className="mt-4"><Flash flash={page.flash} errors={page.errors} /></div>
-                <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]">
-                    <div className="space-y-4">
-                        {items.length === 0 ? (
-                            <div className="panel rounded-2xl border border-[#E3E5E8] bg-white p-8 text-center shadow-[0_10px_28px_-20px_rgba(17,17,17,0.3)]">
-                                <p className="text-sm text-navy/65">The cart is empty. Add a publisher or a package first.</p>
-                                <div className="mt-5 flex flex-wrap justify-center gap-2">
-                                    <A href="/publishers" className="btn-primary">Browse publishers</A>
-                                    <A href="/packages" className="inline-flex min-h-11 items-center justify-center rounded-xl border-2 border-[#111111] px-4 text-sm font-extrabold text-[#111111] transition hover:bg-[#111111] hover:text-white">View packages</A>
-                                </div>
-                            </div>
-                        ) : items.map((item) => {
-                            const prefix = (item.price_prefix || '').trim();
-                            const lineTotal = Number(item.price) * Number(item.quantity || 1);
-                            const priced = Number.isFinite(Number(item.price));
+            </section>
 
-                            return (
-                                <article key={item.line || item.domain} className="panel space-y-4 rounded-2xl border border-[#E3E5E8] border-l-4 border-l-[#FF4917] bg-white p-5 shadow-[0_10px_28px_-20px_rgba(17,17,17,0.3)]">
-                                    <div className="flex flex-wrap items-start justify-between gap-3">
-                                        <div className="min-w-0">
-                                            <h2 className="text-lg font-extrabold">{item.kind === 'package' ? (item.display_name || 'Package') : `Publish on ${item.display_name || item.domain}`}</h2>
-                                            <p className="text-sm text-navy/65">{item.order_label || 'Guest post'} · Qty {item.quantity}{Array.isArray(item.websites) && item.websites.length ? ` · ${item.websites.join(', ')}` : ''}</p>
-                                            <p className="mt-1 font-extrabold text-brand-dark">{priced ? `${prefix ? `${prefix} ` : ''}${money(lineTotal)}` : 'Price on request'}</p>
-                                        </div>
-                                        <RemoveButton action="/cart" fields={{ line: item.line, domain: item.domain }} send={send} label="Remove" />
-                                    </div>
-                                    {item.kind !== 'package' ? <QuantityForm item={item} send={send} /> : null}
-                                </article>
-                            );
-                        })}
+            <section className="relative mx-auto -mt-16 max-w-6xl px-4 pb-16 sm:px-6">
+                <Flash flash={page.flash} errors={page.errors} />
+                {items.length === 0 ? (
+                    <div className="ct-up mx-auto max-w-xl rounded-[28px] bg-white p-10 text-center shadow-[0_30px_60px_-30px_rgba(17,17,17,.35)] ring-1 ring-[#E3E5E8]">
+                        <span className="ct-bob mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#FFF1EC] text-3xl" aria-hidden="true">🛒</span>
+                        <p className="mt-5 text-xl font-extrabold">The cart is empty. Add a publisher or a package first.</p>
+                        <div className="mt-6 flex flex-wrap justify-center gap-3">
+                            <A href="/publishers" className="inline-flex min-h-12 items-center rounded-full bg-gradient-to-r from-brand to-[#FF8A5C] px-6 font-extrabold text-white shadow-[0_14px_30px_-10px_rgba(255,81,10,.85)] transition hover:-translate-y-0.5">Browse publishers</A>
+                            <A href="/packages" className="inline-flex min-h-12 items-center rounded-full border border-navy/15 px-6 font-extrabold transition hover:border-navy">View packages</A>
+                        </div>
                     </div>
-                    <aside className="panel relative h-fit space-y-3 overflow-hidden rounded-2xl border-2 border-[#FF4917]/40 bg-gradient-to-b from-[#FFF4EF] to-white p-5 shadow-[0_18px_40px_-22px_rgba(255,73,23,0.55)] lg:sticky lg:top-24">
-                        <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#FF4917] to-[#FF8A5C]" />
-                        <h2 className="flex items-center gap-2 border-b border-dashed border-[#FF4917]/30 pb-3 text-lg font-extrabold"><span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-[#111111] text-sm text-white">🧾</span>Order summary</h2>
-                        <p className="flex justify-between"><span>Items</span><strong>{count}</strong></p>
-                        <p className="flex justify-between"><span>Subtotal</span><strong>{money(page.data.subtotal)}</strong></p>
-                        {page.data.packageDiscount > 0 ? <p className="flex justify-between"><span>Package discount</span><strong>-{money(page.data.packageDiscount)}</strong></p> : null}
-                        {page.data.discount > 0 ? <p className="flex justify-between"><span>{page.data.offerLabel || 'Discount'} {page.data.coupon}</span><strong>-{money(page.data.discount)}</strong></p> : null}
-                        <p className="flex items-center justify-between rounded-xl bg-[#111111] px-4 py-3 text-lg font-extrabold text-white"><span>Total</span><span className="text-[#FF8A5C]">{money(page.data.total)}</span></p>
-                        {page.data.firstOrderOnly ? <p className="text-sm text-navy/70">Your first order includes the required 10% new-customer offer.</p> : <CouponBox coupon={page.data.coupon} send={send} />}
-                        {items.length === 0 ? (
-                            <A href="/publishers" className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4917] to-[#FF7A45] px-5 text-sm font-extrabold tracking-wide text-white uppercase shadow-[0_12px_26px_-10px_rgba(255,73,23,0.7)] ring-1 ring-[#FF4917]/40 transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-10px_rgba(255,73,23,0.85)]">Browse publishers<span aria-hidden="true" className="transition group-hover:translate-x-1">→</span></A>
-                        ) : (
-                            <A href="/cart/checkout" className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF4917] to-[#FF7A45] px-5 text-sm font-extrabold tracking-wide text-white uppercase shadow-[0_12px_26px_-10px_rgba(255,73,23,0.7)] ring-1 ring-[#FF4917]/40 transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-10px_rgba(255,73,23,0.85)]">Checkout<span aria-hidden="true" className="transition group-hover:translate-x-1">→</span></A>
-                        )}
-                        {items.length > 0 ? <RemoveButton action="/cart/clear" method="POST" fields={{}} send={send} label="Clear cart" className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border-2 border-[#111111] text-sm font-extrabold text-[#111111] transition hover:bg-[#111111] hover:text-white disabled:opacity-60" /> : null}
-                    </aside>
-                </div>
-            </div>
-        </section>
+                ) : (
+                    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+                        <div className="space-y-4">
+                            {items.map((item, index) => {
+                                const name = item.display_name || item.domain || '';
+                                const prefix = (item.price_prefix || '').trim();
+                                const lineTotal = Number(item.price) * Number(item.quantity || 1);
+                                const priced = Number.isFinite(Number(item.price));
+
+                                return (
+                                    <article key={item.line || item.domain} className="ct-up group relative overflow-hidden rounded-[24px] bg-white p-5 shadow-[0_14px_34px_-24px_rgba(17,17,17,.4)] ring-1 ring-[#E3E5E8] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_26px_50px_-26px_rgba(255,81,10,.5)] hover:ring-brand/40 sm:p-6" style={{ animationDelay: `${index * 90}ms` }}>
+                                        <span className="absolute inset-y-0 left-0 w-1 origin-top scale-y-0 bg-gradient-to-b from-brand to-[#FF8A5C] transition duration-300 group-hover:scale-y-100" aria-hidden="true" />
+                                        <div className="flex flex-wrap items-start gap-4">
+                                            <span className="grid h-12 w-12 shrink-0 place-items-center bg-[#FFF1EC] text-lg font-extrabold text-brand-dark transition duration-300 group-hover:bg-brand group-hover:text-white" style={{ clipPath: 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)' }} aria-hidden="true">{name.trim().charAt(0).toUpperCase() || '?'}</span>
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <h2 className="truncate text-lg font-extrabold">{item.kind === 'package' ? (name || 'Package') : `Publish on ${name}`}</h2>
+                                                    <span className="rounded-full bg-[#F2F4F6] px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-navy/60 uppercase">{item.kind === 'package' ? 'Package' : 'Publisher'}</span>
+                                                </div>
+                                                <p className="mt-1 text-sm text-navy/60">{item.order_label || 'Guest post'} · Qty {item.quantity}{Array.isArray(item.websites) && item.websites.length ? ` · ${item.websites.join(', ')}` : ''}</p>
+                                            </div>
+                                            <p className="text-xl font-extrabold tabular-nums">{priced ? `${prefix ? `${prefix} ` : ''}${money(lineTotal)}` : 'Price on request'}</p>
+                                        </div>
+                                        <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-dashed border-[#E3E5E8] pt-4">
+                                            {item.kind !== 'package' ? <QuantityForm item={item} send={send} /> : null}
+                                            <RemoveButton action="/cart" fields={{ line: item.line, domain: item.domain }} send={send} label="Remove" />
+                                        </div>
+                                    </article>
+                                );
+                            })}
+                            <div className="ct-up flex flex-wrap items-center justify-between gap-3 px-1" style={{ animationDelay: `${items.length * 90}ms` }}>
+                                <A href="/publishers" className="text-sm font-bold text-brand-dark hover:underline">← Keep shopping</A>
+                                <RemoveButton action="/cart/clear" method="POST" fields={{}} send={send} label="Clear cart" />
+                            </div>
+                        </div>
+
+                        <aside className="ct-up relative isolate overflow-hidden rounded-[28px] bg-[#151A20] p-6 text-white shadow-[0_34px_70px_-30px_rgba(255,81,10,.6)] ring-1 ring-white/10 lg:sticky lg:top-24" style={{ animationDelay: '150ms' }}>
+                            <span className="pointer-events-none absolute -top-20 -right-16 -z-10 h-56 w-56 rounded-full bg-brand/35 blur-3xl" aria-hidden="true" />
+                            <p className="text-xs font-extrabold tracking-[0.12em] text-[#FF8A5C] uppercase">Order summary</p>
+                            <div className="mt-5 space-y-3 text-sm">
+                                <p className="flex justify-between text-white/75"><span>Subtotal</span><strong className="text-white tabular-nums">{money(page.data.subtotal)}</strong></p>
+                                {page.data.packageDiscount > 0 ? <p className="flex justify-between text-white/75"><span>Package discount</span><strong className="text-[#5EE0B5] tabular-nums">-{money(page.data.packageDiscount)}</strong></p> : null}
+                                {page.data.discount > 0 ? <p className="flex justify-between text-white/75"><span>{page.data.offerLabel || 'Coupon'} {page.data.coupon}</span><strong className="text-[#5EE0B5] tabular-nums">-{money(page.data.discount)}</strong></p> : null}
+                            </div>
+                            <div className="mt-5 flex items-end justify-between border-t border-white/10 pt-5">
+                                <span className="text-sm font-bold text-white/70">Total</span>
+                                <span className="font-display text-4xl font-black tabular-nums">{money(page.data.total)}</span>
+                            </div>
+                            {saved > 0 ? <p className="mt-3 inline-flex rounded-full bg-[#5EE0B5]/15 px-3 py-1 text-xs font-bold text-[#5EE0B5] ring-1 ring-[#5EE0B5]/30">You save {money(saved)}</p> : null}
+                            <div className="ct-dark mt-5 rounded-2xl bg-white p-4 text-navy">
+                                {page.data.firstOrderOnly ? <p className="text-sm text-navy/70">Your first order includes the required 10% new-customer offer.</p> : <CouponBox coupon={page.data.coupon} send={send} />}
+                            </div>
+                            <A href="/cart/checkout" className="group relative mt-5 flex min-h-14 w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-brand to-[#FF8A5C] text-base font-extrabold text-white shadow-[0_0_0_4px_rgba(255,81,10,0.25),0_16px_36px_-10px_rgba(255,81,10,0.95)] transition hover:-translate-y-0.5">
+                                <span className="ct-shine pointer-events-none absolute inset-y-0 left-0 w-1/4 bg-white/35 blur-md" aria-hidden="true" />
+                                <span className="relative">Checkout</span>
+                                <span className="relative grid h-8 w-8 place-items-center rounded-full bg-white text-brand transition group-hover:translate-x-1" aria-hidden="true">→</span>
+                            </A>
+                            <ul className="mt-5 grid grid-cols-3 gap-2 text-center text-[11px] font-bold text-white/60">
+                                <li className="rounded-xl bg-white/5 px-2 py-2.5 ring-1 ring-white/10"><span className="block text-base" aria-hidden="true">🔒</span>Secure payment</li>
+                                <li className="rounded-xl bg-white/5 px-2 py-2.5 ring-1 ring-white/10"><span className="block text-base" aria-hidden="true">✓</span>Checked sites</li>
+                                <li className="rounded-xl bg-white/5 px-2 py-2.5 ring-1 ring-white/10"><span className="block text-base" aria-hidden="true">📈</span>Live report</li>
+                            </ul>
+                        </aside>
+                    </div>
+                )}
+            </section>
+        </div>
     );
 }
 
@@ -822,8 +844,8 @@ function QuantityForm({ item, send }) {
 
     return (
         <form className="flex gap-2" onSubmit={(event) => { event.preventDefault(); submit('/cart', 'PATCH', { line: item.line, quantity: Number(new FormData(event.currentTarget).get('quantity')) }); }}>
-            <input className="field w-20" type="number" name="quantity" min="1" max="20" defaultValue={item.quantity} aria-label="Quantity" />
-            <button className="btn-outline" type="submit" disabled={pending}>Update</button>
+            <input className="field w-20 rounded-full! text-center" type="number" name="quantity" min="1" max="20" defaultValue={item.quantity} aria-label="Quantity" />
+            <button className="btn-outline rounded-full!" type="submit" disabled={pending}>Update</button>
         </form>
     );
 }
@@ -850,7 +872,7 @@ function CouponBox({ coupon, send }) {
     );
 }
 
-function RemoveButton({ action, method = 'DELETE', fields, send, label, className = 'btn-outline' }) {
+function RemoveButton({ action, method = 'DELETE', fields, send, label, className = 'btn-outline rounded-full! transition hover:border-brand hover:text-brand-dark' }) {
     const { submit, pending } = useSend(send);
 
     return <button className={className} type="button" disabled={pending} onClick={() => submit(action, method, fields)}>{label}</button>;
@@ -1181,7 +1203,6 @@ function LoginVisualPanel({ compact = false }) {
 
             <div className="relative z-10 flex items-center">
                 <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white/85 backdrop-blur-md">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400 live-dot" />
                     Verified Publisher Network
                 </span>
             </div>

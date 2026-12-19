@@ -52,7 +52,7 @@ export function FaqSection({ faqs = [], sectionClass = '', asPage = false, label
             {centered ? (
                 <div className="relative mx-auto mb-12 max-w-3xl text-center">
                     <p className="inline-flex items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-4 py-1.5 text-xs font-bold tracking-widest text-brand-dark uppercase shadow-sm">
-                        <span className="h-2 w-2 rounded-full bg-brand" />{label}
+                        {label}
                     </p>
                     <Title id="faq-heading" className="mt-4 text-4xl font-extrabold text-[#111111] lg:text-[44px] lg:leading-tight">{title}</Title>
                     {intro ? <p className="mx-auto mt-4 max-w-xl text-[16px] leading-7 text-[#4A5560]">{intro}</p> : null}
@@ -82,7 +82,7 @@ export function FaqSection({ faqs = [], sectionClass = '', asPage = false, label
                     </div>
                     {centered ? null : (<>
                     <p className="inline-flex items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-4 py-1.5 text-xs font-bold tracking-widest text-brand-dark uppercase shadow-sm">
-                        <span className="h-2 w-2 rounded-full bg-brand" />{label}
+                        {label}
                     </p>
                     <Title id="faq-heading" className="mt-4 text-4xl font-extrabold text-[#111111] lg:text-[44px] lg:leading-tight">{title}</Title>
                     {intro ? <p className="mt-4 max-w-md text-[16px] leading-7 text-[#4A5560]">{intro}</p> : null}
