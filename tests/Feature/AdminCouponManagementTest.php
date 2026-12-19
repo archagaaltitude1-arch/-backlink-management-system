@@ -159,7 +159,7 @@ class AdminCouponManagementTest extends TestCase
         $fixed = $this->makeCoupon([
             'code' => 'SAVE10',
             'discount_type' => 'fixed',
-            'discount_value' => 10,
+            'discount_value' => 2,
             'applicable_packages' => null,
         ]);
         $this->makeCoupon([
@@ -196,7 +196,7 @@ class AdminCouponManagementTest extends TestCase
             'code' => 'HALF',
             'discount_type' => 'percentage',
             'discount_value' => 50,
-            'maximum_discount_amount' => 5,
+            'maximum_discount_amount' => 2,
         ]);
         $huge = $this->makeCoupon([
             'code' => 'HUGE',
@@ -261,9 +261,9 @@ class AdminCouponManagementTest extends TestCase
             ->assertSessionHas('shopping_status');
         $this->get(route('shopping.checkout'))
             ->assertOk()
-            ->assertSee('$49.00', false)
-            ->assertSee('-$4.90', false)
-            ->assertSee('$44.10', false)
+            ->assertSee('$6.00', false)
+            ->assertSee('-$0.60', false)
+            ->assertSee('$5.40', false)
             ->assertSee('BACKLINK10');
         $this->assertDatabaseCount('coupon_usages', 2);
 
@@ -273,7 +273,7 @@ class AdminCouponManagementTest extends TestCase
         $this->from(route('shopping.checkout'))
             ->post(route('shopping.coupon'), ['coupon_code' => 'HALF'])
             ->assertSessionHas('shopping_status');
-        $this->get(route('shopping.checkout'))->assertSee('-$5.00', false)->assertSee('$44.00', false);
+        $this->get(route('shopping.checkout'))->assertSee('-$2.00', false)->assertSee('$4.00', false);
 
         $this->delete(route('shopping.coupon.destroy'));
         $this->post(route('shopping.coupon'), ['coupon_code' => 'HUGE']);
@@ -284,11 +284,11 @@ class AdminCouponManagementTest extends TestCase
         $this->post(route('shopping.checkout.store'), $this->checkoutPayload($line))->assertRedirect();
 
         $order = Order::query()->where('customer_id', $customer->id)->where('coupon_code', 'SAVE10')->firstOrFail();
-        $this->assertSame('39.00', $order->total_amount);
-        $this->assertSame('10.00', $order->discount_amount);
+        $this->assertSame('4.00', $order->total_amount);
+        $this->assertSame('2.00', $order->discount_amount);
         $this->assertDatabaseMissing('coupon_usages', ['coupon_id' => $fixed->id]);
         $this->assertDatabaseMissing('coupon_usages', ['coupon_id' => $percentage->id]);
-        $this->assertSame(5.0, $capped->discountAmount(49));
+        $this->assertSame(2.0, $capped->discountAmount(49));
         $this->assertSame(49.0, $huge->discountAmount(49));
     }
 
@@ -322,13 +322,13 @@ class AdminCouponManagementTest extends TestCase
             'coupon_id' => $coupon->id,
             'customer_id' => $customer->id,
             'order_id' => $failed->id,
-            'discount_amount' => 4.9,
+            'discount_amount' => 0.6,
         ]);
 
         $this->actingAs($admin)->get(route('admin.coupons.show', $coupon))
             ->assertOk()
             ->assertSee('Paid Customer')
-            ->assertSee('$4.90', false);
+            ->assertSee('$0.60', false);
         $this->get(route('admin.coupons', ['view' => 'expired']))->assertOk()->assertDontSee('BACKLINK10');
         $this->post(route('admin.coupons.activate', $coupon))->assertRedirect();
         $this->assertFalse($coupon->fresh()->is_active);
@@ -369,7 +369,7 @@ class AdminCouponManagementTest extends TestCase
         $this->confirmStripePayment($payment)->assertRedirect(route('orders.thanks', $order));
 
         $this->assertSame(1, CouponUsage::query()->where('coupon_id', $coupon->id)->count());
-        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'paid', 'total_amount' => 44.10]);
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'paid', 'total_amount' => 5.40]);
     }
 
     public function test_a_second_customer_cannot_pass_the_usage_limit_after_the_first_payment(): void

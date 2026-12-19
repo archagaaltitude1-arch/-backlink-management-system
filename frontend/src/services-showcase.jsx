@@ -92,7 +92,7 @@ export function ServicesShowcase({ cards, servicesPublished, sectionClass }) {
                             <h3 className="text-3xl text-white lg:text-4xl">{active.title}</h3>
                             <p className="mt-3 text-[15px] leading-7 text-[#A7ADB4]">{active.description}</p>
                             <p className="mt-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/80"><span className="font-bold text-brand">Best for:</span> {active.best_for}</p>
-                            <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                 {(active.options || []).slice(0, 4).map((option) => (
                                     <A key={option.label} href={option.href} className="inline-flex min-h-10 w-full items-center justify-center rounded-full border border-white/15 bg-white/[0.03] px-3 text-center text-sm font-semibold text-white/80 transition hover:border-brand hover:text-brand">{option.label}</A>
                                 ))}
