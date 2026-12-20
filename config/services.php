@@ -40,7 +40,7 @@ return [
 
     'anthropic' => [
         'key' => env('ANTHROPIC_API_KEY'),
-        'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-20250514'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-6'),
         'version' => env('ANTHROPIC_VERSION', '2023-06-01'),
         'timeout' => (int) env('ANTHROPIC_TIMEOUT', 90),
     ],

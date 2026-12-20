@@ -966,8 +966,9 @@ function CheckoutItem({ item, index, page, previewAsk = 0, onPreviewed }) {
     const [anchor, setAnchor] = useState(() => nestedOld(page, `items.${index}.anchor_text`) || '');
     const [keywords, setKeywords] = useState(() => nestedOld(page, `items.${index}.keywords`) || '');
     const [requirements, setRequirements] = useState(() => nestedOld(page, `items.${index}.requirements`) || '');
-    const [preview, setPreview] = useState(null);
-    const hostDomain = item.domain || (Array.isArray(item.websites) ? item.websites[0] : '') || '';
+    const websites = Array.isArray(item.websites) ? item.websites.filter(Boolean) : [];
+    const hostDomain = item.kind === 'package' ? (websites[0] || '') : (item.domain || websites[0] || '');
+    const niche = item.niche && item.niche !== 'Packages' ? item.niche : '';
 
     useEffect(() => {
         if (previewAsk > 0) {
@@ -1009,13 +1010,6 @@ function CheckoutItem({ item, index, page, previewAsk = 0, onPreviewed }) {
                 <KeywordField name={`items[${index}][keywords]`} externalValue={keywords} onChangeExternal={setKeywords} />
                 <label className="text-sm font-extrabold md:col-span-2">Additional requirements<textarea className="field mt-1 min-h-24" name={`items[${index}][requirements]`} value={requirements} onChange={(e) => setRequirements(e.target.value)} maxLength={5000} /></label>
             </div>
-            {preview?.html ? (
-                <section className="rounded-2xl border border-[#E3E5E8] bg-[#FAFBFC] p-5" aria-label="Sample blog preview">
-                    <p className="text-xs font-extrabold tracking-[0.08em] text-[#D63A10] uppercase">Sample blog</p>
-                    <h3 className="mt-2 text-xl font-extrabold">{preview.title}</h3>
-                    <div className="sample-blog-prose mt-4 text-sm leading-7 text-navy" dangerouslySetInnerHTML={{ __html: preview.html }} />
-                </section>
-            ) : null}
             <SampleBlogStudio
                 open={studioOpen}
                 onClose={() => setStudioOpen(false)}
@@ -1025,9 +1019,9 @@ function CheckoutItem({ item, index, page, previewAsk = 0, onPreviewed }) {
                     targetUrl: capturedTargetUrl,
                     anchorText: anchor,
                     hostDomain,
+                    niche,
                 }}
-                onGenerated={(article) => {
-                    setPreview(article);
+                onGenerated={() => {
                     onPreviewed?.();
                 }}
                 onApply={({ title: generatedTitle, keywords: usedKeywords, summary }) => {

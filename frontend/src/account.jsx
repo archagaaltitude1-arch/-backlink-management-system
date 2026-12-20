@@ -1218,7 +1218,6 @@ function OrderCheckoutScreen({ page, send }) {
     const items = rows(page.data.cart?.items);
     const [studioItem, setStudioItem] = useState(null);
     const [previewReady, setPreviewReady] = useState(false);
-    const [preview, setPreview] = useState(null);
 
     function openStudioFor(index) {
         const current = items[index] || {};
@@ -1235,6 +1234,7 @@ function OrderCheckoutScreen({ page, send }) {
             anchorText: document.getElementById(`anchor_text_${index}`)?.value || '',
             targetUrl,
             hostDomain: current.website?.domain || current.domain || '',
+            niche: current.website?.niche || current.niche || '',
         });
     }
 
@@ -1254,13 +1254,6 @@ function OrderCheckoutScreen({ page, send }) {
                 </button>
             </div>
             {Object.keys(page.errors || {}).length > 0 ? <div className="rounded-xl bg-red-50 p-4 text-sm text-red-800">Please check the fields and try again.</div> : null}
-            {preview?.html ? (
-                <section className="rounded-2xl border border-navy/10 bg-white p-6" aria-label="Sample blog preview">
-                    <p className="text-xs font-extrabold tracking-[0.08em] text-[#D63A10] uppercase">Sample blog</p>
-                    <h2 className="mt-2 text-xl font-semibold">{preview.title}</h2>
-                    <div className="sample-blog-prose mt-4 text-sm leading-7" dangerouslySetInnerHTML={{ __html: preview.html }} />
-                </section>
-            ) : null}
             <PostForm action="/orders" className="space-y-6" send={send} beforeSubmit={() => {
                 if (!previewReady) {
                     openStudioFor(0);
@@ -1314,9 +1307,9 @@ function OrderCheckoutScreen({ page, send }) {
                     targetUrl: studioItem?.targetUrl || '',
                     anchorText: studioItem?.anchorText || '',
                     hostDomain: studioItem?.hostDomain || '',
+                    niche: studioItem?.niche || '',
                 }}
-                onGenerated={(article) => {
-                    setPreview(article);
+                onGenerated={() => {
                     setPreviewReady(true);
                 }}
                 onApply={({ title: generatedTitle, summary }) => {
