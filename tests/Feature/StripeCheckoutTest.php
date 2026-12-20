@@ -141,6 +141,8 @@ class StripeCheckoutTest extends TestCase
 
             $this->assertStringNotContainsString('Laravel', $body);
             $this->assertStringNotContainsString('View your order', $body);
+            $this->assertStringNotContainsString('Go to your dashboard', $body);
+            $this->assertStringNotContainsString('<a href=', $html);
 
             $this->assertStringNotContainsString('THANKYOU-', $body);
             $this->assertStringNotContainsString('ORDER-', $body);

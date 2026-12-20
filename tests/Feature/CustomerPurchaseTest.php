@@ -117,7 +117,10 @@ class CustomerPurchaseTest extends TestCase
             $receipt = $mail->rawAttachments[0];
 
             $this->assertStringContainsString('Your order is confirmed', $html);
+            $this->assertStringContainsString($invoice->invoice_number, $html);
             $this->assertStringContainsString('The BacklinkPro team', $html);
+            $this->assertStringNotContainsString('<a href=', $html);
+            $this->assertStringNotContainsString('Go to your dashboard', $html);
             $this->assertStringNotContainsString('View your order', $html);
             $this->assertStringNotContainsString('View your order', $text);
             $this->assertStringNotContainsString('awaiting admin approval', $html);
