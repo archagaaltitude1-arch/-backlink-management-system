@@ -19,6 +19,7 @@ export function PublishView({ page, send }) {
     const types = ['write_and_publish', 'niche_edit', 'contextual_link', 'text_link']
         .map((key) => catalog.find((type) => type.key === key))
         .filter(Boolean);
+    const highlightedTypes = ['Guest Post', 'Contextual Link', 'Text Link'];
     const topics = offer.content_topics || ['General'];
     const metrics = offer.metrics || {};
     const [choice, setChoice] = useState(types[0]?.key || 'write_and_publish');
@@ -28,6 +29,8 @@ export function PublishView({ page, send }) {
     const [pending, setPending] = useState(false);
     const [error, setError] = useState('');
     const selected = types.find((type) => type.key === choice) || types[0] || {};
+    const titleService = selected.label || 'Guest Post';
+    const highlightTitle = highlightedTypes.includes(titleService);
     const unit = Number.isFinite(Number(offer.price)) ? Number(offer.price) : null;
     const addonPrice = offer.writing_addon_price === null || offer.writing_addon_price === undefined || offer.writing_addon_price === '' || !Number.isFinite(Number(offer.writing_addon_price))
         ? null
@@ -72,7 +75,7 @@ export function PublishView({ page, send }) {
                     </div>
                     <div className="space-y-4">
                         <header className="rounded-2xl border border-[#E3E5E8] bg-white p-5">
-                            <h1 className="text-3xl font-extrabold">Publish a Guest Post on {offer.display_name}</h1>
+                            <h1 className="text-3xl font-extrabold">Publish a {highlightTitle ? <mark className="rounded-md bg-[#111111] px-2 py-0.5 text-white">{titleService}</mark> : titleService} on {offer.display_name}</h1>
                             <div className="mt-3 flex flex-wrap items-center gap-2">
                                 {offer.premium ? <span className="inline-flex min-h-8 items-center rounded-full bg-brand px-3 text-sm font-bold text-white">Premium publisher</span> : null}
                                 <span className="inline-flex min-h-8 items-center rounded-full border border-[#E3E5E8] px-3 text-sm font-bold">Site ID: {offer.site_id}</span>
@@ -156,10 +159,10 @@ export function PublishView({ page, send }) {
                     </div>
                 </div>
 
-                <div className="mt-8 rounded-[20px] border border-[#E3E5E8] bg-white p-5">
-                    <div className="flex gap-1 border-b border-[#E3E5E8]" role="tablist">
-                        <button type="button" role="tab" className={`min-h-12 px-4 font-extrabold ${panel === 'description' ? 'border-b-[3px] border-brand text-navy' : 'text-[#4A5560]'}`} aria-selected={panel === 'description'} onClick={() => setPanel('description')}>Description</button>
-                        <button type="button" role="tab" className={`min-h-12 px-4 font-extrabold ${panel === 'reviews' ? 'border-b-[3px] border-brand text-navy' : 'text-[#4A5560]'}`} aria-selected={panel === 'reviews'} onClick={() => setPanel('reviews')}>Reviews ({offer.reviews?.count || 0})</button>
+                <div className="mt-8 rounded-[20px] border border-white/10 bg-[#111111] p-5 text-white">
+                    <div className="flex gap-1 border-b border-white/10" role="tablist">
+                        <button type="button" role="tab" className={`min-h-12 px-4 font-extrabold ${panel === 'description' ? 'border-b-[3px] border-brand text-white' : 'text-white/60'}`} aria-selected={panel === 'description'} onClick={() => setPanel('description')}>Description</button>
+                        <button type="button" role="tab" className={`min-h-12 px-4 font-extrabold ${panel === 'reviews' ? 'border-b-[3px] border-brand text-white' : 'text-white/60'}`} aria-selected={panel === 'reviews'} onClick={() => setPanel('reviews')}>Reviews ({offer.reviews?.count || 0})</button>
                     </div>
                     {panel === 'description' ? <Description offer={offer} /> : <Reviews reviews={offer.reviews || {}} />}
                 </div>
@@ -185,31 +188,31 @@ export function PublishView({ page, send }) {
 
 function Facts({ offer }) {
     return (
-        <section className="grid grid-cols-2 gap-2" aria-label="Publisher facts">
-            <article className="rounded-2xl border border-[#E3E5E8] bg-white p-4 text-center"><p className="font-bold">{offer.primary_category || '—'}</p><p className="mt-1 text-sm text-[#4A5560]">Primary category</p></article>
-            <article className="rounded-2xl border border-[#E3E5E8] bg-white p-4 text-center"><p className="font-bold">{offer.language || '—'}</p><p className="mt-1 text-sm text-[#4A5560]">Language</p></article>
-            <article className="rounded-2xl border border-[#E3E5E8] bg-white p-4 text-center"><p className="font-bold">{offer.foreign_language_accepted === true ? 'Accepted' : offer.foreign_language_accepted === false ? 'Not accepted' : '—'}</p><p className="mt-1 text-sm text-[#4A5560]">Foreign-language anchors</p></article>
-            <article className="rounded-2xl border border-[#E3E5E8] bg-white p-4 text-center"><p className="font-bold">{offer.google_news === true ? 'Included' : offer.google_news === false ? 'Not included' : '—'}</p><p className="mt-1 text-sm text-[#4A5560]">Google News</p></article>
+        <section className="grid grid-cols-2 gap-3" aria-label="Publisher facts">
+            <article className="rounded-2xl border border-white bg-[#F7F8FA] p-4 text-center shadow-[7px_7px_16px_rgba(21,32,41,0.12),-6px_-6px_14px_#fff,inset_0_1px_0_rgba(255,255,255,0.95)]"><p className="font-bold">{offer.primary_category || '—'}</p><p className="mt-1 text-sm text-[#4A5560]">Primary category</p></article>
+            <article className="rounded-2xl border border-white bg-[#F7F8FA] p-4 text-center shadow-[7px_7px_16px_rgba(21,32,41,0.12),-6px_-6px_14px_#fff,inset_0_1px_0_rgba(255,255,255,0.95)]"><p className="font-bold">{offer.language || '—'}</p><p className="mt-1 text-sm text-[#4A5560]">Language</p></article>
+            <article className="rounded-2xl border border-white bg-[#F7F8FA] p-4 text-center shadow-[7px_7px_16px_rgba(21,32,41,0.12),-6px_-6px_14px_#fff,inset_0_1px_0_rgba(255,255,255,0.95)]"><p className="font-bold">{offer.foreign_language_accepted === true ? 'Accepted' : offer.foreign_language_accepted === false ? 'Not accepted' : '—'}</p><p className="mt-1 text-sm text-[#4A5560]">Foreign-language anchors</p></article>
+            <article className="rounded-2xl border border-white bg-[#F7F8FA] p-4 text-center shadow-[7px_7px_16px_rgba(21,32,41,0.12),-6px_-6px_14px_#fff,inset_0_1px_0_rgba(255,255,255,0.95)]"><p className="font-bold">{offer.google_news === true ? 'Included' : offer.google_news === false ? 'Not included' : '—'}</p><p className="mt-1 text-sm text-[#4A5560]">Google News</p></article>
         </section>
     );
 }
 
 function Metrics({ metrics, trends, domain }) {
     const boxes = [
-        ['Authority', 'border-[#3D7BC4]', 'bg-[#3D7BC4] text-white', [
+        ['Authority', 'border-[#3D7BC4]', 'bg-[#3D7BC4] text-white', 'text-[#3D7BC4]', [
             ['DA', metrics.da, 'flat', '#3D7BC4'],
             ['PA', metrics.pa],
         ]],
-        ['Trust', 'border-[#C0392B]', 'bg-[#FDE8E8] text-[#C0392B]', [
+        ['Trust', 'border-[#16A36A]', 'bg-[#16A36A] text-white', 'text-[#0F766E]', [
             ['TF', metrics.tf],
             ['CF', metrics.cf],
         ]],
-        ['Strength', 'border-brand', 'bg-[#FFF1EC] text-brand', [
+        ['Strength', 'border-brand', 'bg-brand text-white', 'text-brand', [
             ['DR', metrics.dr, trends.dr, '#FF4917'],
             ['Traffic', metrics.traffic, trends.traffic, '#FF4917'],
             ['Keywords', metrics.keywords],
         ]],
-        ['Link profile', 'border-[#17663A]', 'bg-[#E7F5EC] text-[#17663A]', [
+        ['Link profile', 'border-[#17663A]', 'bg-[#17663A] text-white', 'text-[#17663A]', [
             ['Backlinks', metrics.backlinks],
             ['Ref. domains', metrics.referring_domains],
             ['Spam', metrics.spam, null, null, true],
@@ -217,23 +220,50 @@ function Metrics({ metrics, trends, domain }) {
     ];
 
     return (
-        <section className="grid gap-2" aria-label="Website metrics">
-            {boxes.map(([name, border, badge, stats]) => (
-                <article key={name} className={`flex overflow-hidden rounded-xl border bg-white ${border}`}>
-                    <div className={`grid w-24 shrink-0 place-items-center px-2 text-center text-sm font-extrabold ${badge}`}>{name}</div>
-                    <div className="flex flex-wrap gap-4 p-3">
-                        {stats.map(([label, value, series, color, percent]) => (
-                            <div key={label} className="min-w-16">
-                                <p className="text-xs text-[#4A5560] underline">{label}</p>
-                                <p className={`text-xl font-extrabold ${percent && Number(value) >= 30 ? 'text-[#A3221F]' : ''}`}>{percent && Number.isFinite(Number(value)) ? `${figure(value)}%` : figure(value)}</p>
-                                {series === 'flat' ? <Sparkline flat value={value} color={color} showValue={false} label={`${label} trend, flat preview`} /> : null}
-                                {Array.isArray(series) && series.length >= 2 ? <Sparkline points={series} seed={`${domain}-${label}`} color={color} showValue={false} label={`${label} over 12 months`} /> : null}
-                            </div>
-                        ))}
+        <section className="grid gap-3" aria-label="Website metrics">
+            {boxes.map(([name, border, badge, valueClass, stats]) => (
+                <article key={name} className={`flex overflow-hidden rounded-2xl border bg-white ${border}`}>
+                    <div className={`grid w-28 shrink-0 place-items-center px-3 text-center text-sm font-extrabold ${badge}`}>{name}</div>
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-4 p-4">
+                        <div className={`grid min-w-0 items-center gap-4 ${name === 'Trust' ? 'grid-cols-2' : stats.length > 2 ? 'flex-1 grid-cols-2 sm:grid-cols-3' : 'flex-1 grid-cols-2'}`}>
+                            {stats.map(([label, value, series, color, percent]) => (
+                                <div key={label} className="min-w-0">
+                                    <p className="text-xs text-[#4A5560] underline">{label}</p>
+                                    <p className={`text-xl font-extrabold ${percent && Number(value) >= 30 ? 'text-[#A3221F]' : valueClass}`}>{percent && Number.isFinite(Number(value)) ? `${figure(value)}%` : figure(value)}</p>
+                                    {series === 'flat' ? <Sparkline flat value={value} color={color} showValue={false} label={`${label} trend, flat preview`} /> : null}
+                                    {Array.isArray(series) && series.length >= 2 ? <Sparkline points={series} seed={`${domain}-${label}`} color={color} showValue={false} label={`${label} over 12 months`} /> : null}
+                                </div>
+                            ))}
+                        </div>
+                        {name === 'Trust' ? <TrustGraph tf={metrics.tf} cf={metrics.cf} /> : null}
                     </div>
                 </article>
             ))}
         </section>
+    );
+}
+
+function TrustGraph({ tf, cf }) {
+    const bars = [
+        ['TF', tf, '#16A36A'],
+        ['CF', cf, '#0F766E'],
+    ];
+
+    return (
+        <div className="flex h-[84px] items-end gap-3 border-l border-[#D7E8DE] pl-4" role="img" aria-label={`Trust Flow ${figure(tf)} and Citation Flow ${figure(cf)}, scored out of 100`}>
+            {bars.map(([label, value, color]) => {
+                const score = Number.isFinite(Number(value)) ? Math.min(100, Math.max(0, Number(value))) : 0;
+
+                return (
+                    <div key={label} className="flex h-full w-12 flex-col items-center justify-end gap-1">
+                        <span className="flex h-14 w-full items-end overflow-hidden rounded-md bg-[#DDF3E6]">
+                            <span className="block w-full rounded-t-md" style={{ height: `${Math.max(score, 4)}%`, backgroundColor: color }} />
+                        </span>
+                        <span className="text-[11px] font-extrabold text-[#0F766E]">{label}</span>
+                    </div>
+                );
+            })}
+        </div>
     );
 }
 
@@ -243,7 +273,7 @@ function Countries({ rows, others }) {
     }
 
     return (
-        <section className="rounded-2xl border border-[#E3E5E8] bg-white p-4">
+        <section className="rounded-2xl border border-white bg-[#F7F8FA] p-4 shadow-[7px_7px_16px_rgba(21,32,41,0.12),-6px_-6px_14px_#fff,inset_0_1px_0_rgba(255,255,255,0.95)]">
             <h2 className="text-lg font-extrabold">Top countries</h2>
             <ol className="mt-3 space-y-2">
                 {rows.map((row, index) => (
@@ -264,13 +294,13 @@ function Countries({ rows, others }) {
 function Description({ offer }) {
     return (
         <div className="mt-4 space-y-4">
-            <p className="rounded-xl border-l-[3px] border-brand bg-[#FFF8F6] p-4 leading-7">{offer.lead}</p>
+            <p className="rounded-xl border-l-[3px] border-brand bg-white/5 p-4 leading-7 text-white">{offer.lead}</p>
             <div className="flex flex-wrap gap-2">
                 {(offer.categories || []).map((category) => (
-                    <A key={category} href={`/niches/${category.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`} className="inline-flex min-h-9 items-center rounded-full bg-[#FFF1EC] px-3 text-sm font-extrabold text-brand-dark">{category}</A>
+                    <A key={category} href={`/niches/${category.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`} className="inline-flex min-h-9 items-center rounded-full bg-brand/15 px-3 text-sm font-extrabold text-[#FF8A5C]">{category}</A>
                 ))}
             </div>
-            <p className="text-sm text-[#4A5560]">Organic keywords: {compact(offer.metrics?.keywords) || '—'}</p>
+            <p className="text-sm text-white/60">Organic keywords: {compact(offer.metrics?.keywords) || '—'}</p>
         </div>
     );
 }
@@ -279,15 +309,15 @@ function Reviews({ reviews }) {
     const items = reviews.items || reviews.list || [];
 
     if (!items.length) {
-        return <p className="mt-4 rounded-2xl border border-dashed border-[#E3E5E8] p-6 text-center text-[#4A5560]">No reviews yet.</p>;
+        return <p className="mt-4 rounded-2xl border border-dashed border-white/15 p-6 text-center text-white/60">No reviews yet.</p>;
     }
 
     return (
         <ul className="mt-4 space-y-3">
             {items.map((review) => (
-                <li key={`${review.name}-${review.created_at || review.body}`} className="rounded-2xl border border-[#E3E5E8] p-4">
+                <li key={`${review.name}-${review.created_at || review.body}`} className="rounded-2xl border border-white/10 p-4">
                     <p className="font-bold">{review.name || 'Customer'} <span className="text-brand">{'★'.repeat(Number(review.rating) || 0)}</span></p>
-                    <p className="mt-2 text-sm text-[#4A5560]">{review.body || review.comment}</p>
+                    <p className="mt-2 text-sm text-white/60">{review.body || review.comment}</p>
                 </li>
             ))}
         </ul>

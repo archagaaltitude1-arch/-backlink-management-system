@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { A, Flash, money } from './chrome';
 import { PublisherBoard } from './listings';
 import { FaqSection } from './faq-section';
@@ -366,7 +367,7 @@ export function ServicePage({ page, send }) {
                     <p className="text-xs font-extrabold tracking-[0.1em] text-brand-dark uppercase">Packages</p>
                     <h2 id="packages-heading" className="mt-3 text-4xl font-extrabold! tracking-tight text-navy lg:text-5xl">{details.packages_title}</h2>
                     <p className="mt-4 max-w-[46ch] text-lg font-semibold leading-7 text-navy">{details.packages_intro || 'Choose a package that fits your requirements.'}</p>
-                    {tabs.length > 0 ? <div className="mt-7"><PackageTabs tabs={tabs} send={send} /></div> : (
+                    {tabs.length > 0 ? <div className="mt-7"><PackageTabs tabs={tabs} /></div> : (
                         <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                             {tiers.map((tier) => (
                                 <article key={tier.name} id={`tier-${slugify(tier.name)}`} className={`flex flex-col rounded-[20px] border p-5 shadow-[0_10px_28px_rgba(17,17,17,0.05)] ${tier.popular ? 'border-brand bg-[#FFF8F6]' : 'border-[#E3E5E8] bg-white'}`}>
@@ -444,37 +445,28 @@ const packageLooks = {
     enterprise: 'bg-[#E5F6F2] text-[#0F766E]',
 };
 
-export function PackageTabs({ tabs, send }) {
+export function PackageTabs({ tabs }) {
+    const navigate = useNavigate();
     const [active, setActive] = useState(tabs[0]?.key);
     const tab = tabs.find((item) => item.key === active) || tabs[0];
     const [quantity, setQuantity] = useState(tab?.min || 1);
     const selected = Math.min(tab.max, Math.max(tab.min, Number(quantity) || tab.min));
     const priced = tierDisplay(tab, selected);
-    const [pending, setPending] = useState(false);
-    const [errors, setErrors] = useState({});
     const span = tab.max - tab.min;
     const choices = span <= 14 ? Array.from({ length: span + 1 }, (_, index) => tab.min + index) : [];
 
     function choose(item) {
         setActive(item.key);
         setQuantity(item.min);
-        setErrors({});
     }
 
     function move(next) {
         setQuantity(Math.min(tab.max, Math.max(tab.min, next)));
     }
 
-    async function save(event) {
+    function save(event) {
         event.preventDefault();
-        setPending(true);
-        setErrors({});
-        const result = await send('/cart', 'POST', { package_slug: tab.slug, order_type: 'package', backlinks: selected });
-        setPending(false);
-
-        if (result?.errors) {
-            setErrors(result.errors);
-        }
+        navigate(`/packages/${tab.slug}?backlinks=${selected}`);
     }
 
     return (
@@ -543,8 +535,7 @@ export function PackageTabs({ tabs, send }) {
                             <p className="font-sans text-sm font-semibold text-white/70">{priced.custom ? 'Starting price' : 'Final price'}</p>
                             <p key={`${tab.key}-${priced.final}`} className="price-live mt-1 font-sans text-5xl leading-none font-extrabold!">{money(priced.final)}</p>
                         </div>
-                        {Object.values(errors).flat().slice(0, 1).map((message) => <p key={message} className="font-sans text-sm font-bold text-[#FFB199]" role="alert">{message}</p>)}
-                        <button className="btn-primary w-full font-extrabold!" type="submit" disabled={pending}>{pending ? 'Saving…' : 'Choose websites'}</button>
+                        <button className="btn-primary w-full font-extrabold!" type="submit">Buy now</button>
                     </div>
                 </form>
             </div>

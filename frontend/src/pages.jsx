@@ -250,7 +250,7 @@ function ServiceScreen({ page, send }) {
     return <ServicePage page={page} send={send} />;
 }
 
-function PackagesScreen({ page, send }) {
+function PackagesScreen({ page }) {
     const selections = page.data.packageSelections || [];
     const [service, setService] = useState(selections[0]?.slug || '');
     const current = selections.find((item) => item.slug === service) || selections[0];
@@ -269,7 +269,7 @@ function PackagesScreen({ page, send }) {
                         );
                     })}
                 </div>
-                {current?.tabs?.length ? <div className="mt-6"><PackageTabs key={current.slug} tabs={current.tabs} send={send} /></div> : null}
+                {current?.tabs?.length ? <div className="mt-6"><PackageTabs key={current.slug} tabs={current.tabs} /></div> : null}
             </div>
         </section>
     );
