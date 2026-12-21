@@ -67,7 +67,7 @@ export function NicheSection({ sectionClass, niches }) {
         {/* Header */}
         <div className="relative grid items-end gap-8 border-b border-[#E6E8EB] px-6 pt-10 pb-8 lg:grid-cols-[1.1fr_1fr] lg:px-12 lg:pt-14">
           <div>
-            <p className="eyebrow inline-flex items-center gap-2 text-brand-dark"><span className="h-2 w-2 rounded-full bg-brand" />Niches</p>
+            <p className="eyebrow inline-flex items-center gap-2 text-brand-dark">Niches</p>
             <h2 id="home-niches-heading" className="mt-4 max-w-xl text-4xl text-[#111111] lg:text-[44px]">Browse Publisher Websites by Niche</h2>
           </div>
           <div className="lg:justify-self-end lg:max-w-md">

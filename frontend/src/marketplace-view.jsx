@@ -159,14 +159,6 @@ export function MarketplaceView({ page, send }) {
 
     return (
         <section className="bg-[#F2F2F2] px-6 py-10 text-navy lg:px-8 lg:py-14">
-            <nav className="text-sm font-bold text-[#4A5560]" aria-label="Breadcrumb">
-                <A href="/">Home</A>
-                <span aria-hidden="true"> / </span>
-                <A href="/marketplace">Marketplace</A>
-                <span aria-hidden="true"> / </span>
-                {profile.primary_slug ? <><A href={`/niches/${profile.primary_slug}`}>{profile.primary}</A><span aria-hidden="true"> / </span></> : null}
-                <span className="text-navy">{profile.domain}</span>
-            </nav>
             {demo ? <p className="mt-3 text-[13px] text-[#4A5560]">Sample data for preview</p> : null}
             <div className="mt-4"><Flash flash={{ ...page.flash, success: notice || page.flash?.success }} errors={{ ...page.errors, ...errors }} /></div>
 

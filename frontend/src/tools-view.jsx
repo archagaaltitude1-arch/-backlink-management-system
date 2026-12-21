@@ -20,7 +20,6 @@ export function ToolView({ page }) {
     return (
         <section className="bg-[#F2F2F2] px-5 py-14">
             <div className="mx-auto w-full">
-                <nav className="text-sm font-bold text-[#4A5560]" aria-label="Breadcrumb"><A href="/">Home</A> / <A href="/tools">Tools</A> / <span className="text-navy">{tool.label}</span></nav>
                 <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
                     <div>
                         <p className="text-[13px] font-extrabold tracking-wide text-brand-dark uppercase">SEO tools</p>

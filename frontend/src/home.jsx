@@ -72,9 +72,9 @@ export function HomePage({ page }) {
                 <svg className="pointer-events-none absolute top-24 right-[8%] hidden h-24 w-24 text-[#C9C3F7] lg:block" viewBox="0 0 100 100" aria-hidden="true">{Array.from({ length: 25 }, (_, i) => <circle key={i} cx={10 + (i % 5) * 20} cy={10 + Math.floor(i / 5) * 20} r="3" fill="currentColor" />)}</svg>
 
                 <div className="relative mx-auto w-full max-w-7xl">
-                    <p className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-4 py-1.5 text-sm font-bold tracking-widest text-white uppercase"><span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />Do it yourself</p>
-                    <h2 className="mt-4 text-3xl font-extrabold text-[#111111] lg:text-5xl">Prefer to Choose <span className="relative inline-block text-brand">Every Website<svg className="absolute -bottom-2 left-0 h-3 w-full text-[#FFC93C]" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9C50 2 150 2 198 8" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg></span> Yourself?</h2>
-                    <p className="mx-auto mt-5 max-w-3xl text-lg font-bold text-[#4A5560]">Shop contextual placements straight from our publisher marketplace. Filter by metrics, niche and price, see everything up front, and order in minutes.</p>
+                    <p className="inline-flex items-center gap-2 rounded-full bg-[#111111] px-4 py-1.5 text-sm font-bold tracking-widest text-white uppercase">Do it yourself</p>
+                    <h2 className="mx-auto mt-5 max-w-3xl text-3xl leading-tight font-extrabold text-balance text-[#111111] lg:text-5xl">Prefer to Choose <span className="text-brand">Every Website</span> Yourself?</h2>
+                    <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 font-semibold text-pretty text-[#4A5560]">Shop contextual placements straight from our publisher marketplace. Filter by metrics, niche and price, see everything up front, and order in minutes.</p>
                     <div className="mt-12 grid auto-rows-fr gap-6 text-left md:grid-cols-2 lg:grid-cols-3">
                         {[
                             [`${publishers} Checked Publishers`, 'Each website is reviewed by our team for real traffic and genuine content before it\'s listed.', null, 'publishers', ['#FF6B3D', '#FFB347'], '#FFF1EA'],
@@ -117,22 +117,22 @@ export function HomePage({ page }) {
                             ))}
                             <span className="ml-auto rounded-full bg-[#FFF1EC] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.08em] text-[#D63A10] ring-1 ring-[#FF4917]/20 uppercase">Sample</span>
                         </div>
-                        <div className="overflow-x-auto p-2 sm:p-3">
-                            <table className="w-full min-w-[1240px] border-separate border-spacing-y-2 text-left text-[13px]">
+                        <div className="overflow-x-auto bg-white xl:overflow-x-visible" style={{ zoom: 0.85 }}>
+                            <table className="-m-px w-[calc(100%+2px)] min-w-[1240px] border-collapse text-left text-[13px] xl:min-w-0">
                                 <thead>
                                     <tr>
-                                        <th className="pt-1.5 pr-3 pb-2 pl-4 text-left text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Website URL</th>
-                                        <th className="px-2 pt-1.5 pb-2 text-center text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">AS</th>
-                                        <th className="px-2 pt-1.5 pb-2 text-center text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">DA</th>
-                                        <th className="px-2 pt-1.5 pb-2 text-center text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">DR</th>
-                                        <th className="px-3 pt-1.5 pb-2 text-left text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Niche</th>
-                                        <th className="px-3 pt-1.5 pb-2 text-left text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Language</th>
-                                        <th className="px-2.5 pt-1.5 pb-2 text-center text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Ahrefs traffic</th>
-                                        <th className="px-2.5 pt-1.5 pb-2 text-center text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Ahrefs keywords</th>
-                                        <th className="px-3 pt-1.5 pb-2 text-left text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Countries</th>
-                                        <th className="px-2.5 pt-1.5 pb-2 text-center text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Semrush traffic</th>
-                                        <th className="px-3 pt-1.5 pb-2 text-right text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Price</th>
-                                        <th className="pt-1.5 pr-4 pb-2 pl-3 text-right text-[10.5px] font-bold tracking-[0.09em] whitespace-nowrap text-slate-500 uppercase">Buy now</th>
+                                        <th className="border border-slate-200 bg-slate-50 py-3 pr-3 pl-4 text-left text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">Website URL</th>
+                                        <th className="border border-slate-200 bg-slate-50 py-3 px-2 text-center text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">AS</th>
+                                        <th className="border border-slate-200 bg-slate-50 py-3 px-2 text-center text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">DA</th>
+                                        <th className="border border-slate-200 bg-slate-50 py-3 px-2 text-center text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">DR</th>
+                                        <th className="border border-slate-200 bg-slate-50 py-3 px-3 text-left text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">Niche</th>
+                                        <th className="border border-slate-200 bg-slate-50 py-3 px-3 text-left text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">Language</th>
+                                        <th className="border border-slate-200 bg-slate-50 py-3 px-2.5 text-center text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">Ahrefs traffic</th>
+                                        <th className="border border-slate-200 bg-slate-50 py-3 px-2.5 text-center text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">Ahrefs keywords</th>
+                                        <th className="border border-slate-200 bg-slate-50 py-3 px-3 text-left text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">Countries</th>
+                                        <th className="border border-slate-200 bg-slate-50 py-3 px-2.5 text-center text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">Semrush traffic</th>
+                                        <th className="border border-slate-200 bg-slate-50 py-3 px-3 text-right text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">Price</th>
+                                        <th className="border border-slate-200 bg-slate-50 py-3 pr-4 pl-3 text-right text-[10.5px] font-bold tracking-[0.09em] text-slate-500 uppercase">Buy now</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -150,11 +150,11 @@ export function HomePage({ page }) {
                                                     ? { text: 'text-sky-800', bar: 'bg-sky-500', pct }
                                                     : { text: 'text-slate-700', bar: 'bg-slate-400', pct };
                                         };
-                                        const td = 'border-y border-slate-200/85 bg-white transition-colors duration-150 group-hover:border-[#FF4917]/35 group-hover:bg-[#FFFCFB]';
+                                        const td = 'border border-slate-200 bg-white transition-colors duration-150 group-hover:bg-[#FFF8F5]';
 
                                         return (
-                                            <tr key={sample.domain} className="group rounded-xl shadow-[0_1px_3px_rgba(15,23,42,0.04)] transition-shadow duration-150 hover:shadow-[0_10px_24px_-12px_rgba(15,23,42,0.16)]">
-                                                <td className={`${td} rounded-l-xl border-l py-2.5 pr-3 pl-4 align-middle`}>
+                                            <tr key={sample.domain} className="group">
+                                                <td className={`${td} py-2.5 pr-3 pl-4 align-middle`}>
                                                     <span className="inline-flex items-center gap-2.5">
                                                         <span className="grid size-7 shrink-0 place-items-center bg-[#FFF1EC] text-[11px] font-extrabold text-[#D63A10] transition-colors group-hover:bg-[#FF4917] group-hover:text-white" style={{ clipPath: 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)' }}>{initial}</span>
                                                         <span className="text-[13.5px] font-semibold whitespace-nowrap text-slate-900">{sample.domain}</span>
@@ -179,7 +179,7 @@ export function HomePage({ page }) {
                                                 <td className={`${td} px-3 py-2.5 align-middle`}>{country ? <span className="inline-flex items-center gap-1.5 text-[12px] font-medium tabular-nums whitespace-nowrap text-slate-700"><Flag code={code.toUpperCase() === 'UK' ? 'gb' : code} className="h-[12px] w-[18px] shrink-0 rounded-[2px] ring-1 ring-slate-900/10" />{Number(country[1] || 0).toFixed(1)}%</span> : null}</td>
                                                 <td className={`${td} px-2.5 py-2.5 align-middle`}><div className="flex justify-center"><div className="min-w-[114px] rounded-xl bg-emerald-50/60 px-3 py-2 ring-1 ring-emerald-100/90 transition-colors group-hover:bg-emerald-50/90"><Sparkline seed={`${sample.domain}-semrush`} color="#16A36A" value={sample.semrush_traffic} compact /></div></div></td>
                                                 <td className={`${td} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>{money(sample.price)}</td>
-                                                <td className={`${td} rounded-r-xl border-r py-2.5 pr-4 pl-3 text-right align-middle`}>
+                                                <td className={`${td} py-2.5 pr-4 pl-3 text-right align-middle`}>
                                                     <div className="inline-flex items-center justify-end gap-1.5">
                                                         <A href={`/publish/${sample.domain}`} className="inline-flex h-8 items-center justify-center gap-1 rounded-full bg-[#FF4917] px-3.5 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-white uppercase shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)] transition-all hover:bg-[#D63A10]">Buy now <span aria-hidden="true">→</span></A>
                                                     </div>
@@ -191,7 +191,7 @@ export function HomePage({ page }) {
                             </table>
                         </div>
                     </div>
-                    <div className="mt-6"><A href="/publishers#all-publishers" className="btn-primary">See the publisher list</A></div>
+                    <div className="mt-14 lg:mt-16"><A href="/publishers#all-publishers" className="btn-primary">See the publisher list</A></div>
                 </div>
             </section>
         </div>

@@ -62,7 +62,6 @@
                 <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(65%_50%_at_75%_18%,rgba(255,73,23,0.18),transparent_62%),radial-gradient(50%_50%_at_18%_90%,rgba(45,212,191,0.1),transparent_60%)]"></div>
                 <div class="relative z-10 flex items-center">
                     <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-white/85 backdrop-blur-md">
-                        <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
                         Verified Publisher Network
                     </span>
                 </div>

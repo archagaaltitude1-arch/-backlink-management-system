@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Schema;
 
 class PublicPackages
 {
+    /** Highest price, in whole dollars, any package tab can reach. */
+    private const PRICE_CEILING = 15.0;
+
     /**
      * @return array<int, array{title: string, sections: array<int, array{title: string, items: array<int, array{label: string, slug: string, href: string}>}>}>
      */
@@ -65,7 +68,7 @@ class PublicPackages
                 'flag' => null,
                 'name' => 'Starter',
                 'size' => '5 backlinks',
-                'amount' => 49,
+                'amount' => 6,
                 'price_prefix' => '',
                 'popular' => false,
                 'summary' => 'A display backlink package for 5 backlinks.',
@@ -77,7 +80,7 @@ class PublicPackages
                 'flag' => null,
                 'name' => 'Growth',
                 'size' => '10 backlinks',
-                'amount' => 89,
+                'amount' => 9,
                 'price_prefix' => '',
                 'popular' => true,
                 'summary' => 'A display backlink package for 10 backlinks. The price per link is lower than Starter.',
@@ -89,7 +92,7 @@ class PublicPackages
                 'flag' => null,
                 'name' => 'Professional',
                 'size' => '25 backlinks',
-                'amount' => 199,
+                'amount' => 12,
                 'price_prefix' => '',
                 'popular' => false,
                 'summary' => 'A display backlink package for 25 backlinks, with the lowest price per link.',
@@ -101,7 +104,7 @@ class PublicPackages
                 'flag' => null,
                 'name' => 'Enterprise',
                 'size' => 'Custom campaign',
-                'amount' => 399,
+                'amount' => 14,
                 'price_prefix' => 'From ',
                 'popular' => false,
                 'summary' => 'A custom backlink campaign. The price starts here and follows the campaign size.',
@@ -277,15 +280,16 @@ class PublicPackages
                 'subtotal' => null,
                 'discount_percent' => 0,
                 'discount_amount' => 0.0,
-                'final' => round($packageTotal, 2),
+                'final' => round($packageTotal),
                 'starting' => true,
             ];
         }
 
-        $divisor = $stored['quantity'] ?? (is_numeric($offer['count']) ? (int) $offer['count'] : 0);
-        $unit = $divisor > 0 ? round($packageTotal / $divisor, 2) : round($packageTotal, 2);
-        $subtotal = round($unit * $quantity, 2);
-        $discountAmount = round($subtotal * ($band['discount'] / 100), 2);
+        // Whole dollars, never above the package ceiling: the tab costs the package
+        // price at its starting link count and grows with the links, capped at $15.
+        $subtotal = min(self::PRICE_CEILING, round($packageTotal * $quantity / max(1, $band['min'])));
+        $unit = round($subtotal / $quantity, 2);
+        $discountAmount = round($subtotal * ($band['discount'] / 100));
 
         return [
             'custom' => false,
@@ -294,7 +298,7 @@ class PublicPackages
             'subtotal' => $subtotal,
             'discount_percent' => $band['discount'],
             'discount_amount' => $discountAmount,
-            'final' => round($subtotal - $discountAmount, 2),
+            'final' => $subtotal - $discountAmount,
             'starting' => false,
         ];
     }
@@ -730,22 +734,22 @@ class PublicPackages
         ];
 
         $text = [
-            'starter' => ['Starter', 39, '', '5', '5 links', '5 text links', 'DR 30–40', '2–5 days', false],
-            'pro' => ['Pro', 69, '', '10', '10 links', '10 text links', 'DR 40–50', '2–5 days', false],
-            'professional' => ['Professional', 149, '', '25', '25 links', '25 text links', 'DR 50–60', '2–5 days', false],
-            'enterprise' => ['Enterprise', 199, 'From ', 'Custom', 'Custom', 'Custom text links', 'DR 60+', '2–5 days', true],
+            'starter' => ['Starter', 5, '', '5', '5 links', '5 text links', 'DR 30–40', '2–5 days', false],
+            'pro' => ['Pro', 11, '', '10', '10 links', '10 text links', 'DR 40–50', '2–5 days', false],
+            'professional' => ['Professional', 8, '', '25', '25 links', '25 text links', 'DR 50–60', '2–5 days', false],
+            'enterprise' => ['Enterprise', 13, 'From ', 'Custom', 'Custom', 'Custom text links', 'DR 60+', '2–5 days', true],
         ];
         $contextual = [
-            'starter' => ['Starter', 59, '', '5', '5 links', '5 contextual links', 'DR 30–40', '3–7 days', false],
-            'pro' => ['Pro', 99, '', '10', '10 links', '10 contextual links', 'DR 40–50', '3–7 days', false],
-            'professional' => ['Professional', 219, '', '25', '25 links', '25 contextual links', 'DR 50–60', '3–7 days', false],
-            'enterprise' => ['Enterprise', 299, 'From ', 'Custom', 'Custom', 'Custom contextual links', 'DR 60+', '3–7 days', true],
+            'starter' => ['Starter', 7, '', '5', '5 links', '5 contextual links', 'DR 30–40', '3–7 days', false],
+            'pro' => ['Pro', 12, '', '10', '10 links', '10 contextual links', 'DR 40–50', '3–7 days', false],
+            'professional' => ['Professional', 10, '', '25', '25 links', '25 contextual links', 'DR 50–60', '3–7 days', false],
+            'enterprise' => ['Enterprise', 15, 'From ', 'Custom', 'Custom', 'Custom contextual links', 'DR 60+', '3–7 days', true],
         ];
         $guest = [
-            'starter' => ['Starter', 150, '', '10', '10 posts', '10 guest posts', 'DR 50+', 150],
-            'pro' => ['Pro', 200, '', '10', '10 posts', '10 guest posts', 'DR 60+', 200],
-            'professional' => ['Professional', 400, '', '10', '10 posts', '10 guest posts', 'DR 70+', 400],
-            'enterprise' => ['Enterprise', 400, 'From ', 'Custom', 'Custom', 'Custom guest posts', 'DR 70+', 400],
+            'starter' => ['Starter', 9, '', '10', '10 posts', '10 guest posts', 'DR 50+', 9],
+            'pro' => ['Pro', 13, '', '10', '10 posts', '10 guest posts', 'DR 60+', 13],
+            'professional' => ['Professional', 11, '', '10', '10 posts', '10 guest posts', 'DR 70+', 11],
+            'enterprise' => ['Enterprise', 14, 'From ', 'Custom', 'Custom', 'Custom guest posts', 'DR 70+', 14],
         ];
 
         $offers = [];

@@ -55,8 +55,8 @@ export function WhySection({ reasons, renderIcon, stats, sectionClass }) {
                             <span className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-brand to-[#FF8A5C]" aria-hidden="true" />
                             <span className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-brand/25 blur-2xl" aria-hidden="true" />
                             <svg className="pointer-events-none absolute right-3 bottom-1 h-14 w-14 text-white/[0.06]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.6 5.5C6 6.9 3.5 9.9 3.5 14v4.5h6.3v-6.3H6.7c.2-2.3 1.6-4 3.9-4.9Zm10.4 0c-3.6 1.4-6.1 4.4-6.1 8.5v4.5h6.3v-6.3h-3.1c.2-2.3 1.6-4 3.9-4.9Z" /></svg>
-                            <h3 className="relative text-[18px] leading-snug font-extrabold text-white">
-                                Why brands and agencies rely on <span className="text-brand">LinksBee</span> for <span className="relative inline-block">safe, lasting<svg className="absolute -bottom-1.5 left-0 h-2 w-full text-brand" viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M2 6C60 1 140 1 198 5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></span> link building.
+                            <h3 className="relative text-[18px] leading-[1.8] font-extrabold text-white">
+                                Why brands and agencies rely on <span className="text-brand">LinksBee</span> for <span className="relative inline-block pb-2.5">safe, lasting<svg className="absolute bottom-0 left-0 h-1.5 w-full text-brand" viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M2 6C60 1 140 1 198 5" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg></span> link building.
                             </h3>
                         </div>
                     </div>

@@ -15,7 +15,7 @@ class SampleBlogGeneratorTest extends TestCase
     {
         config([
             'services.anthropic.key' => 'test-anthropic-key',
-            'services.anthropic.model' => 'claude-sonnet-4-20250514',
+            'services.anthropic.model' => 'claude-sonnet-4-6',
             'services.anthropic.version' => '2023-06-01',
         ]);
 
@@ -78,8 +78,47 @@ class SampleBlogGeneratorTest extends TestCase
                 && $request->hasHeader('x-api-key', 'test-anthropic-key')
                 && $request->hasHeader('anthropic-version', '2023-06-01')
                 && $request['model'] === 'claude-haiku-4-5-20251001'
-                && str_contains((string) $request['system'], 'IEEE')
-                && str_contains((string) $request['system'], 'LSI');
+                && str_contains((string) $request['system'], 'Frequently Asked Questions')
+                && str_contains((string) $request['system'], 'Challenges to Consider Before Deployment');
+        });
+    }
+
+    public function test_it_sends_the_company_blog_prompt_to_the_current_sonnet_model(): void
+    {
+        config([
+            'services.anthropic.key' => 'test-anthropic-key',
+            'services.anthropic.model' => 'claude-sonnet-4-20250514',
+            'services.anthropic.version' => '2023-06-01',
+        ]);
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.anthropic.com/v1/messages' => Http::response([
+                'content' => [[
+                    'type' => 'text',
+                    'text' => json_encode([
+                        'title' => 'Clearer Checks: How Edge AI in Manufacturing Speeds Production',
+                        'meta_description' => 'Discover how Edge AI in manufacturing improves inspection, monitoring and production efficiency with local, real-time decisions.',
+                        'html' => '<h1>Clearer Checks: How Edge AI in Manufacturing Speeds Production</h1><p>Edge AI in manufacturing can flag a defect beside the line.</p><h2>Frequently Asked Questions</h2><p>Yes. Start with one machine.</p>',
+                    ]),
+                ]],
+            ]),
+        ]);
+
+        $this->postJson(route('customer.sample-blog.generate'), [
+            'keywords' => 'Edge AI in Manufacturing',
+            'language' => 'English',
+            'length' => 'short',
+            'writing_style' => 'seo-ieee',
+            'title_length' => 'long',
+            'model' => 'claude-sonnet-4-20250514',
+        ])->assertOk()
+            ->assertJsonPath('article.model', 'claude-sonnet-4-6');
+
+        Http::assertSent(function (Request $request): bool {
+            return $request->url() === 'https://api.anthropic.com/v1/messages'
+                && $request['model'] === 'claude-sonnet-4-6'
+                && str_contains((string) $request['system'], 'You are the staff writer for a company blog');
         });
     }
 
@@ -87,7 +126,7 @@ class SampleBlogGeneratorTest extends TestCase
     {
         config([
             'services.anthropic.key' => 'test-anthropic-key',
-            'services.anthropic.model' => 'claude-sonnet-4-20250514',
+            'services.anthropic.model' => 'claude-sonnet-4-6',
             'services.anthropic.version' => '2023-06-01',
         ]);
 
@@ -160,7 +199,7 @@ class SampleBlogGeneratorTest extends TestCase
     {
         config([
             'services.anthropic.key' => 'test-anthropic-key',
-            'services.anthropic.model' => 'claude-sonnet-4-20250514',
+            'services.anthropic.model' => 'claude-sonnet-4-6',
             'services.anthropic.version' => '2023-06-01',
         ]);
 
@@ -203,6 +242,145 @@ class SampleBlogGeneratorTest extends TestCase
             'writing_style' => 'seo-ieee',
             'title_length' => 'medium',
         ])->assertOk()
-            ->assertJsonPath('article.word_count', 16);
+            ->assertJsonPath('article.word_count', 20);
+    }
+
+    public function test_it_puts_a_real_commons_photo_at_the_top_of_a_company_blog(): void
+    {
+        config([
+            'services.anthropic.key' => 'test-anthropic-key',
+            'services.anthropic.model' => 'claude-sonnet-4-6',
+            'services.anthropic.version' => '2023-06-01',
+        ]);
+
+        $photo = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Assembly_line_robots.jpg/1400px-Assembly_line_robots.jpg';
+        $secondPhoto = 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Factory_floor.jpg/1400px-Factory_floor.jpg';
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.anthropic.com/v1/messages' => Http::response([
+                'stop_reason' => 'end_turn',
+                'content' => [[
+                    'type' => 'text',
+                    'text' => json_encode([
+                        'title' => 'Smarter Production Lines: How Edge AI Is Changing Modern Manufacturing',
+                        'meta_title' => 'Edge AI in Manufacturing: Smarter, Faster Production',
+                        'meta_description' => 'Discover how Edge AI in manufacturing improves quality inspection, equipment monitoring and production efficiency through real-time intelligence.',
+                        'slug' => 'edge-ai-in-manufacturing',
+                        'secondary_keywords' => ['industrial AI', 'predictive maintenance'],
+                        'image_alt' => 'Robots working on a production line',
+                        'image_query' => 'assembly line robots',
+                        'references' => ['NIST AI Risk Management Framework, National Institute of Standards and Technology.'],
+                        'html' => '<h1>Smarter Production Lines: How Edge AI Is Changing Modern Manufacturing</h1>'
+                            .'<p>Factories use edge AI in manufacturing to check products as they move.</p>'
+                            .'<h2>Challenges to Consider Before Deployment</h2><p>Hardware still has limits.</p>'
+                            .'<table><thead><tr><th>Requirement</th><th>Edge AI</th><th>Cloud AI</th></tr></thead><tbody><tr><td>Real-time response</td><td>Local</td><td>Depends on the network</td></tr></tbody></table>'
+                            .'<h2>Frequently Asked Questions</h2><h3>Is Edge AI useful for small manufacturing businesses?</h3><p>Yes. Start with one machine.</p>'
+                            .'<img src="https://evil.example/tracker.jpg" alt="injected">',
+                    ]),
+                ]],
+            ]),
+            'https://commons.wikimedia.org/*' => Http::response([
+                'query' => [
+                    'pages' => [
+                        '10' => [
+                            'title' => 'File:Company logo.svg',
+                            'imageinfo' => [[
+                                'mime' => 'image/svg+xml',
+                                'thumburl' => 'https://upload.wikimedia.org/wikipedia/commons/logo.svg',
+                            ]],
+                        ],
+                        '11' => [
+                            'title' => 'File:Assembly_line_robots.jpg',
+                            'imageinfo' => [[
+                                'mime' => 'image/jpeg',
+                                'thumburl' => $photo,
+                                'thumbwidth' => 1400,
+                                'thumbheight' => 800,
+                                'extmetadata' => [
+                                    'Artist' => ['value' => '<a href="https://commons.wikimedia.org/wiki/User:Alex">Alex Rivera</a>'],
+                                ],
+                            ]],
+                        ],
+                        '12' => [
+                            'title' => 'File:Factory_worker_portrait.jpg',
+                            'imageinfo' => [[
+                                'mime' => 'image/jpeg',
+                                'thumburl' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Factory_worker_portrait.jpg/800px-Factory_worker_portrait.jpg',
+                                'thumbwidth' => 800,
+                                'thumbheight' => 1200,
+                            ]],
+                        ],
+                        '13' => [
+                            'title' => 'File:Assembly_line_closeup.jpg',
+                            'imageinfo' => [[
+                                'mime' => 'image/jpeg',
+                                'thumburl' => 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Assembly_line_closeup.jpg/600px-Assembly_line_closeup.jpg',
+                                'thumbwidth' => 600,
+                                'thumbheight' => 1600,
+                            ]],
+                        ],
+                        '14' => [
+                            'title' => 'File:Factory_floor.jpg',
+                            'imageinfo' => [[
+                                'mime' => 'image/jpeg',
+                                'thumburl' => $secondPhoto,
+                                'thumbwidth' => 1400,
+                                'thumbheight' => 900,
+                            ]],
+                        ],
+                    ],
+                ],
+            ]),
+        ]);
+
+        $response = $this->postJson(route('customer.sample-blog.generate'), [
+            'keywords' => 'Edge AI in Manufacturing, industrial AI',
+            'language' => 'English',
+            'length' => 'medium',
+            'writing_style' => 'seo-ieee',
+            'title_length' => 'long',
+            'author' => 'Michael K. Perez',
+            'brand' => 'Aerbix',
+            'host_domain' => 'factory.example',
+            'niche' => 'Manufacturing',
+            'image_quality' => 'high',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('article.meta_title', 'Edge AI in Manufacturing: Smarter, Faster Production')
+            ->assertJsonPath('article.slug', '/edge-ai-in-manufacturing/')
+            ->assertJsonPath('article.author', 'Michael K. Perez')
+            ->assertJsonPath('article.image_url', $photo)
+            ->assertJsonPath('article.compliance.has_faq', true)
+            ->assertJsonPath('article.compliance.has_table', true)
+            ->assertJsonPath('article.compliance.has_image', true);
+
+        $html = (string) $response->json('article.html');
+        $this->assertStringStartsWith('<figure><img src="'.$photo.'" alt="Robots working on a production line"></figure>', $html);
+        $this->assertStringContainsString('<figure><img src="'.$secondPhoto.'" alt="Factory floor"></figure><h2>Challenges to Consider Before Deployment</h2>', $html);
+        $this->assertStringNotContainsString('Factory_worker_portrait', $html);
+        $this->assertStringNotContainsString('Assembly_line_closeup', $html);
+        $this->assertStringContainsString('<strong>Author:</strong> Michael K. Perez', $html);
+        $this->assertStringContainsString('<strong>Date:</strong>', $html);
+        $this->assertStringContainsString('<div class="blog-table"><table>', $html);
+        $this->assertStringNotContainsString('evil.example', $html);
+        $this->assertStringContainsString('Alex Rivera', (string) $response->json('article.image_credit'));
+        $this->assertStringNotContainsString('<a href', (string) $response->json('article.image_credit'));
+
+        Http::assertSent(function (Request $request): bool {
+            return str_contains($request->url(), 'commons.wikimedia.org')
+                && str_contains(urldecode($request->url()), 'assembly line robots')
+                && str_contains(urldecode($request->url()), 'iiurlwidth=1600')
+                && str_contains((string) $request->header('User-Agent')[0], 'SampleBlog');
+        });
+
+        Http::assertSent(function (Request $request): bool {
+            return $request->url() === 'https://api.anthropic.com/v1/messages'
+                && str_contains((string) $request['messages'][0]['content'], 'Aerbix')
+                && str_contains((string) $request['messages'][0]['content'], 'Publisher niche: Manufacturing')
+                && str_contains((string) $request['messages'][0]['content'], 'factory.example')
+                && str_contains((string) $request['system'], 'image_query_secondary');
+        });
     }
 }

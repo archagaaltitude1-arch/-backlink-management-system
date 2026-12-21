@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { submitForm } from './api';
 
@@ -19,13 +19,13 @@ const titleLengthOptions = [
 const languages = ['English', 'Spanish', 'German', 'French', 'Portuguese', 'Italian', 'Dutch'];
 
 const writingStyles = [
-    { key: 'seo-ieee', label: 'SEO + IEEE-Friendly (Recommended)' },
-    { key: 'seo-default', label: 'SEO-Friendly (LSI Default)' },
-    { key: 'ieee-formal', label: 'IEEE Technical & Formal' },
+    { key: 'seo-ieee', label: 'Company blog (Recommended)' },
+    { key: 'seo-default', label: 'Company blog, conversational' },
+    { key: 'ieee-formal', label: 'Company blog, more formal' },
 ];
 
 const claudeModels = [
-    { key: 'claude-sonnet-4-20250514', label: 'Claude Sonnet 4 (Best Quality)' },
+    { key: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6 (Best Quality)' },
     { key: 'claude-haiku-4-5-20251001', label: 'Claude Haiku 4.5 (Fastest)' },
 ];
 
@@ -41,15 +41,20 @@ function countWordsFromHtml(html) {
     return text.split(/\s+/).filter(Boolean).length;
 }
 
+function articleBody(html) {
+    return (html || '').replace(/^\s*<figure>\s*<img\b[^>]*>\s*<\/figure>/i, '');
+}
+
 export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGenerated }) {
     const [keywords, setKeywords] = useState(initial.keywords || initial.topic || '');
     const [language, setLanguage] = useState('English');
     const [length, setLength] = useState('medium');
     const [writingStyle, setWritingStyle] = useState('seo-ieee');
-    const [model, setModel] = useState('claude-sonnet-4-20250514');
+    const [model, setModel] = useState('claude-sonnet-4-6');
     const [titleLength, setTitleLength] = useState('long');
     const [title, setTitle] = useState(initial.topic || '');
-    const [imageMode, setImageMode] = useState('ai');
+    const [author, setAuthor] = useState('');
+    const [brand, setBrand] = useState('');
     const [watermark, setWatermark] = useState(false);
     const [imageQuality, setImageQuality] = useState('medium');
     const [pending, setPending] = useState(false);
@@ -91,12 +96,16 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
         };
     }, [open, onClose]);
 
-    useEffect(() => {
-        if (editorRef.current && article?.html) {
-            editorRef.current.innerHTML = article.html;
-            setWordCount(countWordsFromHtml(article.html));
+    useLayoutEffect(() => {
+        const editor = editorRef.current;
+
+        if (!editor || !article?.html || pending) {
+            return;
         }
-    }, [article]);
+
+        editor.innerHTML = articleBody(article.html);
+        setWordCount(countWordsFromHtml(article.html));
+    }, [article, pending]);
 
     if (!open) {
         return null;
@@ -126,11 +135,14 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
                 writing_style: writingStyle,
                 title_length: titleLength,
                 title: title.trim() || null,
+                author: author.trim() || null,
+                brand: brand.trim() || null,
                 model,
                 target_url: initial.targetUrl || null,
                 anchor_text: initial.anchorText || null,
                 host_domain: initial.hostDomain || null,
-                image_mode: imageMode,
+                niche: initial.niche || null,
+                image_mode: 'free',
                 watermark,
                 image_quality: imageQuality,
             });
@@ -162,7 +174,16 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
     }
 
     function currentHtml() {
-        return editorRef.current?.innerHTML || article?.html || '';
+        const body = editorRef.current?.innerHTML || articleBody(article?.html || '');
+
+        if (!article?.image_url || /<img\b/i.test(body)) {
+            return body;
+        }
+
+        const alt = String(article.image_alt || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+        const src = String(article.image_url).replace(/"/g, '');
+
+        return `<figure><img src="${src}" alt="${alt}"></figure>${body}`;
     }
 
     function handleCopyHtml() {
@@ -183,7 +204,7 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
 
         const docTitle = article?.title || title || 'sample-seo-article';
         const slug = docTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'sample-article';
-        const fullHtml = `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<title>${docTitle.replace(/</g, '&lt;')}</title>\n<meta name="description" content="${(article?.meta_description || '').replace(/"/g, '&quot;')}" />\n<style>body{font-family:system-ui,-apple-system,sans-serif;max-width:780px;margin:40px auto;padding:0 20px;line-height:1.7;color:#111827}h1{font-size:2rem;line-height:1.2}h2{margin-top:2rem;font-size:1.35rem}h3{margin-top:1.4rem;font-size:1.1rem}a{color:#D63A10}</style>\n</head>\n<body>\n${html}\n</body>\n</html>`;
+        const fullHtml = `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8" />\n<title>${docTitle.replace(/</g, '&lt;')}</title>\n<meta name="description" content="${(article?.meta_description || '').replace(/"/g, '&quot;')}" />\n<link rel="preconnect" href="https://fonts.bunny.net" />\n<link href="https://fonts.bunny.net/css?family=dm-sans:400,600,700&display=swap" rel="stylesheet" />\n<style>body{font-family:"DM Sans",ui-sans-serif,system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 24px;color:#1a1a1a;font-size:17px;font-weight:400;line-height:1.75}h1,h2,h3,p,li,td,th{font-family:"DM Sans",ui-sans-serif,system-ui,sans-serif;letter-spacing:0}h1{margin:0 0 .85rem;font-size:1.75rem;font-weight:700;line-height:1.3}h2{margin:2.5rem 0 .85rem;font-size:1.3rem;font-weight:600;line-height:1.4}h3{margin:1.65rem 0 .45rem;font-size:1.0625rem;font-weight:600;line-height:1.45}p{margin:0 0 1.15rem}h1+p{margin-bottom:1.6rem;color:#5c6570;font-size:.9375rem}a{color:#D63A10;font-weight:600}img{width:100%;aspect-ratio:2/1;object-fit:cover;object-position:center;border-radius:12px}figure{margin:0 0 1.75rem}.blog-table{margin:1.85rem 0 2rem;overflow-x:auto;border:1px solid #E3E5E8;border-radius:14px}table{width:100%;min-width:40rem;border-collapse:collapse;font-size:.9375rem;line-height:1.55}.blog-table table{margin:0}th,td{padding:.95rem 1.1rem;text-align:left;vertical-align:top}thead th{background:#111;color:#fff;font-weight:600;font-size:.8125rem}tbody td{border-top:1px solid #E6E8EB}tbody td:first-child{font-weight:600;width:28%}tbody tr:nth-child(even) td{background:#F7F8FA}</style>\n</head>\n<body>\n${html}\n</body>\n</html>`;
         const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -206,8 +227,10 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
         const headings = [...div.querySelectorAll('h2')].map((node) => node.textContent?.trim()).filter(Boolean);
         const summary = [
             `Approved AI Sample Title: ${article.title}`,
+            article.meta_title ? `Meta Title: ${article.meta_title}` : null,
+            article.slug ? `URL slug: ${article.slug}` : null,
             article.meta_description ? `Meta Description: ${article.meta_description}` : null,
-            article.secondary_keywords?.length ? `LSI Keywords: ${article.secondary_keywords.join(', ')}` : null,
+            article.secondary_keywords?.length ? `Related keywords: ${article.secondary_keywords.join(', ')}` : null,
             headings.length ? `Suggested Structure: ${headings.join(' | ')}` : null,
             `Style: ${writingStyles.find((s) => s.key === writingStyle)?.label || writingStyle} (${wordCount} words)`,
         ].filter(Boolean).join('\n');
@@ -222,7 +245,8 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
     }
 
     const compliance = article?.compliance || null;
-    const hasContext = Boolean(initial.hostDomain || initial.targetUrl || initial.anchorText);
+    const hasContext = Boolean(initial.hostDomain || initial.niche || initial.targetUrl || initial.anchorText);
+    const publisherLabel = [initial.hostDomain, initial.niche].filter(Boolean).join(' · ');
 
     const modal = (
         <div
@@ -239,19 +263,20 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
         >
             <div className="flex h-[94dvh] w-full max-w-[1380px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl lg:flex-row">
                 {/* Left Configuration Sidebar matching the attached template */}
-                <form onSubmit={handleGenerate} className="flex w-full shrink-0 flex-col border-b border-slate-200 bg-white lg:w-[370px] lg:border-r lg:border-b-0">
+                <form onSubmit={handleGenerate} className="flex min-h-0 w-full max-h-[46%] shrink flex-col overflow-hidden border-b border-slate-200 bg-white lg:max-h-full lg:w-[370px] lg:shrink-0 lg:border-r lg:border-b-0">
                     <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                        <h2 id="ai-blog-studio-title" className="text-sm font-extrabold tracking-[0.04em] text-slate-900 uppercase">SEO-Friendly Article</h2>
+                        <h2 id="ai-blog-studio-title" className="text-sm font-extrabold tracking-[0.04em] text-slate-900 uppercase">Company Blog</h2>
                         <button type="button" onClick={onClose} className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#FF4917] transition hover:text-[#D63A10]">
                             <span aria-hidden="true">‹</span> Go back
                         </button>
                     </div>
 
-                    <div className="flex-1 space-y-5 overflow-y-auto px-5 py-4">
+                    <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
                         {hasContext ? (
                             <div className="rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 space-y-0.5">
                                 <p className="font-bold text-slate-800">Checkout Context Attached</p>
                                 {initial.hostDomain ? <p className="truncate">Host: <span className="font-semibold text-slate-800">{initial.hostDomain}</span></p> : null}
+                                {initial.niche ? <p className="truncate">Niche: <span className="font-semibold text-slate-800">{initial.niche}</span></p> : null}
                                 {initial.targetUrl ? <p className="truncate">Backlink: <span className="font-semibold text-[#D63A10]">{initial.targetUrl}</span></p> : null}
                                 {initial.anchorText ? <p className="truncate">Anchor: <span className="font-semibold text-slate-800">{initial.anchorText}</span></p> : null}
                             </div>
@@ -302,7 +327,7 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
 
                         <div>
                             <label htmlFor="ai-style" className="block text-xs font-bold text-slate-800">Writing Style</label>
-                            <p className="mt-0.5 text-[11px] text-slate-500">Choose LSI SEO &amp; IEEE-friendly editorial rigor.</p>
+                            <p className="mt-0.5 text-[11px] text-slate-500">Same structure: practical sections, a comparison table, challenges, and an FAQ.</p>
                             <select
                                 id="ai-style"
                                 value={writingStyle}
@@ -349,27 +374,46 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
                                 type="text"
                                 value={title}
                                 onChange={(e) => setTitle(e.target.value)}
-                                placeholder="Leave blank to let Claude craft an SEO title"
+                                placeholder="Leave blank to let Claude write an editorial headline"
+                                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 text-xs font-medium text-slate-900 outline-none transition focus:border-[#FF4917] focus:bg-white focus:ring-2 focus:ring-[#FF4917]/15"
+                            />
+                        </div>
+
+                        <div>
+                            <label htmlFor="ai-author" className="block text-xs font-bold text-slate-800">Author <span className="font-normal text-slate-400">(Optional)</span></label>
+                            <input
+                                id="ai-author"
+                                type="text"
+                                value={author}
+                                maxLength={80}
+                                onChange={(e) => setAuthor(e.target.value)}
+                                placeholder="Michael K. Perez"
+                                className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 text-xs font-medium text-slate-900 outline-none transition focus:border-[#FF4917] focus:bg-white focus:ring-2 focus:ring-[#FF4917]/15"
+                            />
+                        </div>
+
+                        <div>
+                            <label htmlFor="ai-brand" className="block text-xs font-bold text-slate-800">Company or product <span className="font-normal text-slate-400">(Optional)</span></label>
+                            <p className="mt-0.5 text-[11px] text-slate-500">Mentioned once, as an example of the architecture. Not a sales pitch.</p>
+                            <input
+                                id="ai-brand"
+                                type="text"
+                                value={brand}
+                                maxLength={80}
+                                onChange={(e) => setBrand(e.target.value)}
+                                placeholder="Aerbix"
                                 className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-slate-50/70 px-3 text-xs font-medium text-slate-900 outline-none transition focus:border-[#FF4917] focus:bg-white focus:ring-2 focus:ring-[#FF4917]/15"
                             />
                         </div>
 
                         <div className="space-y-2 border-t border-slate-100 pt-4">
-                            <p className="text-xs font-bold text-slate-800">Image</p>
-                            <p className="text-[11px] text-slate-500">Copyright-safe editorial header preview for your sample blog.</p>
-                            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
-                                <input type="radio" name="image_mode" value="free" checked={imageMode === 'free'} onChange={() => setImageMode('free')} className="accent-[#FF4917]" />
-                                Find an image related with article <span className="text-slate-400">(Free)</span>
-                            </label>
-                            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-700">
-                                <input type="radio" name="image_mode" value="ai" checked={imageMode === 'ai'} onChange={() => setImageMode('ai')} className="accent-[#FF4917]" />
-                                Generate an editorial header visual
-                            </label>
-                            <label className="ml-5 flex cursor-pointer items-center gap-2 text-xs text-slate-600">
+                            <p className="text-xs font-bold text-slate-800">Header photo</p>
+                            <p className="text-[11px] text-slate-500">A real related photograph is placed at the top of the article.</p>
+                            <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-600">
                                 <input type="checkbox" checked={watermark} onChange={(e) => setWatermark(e.target.checked)} className="rounded accent-[#FF4917]" />
                                 Add a watermark to the image
                             </label>
-                            <div className="ml-5 flex items-center gap-3 pt-1 text-[11px] text-slate-600">
+                            <div className="flex items-center gap-3 pt-1 text-[11px] text-slate-600">
                                 <span className="font-semibold text-slate-700">Quality:</span>
                                 {['low', 'medium', 'high'].map((q) => (
                                     <label key={q} className="flex cursor-pointer items-center gap-1 capitalize">
@@ -421,7 +465,7 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
                         ))}
                         {article?.model ? (
                             <span className="ml-auto rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
-                                {article.model === 'free-sample' ? 'Free sample' : article.model.includes('haiku') ? 'Claude Haiku 4.5' : 'Claude Sonnet 4'}
+                                {article.model === 'free-sample' ? 'Free sample' : article.model.includes('haiku') ? 'Claude Haiku 4.5' : 'Claude Sonnet 4.6'}
                             </span>
                         ) : null}
                     </div>
@@ -431,10 +475,10 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
                         {!article && !pending ? (
                             <div className="mx-auto flex h-full max-w-xl flex-col items-center justify-center text-center">
                                 <div className="grid size-14 place-items-center rounded-2xl bg-[#FFF1EC] text-2xl text-[#FF4917] ring-1 ring-[#FF4917]/20" aria-hidden="true">✦</div>
-                                <h3 className="mt-4 font-display text-xl font-bold text-slate-900">Preview your LSI &amp; IEEE-ready guest post before checkout</h3>
-                                <p className="mt-2 text-sm leading-6 text-slate-500">Enter your primary keyword and optional LSI terms on the left, then click <strong className="text-slate-800">Generate</strong>. Claude will draft an 800–1,200 word structured sample with H1/H2/H3 headings, meta description, contextual backlinks, and IEEE [1][2][3] citations.</p>
+                                <h3 className="mt-4 font-display text-xl font-bold text-slate-900">Preview a company blog before checkout</h3>
+                                <p className="mt-2 text-sm leading-6 text-slate-500">Enter a primary keyword and related terms, then click <strong className="text-slate-800">Generate</strong>. Claude drafts the article for {publisherLabel || 'this publisher'}, with two different photographs, practical sections, a comparison table, and an FAQ.</p>
                                 <div className="mt-5 flex flex-wrap justify-center gap-2 text-[11px] font-semibold text-slate-600">
-                                    {['800–1,200 words', '1 Primary + 3–5 LSI Keywords', 'Formal IEEE [1][2][3] Citations', '150–160 Char Meta', '2–4 Sentence Paragraphs'].map((tag) => (
+                                    {['Real header photo', 'Practical ways', 'Comparison table', 'Challenges', 'FAQ'].map((tag) => (
                                         <span key={tag} className="rounded-full border border-slate-200 bg-white px-3 py-1">{tag}</span>
                                     ))}
                                 </div>
@@ -442,39 +486,32 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
                         ) : pending ? (
                             <div className="mx-auto flex h-full max-w-lg flex-col items-center justify-center text-center">
                                 <div className="h-10 w-10 animate-spin rounded-full border-3 border-slate-200 border-t-[#FF4917]" aria-hidden="true" />
-                                <p className="mt-4 text-sm font-bold text-slate-900">Writing your SEO + IEEE sample blog with Claude…</p>
-                                <p className="mt-1 text-xs text-slate-500">Structuring H1/H2/H3 headings, natural LSI keywords, contextual backlinks, and numbered IEEE references.</p>
+                                <p className="mt-4 text-sm font-bold text-slate-900">Writing your company blog with Claude…</p>
+                                <p className="mt-1 text-xs text-slate-500">Finding a real header photo, then drafting the comparison table, challenges, and FAQ.</p>
                             </div>
                         ) : (
                             <div className="mx-auto max-w-[780px] space-y-5">
-                                {/* Editorial Header Visual matching template */}
-                                <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-[linear-gradient(135deg,#F8FAFC_0%,#EEF3F8_100%)] p-6 text-center">
-                                    <svg viewBox="0 0 640 170" className="mx-auto h-36 w-full max-w-[520px]" fill="none" aria-hidden="true">
-                                        <rect x="190" y="14" width="145" height="90" rx="10" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
-                                        <rect x="206" y="30" width="84" height="8" rx="4" fill="#FF4917" fillOpacity="0.85" />
-                                        <rect x="206" y="48" width="112" height="6" rx="3" fill="#CBD5E1" />
-                                        <rect x="206" y="62" width="96" height="6" rx="3" fill="#E2E8F0" />
-                                        <rect x="206" y="76" width="64" height="6" rx="3" fill="#E2E8F0" />
-                                        <circle cx="386" cy="58" r="34" fill="#FFF1EC" stroke="#FF4917" strokeWidth="2.5" />
-                                        <circle cx="386" cy="58" r="18" fill="#FFFFFF" stroke="#1E293B" strokeWidth="2" />
-                                        <line x1="410" y1="82" x2="432" y2="104" stroke="#1E293B" strokeWidth="4" strokeLinecap="round" />
-                                        <rect x="175" y="122" width="290" height="32" rx="16" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
-                                        <circle cx="198" cy="138" r="6" stroke="#64748B" strokeWidth="2" />
-                                        <line x1="202" y1="142" x2="207" y2="147" stroke="#64748B" strokeWidth="2" strokeLinecap="round" />
-                                        <rect x="220" y="135" width="150" height="6" rx="3" fill="#94A3B8" fillOpacity="0.6" />
-                                    </svg>
-                                    <p className="mt-2 text-xs font-medium text-slate-500">{article.image_caption}</p>
-                                    {watermark ? (
-                                        <span className="absolute right-3 bottom-3 rounded-md bg-slate-900/75 px-2.5 py-1 text-[10px] font-bold tracking-wider text-white uppercase">LinksBee Preview</span>
-                                    ) : null}
-                                </div>
+                                {publisherLabel ? <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">{publisherLabel}</p> : null}
+                                {article.image_url ? (
+                                    <figure className="overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100">
+                                        <img src={article.image_url} alt={article.image_alt || ''} className="aspect-[2/1] w-full object-cover object-center" />
+                                        <figcaption className="flex items-center justify-between gap-3 bg-white px-3 py-2 text-[11px] text-slate-500">
+                                            <span>{article.image_credit || article.image_alt}</span>
+                                            {watermark ? (
+                                                <span className="rounded-md bg-slate-900/80 px-2 py-1 text-[10px] font-bold tracking-wider text-white uppercase">LinksBee Preview</span>
+                                            ) : null}
+                                        </figcaption>
+                                    </figure>
+                                ) : null}
 
                                 {/* Meta Description & Live SEO/IEEE Compliance Strip */}
                                 <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                    {article.meta_title ? <p className="text-sm font-semibold text-slate-900">{article.meta_title}</p> : null}
+                                    {article.slug ? <p className="mt-1 font-mono text-[11px] text-slate-500">{article.slug}</p> : null}
+                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                                         <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase">Meta Description</span>
                                         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${compliance?.meta_ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
-                                            {compliance?.meta_length ?? article.meta_description?.length ?? 0} chars (target 150–160)
+                                            {compliance?.meta_length ?? article.meta_description?.length ?? 0} chars (target 140–165)
                                         </span>
                                     </div>
                                     <p className="mt-1.5 text-xs leading-5 text-slate-700">{article.meta_description}</p>
@@ -483,13 +520,15 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
                                             {compliance?.word_count_ok ? '✓' : '•'} {wordCount.toLocaleString()} Words
                                         </span>
                                         <span className={`rounded-md px-2 py-0.5 ${compliance?.has_h1 && compliance?.has_subheadings ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>✓ H1 + H2/H3 Structure</span>
-                                        <span className={`rounded-md px-2 py-0.5 ${compliance?.has_ieee_citations ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>✓ IEEE [1][2][3] Citations</span>
+                                        <span className={`rounded-md px-2 py-0.5 ${compliance?.has_table ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{compliance?.has_table ? '✓' : '•'} Comparison table</span>
+                                        <span className={`rounded-md px-2 py-0.5 ${compliance?.has_faq ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{compliance?.has_faq ? '✓' : '•'} FAQ</span>
+                                        <span className={`rounded-md px-2 py-0.5 ${compliance?.has_image ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>{compliance?.has_image ? '✓' : '•'} Header photo</span>
                                         {compliance?.link_count > 0 ? (
                                             <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700">✓ {compliance.link_count} {compliance.link_count === 1 ? 'Link' : 'Links'}</span>
                                         ) : null}
                                         <span className="rounded-md bg-sky-50 px-2 py-0.5 text-sky-700">Primary: {article.primary_keyword}</span>
                                         {(article.secondary_keywords || []).slice(0, 4).map((kw) => (
-                                            <span key={kw} className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">LSI: {kw}</span>
+                                            <span key={kw} className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-600">Related: {kw}</span>
                                         ))}
                                     </div>
                                 </div>
@@ -500,7 +539,7 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
                                     contentEditable
                                     suppressContentEditableWarning
                                     onInput={(e) => setWordCount(countWordsFromHtml(e.currentTarget.innerHTML))}
-                                    className="sample-blog-prose rounded-2xl border border-slate-200/80 bg-white p-6 text-[14.5px] leading-7 text-slate-800 shadow-2xs outline-none focus:border-[#FF4917]/50 sm:p-8 [&_a]:font-semibold [&_a]:text-[#D63A10] [&_a]:underline [&_h1]:mb-4 [&_h1]:font-display [&_h1]:text-2xl [&_h1]:font-extrabold [&_h1]:text-slate-950 [&_h2]:mt-6 [&_h2]:mb-2.5 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-slate-900 [&_h3]:mt-4 [&_h3]:mb-2 [&_h3]:font-display [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-slate-900 [&_li]:my-1 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6"
+                                    className="sample-blog-prose rounded-2xl border border-slate-200/80 bg-white px-6 py-8 shadow-2xs outline-none focus:border-[#FF4917]/50 sm:px-10 sm:py-10"
                                 />
                             </div>
                         )}

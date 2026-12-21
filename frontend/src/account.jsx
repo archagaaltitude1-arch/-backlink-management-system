@@ -238,7 +238,7 @@ function SectionBand({ eyebrow, title, text, stat, statLabel, action, id, headin
             <div className="pointer-events-none absolute top-4 -right-3 h-20 w-20 rounded-full border border-[#FF4917]/25" aria-hidden="true" />
             <div className="relative flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0 max-w-2xl">
-                    <p className={`inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase ${teal ? 'text-[#0F766E]' : 'text-[#D63A10]'}`}>{live ? <StatusDot color={live === true ? (teal ? 'teal' : 'orange') : live} live /> : null}{eyebrow}</p>
+                    <p className={`inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase ${teal ? 'text-[#0F766E]' : 'text-[#D63A10]'}`}>{eyebrow}</p>
                     <Tag id={id} className="mt-1.5 font-display text-2xl font-bold leading-tight text-[#1A2330]">{title}</Tag>
                     {text ? <p className="mt-1.5 text-sm leading-6 text-[#5C6B78]">{text}</p> : null}
                 </div>
@@ -1218,7 +1218,6 @@ function OrderCheckoutScreen({ page, send }) {
     const items = rows(page.data.cart?.items);
     const [studioItem, setStudioItem] = useState(null);
     const [previewReady, setPreviewReady] = useState(false);
-    const [preview, setPreview] = useState(null);
 
     function openStudioFor(index) {
         const current = items[index] || {};
@@ -1235,6 +1234,7 @@ function OrderCheckoutScreen({ page, send }) {
             anchorText: document.getElementById(`anchor_text_${index}`)?.value || '',
             targetUrl,
             hostDomain: current.website?.domain || current.domain || '',
+            niche: current.website?.niche || current.niche || '',
         });
     }
 
@@ -1254,13 +1254,6 @@ function OrderCheckoutScreen({ page, send }) {
                 </button>
             </div>
             {Object.keys(page.errors || {}).length > 0 ? <div className="rounded-xl bg-red-50 p-4 text-sm text-red-800">Please check the fields and try again.</div> : null}
-            {preview?.html ? (
-                <section className="rounded-2xl border border-navy/10 bg-white p-6" aria-label="Sample blog preview">
-                    <p className="text-xs font-extrabold tracking-[0.08em] text-[#D63A10] uppercase">Sample blog</p>
-                    <h2 className="mt-2 text-xl font-semibold">{preview.title}</h2>
-                    <div className="sample-blog-prose mt-4 text-sm leading-7" dangerouslySetInnerHTML={{ __html: preview.html }} />
-                </section>
-            ) : null}
             <PostForm action="/orders" className="space-y-6" send={send} beforeSubmit={() => {
                 if (!previewReady) {
                     openStudioFor(0);
@@ -1314,9 +1307,9 @@ function OrderCheckoutScreen({ page, send }) {
                     targetUrl: studioItem?.targetUrl || '',
                     anchorText: studioItem?.anchorText || '',
                     hostDomain: studioItem?.hostDomain || '',
+                    niche: studioItem?.niche || '',
                 }}
-                onGenerated={(article) => {
-                    setPreview(article);
+                onGenerated={() => {
                     setPreviewReady(true);
                 }}
                 onApply={({ title: generatedTitle, summary }) => {

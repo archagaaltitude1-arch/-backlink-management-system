@@ -600,6 +600,7 @@ class NicheListingService
         $asMin = $this->number($filters['as_min'] ?? null);
         $trafficMin = $this->number($filters['traffic_min'] ?? null);
         $semrushMin = $this->number($filters['semrush_min'] ?? null);
+        $priceMin = $this->number($filters['price_min'] ?? null);
         $priceMax = $this->number($filters['price_max'] ?? null);
         $backlinksMin = $this->number($filters['backlinks_min'] ?? null);
         $paMin = $this->number($filters['pa_min'] ?? null);
@@ -611,7 +612,7 @@ class NicheListingService
         $linkType = trim((string) ($filters['link_type'] ?? ''));
         $linkValidity = trim((string) ($filters['link_validity'] ?? ''));
 
-        return $rows->filter(function (array $row) use ($search, $bulk, $drMin, $daMin, $asMin, $paMin, $tfMin, $trafficMin, $semrushMin, $priceMax, $backlinksMin, $referringMin, $spamMax, $language, $country, $linkType, $linkValidity, $filters) {
+        return $rows->filter(function (array $row) use ($search, $bulk, $drMin, $daMin, $asMin, $paMin, $tfMin, $trafficMin, $semrushMin, $priceMin, $priceMax, $backlinksMin, $referringMin, $spamMax, $language, $country, $linkType, $linkValidity, $filters) {
             $domain = mb_strtolower((string) $row['domain']);
             $nicheText = mb_strtolower(implode(' ', $row['niches'] ?? []));
 
@@ -651,6 +652,10 @@ class NicheListingService
             }
 
             if ($semrushMin !== null && (int) ($row['semrush_traffic'] ?? -1) < $semrushMin) {
+                return false;
+            }
+
+            if ($priceMin !== null && (float) ($row['price'] ?? -INF) < $priceMin) {
                 return false;
             }
 

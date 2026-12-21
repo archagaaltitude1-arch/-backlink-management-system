@@ -53,7 +53,9 @@ export function money(amount) {
         return '—';
     }
 
-    return `$${number.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const digits = Number.isInteger(number) ? 0 : 2;
+
+    return `$${number.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
 export function partOfDay(date = new Date()) {
@@ -814,7 +816,7 @@ export function PublicChrome({ shell, path, view, flash, send, children }) {
             <WelcomeGreeting name={flash?.welcome} cartCount={shell?.cartCount} />
             {accountPage ? <AccountLayout send={send} path={path} shell={shell}>{children}</AccountLayout> : <main>{children}</main>}
             {view === 'customer.pages.contact' || accountPage || authPage ? null : <Testimonials />}
-            {authPage || accountPage ? null : <CountryBrowser countries={shell?.countries || []} />}
+            {view === 'customer.pages.contact' || authPage || accountPage ? null : <CountryBrowser countries={shell?.countries || []} />}
             {authPage || accountPage ? null : <SiteFooter shell={shell} />}
             <CartDrawer open={cartOpen} shell={shell} send={send} onClose={() => setCartOpen(false)} />
             {accountPage ? null : <CookieBanner />}

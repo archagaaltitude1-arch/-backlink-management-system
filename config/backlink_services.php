@@ -59,7 +59,7 @@ return [
             ['label' => 'Anchor text',   'guest-post' => 'Your choice',            'niche-edit' => 'Your choice',           'contextual-link' => 'Your choice',          'text-link' => 'Brand, URL or keyword'],
             ['label' => 'Turnaround',    'guest-post' => '5–14 days',              'niche-edit' => '3–7 days',              'contextual-link' => '3–7 days',             'text-link' => '2–5 days'],
             ['label' => 'Best for',      'guest-post' => 'Topical authority',      'niche-edit' => 'Faster results',        'contextual-link' => 'Strong relevance',     'text-link' => 'Low-cost authority'],
-            ['label' => 'Price from',    'guest-post' => '$150',                   'niche-edit' => '$79',                   'contextual-link' => '$59',                  'text-link' => '$39'],
+            ['label' => 'Price from',    'guest-post' => '$9',                     'niche-edit' => '$6',                    'contextual-link' => '$7',                   'text-link' => '$5'],
         ],
     ],
 
@@ -122,7 +122,7 @@ return [
                 'dr_min' => 50,
                 'links' => '10',
                 'summary' => '10 guest posts included',
-                'price' => '$150',
+                'price' => '$9',
                 'popular' => false,
                 'icon' => 'layers',
                 'features' => [
@@ -141,7 +141,7 @@ return [
                 'dr_min' => 60,
                 'links' => '10',
                 'summary' => '10 guest posts included',
-                'price' => '$200',
+                'price' => '$11',
                 'popular' => false,
                 'icon' => 'chart',
                 'features' => [
@@ -160,7 +160,7 @@ return [
                 'dr_min' => 70,
                 'links' => '10',
                 'summary' => '10 guest posts included',
-                'price' => '$400',
+                'price' => '$13',
                 'popular' => true,
                 'icon' => 'shield',
                 'features' => [
@@ -229,7 +229,7 @@ return [
             'Dofollow link',
             'Delivery in 3–7 days',
             'Live URL after the link is checked',
-        ], 'High-traffic aged pages', ['$79', '$129', '$279', 'From $349']),
+        ], 'High-traffic aged pages', ['$6', '$8', '$10', 'From $12']),
         'reviews' => [
             ['photo' => 'review-amira.jpg', 'name' => 'Amira Shah', 'role' => 'Northline', 'quote' => 'The link was added to an article that was already indexed, so we did not wait for a new post to age.'],
             ['photo' => 'review-leo.jpg', 'name' => 'Leo Grant', 'role' => 'Harbor Digital', 'quote' => 'They matched our page to an existing article in the same niche before the publisher inserted the link.'],
@@ -285,7 +285,7 @@ return [
             'Topic-matched surrounding text',
             'Delivery in 3–7 days',
             'Live URL after verification',
-        ], 'High-authority sites', ['$59', '$99', '$219', 'From $299']),
+        ], 'High-authority sites', ['$7', '$10', '$12', 'From $15']),
         'reviews' => [
             ['photo' => 'review-amira.jpg', 'name' => 'Amira Shah', 'role' => 'Northline', 'quote' => 'The link sits in the body of a related article, surrounded by text that mentions our topic.'],
             ['photo' => 'review-leo.jpg', 'name' => 'Leo Grant', 'role' => 'Harbor Digital', 'quote' => 'A contextual placement felt more natural for this page than a bare link on a resources list.'],
@@ -340,7 +340,7 @@ return [
             'No article writing required',
             'Delivery in 2–5 days',
             'Live URL after the link is checked',
-        ], 'High-authority sites', ['$39', '$69', '$149', 'From $199']),
+        ], 'High-authority sites', ['$5', '$8', '$11', 'From $13']),
         'reviews' => [
             ['photo' => 'review-amira.jpg', 'name' => 'Amira Shah', 'role' => 'Northline', 'quote' => 'A simple text link on a relevant page was enough for this brief, and the live URL came back checked.'],
             ['photo' => 'review-leo.jpg', 'name' => 'Leo Grant', 'role' => 'Harbor Digital', 'quote' => 'We picked the site, sent the URL and anchor, and the publisher added the link without a full article.'],

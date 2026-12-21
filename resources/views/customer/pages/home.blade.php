@@ -163,7 +163,7 @@
         <div class="mx-auto grid w-full items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div>
                 <p class="eyebrow text-[#FF4917]">Our services</p>
-                <h2 id="services-heading" class="mt-3 max-w-xl text-4xl text-white lg:text-5xl">Link building services built around real results</h2>
+                <h2 id="services-heading" class="mt-6 max-w-xl text-4xl text-white lg:text-5xl">Link building services built around real results</h2>
                 <p class="mt-5 max-w-md text-[17px] leading-7 text-[#A7ADB4]">Order text links, contextual links, guest posts and niche edits on checked publisher websites—with clear metrics, fast delivery, and reports made for agencies and in-house teams.</p>
                 @unless ($servicesPublished)
                     <p class="mt-4 max-w-md text-sm leading-6 text-[#A7ADB4]" role="status">Service prices are not published yet. A starting price appears once that service is active.</p>

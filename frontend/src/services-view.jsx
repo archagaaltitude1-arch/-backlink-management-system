@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { A, Flash, money } from './chrome';
 import { PublisherBoard } from './listings';
 import { FaqSection } from './faq-section';
@@ -240,10 +240,7 @@ export function ServicePage({ page, send }) {
                     </>
                 ) : null}
                 <div className="relative max-w-3xl">
-                        <nav className={`text-sm font-bold ${hero ? 'text-white/75' : 'text-[#4A5560]'}`} aria-label="Breadcrumb">
-                            <A href="/">Home</A> <span aria-hidden="true"> / </span> <A href="/services">Services</A> <span aria-hidden="true"> / </span> <span className={hero ? 'text-white' : 'text-navy'}>{details.name}</span>
-                        </nav>
-                        <p className="mt-4 flex flex-wrap gap-2">
+                        <p className="flex flex-wrap gap-2">
                             <span className="inline-flex min-h-9 items-center rounded-full bg-[#FFF1EC] px-3.5 text-[13px] font-extrabold text-brand-dark">{details.pill}</span>
                             <span className={`inline-flex min-h-9 items-center rounded-full border px-3.5 text-[13px] font-extrabold ${hero ? 'border-white/25 bg-white/10 text-white' : 'border-[#E3E5E8] bg-[#F6F7F9]'}`}>{details.turnaround}</span>
                         </p>
@@ -258,7 +255,7 @@ export function ServicePage({ page, send }) {
             </section>
 
             <section className="bg-[#F6F7F9] px-6 py-14 lg:px-14 lg:py-20" aria-labelledby="why-service-heading">
-                <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-16">
+                <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-16">
                     <div>
                         <p className="text-xs font-extrabold tracking-[0.1em] text-brand-dark uppercase">Benefits</p>
                         <h2 id="why-service-heading" className="mt-3 text-3xl font-extrabold tracking-tight lg:text-4xl">{details.why_title}</h2>
@@ -267,15 +264,13 @@ export function ServicePage({ page, send }) {
                 </div>
                 <div className="mt-10 grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-6">
                     {(details.why || []).map((reason, index, reasons) => {
-                        const wide = benefitIsWide(reasons.length, index);
-                        const alone = reasons.length % 2 === 1 && index === reasons.length - 1;
 
                         return (
-                            <article key={reason[0]} className={`group relative flex h-full flex-col overflow-hidden rounded-[20px] border border-[#E3E5E8] bg-white p-6 shadow-[0_10px_28px_rgba(17,17,17,0.05)] transition duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[#FFD5C8] hover:shadow-[0_16px_36px_rgba(17,17,17,0.08)] ${benefitSpan(reasons.length, index)} ${wide ? 'xl:flex-row xl:items-start xl:gap-5' : ''} ${alone ? 'md:flex-row md:items-start md:gap-5' : ''}`}>
+                            <article key={reason[0]} className={`group relative flex h-full flex-col overflow-hidden rounded-[20px] border border-[#E3E5E8] bg-white p-6 shadow-[0_10px_28px_rgba(17,17,17,0.05)] transition duration-150 motion-safe:hover:-translate-y-0.5 hover:border-[#FFD5C8] hover:shadow-[0_16px_36px_rgba(17,17,17,0.08)] ${benefitSpan(reasons.length, index)}`}>
                                 <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-brand transition duration-150 motion-safe:group-hover:scale-x-100" aria-hidden="true" />
                                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#FFF1EC] text-[15px] font-semibold text-brand-dark">{index + 1}</span>
                                 <div>
-                                    <h3 className={`text-lg font-semibold ${wide ? 'mt-4 xl:mt-1' : 'mt-4'} ${alone ? 'md:mt-1' : ''}`}>{reason[0]}</h3>
+                                    <h3 className="mt-4 text-lg font-semibold">{reason[0]}</h3>
                                     <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">{reason[1]}</p>
                                 </div>
                             </article>
@@ -284,59 +279,73 @@ export function ServicePage({ page, send }) {
                 </div>
             </section>
 
-            <section className="bg-white px-6 py-14 lg:px-14 lg:py-20" aria-labelledby="areas-heading">
-                <p className="text-xs font-extrabold tracking-[0.1em] text-brand-dark uppercase">Our key areas</p>
-                <h2 id="areas-heading" className="mt-3 text-3xl font-extrabold tracking-tight lg:text-4xl">{details.areas_title}</h2>
-                <p className="mt-4 max-w-[46ch] text-[17px] leading-7 text-[#4A5560]">{details.areas_intro}</p>
+            <section className="relative overflow-hidden bg-white px-6 py-14 lg:px-14 lg:py-20" aria-labelledby="areas-heading">
+                <div className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-brand/10 blur-[110px]" aria-hidden="true" />
+                <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(#E3E5E8_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_top_right,#000_0%,transparent_60%)]" aria-hidden="true" />
+
+                <div className="relative mx-auto max-w-3xl text-center">
+                    <p className="text-xs font-extrabold tracking-[0.1em] text-brand-dark uppercase">Our key areas</p>
+                    <h2 id="areas-heading" className="mt-3 text-3xl font-extrabold tracking-tight lg:text-4xl">{details.areas_title}</h2>
+                    {details.areas_intro ? <p className="mx-auto mt-4 max-w-[46ch] text-[17px] leading-7 text-[#4A5560]">{details.areas_intro}</p> : null}
+                </div>
+
                 {(details.areas_points || []).length > 0 ? (
-                    <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                    <ul className="relative mt-6 flex flex-wrap justify-center gap-2.5">
                         {details.areas_points.map((point, index) => (
-                            <li key={point} className="flex items-center gap-2 text-sm font-bold">
+                            <li key={point} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-3.5 text-sm font-bold shadow-[0_6px_16px_-10px_rgba(17,17,17,.3)]">
                                 <span className={`grid h-[22px] w-[22px] place-items-center rounded-full ${pointTones[index % pointTones.length]}`}><Mark name="check" className="h-3.5 w-3.5" /></span>
                                 {point}
                             </li>
                         ))}
                     </ul>
                 ) : null}
-                <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    {(details.areas || []).map((area) => {
+
+                <div className="relative mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                    {(details.areas || []).map((area, index) => {
                         const tone = areaTones[area.title] || areaTones.Technology;
 
                         return (
-                            <article key={area.title} className={`rounded-[20px] border p-5 shadow-[0_10px_28px_rgba(17,17,17,0.05)] ${tone[0]}`}>
-                                <span className={`grid h-11 w-11 place-items-center rounded-[14px] ${tone[1]}`}><Mark name={area.icon} /></span>
-                                <h3 className="mt-3.5 text-lg font-extrabold">{area.title}</h3>
-                                <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">{area.text}</p>
+                            <article key={area.title} className="group relative flex flex-col overflow-hidden rounded-[24px] border border-[#E3E5E8] bg-white shadow-[0_12px_30px_-18px_rgba(17,17,17,0.25)] transition duration-300 motion-safe:hover:-translate-y-1.5 hover:border-brand/40 hover:shadow-[0_28px_50px_-24px_rgba(255,81,10,0.45)]">
+                                <div className={`relative h-28 overflow-hidden border-b ${tone[0]}`}>
+                                    <span className="pointer-events-none absolute -top-10 -left-8 h-32 w-32 rounded-full border-[14px] border-white/50 transition duration-500 motion-safe:group-hover:scale-125" aria-hidden="true" />
+                                    <span className="pointer-events-none absolute -right-6 -bottom-12 h-36 w-36 rounded-full bg-white/45 blur-md transition duration-500 motion-safe:group-hover:scale-110" aria-hidden="true" />
+                                    <span className="pointer-events-none absolute inset-0 opacity-50 [background-image:radial-gradient(rgba(255,255,255,.9)_1.2px,transparent_1.2px)] [background-size:14px_14px] [mask-image:linear-gradient(90deg,transparent,#000)]" aria-hidden="true" />
+                                    <span className="absolute top-4 right-5 font-display text-4xl leading-none font-black text-navy/15 select-none" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                                </div>
+                                <span className={`relative -mt-8 ml-6 grid h-16 w-16 place-items-center rounded-[18px] ring-4 ring-white shadow-[0_14px_28px_-12px_rgba(17,17,17,.55)] transition duration-300 motion-safe:group-hover:-rotate-6 motion-safe:group-hover:scale-110 ${tone[1]}`}><Mark name={area.icon} /></span>
+                                <div className="flex flex-1 flex-col px-6 pt-4 pb-6">
+                                    <h3 className="text-xl font-extrabold">{area.title}</h3>
+                                    <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">{area.text}</p>
+                                    <span className="mt-auto pt-5" aria-hidden="true"><span className="block h-1 w-10 rounded-full bg-gradient-to-r from-brand to-[#FF8A5C] transition-all duration-300 group-hover:w-24" /></span>
+                                </div>
                             </article>
                         );
                     })}
                 </div>
-                <div className="mt-5 flex flex-wrap gap-2">
-                    {(details.niches || []).map((niche) => (
-                        <A key={niche.name} href={`/niches/${slugify(niche.name)}`} className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-bold hover:border-navy ${nicheChipTones[niche.name] || 'border-[#E3E5E8] bg-white text-navy'}`}>
-                            {niche.name}
-                            {niche.count != null ? <span className="rounded-full bg-white/80 px-2 py-0.5 text-xs">{niche.count}</span> : null}
-                        </A>
-                    ))}
-                </div>
+
+                {(details.niches || []).length > 0 ? (
+                    <div className="relative mt-9">
+                        <style>{`@keyframes nm-run{to{transform:translateX(-50%)}}.nm-track{animation:nm-run var(--nm-speed,40s) linear infinite}.nm-strip:hover .nm-track,.nm-strip:focus-within .nm-track{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.nm-track{animation:none;width:auto}.nm-copy{display:none}.nm-set{flex-wrap:wrap}}`}</style>
+                        <p className="text-xs font-extrabold tracking-[0.1em] text-navy/50 uppercase">Browse by niche</p>
+                        <div className="nm-strip mt-3 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]">
+                            <div className="nm-track flex w-max py-1.5" style={{ '--nm-speed': `${Math.max(25, details.niches.length * 4)}s` }}>
+                                {[0, 1].map((copy) => (
+                                    <div key={copy} className={`nm-set flex shrink-0 gap-2.5 pr-2.5 ${copy ? 'nm-copy' : ''}`} aria-hidden={copy ? 'true' : undefined}>
+                                        {details.niches.map((niche) => (
+                                            <A key={`${copy}-${niche.name}`} tabIndex={copy ? -1 : undefined} href={`/niches/${slugify(niche.name)}`} className={`inline-flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-bold transition hover:-translate-y-0.5 hover:border-navy ${nicheChipTones[niche.name] || 'border-[#E3E5E8] bg-white text-navy'}`}>
+                                                {niche.name}
+                                                {niche.count != null ? <span className="rounded-full bg-white/80 px-2 py-0.5 text-xs">{niche.count}</span> : null}
+                                            </A>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                ) : null}
             </section>
 
-            <section className="bg-navy px-6 py-14 text-white lg:px-14 lg:py-20" aria-labelledby="steps-heading">
-                <p className="text-xs font-extrabold tracking-[0.1em] text-[#FF8A55] uppercase">How it works</p>
-                <h2 id="steps-heading" className="mt-3 text-3xl font-extrabold tracking-tight text-white lg:text-4xl">{details.steps_title}</h2>
-                <ol className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
-                    {(details.steps || []).map((step, index) => (
-                        <li key={step[0]} className="rounded-[20px] border border-white/10 bg-white p-5 text-navy shadow-[0_10px_28px_rgba(0,0,0,0.18)]">
-                            <span className="grid h-9 w-9 place-items-center rounded-full bg-[#FFF1EC] text-sm font-extrabold text-brand-dark">{index + 1}</span>
-                            <h3 className="mt-3.5 text-lg font-extrabold text-navy">{step[0]}</h3>
-                            <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">{step[1]}</p>
-                        </li>
-                    ))}
-                </ol>
-                <div className="mt-5">
-                    <A href={details.start_href || (nicheEdit ? '#publishers' : '#packages')} className="inline-flex min-h-[46px] items-center rounded-full bg-brand-dark px-4 text-[15px] font-extrabold text-white hover:bg-brand">{buttons.start || 'Start Your Order'}</A>
-                </div>
-            </section>
+            <StepsSection title={details.steps_title} steps={details.steps || []} href={details.start_href || (nicheEdit ? '#publishers' : '#packages')} label={buttons.start || 'Start Your Order'} />
 
             {nicheEdit ? (
                 <PublisherBoard
@@ -524,7 +533,6 @@ export function PackageTabs({ tabs, send }) {
                         <p className="flex justify-between gap-3"><span>Quantity</span><strong className="font-extrabold! text-white">{priced.quantity}</strong></p>
                         {priced.custom ? <p className="flex justify-between gap-3"><span>Pricing</span><strong className="font-extrabold! text-white">Custom quotation</strong></p> : (
                             <>
-                                <p className="flex justify-between gap-3"><span>Price per backlink</span><strong className="font-extrabold! text-white">{money(priced.unit)}</strong></p>
                                 <p className="flex justify-between gap-3"><span>Subtotal</span><strong className="font-extrabold! text-white">{money(priced.subtotal)}</strong></p>
                                 <p className="flex justify-between gap-3 text-[#8DDBA8]"><span>Discount ({tab.discount}%)</span><strong className="font-extrabold!">-{money(priced.discount)}</strong></p>
                             </>
@@ -551,10 +559,95 @@ function tierDisplay(tab, quantity) {
         return { custom: true, quantity, final: quote.final };
     }
 
-    const unit = Number(quote.unit || 0);
+    // Mirrors PublicPackages::quote(): whole dollars, starting at the package price
+    // for the tab's first link count and capped at $15.
+    const base = Number(quote.subtotal || 0);
     const rate = Number(tab.discount || quote.discount_percent || 0) / 100;
-    const subtotal = Math.round(unit * quantity * 100) / 100;
-    const discount = Math.round(subtotal * rate * 100) / 100;
+    const subtotal = Math.min(15, Math.round((base * quantity) / Math.max(1, Number(tab.min) || 1)));
+    const discount = Math.round(subtotal * rate);
 
-    return { custom: false, quantity, unit, subtotal, discount, final: Math.round((subtotal - discount) * 100) / 100 };
+    return { custom: false, quantity, subtotal, discount, final: subtotal - discount };
+}
+
+const stepsCss = `@keyframes hw-glow{0%,100%{box-shadow:0 0 0 0 rgba(255,81,10,.55)}50%{box-shadow:0 0 0 10px rgba(255,81,10,0)}}.hw-glow{animation:hw-glow 1.8s ease-out infinite}@keyframes hw-shine{from{transform:translateX(-100%)}to{transform:translateX(250%)}}.hw-shine{animation:hw-shine 2.4s ease-in-out infinite}@keyframes hw-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}.hw-float{animation:hw-float 7s ease-in-out infinite}.hw-in{transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}@media (prefers-reduced-motion:reduce){.hw-glow,.hw-shine,.hw-float{animation:none}.hw-in{transition:none;opacity:1!important;transform:none!important}}`;
+
+function StepsSection({ title, steps, href, label }) {
+    const ref = useRef(null);
+    const [seen, setSeen] = useState(false);
+    const [active, setActive] = useState(0);
+    const [paused, setPaused] = useState(false);
+    const count = steps.length;
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return undefined;
+        const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.2 });
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+
+    useEffect(() => {
+        if (!seen || paused || count < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+        const id = window.setInterval(() => setActive((i) => (i + 1) % count), 2600);
+        return () => window.clearInterval(id);
+    }, [seen, paused, count]);
+
+    const progress = count > 1 ? (active / (count - 1)) * 100 : 100;
+
+    return (
+        <section ref={ref} className="relative isolate overflow-hidden bg-navy px-6 py-16 text-white lg:px-14 lg:py-24" aria-labelledby="steps-heading">
+            <style>{stepsCss}</style>
+            <div className="hw-float pointer-events-none absolute -top-40 -left-32 -z-10 h-[30rem] w-[30rem] rounded-full bg-brand/20 blur-[130px]" aria-hidden="true" />
+            <div className="hw-float pointer-events-none absolute -right-32 -bottom-40 -z-10 h-[26rem] w-[26rem] rounded-full bg-[#3D7BC4]/20 blur-[120px]" style={{ animationDelay: '-3.5s' }} aria-hidden="true" />
+            <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,#000_25%,transparent_75%)]" aria-hidden="true" />
+
+            <div className="flex flex-wrap items-end justify-between gap-6">
+                <div className={`hw-in ${seen ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
+                    <p className="inline-flex items-center rounded-full border border-[#FF8A55]/30 bg-white/5 px-3.5 py-1.5 text-xs font-extrabold tracking-[0.1em] text-[#FF8A55] uppercase">How it works</p>
+                    <h2 id="steps-heading" className="mt-4 max-w-2xl text-3xl font-extrabold tracking-tight text-white lg:text-[44px] lg:leading-[1.1]">{title}</h2>
+                </div>
+                {count > 0 ? (
+                    <p className={`hw-in font-display text-sm font-bold text-white/60 tabular-nums ${seen ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true">
+                        Step <span className="text-2xl text-white">{String(active + 1).padStart(2, '0')}</span> / {String(count).padStart(2, '0')}
+                    </p>
+                ) : null}
+            </div>
+
+            <div className="relative mt-12" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+                <div className="pointer-events-none absolute top-7 right-[10%] left-[10%] hidden h-[3px] overflow-hidden rounded-full bg-white/10 xl:block" aria-hidden="true">
+                    <span className="block h-full rounded-full bg-gradient-to-r from-brand to-[#FF8A5C] shadow-[0_0_14px_rgba(255,81,10,.8)] transition-[width] duration-700 ease-out" style={{ width: `${seen ? progress : 0}%` }} />
+                </div>
+
+                <ol className="relative grid gap-5 md:grid-cols-2 xl:grid-cols-5">
+                    {steps.map((step, index) => {
+                        const on = index === active;
+                        const done = index < active;
+
+                        return (
+                            <li key={step[0]} className={`hw-in group flex flex-col ${seen ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`} style={{ transitionDelay: seen ? `${150 + index * 120}ms` : '0ms' }} onMouseEnter={() => setActive(index)}>
+                                <span className={`relative z-10 grid h-14 w-14 place-items-center rounded-full font-display text-lg font-black transition duration-500 xl:mx-auto ${on ? 'hw-glow scale-110 bg-gradient-to-br from-brand to-[#FF8A5C] text-white' : done ? 'bg-brand/90 text-white' : 'bg-[#1E2A36] text-white/60 ring-1 ring-white/15'}`}>
+                                    {done ? <Mark name="check" className="h-6 w-6" /> : String(index + 1).padStart(2, '0')}
+                                </span>
+                                <div className={`relative mt-5 flex-1 overflow-hidden rounded-[22px] p-6 transition duration-500 ${on ? 'bg-white text-navy shadow-[0_30px_60px_-24px_rgba(255,81,10,.65)] motion-safe:-translate-y-1.5' : 'bg-white/[0.06] text-white ring-1 ring-white/10 backdrop-blur-sm hover:bg-white/10'}`}>
+                                    {on ? <span className="hw-shine pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-brand/10 to-transparent" aria-hidden="true" /> : null}
+                                    <span className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand to-[#FF8A5C] transition duration-500 origin-left ${on ? 'scale-x-100' : 'scale-x-0'}`} aria-hidden="true" />
+                                    <h3 className={`relative text-lg font-extrabold transition-colors duration-500 ${on ? 'text-navy' : 'text-white'}`}>{step[0]}</h3>
+                                    <p className={`relative mt-2 text-[15px] leading-6 transition-colors duration-500 ${on ? 'text-[#4A5560]' : 'text-white/65'}`}>{step[1]}</p>
+                                </div>
+                            </li>
+                        );
+                    })}
+                </ol>
+            </div>
+
+            <div className={`hw-in mt-10 flex flex-wrap items-center gap-4 ${seen ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`} style={{ transitionDelay: seen ? `${200 + count * 120}ms` : '0ms' }}>
+                <A href={href} className="group relative inline-flex min-h-12 items-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-brand to-[#FF8A5C] py-1.5 pr-1.5 pl-6 text-[15px] font-extrabold text-white shadow-[0_0_0_4px_rgba(255,81,10,0.25),0_14px_34px_-10px_rgba(255,81,10,0.9)] transition hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                    <span className="pointer-events-none absolute -top-1/2 -left-1/3 h-[200%] w-1/4 rotate-12 bg-white/40 blur-md transition-all duration-700 group-hover:left-[120%]" aria-hidden="true" />
+                    <span className="relative">{label}</span>
+                    <span className="relative grid h-9 w-9 place-items-center rounded-full bg-white text-brand transition group-hover:translate-x-0.5" aria-hidden="true">→</span>
+                </A>
+                <span className="text-sm text-white/55">{count} simple steps, from choosing to your live report.</span>
+            </div>
+        </section>
+    );
 }

@@ -49,8 +49,8 @@ export function ServicesShowcase({ cards, servicesPublished, sectionClass }) {
             <div className={`relative mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16 ${paused ? 'sv-paused' : ''}`}
                 onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
                 <div>
-                    <p className="eyebrow inline-flex items-center gap-2 text-brand"><span className="h-2 w-2 rounded-full bg-brand motion-safe:animate-pulse" />Our services</p>
-                    <h2 id="services-heading" className="mt-3 max-w-xl text-4xl text-white lg:text-5xl">Link building services built around real results</h2>
+                    <p className="eyebrow inline-flex items-center gap-2 text-brand">Our services</p>
+                    <h2 id="services-heading" className="mt-6 max-w-xl text-4xl text-white lg:text-5xl">Link building services built around real results</h2>
                     <p className="mt-5 max-w-md text-[17px] leading-7 text-[#A7ADB4]">Order text links, contextual links, guest posts and niche edits on checked publisher websites—with clear metrics, fast delivery, and reports made for agencies and in-house teams.</p>
                     {servicesPublished ? null : <p className="mt-4 max-w-md text-sm leading-6 text-[#A7ADB4]" role="status">Service prices are not published yet. A starting price appears once that service is active.</p>}
 
@@ -59,7 +59,7 @@ export function ServicesShowcase({ cards, servicesPublished, sectionClass }) {
                             const selected = i === index;
                             return (
                                 <button key={card.slug} type="button" role="tab" aria-selected={selected} onClick={() => setIndex(i)}
-                                    className="group relative flex w-full items-center gap-5 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+                                    className="group relative flex w-full items-center gap-5 py-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
                                     <span className={`font-sans text-sm font-bold tabular-nums transition-colors ${selected ? 'text-brand' : 'text-white/30 group-hover:text-white/60'}`}>{pad(i + 1)}</span>
                                     <span className={`flex-1 font-sans text-xl font-bold transition-all duration-300 lg:text-2xl ${selected ? 'translate-x-1 text-white' : 'text-white/45 group-hover:text-white/80'}`}>{card.title}</span>
                                     {card.price ? <span className={`hidden text-sm font-bold sm:block ${selected ? 'text-white' : 'text-white/30'}`}>{card.price}</span> : null}
@@ -83,7 +83,7 @@ export function ServicesShowcase({ cards, servicesPublished, sectionClass }) {
                             <img key={active.slug} src={photo?.[0]} alt={photo?.[1] || active.title} className="sv-zoom absolute inset-0 h-full w-full object-cover object-[72%_center]" loading="lazy" />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/30 to-transparent" />
                             <div className="absolute top-4 left-4 flex items-center gap-2 rounded-full bg-black/50 px-3 py-1.5 text-[11px] font-bold tracking-widest text-white uppercase backdrop-blur">
-                                <span className="h-1.5 w-1.5 rounded-full bg-brand" />{active.featured ? 'Most popular' : 'Service'}
+                                {active.featured ? 'Most popular' : 'Service'}
                             </div>
                             <div className="absolute top-4 right-4 font-sans text-sm font-bold text-white/80 tabular-nums">{pad(index + 1)} <span className="text-white/40">/ {pad(ordered.length)}</span></div>
                             {active.price ? <span className="absolute right-5 bottom-5 rounded-full bg-brand px-4 py-2 text-sm font-extrabold text-white shadow-lg">{active.price}</span> : null}
@@ -92,7 +92,7 @@ export function ServicesShowcase({ cards, servicesPublished, sectionClass }) {
                             <h3 className="text-3xl text-white lg:text-4xl">{active.title}</h3>
                             <p className="mt-3 text-[15px] leading-7 text-[#A7ADB4]">{active.description}</p>
                             <p className="mt-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/80"><span className="font-bold text-brand">Best for:</span> {active.best_for}</p>
-                            <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                                 {(active.options || []).slice(0, 4).map((option) => (
                                     <A key={option.label} href={option.href} className="inline-flex min-h-10 w-full items-center justify-center rounded-full border border-white/15 bg-white/[0.03] px-3 text-center text-sm font-semibold text-white/80 transition hover:border-brand hover:text-brand">{option.label}</A>
                                 ))}
