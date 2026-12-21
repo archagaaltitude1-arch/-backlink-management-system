@@ -111,20 +111,47 @@ function ContactScreen({ page }) {
     const [topic, setTopic] = useState(contactTopics[0]);
     const [body, setBody] = useState({ name: '', email: '', message: '' });
     const [note, setNote] = useState('');
+    const [sending, setSending] = useState(false);
+    const [sent, setSent] = useState(false);
 
-    function sendMail(event) {
+    async function onSubmit(event) {
         event.preventDefault();
 
         if (!body.name.trim() || !body.email.trim() || !body.message.trim()) {
+            setSent(false);
             setNote('Please fill in your name, email, and message.');
 
             return;
         }
 
-        const subject = encodeURIComponent(`BacklinkPro contact: ${topic}`);
-        const text = encodeURIComponent(`Name: ${body.name.trim()}\nEmail: ${body.email.trim()}\nTopic: ${topic}\n\n${body.message.trim()}`);
-        window.location.href = `mailto:${email}?subject=${subject}&body=${text}`;
-        setNote('');
+        setSending(true);
+        setSent(false);
+        setNote('Sending....');
+
+        const formData = new FormData(event.currentTarget);
+        formData.append('access_key', 'd4d42bc1-3c46-4d7d-b4bb-752c84d05792');
+
+        try {
+            const response = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                body: formData,
+            });
+            const data = await response.json();
+
+            if (data.success) {
+                setSent(true);
+                setNote('Form Submitted Successfully');
+                setBody({ name: '', email: '', message: '' });
+            } else {
+                setSent(false);
+                setNote(data.message || 'Error');
+            }
+        } catch {
+            setSent(false);
+            setNote('Something went wrong. Please try again.');
+        } finally {
+            setSending(false);
+        }
     }
 
     return (
@@ -185,25 +212,29 @@ function ContactScreen({ page }) {
                                 <button key={item} type="button" className={`min-h-10 rounded-full border px-3.5 text-sm font-extrabold! ${item === topic ? 'border-brand bg-[#FFF1EC] text-brand-dark' : 'border-[#E3E5E8] bg-white text-navy hover:border-brand'}`} aria-pressed={item === topic} onClick={() => setTopic(item)}>{item}</button>
                             ))}
                         </div>
-                        <form className="mt-5 grid gap-4" onSubmit={sendMail}>
+                        <form className="mt-5 grid gap-4" onSubmit={onSubmit}>
+                            <input type="hidden" name="topic" value={topic} />
+                            <input type="hidden" name="subject" value={`BacklinkPro contact: ${topic}`} />
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <label className="grid gap-1.5 text-sm font-extrabold!">
                                     Name
-                                    <input className="min-h-12 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-3.5 text-[15px] font-medium focus:border-brand focus:bg-white focus:shadow-[0_0_0_4px_rgba(255,73,23,0.12)] focus:outline-none" required maxLength={80} autoComplete="name" placeholder="Your name" value={body.name} onChange={(event) => setBody({ ...body, name: event.target.value })} />
+                                    <input className="min-h-12 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-3.5 text-[15px] font-medium focus:border-brand focus:bg-white focus:shadow-[0_0_0_4px_rgba(255,73,23,0.12)] focus:outline-none" name="name" required maxLength={80} autoComplete="name" placeholder="Your name" value={body.name} onChange={(event) => setBody({ ...body, name: event.target.value })} />
                                 </label>
                                 <label className="grid gap-1.5 text-sm font-extrabold!">
                                     Email
-                                    <input className="min-h-12 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-3.5 text-[15px] font-medium focus:border-brand focus:bg-white focus:shadow-[0_0_0_4px_rgba(255,73,23,0.12)] focus:outline-none" type="email" required maxLength={120} autoComplete="email" placeholder="you@company.com" value={body.email} onChange={(event) => setBody({ ...body, email: event.target.value })} />
+                                    <input className="min-h-12 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-3.5 text-[15px] font-medium focus:border-brand focus:bg-white focus:shadow-[0_0_0_4px_rgba(255,73,23,0.12)] focus:outline-none" name="email" type="email" required maxLength={120} autoComplete="email" placeholder="you@company.com" value={body.email} onChange={(event) => setBody({ ...body, email: event.target.value })} />
                                 </label>
                             </div>
                             <label className="grid gap-1.5 text-sm font-extrabold!">
                                 Message
-                                <textarea className="min-h-36 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-3.5 py-3 text-[15px] font-medium focus:border-brand focus:bg-white focus:shadow-[0_0_0_4px_rgba(255,73,23,0.12)] focus:outline-none" required maxLength={2000} placeholder="Share your niche, target pages, budget, or timeline" value={body.message} onChange={(event) => setBody({ ...body, message: event.target.value })} />
+                                <textarea className="min-h-36 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-3.5 py-3 text-[15px] font-medium focus:border-brand focus:bg-white focus:shadow-[0_0_0_4px_rgba(255,73,23,0.12)] focus:outline-none" name="message" required maxLength={2000} placeholder="Share your niche, target pages, budget, or timeline" value={body.message} onChange={(event) => setBody({ ...body, message: event.target.value })} />
                             </label>
-                            <button className="inline-flex min-h-[52px] items-center justify-center rounded-xl bg-brand-dark px-6 text-[15px] font-extrabold! text-white hover:bg-brand" type="submit">Send message</button>
+                            <button className="inline-flex min-h-[52px] items-center justify-center rounded-xl bg-brand-dark px-6 text-[15px] font-extrabold! text-white hover:bg-brand disabled:opacity-60" type="submit" disabled={sending}>
+                                {sending ? 'Sending....' : 'Send message'}
+                            </button>
                         </form>
-                        {note ? <p className="mt-3 text-sm font-bold text-brand-dark" role="status">{note}</p> : null}
-                        <p className="mt-3 text-sm leading-6 text-[#4A5560]">Your message opens in your email app so you can send it straight to our team.</p>
+                        {note ? <p className={`mt-3 text-sm font-bold ${sent ? 'text-emerald-700' : 'text-brand-dark'}`} role="status">{note}</p> : null}
+                        <p className="mt-3 text-sm leading-6 text-[#4A5560]">Your message will be sent directly to our team.</p>
                     </div>
                 </div>
             </section>
