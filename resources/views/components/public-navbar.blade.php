@@ -6,6 +6,7 @@
         ['label' => 'Niches', 'url' => url('/niches'), 'match' => 'niches'],
         ['label' => 'Packages', 'url' => route('packages.index'), 'match' => 'packages'],
         ['label' => 'Sites', 'url' => route('sites.index'), 'match' => 'sites'],
+        ['label' => 'Contact', 'url' => url('/contact'), 'match' => 'contact'],
     ];
 
     $linkIsCurrent = function (array $link): bool {

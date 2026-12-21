@@ -100,7 +100,7 @@ function ContactMark({ name }) {
 function ContactScreen({ page }) {
     const settings = page?.shell?.settings || {};
     const company = companyLines(settings);
-    const email = settings.companyEmail || settings.supportEmail || '';
+    const email = 'info@linksbee.io';
     const phone = settings.phoneNumber || '';
     const office = [company.name, company.postal].filter(Boolean).join('. ');
     const channels = [
@@ -741,7 +741,7 @@ function CartScreen({ page, send }) {
                 <span className="ct-float pointer-events-none absolute -right-24 -bottom-40 -z-10 h-96 w-96 rounded-full bg-[#3D7BC4]/25 blur-[110px]" style={{ animationDelay: '-3s' }} aria-hidden="true" />
                 <span className="pointer-events-none absolute inset-0 -z-10 opacity-[.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,#000_20%,transparent_75%)]" aria-hidden="true" />
                 <div className="ct-up mx-auto flex max-w-6xl flex-col items-center text-center">
-                    <span className="ct-bob grid h-16 w-16 place-items-center rounded-[20px] bg-gradient-to-br from-brand to-[#FF8A5C] shadow-[0_18px_40px_-12px_rgba(255,81,10,.9)]" aria-hidden="true">
+                    <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-gradient-to-br from-brand to-[#FF8A5C] shadow-[0_18px_40px_-12px_rgba(255,81,10,.9)]" aria-hidden="true">
                         <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" /><circle cx="10" cy="20" r="1.3" /><circle cx="17" cy="20" r="1.3" /></svg>
                     </span>
                     <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white lg:text-5xl">Cart</h1>
@@ -762,7 +762,7 @@ function CartScreen({ page, send }) {
                 <Flash flash={page.flash} errors={page.errors} />
                 {items.length === 0 ? (
                     <div className="ct-up mx-auto max-w-xl rounded-[28px] bg-white p-10 text-center shadow-[0_30px_60px_-30px_rgba(17,17,17,.35)] ring-1 ring-[#E3E5E8]">
-                        <span className="ct-bob mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#FFF1EC] text-3xl" aria-hidden="true">🛒</span>
+                        <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#FFF1EC] text-3xl" aria-hidden="true">🛒</span>
                         <p className="mt-5 text-xl font-extrabold">The cart is empty. Add a publisher or a package first.</p>
                         <div className="mt-6 flex flex-wrap justify-center gap-3">
                             <A href="/publishers" className="inline-flex min-h-12 items-center rounded-full bg-gradient-to-r from-brand to-[#FF8A5C] px-6 font-extrabold text-white shadow-[0_14px_30px_-10px_rgba(255,81,10,.85)] transition hover:-translate-y-0.5">Browse publishers</A>
