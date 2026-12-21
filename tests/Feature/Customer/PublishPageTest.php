@@ -26,7 +26,8 @@ class PublishPageTest extends TestCase
     {
         $this->get('/publish/farmpulse.example')
             ->assertOk()
-            ->assertSee('Publish a Guest Post on farmpulse.example')
+            ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on farmpulse.example', false)
+            ->assertSee('pb-type-highlight', false)
             ->assertSee('Site ID')
             ->assertSee('Authority')
             ->assertSee('Trust')
@@ -54,7 +55,7 @@ class PublishPageTest extends TestCase
 
         $this->get('/publish/signaldesk-education.example')
             ->assertOk()
-            ->assertSee('Publish a Guest Post on signaldesk-education.example');
+            ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on signaldesk-education.example', false);
     }
 
     public function test_and_niche_sample_publishers_open_the_publish_page(): void
@@ -79,7 +80,7 @@ class PublishPageTest extends TestCase
         foreach ($domains as $domain) {
             $this->get('/publish/'.$domain)
                 ->assertOk()
-                ->assertSee('Publish a Guest Post on '.$domain);
+                ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on '.$domain, false);
         }
 
         $this->get('/marketplace/signaldesk-software-and-it.example')
@@ -128,14 +129,14 @@ class PublishPageTest extends TestCase
 
         $this->get('/publish/'.$website->id)
             ->assertOk()
-            ->assertSee('Publish a Guest Post on runwaynote.example');
+            ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on runwaynote.example', false);
 
         preg_match_all('#/publish/([a-z0-9.-]+\.example)#', $page->getContent(), $matches);
 
         foreach (array_unique($matches[1]) as $domain) {
             $this->get('/publish/'.$domain)
                 ->assertOk()
-                ->assertSee('Publish a Guest Post on '.$domain);
+                ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on '.$domain, false);
         }
     }
 
@@ -154,7 +155,7 @@ class PublishPageTest extends TestCase
 
         $this->get('/publish/signaldesk-pets.example')
             ->assertOk()
-            ->assertSee('Publish a Guest Post on signaldesk-pets.example');
+            ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on signaldesk-pets.example', false);
     }
 
     public function test_live_publisher_opens_the_publish_page_by_domain(): void
@@ -177,7 +178,7 @@ class PublishPageTest extends TestCase
 
         $this->get('/publish/classdesk.example')
             ->assertOk()
-            ->assertSee('Publish a Guest Post on classdesk.example');
+            ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on classdesk.example', false);
     }
 
     public function test_added_website_shows_language_and_publisher_flags(): void

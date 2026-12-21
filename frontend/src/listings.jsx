@@ -330,7 +330,6 @@ function metricBarColor(value) {
 
 export function PublisherTable({ rows, shell, send, selectable = false, picked = [], limit = 0, onToggle, priceHeading = 'Price' }) {
     const saved = new Set(shell?.wishlistDomains || []);
-    const [buyingDomain, setBuyingDomain] = useState('');
     const [basketDomain, setBasketDomain] = useState('');
     const columns = [
         ...(selectable ? [] : [{ label: 'Buy now', align: 'pl-4 pr-3 text-left' }]),
@@ -389,27 +388,18 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                             const chosen = picked.includes(domain);
                             const frozen = selectable && limit > 0 && !chosen && picked.length >= limit;
 
-                            const rowBusy = buyingDomain === domain || basketDomain === domain;
+                            const rowBusy = basketDomain === domain;
                             const buyNow = selectable ? null : (
                                 <td className={`${cellBase} py-2.5 pr-3 pl-4 text-left align-middle`}>
                                     {send ? (
                                         <div className="inline-flex h-8 overflow-hidden rounded-full bg-[#FF4917] shadow-[0_2px_8px_-2px_rgba(255,73,23,0.45)]">
-                                            <button
-                                                type="button"
-                                                disabled={rowBusy}
-                                                onClick={async () => {
-                                                    setBuyingDomain(domain);
-                                                    try {
-                                                        await send('/cart', 'POST', { domain, order_type: 'write_and_publish', quantity: 1 });
-                                                    } finally {
-                                                        setBuyingDomain('');
-                                                    }
-                                                }}
-                                                className="inline-flex cursor-pointer items-center gap-1 px-3 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-white uppercase transition-colors hover:bg-[#D63A10] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
+                                            <A
+                                                href={publish}
+                                                className="inline-flex items-center gap-1 px-3 text-[11px] font-bold tracking-[0.05em] whitespace-nowrap text-white uppercase transition-colors hover:bg-[#D63A10] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4917]"
                                             >
-                                                <span>{buyingDomain === domain ? 'Adding…' : 'Buy now'}</span>
+                                                <span>Buy now</span>
                                                 <span aria-hidden="true">→</span>
-                                            </button>
+                                            </A>
                                             <button
                                                 type="button"
                                                 disabled={rowBusy}
