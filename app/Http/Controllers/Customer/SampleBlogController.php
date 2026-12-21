@@ -16,6 +16,8 @@ class SampleBlogController extends Controller
 
     public function generate(GenerateSampleBlogRequest $request): JsonResponse
     {
+        set_time_limit(180);
+
         try {
             $article = $this->generator->generate($request->validated());
 
