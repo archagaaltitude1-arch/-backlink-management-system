@@ -1,6 +1,6 @@
 @extends('layouts.seo')
 
-@section('title', 'SEO Staff Dashboard')
+@section('title', 'SEO dashboard')
 
 @push('head')
 <style>
@@ -75,37 +75,28 @@
 @section('content')
 <div class="space-y-6">
     <!-- Header Banner -->
-    <div class="panel p-6 sm:p-8 bg-gradient-to-r from-navy via-navy to-navy-soft text-white relative overflow-hidden">
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-            <div>
-                <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-brand/20 px-3 py-1 text-xs font-semibold text-brand ring-1 ring-brand/30">
-                        Fulfillment & Verification
-                    </span>
-                    <span class="text-xs text-white/60">Live Portal</span>
-                </div>
-                <h1 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                    SEO Staff Dashboard
-                </h1>
-                <p class="mt-1.5 max-w-2xl text-sm text-white/70">
-                    Welcome back, <strong class="text-white">{{ $currentStaff }}</strong>. Review your assigned backlink orders, inspect target URLs, anchor texts & customer requirements, and update your work status.
-                </p>
+    <section class="relative isolate overflow-hidden rounded-[1.75rem] border border-white/12 bg-[linear-gradient(130deg,#0E1014_0%,#171A20_55%,#221A18_100%)] px-5 py-7 text-white shadow-[0_22px_48px_-22px_rgba(0,0,0,0.72)] sm:px-8 sm:py-9" aria-labelledby="seo-dashboard-title">
+        <div class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(46%_65%_at_92%_10%,rgba(255,73,23,0.22),transparent_65%),radial-gradient(40%_55%_at_6%_95%,rgba(45,212,191,0.14),transparent_65%)]" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -top-24 -right-16 -z-10 h-72 w-72 rounded-full border border-white/10" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute top-3 -right-7 -z-10 h-48 w-48 rounded-full border border-[#FF4917]/30" aria-hidden="true"></div>
+        <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div class="max-w-3xl">
+                <p class="text-xs font-semibold tracking-[0.16em] text-[#ff9d7f] uppercase">SEO workspace</p>
+                <h1 id="seo-dashboard-title" class="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">Welcome back, {{ \Illuminate\Support\Str::before($currentStaff, ' ') }}.</h1>
+                <p class="mt-3 max-w-2xl text-sm leading-6 text-white/65 sm:text-base">Review your assigned backlink orders, inspect target URLs, anchor texts &amp; customer requirements, and update your work status.</p>
+                <p class="mt-4 inline-flex min-h-8 items-center rounded-full bg-white/10 px-3 text-sm text-white/75">{{ now()->format('l, F j, Y') }}</p>
             </div>
-            <div class="flex flex-wrap items-center gap-3">
-                <a href="{{ route('seo.assigned-orders') }}" class="btn-primary shadow-lg shadow-brand/20 text-sm">
+            <div class="flex flex-wrap gap-3">
+                <a href="{{ route('seo.assigned-orders') }}" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#FF4917] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e33f13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                     </svg>
                     Assigned Orders
                 </a>
-                <a href="{{ route('seo.profile') }}" class="btn-inverse text-sm">
-                    Staff Profile
-                </a>
+                <a href="{{ route('seo.profile') }}" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Staff Profile</a>
             </div>
         </div>
-        <!-- Decorative subtle background shape -->
-        <div class="absolute -right-10 -bottom-10 h-64 w-64 rounded-full bg-brand/10 blur-3xl pointer-events-none"></div>
-    </div>
+    </section>
 
     @if (session('success'))
         <div class="rounded-xl bg-emerald-50 p-4 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200 flex items-center justify-between">
@@ -130,7 +121,7 @@
 
     <!-- Key Metrics Cards -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="panel p-5 relative overflow-hidden border-t-4 border-t-brand">
+        <div class="panel p-5 relative overflow-hidden border-t-[3px] border-t-brand bg-gradient-to-b from-brand/5 to-transparent">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-navy/60">Total Assigned</p>
@@ -145,7 +136,7 @@
             <p class="mt-3 text-xs text-navy/55">Active customer order items</p>
         </div>
 
-        <div class="panel p-5 relative overflow-hidden border-t-4 border-t-sky-500">
+        <div class="panel p-5 relative overflow-hidden border-t-[3px] border-t-sky-500 bg-gradient-to-b from-sky-50/70 to-transparent">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-navy/60">In Progress</p>
@@ -160,7 +151,7 @@
             <p class="mt-3 text-xs text-navy/55">Content placement & outreach</p>
         </div>
 
-        <div class="panel p-5 relative overflow-hidden border-t-4 border-t-amber-500">
+        <div class="panel p-5 relative overflow-hidden border-t-[3px] border-t-amber-500 bg-gradient-to-b from-amber-50/70 to-transparent">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-navy/60">Pending Review</p>
@@ -175,7 +166,7 @@
             <p class="mt-3 text-xs text-navy/55">Articles & anchor targets</p>
         </div>
 
-        <div class="panel p-5 relative overflow-hidden border-t-4 border-t-emerald-500">
+        <div class="panel p-5 relative overflow-hidden border-t-[3px] border-t-emerald-500 bg-gradient-to-b from-emerald-50/70 to-transparent">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-wider text-navy/60">Verified Live</p>
@@ -193,12 +184,13 @@
 
     <!-- Assigned Orders Section -->
     <div class="panel overflow-hidden">
-        <div class="flex items-center justify-between p-5 border-b border-navy/10 bg-canvas/30">
+        <div class="flex flex-col gap-3 border-t-[3px] border-t-amber-500 bg-gradient-to-r from-amber-50 to-transparent px-5 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6">
             <div>
-                <h2 class="text-base font-bold text-navy">Assigned Orders</h2>
-                <p class="text-xs text-navy/60 mt-0.5">Orders assigned to you with target URLs, anchor texts, and customer requirements</p>
+                <p class="text-xs font-semibold tracking-wider text-amber-800 uppercase">Queue</p>
+                <h2 class="mt-1 text-lg font-semibold text-navy">Assigned Orders</h2>
+                <p class="mt-1 text-sm text-navy/60">Orders assigned to you with target URLs, anchor texts, and customer requirements.</p>
             </div>
-            <a href="{{ route('seo.assigned-orders') }}" class="text-xs font-semibold text-brand hover:underline">
+            <a href="{{ route('seo.assigned-orders') }}" class="text-xs font-semibold text-brand hover:underline shrink-0">
                 View All Assigned Orders &rarr;
             </a>
         </div>
@@ -469,19 +461,117 @@
                         </button>
                     </div>
                     <div class="flex items-center gap-2">
-                        <label for="todo-project-select" class="text-[11px] font-semibold uppercase tracking-wider text-navy/55 shrink-0">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-navy/55 shrink-0">
                             Project:
-                        </label>
-                        <select
-                            id="todo-project-select"
-                            class="block w-full rounded-xl border border-navy/20 bg-white px-3 py-1.5 text-xs text-navy focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 transition"
-                        >
-                            <option value="General">General SEO Task</option>
-                            @foreach ($todoProjects as $project)
-                                <option value="{{ $project['id'] }}">{{ $project['label'] }}</option>
-                            @endforeach
-                        </select>
+                        </span>
+                        <div class="relative w-full" id="todo-project-dropdown">
+                            <input type="hidden" id="todo-project-select" value="General">
+                            <button
+                                type="button"
+                                id="todo-project-trigger"
+                                aria-haspopup="listbox"
+                                aria-expanded="false"
+                                class="flex w-full items-center justify-between gap-2 rounded-xl border border-navy/15 bg-[#F7F8FA] px-3 py-2 text-left text-xs font-medium text-navy transition hover:bg-white focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20"
+                            >
+                                <span id="todo-project-label" class="truncate">General SEO Task</span>
+                                <svg class="h-4 w-4 shrink-0 text-navy/50 transition-transform duration-150" id="todo-project-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                            <ul
+                                id="todo-project-menu"
+                                role="listbox"
+                                class="hidden absolute left-0 right-0 z-30 mt-1.5 max-h-60 overflow-y-auto rounded-2xl border border-navy/10 bg-white p-1.5 shadow-[0_18px_40px_-14px_rgba(15,23,42,0.25)] ring-1 ring-black/5"
+                            >
+                                <li>
+                                    <button
+                                        type="button"
+                                        role="option"
+                                        data-value="General"
+                                        data-label="General SEO Task"
+                                        class="todo-project-option flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-brand bg-brand/10 transition"
+                                    >
+                                        <span class="truncate">General SEO Task</span>
+                                        <svg class="h-3.5 w-3.5 shrink-0 text-brand todo-project-check" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                                        </svg>
+                                    </button>
+                                </li>
+                                @foreach ($todoProjects as $project)
+                                    <li>
+                                        <button
+                                            type="button"
+                                            role="option"
+                                            data-value="{{ $project['id'] }}"
+                                            data-label="{{ $project['label'] }}"
+                                            class="todo-project-option flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium text-navy hover:bg-[#F7F8FA] hover:text-brand transition"
+                                        >
+                                            <span class="truncate">{{ $project['label'] }}</span>
+                                            <svg class="hidden h-3.5 w-3.5 shrink-0 text-brand todo-project-check" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                                <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+                                            </svg>
+                                        </button>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
                     </div>
+                    <script>
+                        (() => {
+                            const root = document.getElementById('todo-project-dropdown');
+                            if (!root) return;
+                            const input = document.getElementById('todo-project-select');
+                            const trigger = document.getElementById('todo-project-trigger');
+                            const labelEl = document.getElementById('todo-project-label');
+                            const chevron = document.getElementById('todo-project-chevron');
+                            const menu = document.getElementById('todo-project-menu');
+                            const options = root.querySelectorAll('.todo-project-option');
+
+                            const closeMenu = () => {
+                                menu.classList.add('hidden');
+                                trigger.setAttribute('aria-expanded', 'false');
+                                chevron.classList.remove('rotate-180');
+                            };
+
+                            trigger.addEventListener('click', () => {
+                                const isOpen = !menu.classList.contains('hidden');
+                                if (isOpen) {
+                                    closeMenu();
+                                } else {
+                                    menu.classList.remove('hidden');
+                                    trigger.setAttribute('aria-expanded', 'true');
+                                    chevron.classList.add('rotate-180');
+                                }
+                            });
+
+                            options.forEach((opt) => {
+                                opt.addEventListener('click', () => {
+                                    const val = opt.dataset.value;
+                                    const lbl = opt.dataset.label;
+                                    input.value = val;
+                                    labelEl.textContent = lbl;
+                                    options.forEach((o) => {
+                                        const active = o === opt;
+                                        o.classList.toggle('bg-brand/10', active);
+                                        o.classList.toggle('text-brand', active);
+                                        o.classList.toggle('font-semibold', active);
+                                        o.classList.toggle('font-medium', !active);
+                                        o.classList.toggle('text-navy', !active);
+                                        o.querySelector('.todo-project-check')?.classList.toggle('hidden', !active);
+                                    });
+                                    closeMenu();
+                                });
+                            });
+
+                            document.addEventListener('click', (e) => {
+                                if (!root.contains(e.target)) closeMenu();
+                            });
+
+                            document.addEventListener('keydown', (e) => {
+                                if (e.key === 'Escape') closeMenu();
+                            });
+                        })();
+                    </script>
                 </form>
 
                 <!-- Filter Controls -->

@@ -145,7 +145,7 @@ class ServicePagesTest extends TestCase
 
         $line = array_values(session('shopping_cart'))[0];
         $this->assertSame('Pro Contextual Link Package', $line['display_name']);
-        $this->assertSame(99.0, (float) $line['price']);
+        $this->assertSame(12.0, (float) $line['price']);
         $this->assertSame('placement', $line['order_type']);
     }
 

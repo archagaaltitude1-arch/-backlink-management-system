@@ -1,5 +1,5 @@
 import { Children, useState } from 'react';
-import { A, money } from './chrome';
+import { A, firstName, money, partOfDay } from './chrome';
 import { TargetUrlField } from './target-url';
 import { SampleBlogStudio } from './sample-blog-studio';
 
@@ -66,8 +66,8 @@ function DashboardScreen({ page, send }) {
                 <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
                     <div className="max-w-3xl">
                         <p className="text-xs font-semibold tracking-[0.16em] text-[#ff9d7f] uppercase">Customer workspace</p>
-                        <h1 id="dashboard-title" className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">Your placements, in motion.</h1>
-                        <p className="mt-3 max-w-2xl text-sm leading-6 text-white/65 sm:text-base">Welcome back, {customer.name || 'there'}. Follow every order from approval through publication and delivery.</p>
+                        <h1 id="dashboard-title" className="mt-3 font-display text-3xl font-bold leading-tight sm:text-4xl">{partOfDay()}, {firstName(customer.name) || 'there'}.</h1>
+                        <p className="mt-3 max-w-2xl text-sm leading-6 text-white/65 sm:text-base">Your placements are in motion. Follow every order from approval through publication and delivery.</p>
                         <div className="mt-6 flex flex-wrap gap-3">
                             <A href="/services" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#FF4917] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#e33f13] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Explore services</A>
                             <A href="/orders" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white/10 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">View all orders</A>
@@ -338,15 +338,15 @@ function TrackingCard({ tracking }) {
                 </span>
             </div>
             <div className="space-y-5 p-5 sm:p-7">
-                <div className="h-2 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-                    <div className="h-full rounded-full bg-[#FF4917]" style={{ width: `${Math.max(0, Math.min(100, Number(tracking.progress_percent || 0)))}%` }} />
+                <div className="h-2.5 overflow-hidden rounded-full bg-white/25 ring-1 ring-inset ring-white/20" aria-hidden="true">
+                    <div className="h-full rounded-full bg-[#FF8A5C]" style={{ width: `${Math.max(0, Math.min(100, Number(tracking.progress_percent || 0)))}%` }} />
                 </div>
                 {milestones.length > 0 ? (
                     <ol className="grid grid-cols-2 gap-3 sm:grid-cols-5" aria-label="Overall order progress">
                         {milestones.map((milestone, index) => (
                             <li key={milestone.label || index} className="min-w-0">
-                                <span className={`block text-xs font-semibold ${milestone.state === 'upcoming' ? 'text-slate-400' : 'text-[#152029]'}`}>{milestone.label}</span>
-                                <span className="mt-0.5 block text-[11px] text-slate-500">{milestone.time_label}</span>
+                                <span className={`block text-xs font-semibold ${milestone.state === 'upcoming' ? 'text-white/80' : 'text-white'}`}>{milestone.label}</span>
+                                <span className={`mt-0.5 block text-[11px] ${milestone.state === 'upcoming' ? 'text-white/60' : 'text-white/80'}`}>{milestone.time_label}</span>
                             </li>
                         ))}
                     </ol>

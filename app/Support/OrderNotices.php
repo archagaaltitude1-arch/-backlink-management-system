@@ -35,6 +35,6 @@ class OrderNotices
             return;
         }
 
-        rescue(fn () => $customer->notify(new OrderPlacedNotification($order->load('rewardCoupon'), $payment)));
+        rescue(fn () => $customer->notify(new OrderPlacedNotification($order->load(['rewardCoupon', 'invoice', 'customer']), $payment)));
     }
 }

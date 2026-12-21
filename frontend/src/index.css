@@ -271,6 +271,20 @@
     border-color: #FF4917;
 }
 
+.customer-account-shell .panel .text-\[\#D63A10\] {
+    color: #FF8A5C;
+}
+
+.customer-account-shell :is(.btn-primary, .bg-\[\#FF4917\]):not(header *, #site-nav-drawer *, aside *) {
+    background-color: #C2410C;
+    color: #ffffff;
+}
+
+.customer-account-shell :is(.btn-primary, .bg-\[\#FF4917\]):not(header *, #site-nav-drawer *, aside *):hover {
+    background-color: #9A3009;
+    color: #ffffff;
+}
+
 .customer-account-shell .btn-primary:not(header *, #site-nav-drawer *),
 .customer-account-shell .btn-navy:not(header *, #site-nav-drawer *) {
     border-color: rgba(255, 255, 255, 0.18);
@@ -686,4 +700,26 @@ html, body { overflow-x: clip; max-width: 100%; }
 
 .sample-blog-prose tbody tr:nth-child(even) td {
     background: #f7f8fa;
+}
+
+.table-top-scroll {
+    height: 14px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-color: #D63A10 #E7E5E4;
+    scrollbar-width: thin;
+}
+
+.table-top-scroll::-webkit-scrollbar {
+    height: 10px;
+}
+
+.table-top-scroll::-webkit-scrollbar-track {
+    background: #E7E5E4;
+    border-radius: 999px;
+}
+
+.table-top-scroll::-webkit-scrollbar-thumb {
+    background: #D63A10;
+    border-radius: 999px;
 }

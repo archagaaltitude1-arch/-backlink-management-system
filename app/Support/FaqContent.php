@@ -9,7 +9,7 @@ namespace App\Support;
  */
 class FaqContent
 {
-    public const TITLE = 'LinksBee FAQ: Backlinks, Guest Posts & Link Building';
+    public const TITLE = 'FAQ · LinksBee';
 
     public const DESCRIPTION = 'Answers about LinksBee, how backlinks support SEO, the difference between guest posts and contextual links, and how to order backlink placements.';
 

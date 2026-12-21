@@ -4,11 +4,11 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>Sign in · Backlink Management</title>
+        <title>Sign in · LinksBee</title>
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="bg-canvas font-sans text-navy antialiased">
+    <body class="portal-staff bg-canvas font-sans text-navy antialiased">
         <main class="grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.95fr)]">
             <section class="relative hidden overflow-hidden bg-navy text-white lg:flex lg:flex-col lg:justify-between">
                 <div class="absolute inset-x-0 top-0 h-1.5 bg-brand"></div>
@@ -16,13 +16,9 @@
                 <div class="pointer-events-none absolute bottom-0 -left-20 h-64 w-64 rounded-full bg-white/5 blur-2xl"></div>
 
                 <div class="relative px-12 pt-12">
-                    <div class="flex items-center gap-3">
-                        <span class="grid h-12 w-12 place-items-center rounded-2xl bg-brand font-display text-xl font-bold">B</span>
-                        <span>
-                            <span class="block font-display text-lg font-semibold leading-tight">Backlink</span>
-                            <span class="block text-sm text-white/60">Management</span>
-                        </span>
-                    </div>
+                    <a href="{{ route('login') }}" class="inline-flex items-center" aria-label="LinksBee">
+                        <img src="{{ asset('images/brand/linksbee-logo-on-dark.png') }}?v=2" alt="LinksBee" width="1024" height="341" class="h-10 w-auto max-w-[13rem] object-contain">
+                    </a>
                 </div>
 
                 <div class="relative px-12">
@@ -51,17 +47,15 @@
                     </ul>
                 </div>
 
-                <p class="relative px-12 pb-10 text-xs text-white/45">&copy; {{ date('Y') }} Backlink Management System</p>
+                <p class="relative px-12 pb-10 text-xs text-white/45">&copy; {{ date('Y') }} LinksBee</p>
             </section>
 
             <section class="flex items-center justify-center px-4 py-10 sm:px-8">
                 <div class="w-full max-w-md">
-                    <div class="mb-8 flex items-center gap-3 lg:hidden">
-                        <span class="grid h-11 w-11 place-items-center rounded-2xl bg-brand font-display text-lg font-bold text-white">B</span>
-                        <span>
-                            <span class="block font-display text-base font-semibold leading-tight">Backlink</span>
-                            <span class="block text-xs text-navy/55">Management</span>
-                        </span>
+                    <div class="mb-8 lg:hidden">
+                        <a href="{{ route('login') }}" class="inline-flex items-center" aria-label="LinksBee">
+                            <img src="{{ asset('images/brand/linksbee-logo.png') }}?v=2" alt="LinksBee" width="512" height="171" class="h-10 w-auto max-w-[12rem] object-contain">
+                        </a>
                     </div>
 
                     <p class="text-sm font-medium tracking-wide text-brand uppercase">Admin sign in</p>

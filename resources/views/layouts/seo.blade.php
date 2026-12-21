@@ -10,13 +10,13 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        <title>@yield('title', 'SEO Team') · Backlink Management</title>
+        <title>@yield('title', 'SEO Team') · LinksBee</title>
         @fonts
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @include('components.site-branding-head', ['applyTheme' => false])
         @stack('head')
     </head>
-    <body class="portal-staff bg-canvas font-sans text-navy antialiased">
+    <body class="admin-workspace portal-staff font-sans text-[#1A2330] antialiased">
         <div class="flex min-h-screen">
             <div id="sidebar-backdrop" class="fixed inset-x-0 top-16 bottom-0 z-30 hidden bg-navy/50 lg:hidden"></div>
             @include('components.seo-sidebar')

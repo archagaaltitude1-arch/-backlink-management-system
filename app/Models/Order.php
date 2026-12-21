@@ -240,14 +240,19 @@ class Order extends Model
     {
         $this->update(['payment_status' => 'paid', 'order_status' => 'awaiting_approval']);
 
-        $this->invoice()->firstOrCreate([], [
+        $this->issueInvoice();
+
+        app(CustomerDiscounts::class)->rewardAfterPayment($this->fresh());
+    }
+
+    public function issueInvoice(): Invoice
+    {
+        return $this->invoice()->firstOrCreate([], [
             'customer_id' => $this->customer_id,
             'invoice_number' => 'INV-'.now()->format('Ymd').'-'.Str::upper(Str::random(6)),
             'total_amount' => $this->total_amount,
             'issued_at' => now(),
         ]);
-
-        app(CustomerDiscounts::class)->rewardAfterPayment($this->fresh());
     }
 
     public function reservePaymentCoupon(User $customer): void

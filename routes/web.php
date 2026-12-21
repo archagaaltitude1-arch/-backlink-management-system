@@ -190,8 +190,6 @@ Route::middleware(['auth', 'admin'])->group(function () {
         ->name('admin.global-settings.branding.destroy');
 });
 
-Route::view('/customer/dashboard', 'customer.dashboard')->name('customer.dashboard');
-Route::view('/customer/profile', 'customer.profile')->name('customer.profile');
 Route::get('/customer/websites', [WebsiteController::class, 'index'])->name('customer.websites');
 Route::view('/customer/services', 'customer.services')->name('customer.services');
 
@@ -311,6 +309,14 @@ Route::put('/seo/profile/password', [StaffAuthController::class, 'updatePassword
 
 // Staff Dashboard & Order Management
 Route::get('/seo/dashboard', [SeoDashboardController::class, 'index'])->name('seo.dashboard');
+Route::post('/seo/notifications/read-all', function () {
+    $user = auth()->user();
+    if ($user) {
+        $user->unreadNotifications->markAsRead();
+    }
+
+    return response()->json(['unread_count' => 0]);
+})->middleware('auth')->name('seo.notifications.read-all');
 Route::get('/seo/assigned-orders', [StaffOrderController::class, 'index'])->name('seo.assigned-orders');
 Route::match(['put', 'patch'], '/seo/orders/{id}/status', [StaffOrderController::class, 'updateStatus'])->name('seo.orders.status');
 

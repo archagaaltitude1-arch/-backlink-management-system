@@ -22,6 +22,35 @@
     --font-display: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
 }
 
+.admin-workspace {
+    --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    color: #1A2330;
+    background-color: #FFF8F4;
+    background-image:
+        radial-gradient(54% 38% at 8% 0%, rgba(255, 73, 23, 0.14), transparent 62%),
+        radial-gradient(46% 34% at 94% 6%, rgba(255, 168, 122, 0.18), transparent 60%),
+        linear-gradient(165deg, #FFFFFF 0%, #FFF7F2 52%, #FFF1E8 100%);
+}
+
+.admin-workspace .panel {
+    border: 1px solid #FFD9C8;
+    border-radius: 1rem;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFF6F1 100%);
+    box-shadow: 0 16px 36px -24px rgba(255, 73, 23, 0.45);
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.admin-workspace thead.bg-navy {
+    background-color: #171B20;
+}
+
+.admin-workspace footer {
+    border-color: #FFD9C8;
+    background: rgba(255, 255, 255, 0.72);
+}
+
 @media (min-width: 48rem) {
     .admin-sidebar {
         position: sticky;
@@ -367,7 +396,7 @@ body:not(.portal-staff) :is(
     --nb-shadow: 4px;
 }
 
-html body :is(
+html body:not(.portal-staff) :is(
     .btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse,
     .wd-btn, .wd-btn-primary, .wd-btn-outline, .bag-btn, .bag-btn-primary, .bag-btn-line,
     .pb-cart, .pb-review-btn, .pb-similar-btn, .pk-cart, .pk-sample, .co-apply, .co-go,
@@ -381,7 +410,7 @@ html body :is(
     transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
 }
 
-html body :is(
+html body:not(.portal-staff) :is(
     .btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse,
     .wd-btn, .wd-btn-primary, .wd-btn-outline, .bag-btn, .bag-btn-primary, .bag-btn-line,
     .pb-cart, .pb-review-btn, .pb-similar-btn, .pk-cart, .pk-sample, .co-apply, .co-go,
@@ -391,7 +420,7 @@ html body :is(
     box-shadow: calc(var(--nb-shadow) + 2px) calc(var(--nb-shadow) + 2px) 0 0 var(--nb-ink);
 }
 
-html body :is(
+html body:not(.portal-staff) :is(
     .btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse,
     .wd-btn, .wd-btn-primary, .wd-btn-outline, .bag-btn, .bag-btn-primary, .bag-btn-line,
     .pb-cart, .pb-review-btn, .pb-similar-btn, .pk-cart, .pk-sample, .co-apply, .co-go,
@@ -401,23 +430,23 @@ html body :is(
     box-shadow: 0 0 0 0 var(--nb-ink);
 }
 
-html body :is(.btn-primary, .btn-navy, .btn-outline, .btn-inverse, .btn):not(header *, nav *, .admin-sidebar *):is(:disabled, [aria-disabled="true"]) {
+html body:not(.portal-staff) :is(.btn-primary, .btn-navy, .btn-outline, .btn-inverse, .btn):not(header *, nav *, .admin-sidebar *):is(:disabled, [aria-disabled="true"]) {
     transform: none;
     box-shadow: 2px 2px 0 0 var(--nb-ink);
     opacity: 0.55;
     cursor: not-allowed;
 }
 
-html body :is(.btn-outline, .wd-btn-outline, .bag-btn-line):not(header *, nav *, .admin-sidebar *) {
+html body:not(.portal-staff) :is(.btn-outline, .wd-btn-outline, .bag-btn-line):not(header *, nav *, .admin-sidebar *) {
     background-color: #fff;
     color: var(--nb-ink);
 }
 
-html body :is(.btn-outline, .wd-btn-outline, .bag-btn-line):not(header *, nav *, .admin-sidebar *):hover {
+html body:not(.portal-staff) :is(.btn-outline, .wd-btn-outline, .bag-btn-line):not(header *, nav *, .admin-sidebar *):hover {
     background-color: #ffe14d;
 }
 
-html body .btn-inverse:not(header *, nav *, .admin-sidebar *) {
+html body:not(.portal-staff) .btn-inverse:not(header *, nav *, .admin-sidebar *) {
     background-color: #ffe14d;
     color: var(--nb-ink);
 }
@@ -430,8 +459,8 @@ html body .btn-inverse:not(header *, nav *, .admin-sidebar *) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html body :is(.btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse):hover,
-    html body :is(.btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse):active {
+    html body:not(.portal-staff) :is(.btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse):hover,
+    html body:not(.portal-staff) :is(.btn, .btn-primary, .btn-navy, .btn-outline, .btn-inverse):active {
         transform: none;
     }
 

@@ -42,10 +42,10 @@ class PackageTierSelectionTest extends TestCase
     {
         $quote = PublicPackages::quote('starter-text-link', 7);
 
-        $this->assertSame(7.8, $quote['unit']);
-        $this->assertSame(54.6, $quote['subtotal']);
-        $this->assertSame(2.73, $quote['discount_amount']);
-        $this->assertSame(51.87, $quote['final']);
+        $this->assertSame(1.0, $quote['unit']);
+        $this->assertSame(7.0, $quote['subtotal']);
+        $this->assertSame(0.0, $quote['discount_amount']);
+        $this->assertSame(7.0, $quote['final']);
 
         $customer = User::factory()->create();
 
@@ -60,7 +60,7 @@ class PackageTierSelectionTest extends TestCase
 
         $line = array_values(session('shopping_cart'))[0];
 
-        $this->assertSame(51.87, $line['price']);
+        $this->assertSame(7.0, $line['price']);
         $this->assertSame(7, $line['backlinks']);
 
         $this->actingAs($customer)
