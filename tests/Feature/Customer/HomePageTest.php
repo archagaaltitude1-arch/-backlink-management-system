@@ -3,6 +3,7 @@
 namespace Tests\Feature\Customer;
 
 use App\Models\Role;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -24,6 +25,26 @@ class HomePageTest extends TestCase
             '/href="'.preg_quote(route('customer.dashboard'), '/').'"[^>]*>\s*Start Building Links\s*</',
             $response->getContent(),
         );
+    }
+
+    public function test_home_service_cards_use_the_service_page_starting_prices(): void
+    {
+        Service::query()->create([
+            'service_name' => 'Guest Post',
+            'base_price' => 120,
+        ]);
+        Service::query()->create([
+            'service_name' => 'Niche Edits',
+            'base_price' => 90,
+        ]);
+
+        $this->get('/')
+            ->assertSee('From $9')
+            ->assertSee('From $6')
+            ->assertSee('From $7')
+            ->assertSee('From $5')
+            ->assertDontSee('From $120')
+            ->assertDontSee('From $90');
     }
 
     public function test_mobile_home_endpoint_returns_the_existing_homepage_data(): void

@@ -116,29 +116,24 @@ const columnTones = {
     'guest-post': {
         head: 'bg-[#FF4917] text-white',
         cell: 'bg-[#FFF4EF] text-[#3A2A24]',
-        price: 'bg-[#FFD9C8] text-[#9A2E0C]',
     },
     'niche-edit': {
         head: 'bg-[#152029] text-white',
         cell: 'bg-[#F2F5F8] text-[#243038]',
-        price: 'bg-[#D9E3EC] text-[#152029]',
     },
     'contextual-link': {
         head: 'bg-[#0E7490] text-white',
         cell: 'bg-[#F1F8FA] text-[#1C3338]',
-        price: 'bg-[#D3EEF3] text-[#0C4F61]',
     },
     'text-link': {
         head: 'bg-[#B45309] text-white',
         cell: 'bg-[#FBF6EE] text-[#3A2E1C]',
-        price: 'bg-[#F6E4C4] text-[#8A3E08]',
     },
 };
 
 const fallbackTone = {
     head: 'bg-[#F6F7F9] text-navy',
     cell: 'bg-white text-[#4A5560]',
-    price: 'bg-[#F6F7F9] text-navy',
 };
 
 function columnTone(slug) {
@@ -187,7 +182,7 @@ export function ServicesOverview({ page }) {
 
             <section className="bg-white px-6 py-14 lg:px-14 lg:py-16" aria-labelledby="compare-heading">
                 <h2 id="compare-heading" className="text-3xl font-extrabold tracking-tight lg:text-4xl">Compare all services</h2>
-                <p className="mt-2.5 max-w-[42ch] text-base leading-7 text-[#4A5560]">Content, placement, turnaround and starting price for each link type.</p>
+                <p className="mt-2.5 max-w-[42ch] text-base leading-7 text-[#4A5560]">Content, placement and turnaround for each link type.</p>
                 <p className="mt-4 text-[13px] font-bold text-[#4A5560] lg:hidden">Scroll sideways to compare every column.</p>
                 <div className="mt-5 overflow-x-auto rounded-[20px] border border-[#E3E5E8] bg-white shadow-[0_10px_28px_rgba(17,17,17,0.05)]">
                     <table className="w-full min-w-[760px] border-collapse text-left">
@@ -198,20 +193,16 @@ export function ServicesOverview({ page }) {
                             </tr>
                         </thead>
                         <tbody>
-                            {rows.map((row) => {
-                                const price = row.label === 'Price from';
+                            {rows.map((row) => (
+                                <tr key={row.label}>
+                                    <th className="sticky left-0 bg-white px-4 py-4 text-sm font-extrabold text-navy">{row.label}</th>
+                                    {(row.cells || []).map((cell, index) => {
+                                        const tone = columnTone(cards[index]?.slug);
 
-                                return (
-                                    <tr key={row.label}>
-                                        <th className={`sticky left-0 px-4 py-4 text-sm font-extrabold text-navy ${price ? 'bg-[#F6F7F9]' : 'bg-white'}`}>{row.label}</th>
-                                        {(row.cells || []).map((cell, index) => {
-                                            const tone = columnTone(cards[index]?.slug);
-
-                                            return <td key={`${row.label}-${index}`} className={`border-t border-white px-4 py-4 text-[15px] leading-6 ${price ? `${tone.price} text-lg font-extrabold` : tone.cell}`}>{cell}</td>;
-                                        })}
-                                    </tr>
-                                );
-                            })}
+                                        return <td key={`${row.label}-${index}`} className={`border-t border-white px-4 py-4 text-[15px] leading-6 ${tone.cell}`}>{cell}</td>;
+                                    })}
+                                </tr>
+                            ))}
                         </tbody>
                     </table>
                 </div>
@@ -362,6 +353,8 @@ export function ServicePage({ page, send }) {
                     sectionId="publishers"
                     priceHeading="Link insertion price"
                     buyAfterPrice
+                    priceMinOptions={[6, 8, 10]}
+                    priceMaxOptions={[8, 10, 12]}
                 />
             ) : (
                 <section id="packages" className="scroll-mt-24 bg-white px-6 py-14 lg:px-14 lg:py-20" aria-labelledby="packages-heading">

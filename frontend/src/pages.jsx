@@ -528,6 +528,7 @@ function PublishersScreen({ page, send }) {
     const lead = country.label
         ? `This chart lists only the publisher websites whose strongest traffic comes from ${country.label}.`
         : (page.data.site?.detail || page.data.lead || 'Every publisher website on this list is included. Filter by the niche, language, metrics and price stored on each site, then open the one you want.');
+    const nicheEditPrices = page.data.site?.kind === 'niche-edit';
 
     return (
         <>
@@ -545,6 +546,8 @@ function PublishersScreen({ page, send }) {
                 defaults={{ dr: page.data.defaultDr || '', type: page.data.defaultType || '', country: country.code || '' }}
                 paidLabel={page.data.paidLabel || ''}
                 sampleNote={(page.data.rows || []).some((row) => row.sample_metrics)}
+                priceMinOptions={nicheEditPrices ? [6, 8, 10] : undefined}
+                priceMaxOptions={nicheEditPrices ? [8, 10, 12] : undefined}
             />
         </>
     );
@@ -713,6 +716,8 @@ function SitesScreen({ page }) {
 }
 
 function SiteCollectionScreen({ page, send }) {
+    const nicheEditPrices = page.data.site?.kind === 'niche-edit';
+
     return (
         <PublisherBoard
             rows={page.data.rows || []}
@@ -726,6 +731,8 @@ function SiteCollectionScreen({ page, send }) {
             categories={page.data.categories || {}}
             defaults={{ dr: page.data.defaultDr || '', type: page.data.defaultType || '' }}
             sampleNote={(page.data.rows || []).some((row) => row.sample_metrics)}
+            priceMinOptions={nicheEditPrices ? [6, 8, 10] : undefined}
+            priceMaxOptions={nicheEditPrices ? [8, 10, 12] : undefined}
         />
     );
 }

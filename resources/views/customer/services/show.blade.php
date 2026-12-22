@@ -345,6 +345,7 @@
             'embeddedTitle' => 'Buy Niche Edits Backlinks',
             'embeddedLead' => 'Websites that allow link insertions. Choose a relevant publisher and we place your link in an existing article on that site.',
             'insertionPrice' => true,
+            'priceMaxOptions' => [8, 10, 12],
         ])
     @else
     <section id="packages" class="scroll-mt-24" aria-labelledby="packages-heading">

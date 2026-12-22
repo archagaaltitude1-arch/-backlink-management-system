@@ -6,6 +6,7 @@
     $defaultType = $defaultType ?? '';
     $defaultDr = $defaultDr ?? '';
     $defaultCountry = $defaultCountry ?? '';
+    $priceMaxOptions = $priceMaxOptions ?? [100, 250, 500, 1000];
 @endphp
 <select data-filter="as" aria-label="Minimum AS">
     <option value="">AS</option>
@@ -45,7 +46,7 @@
 </select>
 <select data-filter="price" aria-label="Price range">
     <option value="">Price range</option>
-    @foreach ([100, 250, 500, 1000] as $max)
+    @foreach ($priceMaxOptions as $max)
         <option value="{{ $max }}">Up to ${{ number_format($max) }}</option>
     @endforeach
 </select>

@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Models\Website;
 use App\Services\Customer\NicheListingService;
 use App\Support\DemoNicheData;
+use App\Support\FaqContent;
+use App\Support\ServiceStartingPrice;
 use App\Support\SpaViewData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Throwable;
@@ -33,7 +37,7 @@ class PageController extends Controller
                 'slug' => Str::slug($name),
             ])->all(),
             'samplePublishers' => array_slice(DemoNicheData::rowsFor('Technology'), 0, 4),
-            'faqs' => \App\Support\FaqContent::items(),
+            'faqs' => FaqContent::items(),
         ]);
     }
 
@@ -85,7 +89,7 @@ class PageController extends Controller
         }
 
         try {
-            $query = \App\Models\Website::query();
+            $query = Website::query();
 
             if (Schema::hasColumn('websites', 'status')) {
                 $query->where('status', 'active');
@@ -123,7 +127,7 @@ class PageController extends Controller
         }
 
         try {
-            $query = \App\Models\Website::query();
+            $query = Website::query();
 
             if (Schema::hasColumn('websites', 'status')) {
                 $query->where('status', 'active');
@@ -138,7 +142,7 @@ class PageController extends Controller
                 }
 
                 if (Schema::hasTable('website_niches') && Schema::hasColumn('website_niches', 'niche_id') && isset($niche->id)) {
-                    $ids = \Illuminate\Support\Facades\DB::table('website_niches')
+                    $ids = DB::table('website_niches')
                         ->where('niche_id', $niche->id)
                         ->pluck('website_id');
 
@@ -165,21 +169,10 @@ class PageController extends Controller
     private function homeServiceCards(): array
     {
         $models = $this->activeModels('App\\Models\\Service', 'services', 'service_name');
-        $matched = [];
-
-        foreach ($models as $service) {
-            $key = $this->serviceKey((string) ($service->service_name ?? ''));
-
-            if ($key !== null && ! isset($matched[$key])) {
-                $matched[$key] = $service;
-            }
-        }
-
         $cards = [];
 
         foreach ($this->homeServiceCatalog() as $card) {
-            $service = $matched[$card['slug']] ?? null;
-            $card['price'] = $service ? $this->fromPrice($service->base_price ?? null) : null;
+            $card['price'] = ServiceStartingPrice::label((string) $card['slug']);
             $cards[] = $card;
         }
 
@@ -261,49 +254,6 @@ class PageController extends Controller
         ];
     }
 
-    private function serviceKey(string $name): ?string
-    {
-        $slug = Str::slug($name);
-
-        foreach (['text-link', 'contextual-link', 'guest-post', 'niche-edit'] as $key) {
-            if ($slug === $key) {
-                return $key;
-            }
-        }
-
-        if (str_contains($slug, 'guest')) {
-            return 'guest-post';
-        }
-
-        if (str_contains($slug, 'contextual')) {
-            return 'contextual-link';
-        }
-
-        if (str_contains($slug, 'niche')) {
-            return 'niche-edit';
-        }
-
-        if (str_contains($slug, 'text')) {
-            return 'text-link';
-        }
-
-        return null;
-    }
-
-    private function fromPrice(mixed $value): ?string
-    {
-        if (! is_numeric($value)) {
-            return null;
-        }
-
-        $number = (float) $value;
-        $formatted = floor($number) == $number
-            ? number_format($number, 0)
-            : number_format($number, 2);
-
-        return 'From $'.$formatted;
-    }
-
     /**
      * @return array{available: bool, counts: array<string, int>}
      */
@@ -315,7 +265,7 @@ class PageController extends Controller
         }
 
         try {
-            $query = \App\Models\Website::query();
+            $query = Website::query();
 
             if (Schema::hasColumn('websites', 'status')) {
                 $query->where('status', 'active');

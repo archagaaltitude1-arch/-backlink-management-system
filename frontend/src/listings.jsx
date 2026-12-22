@@ -50,6 +50,8 @@ export function PublisherBoard({
     sectionId = '',
     priceHeading = 'Price',
     buyAfterPrice = false,
+    priceMinOptions = [50, 100, 250, 500],
+    priceMaxOptions = [100, 250, 500, 1000],
 }) {
     const [filters, setFilters] = useState({
         as: '', da: '', dr: defaults.dr || '', pa: '', tf: '', niche: defaults.niche || '', price_min: '', price: '',
@@ -121,11 +123,11 @@ export function PublisherBoard({
                 </Select>
                 <Select label="Minimum price" value={filters.price_min} onChange={(value) => setFilter('price_min', value)}>
                     <option value="">Price from</option>
-                    {[50, 100, 250, 500].map((value) => <option key={value} value={value}>From ${value.toLocaleString()}</option>)}
+                    {priceMinOptions.map((value) => <option key={value} value={value}>From ${value.toLocaleString()}</option>)}
                 </Select>
                 <Select label="Price range" value={filters.price} onChange={(value) => setFilter('price', value)}>
                     <option value="">Price range</option>
-                    {[100, 250, 500, 1000].map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
+                    {priceMaxOptions.map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
                 </Select>
                 <Select label="Minimum Ahrefs traffic" value={filters.traffic} onChange={(value) => setFilter('traffic', value)}>
                     <option value="">Ahrefs traffic</option>
@@ -199,7 +201,7 @@ export function PublisherBoard({
             </div>
 
             <div id="all-publishers" className="mt-4">
-                {shown.length === 0 ? <p className="rounded-2xl bg-white p-5 text-[#4A5560]">No publisher matches these filters.</p> : <PublisherTable rows={shown} shell={shell} send={send} selectable={selectable} picked={picked} limit={limit} onToggle={onToggle} priceHeading={priceHeading} buyAfterPrice={buyAfterPrice} />}
+                {shown.length === 0 ? <p className="rounded-2xl bg-white p-5 text-[#4A5560]">No publisher matches these filters.</p> : <PublisherTable rows={shown} shell={shell} send={send} selectable={selectable} picked={picked} limit={limit} onToggle={onToggle} priceHeading={priceHeading} buyAfterPrice={buyAfterPrice} showPrice={!selectable} />}
             </div>
             {pages > 1 ? (
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -329,7 +331,7 @@ function metricBarColor(value) {
     return { text: 'text-slate-700', bar: 'bg-slate-400', pct };
 }
 
-export function PublisherTable({ rows, shell, send, selectable = false, picked = [], limit = 0, onToggle, priceHeading = 'Price', buyAfterPrice = false }) {
+export function PublisherTable({ rows, shell, send, selectable = false, picked = [], limit = 0, onToggle, priceHeading = 'Price', buyAfterPrice = false, showPrice = true }) {
     const saved = new Set(shell?.wishlistDomains || []);
     const [basketDomain, setBasketDomain] = useState('');
     const buyColumn = selectable ? [] : [{ label: 'Buy now', align: 'pl-4 pr-3 text-left' }];
@@ -354,7 +356,9 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
         );
     }
 
-    columns.push({ label: priceHeading, align: 'text-right px-3' });
+    if (showPrice) {
+        columns.push({ label: priceHeading, align: 'text-right px-3' });
+    }
     if (buyAfterPrice) {
         columns.push(...buyColumn);
     }
@@ -543,9 +547,11 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                             </td>
                                         </>
                                     ) : null}
-                                    <td className={`${cellBase} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>
-                                        {row.price == null ? '' : `$${Number(row.price).toFixed(2)}`}
-                                    </td>
+                                    {showPrice ? (
+                                        <td className={`${cellBase} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>
+                                            {row.price == null ? '' : `$${Number(row.price).toFixed(2)}`}
+                                        </td>
+                                    ) : null}
                                     {buyAfterPrice ? buyNow : null}
                                     {selectable ? (
                                         <td className={`${cellBase} py-2.5 pr-4 pl-3 text-right align-middle`}>
@@ -643,11 +649,11 @@ export function NicheFilters({ page, search }) {
                         ))}
                         <select className="nf-pill" name="price_min" aria-label="Minimum price" defaultValue={current.get('price_min') || ''}>
                             <option value="">Price from</option>
-                            {[50, 100, 250, 500].map((value) => <option key={value} value={value}>From ${value.toLocaleString()}</option>)}
+                            {[5, 8, 10, 12].map((value) => <option key={value} value={value}>From ${value.toLocaleString()}</option>)}
                         </select>
                         <select className="nf-pill" name="price_max" aria-label="Price range" defaultValue={current.get('price_max') || ''}>
                         <option value="">Price range</option>
-                        {[100, 250, 500, 1000].map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
+                        {[8, 10, 12, 15].map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
                         </select>
                         <select className="nf-pill" name="traffic_min" aria-label="Minimum Ahrefs traffic" defaultValue={current.get('traffic_min') || ''}>
                         <option value="">Ahrefs traffic</option>
