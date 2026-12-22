@@ -157,12 +157,6 @@
         .svc-table td { color: #4A5560; font-size: 15px; line-height: 1.5; }
         .svc-table tbody tr + tr th,
         .svc-table tbody tr + tr td { border-top: 1px solid #E3E5E8; }
-        .svc-price-row th { background: #F6F7F9; }
-        .svc-price-row td { font-size: 18px; font-weight: 800; }
-        .svc-price-row td.svc-col-guest-post { background: #FFD9C8; color: #9A2E0C; }
-        .svc-price-row td.svc-col-niche-edit { background: #D9E3EC; color: #152029; }
-        .svc-price-row td.svc-col-contextual-link { background: #D3EEF3; color: #0C4F61; }
-        .svc-price-row td.svc-col-text-link { background: #F6E4C4; color: #8A3E08; }
         @media (min-width: 900px) {
             .svc-hero-inner { padding-top: 96px; padding-bottom: 96px; }
             .svc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
@@ -210,7 +204,7 @@
     <section class="svc-compare" aria-labelledby="compare-heading">
         <div class="svc-wrap svc-compare-inner">
             <h2 id="compare-heading" class="svc-h2 font-display">Compare all services</h2>
-            <p class="svc-compare-lead">Content, placement, turnaround and starting price for each link type.</p>
+            <p class="svc-compare-lead">Content, placement and turnaround for each link type.</p>
             <p class="svc-scroll-note">Scroll sideways to compare every column.</p>
             <div class="svc-table-wrap">
                 <table class="svc-table">
@@ -224,7 +218,7 @@
                     </thead>
                     <tbody>
                         @foreach ($compareRows as $row)
-                            <tr @class(['svc-price-row' => $row['label'] === 'Price from'])>
+                            <tr>
                                 <th scope="row">{{ $row['label'] }}</th>
                                 @foreach ($row['cells'] as $index => $cell)
                                     <td class="svc-col-{{ $cards[$index]['slug'] }}">{{ $cell }}</td>

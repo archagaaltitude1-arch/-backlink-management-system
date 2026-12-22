@@ -36,6 +36,7 @@
     $selectable = (bool) ($selectable ?? false);
     $selectionForm = $selectionForm ?? '';
     $selectionLimit = $selectionLimit ?? null;
+    $priceMaxOptions = $priceMaxOptions ?? [100, 250, 500, 1000];
 @endphp
 
 <style>
@@ -141,6 +142,7 @@
                     'defaultType' => $defaultType,
                     'defaultDr' => $defaultDr,
                     'defaultCountry' => $defaultCountry,
+                    'priceMaxOptions' => $priceMaxOptions,
                 ])
             </div>
 

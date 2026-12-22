@@ -70,7 +70,9 @@
             <col class="c-keys">
             <col class="c-countries">
             <col class="c-chart">
-            <col class="c-price">
+            @if (empty($selectable))
+                <col class="c-price">
+            @endif
             <col class="c-buy">
         </colgroup>
         <thead>
@@ -85,7 +87,9 @@
                 <th class="c-keys" scope="col">Ahrefs<br>keywords</th>
                 <th scope="col">Countries</th>
                 <th scope="col">Semrush<br>traffic</th>
-                <th class="c-price" scope="col">@if (! empty($insertionPrice)) Link insertion<br>price @else Price @endif</th>
+                @if (empty($selectable))
+                    <th class="c-price" scope="col">@if (! empty($insertionPrice)) Link insertion<br>price @else Price @endif</th>
+                @endif
                 <th scope="col">@if (! empty($selectable)) Select @else Buy now @endif</th>
             </tr>
         </thead>
@@ -159,9 +163,11 @@
                             <x-ui.sparkline :seed="$publisher['domain'].'-semrush'" color="#2EA46F" :value="$semrush > 0 ? $semrush : null" :label="'Semrush traffic trend for '.$publisher['domain']" />
                         </div>
                     </td>
-                    <td class="c-price">
-                        <span class="nd-metric">{{ ($publisher['price'] ?? null) === null ? '' : '$'.number_format((float) $publisher['price'], 2) }}</span>
-                    </td>
+                    @if (empty($selectable))
+                        <td class="c-price">
+                            <span class="nd-metric">{{ ($publisher['price'] ?? null) === null ? '' : '$'.number_format((float) $publisher['price'], 2) }}</span>
+                        </td>
+                    @endif
                     <td>
                         @if (! empty($selectable))
                             <label class="nd-pick">

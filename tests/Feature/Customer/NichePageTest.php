@@ -40,6 +40,55 @@ class NichePageTest extends TestCase
             ->assertSeeInOrder(['taniharian.example', 'farmpulse.example']);
     }
 
+    public function test_niche_listing_prices_stay_between_five_and_fifteen(): void
+    {
+        $page = $this->get('/niches/agriculture-farming');
+        $prices = $this->listedPrices($page->getContent());
+
+        $page->assertSee('farmpulse.example');
+        $this->assertNotEmpty($prices);
+
+        foreach ($prices as $price) {
+            $this->assertGreaterThanOrEqual(5.0, $price);
+            $this->assertLessThanOrEqual(15.0, $price);
+        }
+    }
+
+    public function test_sample_niche_listing_prices_stay_between_five_and_fifteen(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Niche::query()->create([
+            'niche_name' => 'Education',
+            'description' => 'Learning, schools, and training.',
+        ]);
+
+        $page = $this->get('/niches/education');
+        $prices = $this->listedPrices($page->getContent());
+
+        $page->assertSee('signaldesk-education.example')
+            ->assertDontSee('$165.00');
+        $this->assertNotEmpty($prices);
+
+        foreach ($prices as $price) {
+            $this->assertGreaterThanOrEqual(5.0, $price);
+            $this->assertLessThanOrEqual(15.0, $price);
+        }
+    }
+
+    public function test_price_range_hides_sites_above_the_limit(): void
+    {
+        $page = $this->get('/niches/agriculture-farming?price_max=8');
+        $prices = $this->listedPrices($page->getContent());
+
+        $page->assertSee('taniharian.example');
+        $this->assertNotEmpty($prices);
+
+        foreach ($prices as $price) {
+            $this->assertLessThanOrEqual(8.0, $price);
+        }
+    }
+
     public function test_unknown_niche_is_not_found(): void
     {
         $this->get('/niches/unknown')->assertNotFound();
@@ -91,5 +140,15 @@ class NichePageTest extends TestCase
             ->assertSee('Fashion and Beauty Guest Posting Sites')
             ->assertSee('signaldesk-fashion-and-beauty.example')
             ->assertDontSee('farmpulse.example');
+    }
+
+    /**
+     * @return list<float>
+     */
+    private function listedPrices(string $html): array
+    {
+        preg_match_all('/class="nd-metric">\$(\d+\.\d{2})</', $html, $matches);
+
+        return array_map(fn (string $amount): float => (float) $amount, $matches[1]);
     }
 }

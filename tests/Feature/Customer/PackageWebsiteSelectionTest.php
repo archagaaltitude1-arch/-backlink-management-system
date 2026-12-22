@@ -32,7 +32,8 @@ class PackageWebsiteSelectionTest extends TestCase
             ->assertSee('Select Backlink Websites', false)
             ->assertSee('Starter – 5 Backlinks', false)
             ->assertSee('Choose 5 websites', false)
-            ->assertSee('name="websites[]"', false);
+            ->assertSee('name="websites[]"', false)
+            ->assertDontSee('class="c-price"', false);
     }
 
     #[TestWith(['display-professional', 'Professional – 25 Backlinks', 'Choose 25 websites'])]

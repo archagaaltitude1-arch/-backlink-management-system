@@ -28,7 +28,7 @@ class NicheListingService
 
         $listing = $this->publicRows($name);
         $demo = $listing['demo'];
-        $rows = $listing['rows'];
+        $rows = $this->withListingPrices($listing['rows']);
 
         $all = collect($rows);
         $filtered = $this->sortRows($this->applyFilters($all, $filters), (string) ($filters['sort'] ?? 'traffic_desc'));
@@ -464,6 +464,55 @@ class NicheListingService
         ];
 
         return $this->sampleMetrics($row);
+    }
+
+    /**
+     * Public listing pages show publisher prices inside a display band.
+     *
+     * @param  list<array<string, mixed>>  $rows
+     * @return list<array<string, mixed>>
+     */
+    public function withListingPrices(array $rows, float $floor = 5.0, float $ceiling = 15.0): array
+    {
+        $values = [];
+
+        foreach ($rows as $row) {
+            if (is_numeric($row['price'] ?? null)) {
+                $values[] = (float) $row['price'];
+            }
+        }
+
+        if ($values === []) {
+            return $rows;
+        }
+
+        $min = min($values);
+        $max = max($values);
+
+        if ($min >= $floor && $max <= $ceiling) {
+            return $rows;
+        }
+
+        foreach ($rows as $index => $row) {
+            $rows[$index]['price'] = $this->listingPrice($row['price'] ?? null, $min, $max, $floor, $ceiling);
+        }
+
+        return $rows;
+    }
+
+    private function listingPrice(mixed $price, float $min, float $max, float $floor, float $ceiling): ?float
+    {
+        if (! is_numeric($price)) {
+            return null;
+        }
+
+        if ($max <= $min) {
+            return round(($floor + $ceiling) / 2, 2);
+        }
+
+        $scaled = $floor + ((((float) $price) - $min) / ($max - $min)) * ($ceiling - $floor);
+
+        return round(min($ceiling, max($floor, $scaled)), 2);
     }
 
     /**

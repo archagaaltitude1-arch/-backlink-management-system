@@ -40,6 +40,7 @@ class PublisherListingTest extends TestCase
             ->assertSee('sample figures', false)
             ->assertSee('Guest post')
             ->assertSee('Buy now')
+            ->assertSee('class="c-price"', false)
             ->assertSee('href="'.route('publish.show', 'signaldesk-technology.example').'"', false)
             ->assertDontSee('farmpulse.example');
 
