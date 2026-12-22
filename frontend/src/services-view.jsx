@@ -291,11 +291,11 @@ export function ServicePage({ page, send }) {
                 </div>
 
                 {(details.areas_points || []).length > 0 ? (
-                    <ul className="relative mt-6 flex flex-wrap justify-center gap-2.5">
-                        {details.areas_points.map((point, index) => (
-                            <li key={point} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-3.5 text-sm font-bold shadow-[0_6px_16px_-10px_rgba(17,17,17,.3)]">
-                                <span className={`grid h-[22px] w-[22px] place-items-center rounded-full ${pointTones[index % pointTones.length]}`}><Mark name="check" className="h-3.5 w-3.5" /></span>
-                                {point}
+                    <ul className="relative mx-auto mt-7 flex max-w-7xl flex-wrap justify-center gap-x-8 gap-y-4 xl:flex-nowrap">
+                        {details.areas_points.map((point) => (
+                            <li key={point} className="group inline-flex items-center gap-2 text-base font-bold tracking-tight text-navy xl:whitespace-nowrap">
+                                <Mark name="check" className="h-5 w-5 shrink-0 text-brand transition duration-300 motion-safe:group-hover:scale-125" />
+                                <span className="bg-gradient-to-r from-brand to-[#FF8A5C] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-500 group-hover:bg-[length:100%_2px]">{point}</span>
                             </li>
                         ))}
                     </ul>
@@ -361,18 +361,19 @@ export function ServicePage({ page, send }) {
                     embedded
                     sectionId="publishers"
                     priceHeading="Link insertion price"
+                    buyAfterPrice
                 />
             ) : (
                 <section id="packages" className="scroll-mt-24 bg-white px-6 py-14 lg:px-14 lg:py-20" aria-labelledby="packages-heading">
-                    <p className="text-xs font-extrabold tracking-[0.1em] text-brand-dark uppercase">Packages</p>
-                    <h2 id="packages-heading" className="mt-3 text-4xl font-extrabold! tracking-tight text-navy lg:text-5xl">{details.packages_title}</h2>
-                    <p className="mt-4 max-w-[46ch] text-lg font-semibold leading-7 text-navy">{details.packages_intro || 'Choose a package that fits your requirements.'}</p>
+                    <p className="text-center text-xs font-extrabold tracking-[0.1em] text-brand-dark uppercase">Packages</p>
+                    <h2 id="packages-heading" className="mt-3 text-center text-4xl font-extrabold! tracking-tight text-navy lg:text-5xl">{details.packages_title}</h2>
+                    <p className="mx-auto mt-4 max-w-[46ch] text-center text-lg font-semibold leading-7 text-navy">{details.packages_intro || 'Choose a package that fits your requirements.'}</p>
                     {tabs.length > 0 ? <div className="mt-7"><PackageTabs tabs={tabs} /></div> : (
                         <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                             {tiers.map((tier) => (
-                                <article key={tier.name} id={`tier-${slugify(tier.name)}`} className={`flex flex-col rounded-[20px] border p-5 shadow-[0_10px_28px_rgba(17,17,17,0.05)] ${tier.popular ? 'border-brand bg-[#FFF8F6]' : 'border-[#E3E5E8] bg-white'}`}>
+                                <article key={tier.name} id={`tier-${slugify(tier.name)}`} className={`group flex flex-col rounded-[20px] border p-5 shadow-[0_10px_28px_rgba(17,17,17,0.05)] transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-brand/50 hover:shadow-[0_22px_40px_-18px_rgba(255,73,23,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${tier.popular ? 'border-brand bg-[#FFF8F6]' : 'border-[#E3E5E8] bg-white'}`}>
                                     {tier.popular ? <p className="mb-2 text-xs font-extrabold tracking-[0.08em] text-brand-dark uppercase">Popular</p> : null}
-                                    <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#FFF1EC] text-brand"><Mark name={tier.icon || 'layers'} /></span>
+                                    <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#FFF1EC] text-brand transition-all duration-300 group-hover:scale-110 group-hover:bg-brand group-hover:text-white"><Mark name={tier.icon || 'layers'} /></span>
                                     <h3 className="mt-3.5 text-lg font-extrabold">{tier.name}</h3>
                                     <p className="mt-2 text-4xl font-extrabold">{tier.price}</p>
                                     <p className="mt-2 text-sm text-[#4A5560]">{tier.summary || (tier.links === 'Custom' ? 'Custom links' : `${tier.links} links`)}</p>
@@ -390,14 +391,14 @@ export function ServicePage({ page, send }) {
                         </div>
                     )}
                     <div className="mt-6 grid gap-3 md:grid-cols-2">
-                        <A href="/publishers" className="flex items-center justify-between gap-4 rounded-2xl border border-[#E3E5E8] bg-[#F6F7F9] px-5 py-4 hover:border-navy">
+                        <A href="/publishers" className="flex items-center justify-between gap-4 rounded-2xl border border-[#E3E5E8] bg-[#F6F7F9] px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/50 hover:bg-white hover:shadow-[0_14px_28px_-16px_rgba(21,32,41,0.35)] motion-reduce:transition-none">
                             <span>
                                 <span className="block text-base font-extrabold text-navy">Publisher websites</span>
                                 <span className="mt-1 block text-sm leading-6 text-[#4A5560]">Review available sites and individual link pricing.</span>
                             </span>
                             <span className="shrink-0 text-sm font-extrabold text-brand-dark">View list</span>
                         </A>
-                        <A href="/contact" className="flex items-center justify-between gap-4 rounded-2xl border border-[#E3E5E8] bg-[#F6F7F9] px-5 py-4 hover:border-navy">
+                        <A href="/contact" className="flex items-center justify-between gap-4 rounded-2xl border border-[#E3E5E8] bg-[#F6F7F9] px-5 py-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/50 hover:bg-white hover:shadow-[0_14px_28px_-16px_rgba(21,32,41,0.35)] motion-reduce:transition-none">
                             <span>
                                 <span className="block text-base font-extrabold text-navy">Custom and volume orders</span>
                                 <span className="mt-1 block text-sm leading-6 text-[#4A5560]">Share your requirements and we will prepare a quote.</span>
@@ -477,11 +478,12 @@ export function PackageTabs({ tabs }) {
                     const shown = on ? priced.final : tierDisplay(item, item.min).final;
 
                     return (
-                        <button key={item.key} type="button" role="tab" aria-selected={on} className={`relative flex flex-col gap-3 overflow-hidden rounded-2xl border p-5 text-left transition ${on ? 'border-brand bg-[#FFF8F6] shadow-[6px_6px_18px_rgba(255,73,23,0.22),-3px_-3px_8px_#fff]' : 'border-[#D5DCE3] bg-white shadow-[6px_6px_16px_rgba(21,32,41,0.14),-4px_-4px_10px_#fff] hover:border-navy'}`} onClick={() => choose(item)}>
-                            <span className={`absolute inset-x-0 top-0 h-1 ${on ? 'bg-brand' : 'bg-transparent'}`} aria-hidden="true" />
+                        <button key={item.key} type="button" role="tab" aria-selected={on} className={`group relative flex flex-col gap-3 overflow-hidden rounded-2xl border p-5 text-left transition-all duration-300 ease-out motion-reduce:transition-none motion-reduce:hover:translate-y-0 ${on ? '-translate-y-1 border-brand bg-gradient-to-br from-[#FFF8F6] via-white to-[#FFE9E1] shadow-[0_18px_36px_-14px_rgba(255,73,23,0.45),-3px_-3px_8px_#fff] ring-2 ring-brand/15' : 'border-[#D5DCE3] bg-white shadow-[6px_6px_16px_rgba(21,32,41,0.14),-4px_-4px_10px_#fff] hover:-translate-y-1 hover:border-brand/50 hover:shadow-[0_18px_34px_-16px_rgba(21,32,41,0.35)]'}`} onClick={() => choose(item)}>
+                            <span className={`absolute inset-x-0 top-0 h-1 origin-left bg-gradient-to-r from-brand to-[#FF8A5C] transition-transform duration-300 ${on ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'}`} aria-hidden="true" />
+                            <span className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-brand/10 opacity-0 blur-2xl transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
                             <span className="flex min-h-7 items-center justify-between gap-2">
                                 <span className="font-sans text-lg font-extrabold! text-navy">{item.label}</span>
-                                {item.key === 'pro' ? <span className="rounded-full bg-brand px-2.5 py-1 font-sans text-[11px] font-extrabold! text-white">Best value</span> : null}
+                                {item.key === 'pro' ? <span className="rounded-full bg-gradient-to-r from-brand to-[#FF7A45] px-2.5 py-1 font-sans text-[11px] font-extrabold! text-white shadow-[0_6px_14px_-4px_rgba(255,73,23,0.6)]">Best value</span> : null}
                             </span>
                             <span className="font-sans text-sm font-semibold text-[#4A5560]">{item.custom ? `${item.min}+ links` : `${item.min}–${item.max} links`}</span>
                             <span className={`inline-flex w-fit rounded-full px-2.5 py-1 font-sans text-[12px] font-extrabold! ${packageLooks[item.key] || packageLooks.starter}`}>{item.custom ? 'Custom quote' : `${item.discount}% off`}</span>
@@ -491,28 +493,30 @@ export function PackageTabs({ tabs }) {
                 })}
             </div>
             <div className="order-card grid overflow-hidden rounded-[28px] border border-[#E6E8EB] shadow-[0_24px_50px_-28px_rgba(17,17,17,0.45)] lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
-                <div className="order-card-copy flex flex-col gap-6 p-6 sm:p-8">
-                    <div className="flex flex-col gap-2">
+                <div className="order-card-copy relative flex flex-col gap-6 overflow-hidden bg-gradient-to-br from-white via-white to-[#FFF4EF] p-6 sm:p-8">
+                    <span className="pointer-events-none absolute -bottom-16 -left-16 h-56 w-56 rounded-full bg-brand/15 blur-3xl" aria-hidden="true" />
+                    <span className="pointer-events-none absolute -top-20 right-0 h-48 w-48 rounded-full bg-[#FFB199]/25 blur-3xl" aria-hidden="true" />
+                    <div className="relative flex flex-col gap-2">
                         <p className="font-sans text-xs font-extrabold! tracking-[0.1em] text-brand-dark uppercase">Your selection</p>
-                        <p className="font-sans text-3xl font-extrabold! tracking-tight text-navy">{tab.label} package</p>
-                        <p className="max-w-[48ch] font-sans text-base font-medium leading-6 text-[#4A5560]">{tab.summary}</p>
+                        <p key={tab.key} className="price-live font-sans text-3xl font-extrabold! tracking-tight text-navy">{tab.label} <span className="bg-gradient-to-r from-brand to-[#FF8A5C] bg-clip-text text-transparent">package</span></p>                        <p className="max-w-[48ch] font-sans text-base font-medium leading-6 text-[#4A5560]">{tab.summary}</p>
                     </div>
-                    <div className="flex items-center justify-between gap-4 rounded-2xl bg-[#F7F8FA] px-4 py-3">
+                    <div className="relative flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-[#F1E3DD] bg-white/90 py-3 pr-4 pl-5 shadow-[0_14px_30px_-18px_rgba(255,73,23,0.45)] backdrop-blur-sm transition-shadow duration-300 hover:shadow-[0_18px_36px_-16px_rgba(255,73,23,0.5)]">
+                        <span className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-brand to-[#FF8A5C]" aria-hidden="true" />
                         <p className="font-sans text-base font-extrabold! text-navy">Backlinks</p>
                         <div className="flex items-center gap-2">
-                            <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-[#E6E8EB] bg-white font-sans text-xl text-navy transition hover:border-navy disabled:opacity-40" aria-label="Fewer backlinks" disabled={selected <= tab.min} onClick={() => move(selected - 1)}>−</button>
-                            <span className="min-w-12 text-center font-sans text-3xl font-extrabold tabular-nums">{selected}</span>
-                            <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-[#E6E8EB] bg-white font-sans text-xl text-navy transition hover:border-navy disabled:opacity-40" aria-label="More backlinks" disabled={selected >= tab.max} onClick={() => move(selected + 1)}>+</button>
+                            <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-[#E6E8EB] bg-white font-sans text-xl text-navy transition-all duration-200 hover:scale-105 hover:border-brand hover:bg-brand hover:text-white active:scale-95 disabled:opacity-40 disabled:hover:scale-100 disabled:hover:border-[#E6E8EB] disabled:hover:bg-white disabled:hover:text-navy" aria-label="Fewer backlinks" disabled={selected <= tab.min} onClick={() => move(selected - 1)}>−</button>
+                            <span key={selected} className="price-live min-w-12 text-center font-sans text-3xl font-extrabold tabular-nums text-navy">{selected}</span>
+                            <button type="button" className="grid h-11 w-11 place-items-center rounded-full border border-[#E6E8EB] bg-white font-sans text-xl text-navy transition-all duration-200 hover:scale-105 hover:border-brand hover:bg-brand hover:text-white active:scale-95 disabled:opacity-40 disabled:hover:scale-100 disabled:hover:border-[#E6E8EB] disabled:hover:bg-white disabled:hover:text-navy" aria-label="More backlinks" disabled={selected >= tab.max} onClick={() => move(selected + 1)}>+</button>
                         </div>
                     </div>
                     {choices.length > 0 ? (
-                        <div className="flex flex-wrap gap-2">
+                        <div className="relative flex flex-wrap gap-2">
                             {choices.map((count) => (
-                                <button key={count} type="button" className={`grid h-11 min-w-11 place-items-center rounded-full px-3 font-sans text-sm font-extrabold transition ${count === selected ? 'bg-navy text-white' : 'border border-[#E6E8EB] bg-white text-navy hover:border-navy'}`} aria-pressed={count === selected} onClick={() => move(count)}>{count}</button>
+                                <button key={count} type="button" className={`grid h-11 min-w-11 place-items-center rounded-full px-3 font-sans text-sm font-extrabold transition-all duration-200 active:scale-95 ${count === selected ? 'scale-105 bg-gradient-to-br from-brand to-[#FF7A45] text-white shadow-[0_8px_18px_-6px_rgba(255,73,23,0.6)]' : 'border border-[#E6E8EB] bg-white text-navy hover:-translate-y-0.5 hover:border-brand hover:text-brand-dark hover:shadow-[0_8px_16px_-10px_rgba(21,32,41,0.4)]'}`} aria-pressed={count === selected} onClick={() => move(count)}>{count}</button>
                             ))}
                         </div>
                     ) : (
-                        <label className="block font-sans text-sm font-bold text-[#4A5560]">
+                        <label className="relative block font-sans text-sm font-bold text-[#4A5560]">
                             <span className="sr-only">Backlink quantity</span>
                             <input className="w-full accent-brand" type="range" min={tab.min} max={tab.max} value={selected} onChange={(event) => move(Number(event.target.value))} />
                             <span className="mt-2 flex justify-between font-sans text-xs font-bold"><span>{tab.min}</span><span>{tab.max}</span></span>
@@ -592,10 +596,10 @@ function StepsSection({ title, steps, href, label }) {
             <div className="hw-float pointer-events-none absolute -right-32 -bottom-40 -z-10 h-[26rem] w-[26rem] rounded-full bg-[#3D7BC4]/20 blur-[120px]" style={{ animationDelay: '-3.5s' }} aria-hidden="true" />
             <div className="pointer-events-none absolute inset-0 -z-10 opacity-[.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:56px_56px] [mask-image:radial-gradient(ellipse_at_center,#000_25%,transparent_75%)]" aria-hidden="true" />
 
-            <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="flex flex-col items-center gap-5 text-center">
                 <div className={`hw-in ${seen ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`}>
                     <p className="inline-flex items-center rounded-full border border-[#FF8A55]/30 bg-white/5 px-3.5 py-1.5 text-xs font-extrabold tracking-[0.1em] text-[#FF8A55] uppercase">How it works</p>
-                    <h2 id="steps-heading" className="mt-4 max-w-2xl text-3xl font-extrabold tracking-tight text-white lg:text-[44px] lg:leading-[1.1]">{title}</h2>
+                    <h2 id="steps-heading" className="mx-auto mt-4 max-w-2xl text-3xl font-extrabold tracking-tight text-white lg:text-[44px] lg:leading-[1.1]">{title}</h2>
                 </div>
                 {count > 0 ? (
                     <p className={`hw-in font-display text-sm font-bold text-white/60 tabular-nums ${seen ? 'opacity-100' : 'opacity-0'}`} aria-hidden="true">

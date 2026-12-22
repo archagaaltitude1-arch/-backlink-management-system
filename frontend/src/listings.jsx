@@ -49,6 +49,7 @@ export function PublisherBoard({
     embedded = false,
     sectionId = '',
     priceHeading = 'Price',
+    buyAfterPrice = false,
 }) {
     const [filters, setFilters] = useState({
         as: '', da: '', dr: defaults.dr || '', pa: '', tf: '', niche: defaults.niche || '', price_min: '', price: '',
@@ -198,7 +199,7 @@ export function PublisherBoard({
             </div>
 
             <div id="all-publishers" className="mt-4">
-                {shown.length === 0 ? <p className="rounded-2xl bg-white p-5 text-[#4A5560]">No publisher matches these filters.</p> : <PublisherTable rows={shown} shell={shell} send={send} selectable={selectable} picked={picked} limit={limit} onToggle={onToggle} priceHeading={priceHeading} />}
+                {shown.length === 0 ? <p className="rounded-2xl bg-white p-5 text-[#4A5560]">No publisher matches these filters.</p> : <PublisherTable rows={shown} shell={shell} send={send} selectable={selectable} picked={picked} limit={limit} onToggle={onToggle} priceHeading={priceHeading} buyAfterPrice={buyAfterPrice} />}
             </div>
             {pages > 1 ? (
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -328,11 +329,12 @@ function metricBarColor(value) {
     return { text: 'text-slate-700', bar: 'bg-slate-400', pct };
 }
 
-export function PublisherTable({ rows, shell, send, selectable = false, picked = [], limit = 0, onToggle, priceHeading = 'Price' }) {
+export function PublisherTable({ rows, shell, send, selectable = false, picked = [], limit = 0, onToggle, priceHeading = 'Price', buyAfterPrice = false }) {
     const saved = new Set(shell?.wishlistDomains || []);
     const [basketDomain, setBasketDomain] = useState('');
+    const buyColumn = selectable ? [] : [{ label: 'Buy now', align: 'pl-4 pr-3 text-left' }];
     const columns = [
-        ...(selectable ? [] : [{ label: 'Buy now', align: 'pl-4 pr-3 text-left' }]),
+        ...(buyAfterPrice ? [] : buyColumn),
         { label: 'Website URL', align: 'text-left pl-4 pr-3' },
         { label: 'AS', align: 'text-center px-2' },
         { label: 'DA', align: 'text-center px-2' },
@@ -353,6 +355,9 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
     }
 
     columns.push({ label: priceHeading, align: 'text-right px-3' });
+    if (buyAfterPrice) {
+        columns.push(...buyColumn);
+    }
     if (selectable) {
         columns.push({ label: 'Select', align: 'text-right pl-3 pr-4' });
     }
@@ -436,7 +441,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
 
                             return (
                                 <tr key={domain} className={`group ${frozen ? 'opacity-45' : ''}`}>
-                                    {buyNow}
+                                    {buyAfterPrice ? null : buyNow}
                                     <td className={`${cellBase} py-2.5 pr-3 pl-4 align-middle`}>
                                         <div className="inline-flex items-center gap-2.5">
                                             <span
@@ -541,6 +546,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                     <td className={`${cellBase} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>
                                         {row.price == null ? '' : `$${Number(row.price).toFixed(2)}`}
                                     </td>
+                                    {buyAfterPrice ? buyNow : null}
                                     {selectable ? (
                                         <td className={`${cellBase} py-2.5 pr-4 pl-3 text-right align-middle`}>
                                             <label className="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center">

@@ -597,6 +597,11 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                         {navSections.map((section) => (
                             <DrawerSection key={section.id} section={section} shell={shell} path={path} open={expanded === section.id} onToggle={() => setExpanded((value) => (value === section.id ? null : section.id))} />
                         ))}
+                        <li>
+                            <A href="/contact" className={rowClass(inSection('/contact', path))} aria-current={inSection('/contact', path) ? 'page' : undefined}>
+                                <span className="flex items-center gap-2.5"><ActiveDot show={inSection('/contact', path)} />Contact</span>
+                            </A>
+                        </li>
                     </ul>
 
                     <div className="mt-5 grid grid-cols-2 gap-2 border-t border-white/10 pt-5">

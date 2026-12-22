@@ -5,7 +5,7 @@
 
 @section('content')
     @php
-        $email = ($siteSettings['companyEmail'] ?? '') !== '' ? $siteSettings['companyEmail'] : '[YOUR EMAIL]';
+        $email = 'info@linksbee.io';
         $phone = ($siteSettings['phoneNumber'] ?? '') !== '' ? $siteSettings['phoneNumber'] : '[YOUR PHONE]';
         $address = app(\App\Support\SiteSettings::class)->companyLines()['postal'];
         $channels = [
