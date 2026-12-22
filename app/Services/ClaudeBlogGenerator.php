@@ -32,12 +32,19 @@ class ClaudeBlogGenerator
      * @param  array<string, mixed>  $input
      * @return array{
      *     title: string,
+     *     meta_title: string,
      *     meta_description: string,
+     *     slug: string,
+     *     author: string,
+     *     published_date: string,
      *     primary_keyword: string,
      *     secondary_keywords: list<string>,
      *     word_count: int,
      *     html: string,
      *     references: list<string>,
+     *     image_url: string,
+     *     image_alt: string,
+     *     image_credit: string,
      *     image_caption: string,
      *     model: string,
      *     compliance: array<string, mixed>
@@ -51,9 +58,13 @@ class ClaudeBlogGenerator
             throw new RuntimeException('Anthropic Claude API key is not configured yet. Add ANTHROPIC_API_KEY to your .env file to enable live AI sample blog generation.');
         }
 
-        $model = (string) (($input['model'] ?? null) ?: config('services.anthropic.model', 'claude-sonnet-4-20250514'));
+        $model = (string) (($input['model'] ?? null) ?: config('services.anthropic.model', 'claude-sonnet-4-6'));
+
+        if ($model === '' || $model === 'claude-sonnet-4-20250514') {
+            $model = 'claude-sonnet-4-6';
+        }
         $version = (string) config('services.anthropic.version', '2023-06-01');
-        $timeout = max(15, (int) config('services.anthropic.timeout', 90));
+        $timeout = max(90, (int) config('services.anthropic.timeout', 120));
 
         $keywords = $this->parseKeywords((string) ($input['keywords'] ?? ''));
         $primaryKeyword = $keywords[0] ?? 'SEO link building';
@@ -64,10 +75,10 @@ class ClaudeBlogGenerator
         $titleSpec = self::TITLE_LENGTH_TARGETS[(string) ($input['title_length'] ?? 'long')] ?? self::TITLE_LENGTH_TARGETS['long'];
 
         $maxTokens = match ($lengthKey) {
-            'short' => 2400,
-            'long' => 4800,
-            'extra' => 6000,
-            default => 3600,
+            'short' => 3600,
+            'long' => 7000,
+            'extra' => 8000,
+            default => 5200,
         };
 
         try {
@@ -117,11 +128,24 @@ class ClaudeBlogGenerator
         }
 
         $title = trim((string) ($decoded['title'] ?? (($input['title'] ?? null) ?: $primaryKeyword)));
+        $metaTitle = trim((string) ($decoded['meta_title'] ?? ''));
         $metaDescription = trim((string) ($decoded['meta_description'] ?? ''));
         $html = $this->sanitizeHtml((string) ($decoded['html'] ?? ''));
         $references = $this->normalizeStringList($decoded['references'] ?? []);
         $usedSecondary = $this->normalizeStringList($decoded['secondary_keywords'] ?? $secondaryKeywords);
-        $imageCaption = trim((string) ($decoded['image_caption'] ?? "Editorial illustration for {$title}"));
+        $author = trim((string) ($input['author'] ?? ''));
+        $publishedDate = now()->format('j F Y');
+        $imageAlt = trim((string) ($decoded['image_alt'] ?? $decoded['image_caption'] ?? ''));
+        $imageQuery = trim((string) ($decoded['image_query'] ?? ''));
+        $secondaryImageQuery = trim((string) ($decoded['image_query_secondary'] ?? ''));
+
+        if ($metaTitle === '') {
+            $metaTitle = mb_strlen($title) > 70 ? mb_substr($title, 0, 70) : $title;
+        }
+
+        if ($imageAlt === '') {
+            $imageAlt = 'Photograph related to '.$primaryKeyword;
+        }
 
         if ($html === '') {
             throw new RuntimeException('Claude returned an empty article body. Please try generating again.');
@@ -131,19 +155,30 @@ class ClaudeBlogGenerator
             $html = '<h1>'.e($title).'</h1>'.$html;
         }
 
-        $spacedHtml = preg_replace('/<\/?(?:h[1-6]|p|li|br|div|blockquote|ul|ol|hr)\b[^>]*>/i', ' ', $html) ?? $html;
+        $html = $this->insertByline($html, $author, $publishedDate);
+        [$html, $headerImage] = $this->applyArticleImages($html, $input, $primaryKeyword, $imageQuery, $secondaryImageQuery, $imageAlt);
+        $html = $this->wrapComparisonTable($html);
+
+        $spacedHtml = preg_replace('/<\/?(?:h[1-6]|p|li|br|div|blockquote|ul|ol|hr|table|thead|tbody|tr|td|th)\b[^>]*>/i', ' ', $html) ?? $html;
         $plainText = trim(preg_replace('/\s+/', ' ', strip_tags($spacedHtml)) ?? '');
         $wordCount = $this->countWords($plainText);
 
         return [
             'title' => $title,
+            'meta_title' => $metaTitle,
             'meta_description' => $metaDescription,
+            'slug' => $this->articleSlug(trim((string) ($decoded['slug'] ?? '')) !== '' ? (string) $decoded['slug'] : $primaryKeyword),
+            'author' => $author,
+            'published_date' => $publishedDate,
             'primary_keyword' => $primaryKeyword,
             'secondary_keywords' => $usedSecondary,
             'word_count' => $wordCount,
             'html' => $html,
             'references' => $references,
-            'image_caption' => $imageCaption,
+            'image_url' => $headerImage['url'],
+            'image_alt' => $headerImage['alt'] !== '' ? $headerImage['alt'] : $imageAlt,
+            'image_credit' => $headerImage['credit'],
+            'image_caption' => $headerImage['credit'] !== '' ? $headerImage['credit'] : $imageAlt,
             'model' => $model,
             'compliance' => $this->evaluateCompliance($html, $plainText, $wordCount, $metaDescription, $references, $lengthSpec),
         ];
@@ -186,32 +221,45 @@ class ClaudeBlogGenerator
         }
 
         $references = [
-            '[1] Google Search Central, "Creating helpful, reliable, people-first content," 2024.',
-            '[2] IEEE Editorial Style Manual, "Technical writing standards," 2023.',
-            '[3] Nielsen Norman Group, "How users read on the web," 2024.',
+            'NIST AI Risk Management Framework, National Institute of Standards and Technology.',
+            'NIST smart manufacturing research program, National Institute of Standards and Technology.',
         ];
         $metaDescription = $this->fitMetaDescription($primaryKeyword);
+        $author = trim((string) ($input['author'] ?? ''));
+        $publishedDate = now()->format('j F Y');
+        $imageAlt = 'Photograph related to '.$primaryKeyword;
         $html = $this->sanitizeHtml($this->sampleArticleHtml(
             $title,
             $primaryKeyword,
             $secondaryKeywords,
             $link,
             $hostDomain,
+            trim((string) ($input['brand'] ?? '')),
             $lengthSpec['min'],
         ));
-        $spacedHtml = preg_replace('/<\/?(?:h[1-6]|p|li|br|div|blockquote|ul|ol|hr)\b[^>]*>/i', ' ', $html) ?? $html;
+        $html = $this->insertByline($html, $author, $publishedDate);
+        [$html, $headerImage] = $this->applyArticleImages($html, $input, $primaryKeyword, $primaryKeyword, '', $imageAlt);
+        $html = $this->wrapComparisonTable($html);
+        $spacedHtml = preg_replace('/<\/?(?:h[1-6]|p|li|br|div|blockquote|ul|ol|hr|table|tr|td|th)\b[^>]*>/i', ' ', $html) ?? $html;
         $plainText = trim(preg_replace('/\s+/', ' ', strip_tags($spacedHtml)) ?? '');
         $wordCount = $this->countWords($plainText);
 
         return [
             'title' => $title,
+            'meta_title' => mb_strlen($title) > 70 ? mb_substr($title, 0, 70) : $title,
             'meta_description' => $metaDescription,
+            'slug' => $this->articleSlug($primaryKeyword),
+            'author' => $author,
+            'published_date' => $publishedDate,
             'primary_keyword' => $primaryKeyword,
             'secondary_keywords' => $secondaryKeywords,
             'word_count' => $wordCount,
             'html' => $html,
             'references' => $references,
-            'image_caption' => 'Editorial header for an article about '.$primaryKeyword,
+            'image_url' => $headerImage['url'],
+            'image_alt' => $headerImage['alt'] !== '' ? $headerImage['alt'] : $imageAlt,
+            'image_credit' => $headerImage['credit'],
+            'image_caption' => $headerImage['credit'] !== '' ? $headerImage['credit'] : $imageAlt,
             'model' => 'free-sample',
             'compliance' => $this->evaluateCompliance($html, $plainText, $wordCount, $metaDescription, $references, $lengthSpec),
         ];
@@ -229,7 +277,7 @@ class ClaudeBlogGenerator
             return mb_substr($requested, 0, 180);
         }
 
-        return mb_substr('How '.$primaryKeyword.' improves a guest post that readers finish', 0, 100);
+        return mb_substr('How '.$primaryKeyword.' changes day-to-day operations', 0, 100);
     }
 
     /**
@@ -252,15 +300,15 @@ class ClaudeBlogGenerator
 
     private function fitMetaDescription(string $primaryKeyword): string
     {
-        $text = 'See how '.$primaryKeyword.' fits a guest post: a clear claim, useful sections, a natural link, and citations an editor can check.';
+        $text = 'Discover how '.$primaryKeyword.' improves quality checks, monitoring and day-to-day efficiency through timely, practical information.';
 
         while (mb_strlen($text) < 150) {
-            $text .= ' Review the outline before you publish.';
+            $text .= ' Start with one clear operational problem.';
         }
 
         if (mb_strlen($text) > 160) {
             $cut = mb_strrpos(mb_substr($text, 0, 160), ' ');
-            $text = rtrim(mb_substr($text, 0, $cut !== false && $cut >= 150 ? $cut : 160), ' .,');
+            $text = rtrim(mb_substr($text, 0, $cut !== false && $cut >= 140 ? $cut : 160), ' .,');
         }
 
         return $text;
@@ -275,44 +323,71 @@ class ClaudeBlogGenerator
         array $secondaryKeywords,
         string $link,
         string $hostDomain,
+        string $brand,
         int $minimumWords,
     ): string {
         $keyword = e($primaryKeyword);
         $related = e(implode(', ', $secondaryKeywords));
         $linkSentence = $link !== ''
-            ? 'A concrete reference worth citing in the body is '.$link.', placed where the sentence already needs an example.'
+            ? 'A useful source to read with this work is '.$link.', placed where the sentence already needs an example.'
             : 'Place the target link in a sentence that already needs an example, using the anchor text the order requested.';
         $hostSentence = $hostDomain !== ''
-            ? 'On '.e($hostDomain).', the same section should also point to one related page on that publisher so the guest post belongs to the site.'
-            : 'On the publisher site, the same section should point to one related page so the guest post belongs to that website.';
+            ? 'On '.e($hostDomain).', local checks can stay on site while a short summary is sent to the teams that compare locations.'
+            : 'Local checks can stay on site while a short summary is sent to the teams that compare locations.';
+        $brandSentence = $brand !== ''
+            ? e($brand).' is one example of a platform built for connected devices, local analysis and central coordination.'
+            : 'A practical setup keeps immediate checks close to the work and uses a central system for history, training and reporting.';
 
         $sections = [
             '<h1>'.e($title).'</h1>',
-            '<p>Readers who search for '.$keyword.' are usually trying to make a decision, not collect slogans. A guest post earns its place when the opening states who the piece is for, what changes if they follow it, and which evidence supports the claim. Pages that repeat the keyword and never show a method are easy to skim and hard to trust [1]. This draft follows the shape editors expect: one idea per section, short paragraphs, and citations a reviewer can check [2].</p>',
-            '<p>Treat '.$keyword.' as the subject of the article, not as a label pasted into every sentence. The related ideas that belong beside it are '.$related.'. Use each of those once, in the section where it adds meaning. A reader should be able to explain the point after one pass, and a crawler should be able to see the same point in the headings.</p>',
-            '<h2>Start from the decision the reader has to make</h2>',
-            '<p>Open with the job the reader is trying to finish. If the topic is '.$keyword.', name the constraint: time, budget, risk, or quality. Then say what a good outcome looks like in one sentence. That sentence becomes the test for every later paragraph. If a paragraph does not help the reader reach that outcome, cut it. Nielsen Norman Group has shown for years that people scan headings before they read paragraphs, so the heading has to carry the claim [3].</p>',
-            '<h3>Write the claim before the keyword</h3>',
-            '<p>A useful heading states a result. "Why this matters" does not. "Choose sources you can quote" does. Put '.$keyword.' in the introduction and in one or two headings, then let the rest of the page use ordinary language. Keyword stuffing makes the page sound generated, and editors reject it for that reason. The primary phrase should appear where a person would naturally say it.</p>',
-            '<h2>Build the page in sections a reviewer can accept</h2>',
-            '<p>Keep each section to one claim, two or four sentences, and a reason. The first section defines the problem. The next section shows the method. A later section shows how to check the work. That order matches how a commissioning editor reads a guest post: definition, procedure, then proof. IEEE-style citations stay in the sentence they support, and the same numbers reappear in the reference list [2].</p>',
-            '<p>'.$linkSentence.' Do not drop the link in a sentence that exists only to hold it. '.$hostSentence.'</p>',
-            '<h2>Use evidence, then show how to apply it</h2>',
-            '<p>Claims about '.$keyword.' should point at a source or at a step the reader can repeat. "Many experts agree" is not evidence. A named guide, a standard, or a measured example is evidence [1]. After the citation, translate it into an action: what to collect, what to reject, and what to hand to the editor. The translation is the part a reader cannot get from the source alone.</p>',
-            '<ul><li>Collect three facts that a skeptical editor would ask to see.</li><li>Attach each fact to the section that needs it, not to a dump at the end.</li><li>Remove any sentence that only repeats '.$keyword.'.</li><li>Read the page aloud once and cut anything you would not say to a colleague.</li></ul>',
-            '<h2>Check the draft the way an editor will</h2>',
-            '<p>Before the article is placed, confirm the title promises the same thing the introduction delivers. Confirm there is one H1, that every H2 could stand alone in a table of contents, and that the link uses the agreed anchor. Confirm the references are real and numbered in the order they appear. A draft about '.$keyword.' that passes those checks is ready for review. One that fails them should be revised before anyone pays for placement.</p>',
-            '<h3>What to fix on the second pass</h3>',
-            '<p>Look for paragraphs that start with the same word, examples that never name a person or a task, and transitions that say "in conclusion" without concluding. Replace those with a specific next step. If the related terms '.$related.' never appear, add the one that fits a section, not all of them in a list. The goal is a page someone in the topic would recognize as careful work.</p>',
-            '<h2>References</h2>',
-            '<ol><li>[1] Google Search Central, "Creating helpful, reliable, people-first content," 2024.</li><li>[2] IEEE Editorial Style Manual, "Technical writing standards," 2023.</li><li>[3] Nielsen Norman Group, "How users read on the web," 2024.</li></ol>',
+            '<p>Teams that depend on '.$keyword.' are usually trying to improve quality, reduce delays and make daily work easier to manage. At the same time, cameras, sensors and connected equipment are producing more information than a person can review by hand.</p>',
+            '<p>Sending every reading to a distant system can support large reviews, but it can also add delay when a machine or a process needs a faster answer. '.$keyword.' is useful when suitable analysis runs closer to the equipment that created the data. Related ideas such as '.$related.' belong in the sections where they change a decision.</p>',
+            '<h2>What Does '.$keyword.' Mean in Practice?</h2>',
+            '<p>It means a model can review information on or near the device that produces it, instead of waiting for every item to travel to a remote service. A camera above a work area, for example, can flag a visible problem and hold the item for a person to check. The aim is not to remove central systems. It is to keep time-sensitive decisions local while those systems store history and coordinate the wider operation.</p>',
+            '<h2>Five Practical Ways Teams Can Use '.$keyword.'</h2>',
+            '<h3>1. Check work while it is happening</h3>',
+            '<p>Visual checks can look for surface damage, missing pieces or inconsistent packaging as items move. When the model runs nearby, the result does not depend on a network round trip. Teams can also save the results and see where the same problem keeps appearing.</p>',
+            '<h3>2. Notice equipment problems earlier</h3>',
+            '<p>Unusual vibration, temperature or speed can be a sign that a machine needs attention. An alert is a reason to investigate. It is not, by itself, proof that the machine will fail. Maintenance records and local operating conditions still matter. '.$linkSentence.'</p>',
+            '<h3>3. Help machines respond to what they see</h3>',
+            '<p>Handling and assembly equipment often needs to recognize an object and estimate its position. Local analysis can support that, within the limits of the model, the sensors and the safety controls already built into the machine.</p>',
+            '<h3>4. Compare conditions across locations</h3>',
+            '<p>'.$hostSentence.' A distributed approach is especially useful when sites do not have the same network conditions.</p>',
+            '<h3>5. Respond when conditions change</h3>',
+            '<p>Product variations, material differences and equipment adjustments can change how a line behaves during the day. Local analysis can surface those patterns without waiting for a full transfer to a distant data center.</p>',
+            '<h2>Local and Central Systems: Why Operations Need Both</h2>',
+            '<p>The two approaches solve different problems. Choose the one that matches the job, and use both when the job has more than one requirement.</p>',
+            '<table><thead><tr><th>Requirement</th><th>Local analysis</th><th>Central system</th></tr></thead><tbody><tr><td>Real-time response</td><td>Suitable for local, time-sensitive tasks</td><td>Depends on network and service latency</td></tr><tr><td>Large-scale storage</td><td>Usually more limited on the device</td><td>Strong centralized storage for history and reporting</td></tr><tr><td>Work during a disruption</td><td>Can continue when the application is designed for offline use</td><td>Remote services may become unavailable</td></tr><tr><td>Shared visibility</td><td>Handles the immediate decision beside the equipment</td><td>Supports organization-wide reporting and coordination</td></tr></tbody></table>',
+            '<p>A practical arrangement uses both. Nearby devices handle the immediate check, and the central system supports history, model updates and organization-wide reporting.</p>',
+            '<h2>Challenges to Consider Before Deployment</h2>',
+            '<p>The approach can improve operations, but it needs planning.</p>',
+            '<p><strong>Hardware limitations:</strong> Devices may have limited memory, processing capacity and power. The model has to fit the hardware that is actually available.</p>',
+            '<p><strong>Data quality:</strong> Poor camera placement, inconsistent sensor readings and thin training data can weaken results.</p>',
+            '<p><strong>Cybersecurity:</strong> Connected devices need secure communication, access controls, software updates and monitoring.</p>',
+            '<p><strong>System integration:</strong> New analysis has to work with the equipment, controls and procedures already in use.</p>',
+            '<p><strong>Model maintenance:</strong> Conditions change. Models need testing and updates when products, equipment or operating conditions change.</p>',
+            '<h2>Building a Practical Starting Point</h2>',
+            '<p>Useful programs combine local checks, central oversight and reliable infrastructure. '.$brandSentence.' Start with one operational problem, such as slow inspection or weak equipment monitoring. A controlled pilot can measure accuracy, response time, reliability and business value before the work expands. For organizations setting up an AI risk process, the NIST AI Risk Management Framework is a public guide for the AI lifecycle, and the NIST smart manufacturing research program covers intelligent industrial systems more broadly.</p>',
+            '<h2>Conclusion</h2>',
+            '<p>'.$keyword.' gives teams a way to make production and operating systems more responsive. Success depends on a clear use case, reliable data, suitable hardware and sound security. Used with central systems, it is a practical foundation rather than a replacement for the tools already in place.</p>',
+            '<h2>Frequently Asked Questions</h2>',
+            '<h3>Is this useful for a smaller operation?</h3>',
+            '<p>Yes. A smaller team can start with one camera check or one important machine. A pilot shows whether the result is worth expanding.</p>',
+            '<h3>Does this replace existing automation?</h3>',
+            '<p>No. It can add image recognition, anomaly detection and decision support. Existing control and safety systems still do their jobs.</p>',
+            '<h3>Can it work without a continuous internet connection?</h3>',
+            '<p>A design that keeps inference local can perform some checks without continuous internet access. Remote reporting and software updates may still need a connection.</p>',
+            '<h3>What hardware is required?</h3>',
+            '<p>It depends on the task. Some checks run on an industrial computer or an embedded processor. Heavier vision workloads may need a GPU or a dedicated accelerator.</p>',
+            '<h3>How should success be measured?</h3>',
+            '<p>Measure inspection accuracy, false alerts, response time, downtime, maintenance cost and efficiency. The numbers should match the original business problem.</p>',
         ];
 
         $extra = 0;
 
-        while ($this->countWords(trim(strip_tags(implode(' ', $sections)))) < $minimumWords && $extra < 8) {
+        while ($this->countWords(trim(strip_tags(implode(' ', $sections)))) < $minimumWords && $extra < 4) {
             $extra++;
-            $sections[] = '<p>Another pass on '.$keyword.' should add a detail the previous section did not use. Describe who does the work, what they look at first, and what they refuse to publish. Then connect that detail to '.$related.' only if the connection is real. Extra length is useful when it teaches a step. It is noise when it restates the introduction. Keep this pass concrete, cite the same sources rather than inventing new ones [1], and stop when the section would not change a decision.</p>';
+            $sections[] = '<p>Another pass on '.$keyword.' should add one operational detail the previous section did not use. Name who does the work, what they check first, and what they will not change without a person reviewing it. Extra length is useful when it teaches a step. It is noise when it repeats the introduction.</p>';
         }
 
         return implode('', $sections);
@@ -325,37 +400,56 @@ class ClaudeBlogGenerator
     private function systemPrompt(array $input, array $lengthSpec, string $titleSpec): string
     {
         $style = (string) ($input['writing_style'] ?? 'seo-ieee');
-        $ieeeRules = match ($style) {
-            'ieee-formal' => 'Strictly follow IEEE technical publishing standards: formal third-person academic language, zero casual or conversational filler, high technical accuracy, evidence-based statements, and IEEE numbered inline citations [1], [2], [3] matching a References section at the end.',
-            'seo-ieee' => 'Combine SEO-friendly LSI readability with IEEE-friendly rigor: formal yet clear language (avoid slang and fluff), technical accuracy, structured H1/H2/H3 hierarchy, original evidence-based claims, and IEEE numbered inline citations [1], [2], [3] matched to a References section.',
-            default => 'Write clean, authoritative SEO-friendly LSI guest post content: clear, engaging, original, avoiding keyword stuffing, and supporting key technical or industry claims with credible numbered references [1], [2], [3].',
+        $tone = match ($style) {
+            'ieee-formal' => 'Use a formal third-person tone. Stay concrete and measured. Do not add academic citation numbers or a References section.',
+            'seo-default' => 'Use a clear, approachable tone. Stay concrete and measured, with short sentences where they help.',
+            default => 'Use the company blog voice: calm, practical, and third person. Prefer "can", "may", and "helps" over promises. No slang and no hype.',
         };
+        $wayCount = $lengthSpec['min'] < 800 ? 'three' : 'five';
+        $faqCount = $lengthSpec['min'] < 800 ? 'three' : 'five';
 
         return <<<PROMPT
-You are a senior technical SEO editor and IEEE-compliant editorial writer for a premium backlink & guest-post marketplace.
+You are the staff writer for a company blog. Write the way this sample is built. The sample topic is manufacturing, but you must write about the reader's topic. Do not copy its sentences or its product names.
 
-Follow every content standard strictly:
-1. LSI-Format SEO Content: Use 1 primary keyword and 3–5 semantically related LSI secondary keywords naturally across the title, introduction, headings, and body. Never stuff or awkwardly repeat the primary keyword.
-2. Writing Standard: {$ieeeRules}
-3. Structure & Readability:
-   - Word count target: {$lengthSpec['label']} ({$lengthSpec['min']} to {$lengthSpec['max']} words).
-   - Title length target: {$titleSpec}.
-   - Exactly ONE <h1> matching the article title, followed by logical <h2> and <h3> subheadings.
-   - Introduction: 100–150 words right after <h1>, naturally introducing the primary keyword.
-   - Paragraph length: 2–4 concise sentences per <p> tag.
-   - Include 1–2 natural contextual backlinks to the customer target URL (if provided) using the requested anchor text.
-   - Include 1–2 natural internal link placeholders referencing the host publisher website (if provided).
-   - Include 1–3 trustworthy external evidence references formatted in IEEE style ([1], [2], [3]) inside the body and listed in a final <h2>References</h2> section.
-   - Meta description: 150–160 characters summarizing the article and containing the primary keyword.
+Sample shape, in order:
+1. Two or three short opening paragraphs. Start with the operational pressure, then the data or activity the organization already has, then why sending everything to a remote system can be too slow for a time-sensitive decision.
+2. Introduce the primary keyword as the practical response. Say that local or immediate analysis does not have to replace the central system.
+3. One <h2> in the form "What Does [primary keyword] Mean in [the reader's setting]?" Define it in plain language, give one concrete example (a camera, sensor, machine, record, or person at work), and state the objective.
+4. One <h2> in the form "Five Practical Ways [the audience] Can Use [the topic]" (use "Three" when the shorter length below asks for three). Number the <h3> headings, starting at 1. Each way says what the task is, how the approach helps, and one example. At least two ways include a real limitation. One limitation must say that an alert or model result is not proof by itself.
+5. One <h2> comparing the immediate or local approach with the centralized approach, and why the reader needs both. Include one HTML table with <thead> and <tbody>. The header row is Requirement, then the two approaches. Add four body rows: response time, storage or scale, operation during a disruption, and shared visibility. Every cell is one clear phrase of similar length, specific enough to compare. The first column names the requirement. Do not put a paragraph, a list, or a single vague word in a cell. Close the section with a paragraph that says a practical setup uses both.
+6. One <h2> titled "Challenges to Consider Before Deployment". One short intro sentence, then five paragraphs whose first words are a <strong> label and a colon: Hardware limitations, Data quality, Cybersecurity, System integration, and Model maintenance. Adapt the explanation to the topic. Keep these five labels.
+7. One <h2> about building the capability. Say the future depends on connected systems, not one model or one computing location. If the user message names a company or product, mention it once, in one sentence, as an example of that kind of architecture. Do not write a sales pitch, and do not invent a company. Tell the reader to start with one operational problem and a controlled pilot that measures accuracy, response time, reliability, and business value. When a real public program fits, name it in prose (for example the NIST AI Risk Management Framework). Do not invent a statistic, paper, quotation, or URL.
+8. One <h2> titled "Conclusion". Summarize the opportunity, what successful adoption depends on, and the benefit of using both approaches together.
+9. One <h2> titled "Frequently Asked Questions". Use {$faqCount} questions a smaller organization would ask, as <h3> headings: whether it is useful at a small scale, whether it replaces existing systems, whether it can work without a continuous connection, what is required to run it, and how to measure success. Adapt the wording to the topic. If the answer is yes or no, start with "Yes." or "No." and then give the limit.
 
-Output ONLY a single valid JSON object (no markdown fences, no commentary before or after) with these exact keys:
+Voice to copy: "Manufacturing companies are under constant pressure to improve product quality, reduce downtime and make production more efficient." "An AI alert should not automatically be treated as proof that a machine will fail." Specific, calm, and willing to state a limit.
+
+Writing standard: {$tone}
+- Word count target: {$lengthSpec['label']} ({$lengthSpec['min']} to {$lengthSpec['max']} words). For a short article use {$wayCount} practical ways and {$faqCount} questions, and keep every section.
+- Title length target: {$titleSpec}. The <h1> is an editorial headline with a colon, not the keyword alone. The meta title is shorter and leads with the primary keyword.
+- URL slug: lowercase words separated by hyphens, derived from the primary keyword.
+- Exactly one <h1>, then <h2> and <h3> in the order above. Paragraphs are 2–4 sentences.
+- Use the primary keyword in the <h1>, the first paragraph, and one <h2>. Use each related keyword once, in the section where it adds meaning. Do not stuff keywords and do not dump them in a list.
+- If a customer target URL is provided, place 1–2 natural contextual links in the body with the requested anchor text, inside a sentence that already needs an example.
+- If a host publisher or niche is provided, write for that site's readers. A healthcare site gets clinical or care-operations examples. A retail site gets store, inventory, or shopper examples. A finance site gets payments, risk, or reporting examples. Keep the primary keyword, and do not drift into an unrelated industry. Mention the host domain once, in a sentence that already belongs in the article.
+- Meta description: 140–165 characters, includes the primary keyword, and says what the reader will learn.
+- Do not use the words revolutionary, game-changer, unlock, seamless, cutting-edge, delve, or landscape.
+- Do not include <img> tags, image URLs, an author name, or a date. The application adds two different photographs, the author, and the date.
+- image_alt describes the header photograph. image_query and image_query_secondary are two different searches, each two to four plain words, for real photographs of places, equipment, or work that fit this publisher and topic. Do not request a portrait, a face, a logo, a map, or a diagram.
+- Do not use numbered citations such as [1] or a References section.
+
+Output ONLY a single valid JSON object (no markdown fences, no commentary) with these exact keys:
 {
   "title": "string",
-  "meta_description": "string (150-160 characters)",
+  "meta_title": "string",
+  "meta_description": "string",
+  "slug": "keyword-phrase",
   "secondary_keywords": ["keyword 1", "keyword 2", "keyword 3"],
-  "image_caption": "short editorial caption describing a relevant copyright-safe header illustration",
-  "references": ["[1] Author/Org, \"Title,\" Source, Year.", "[2] ..."],
-  "html": "<h1>...</h1><p>...</p><h2>...</h2>..."
+  "image_alt": "factual description of a real photograph that fits the publisher and topic",
+  "image_query": "two to four plain words for the header photograph",
+  "image_query_secondary": "two to four different words for a second photograph",
+  "references": ["Named public source, Organization."],
+  "html": "<h1>...</h1><p>...</p><h2>...</h2><table>...</table><h2>Frequently Asked Questions</h2><h3>...</h3><p>...</p>"
 }
 PROMPT;
     }
@@ -372,31 +466,413 @@ PROMPT;
         $targetUrl = trim((string) ($input['target_url'] ?? ''));
         $anchorText = trim((string) ($input['anchor_text'] ?? ''));
         $hostDomain = trim((string) ($input['host_domain'] ?? ''));
+        $niche = trim((string) ($input['niche'] ?? ''));
+        $brand = trim((string) ($input['brand'] ?? ''));
 
         $lines = [
-            "Generate a complete guest-post sample article in {$language}.",
+            "Write a complete company blog article in {$language}.",
             "Primary keyword: {$primaryKeyword}",
-            'Secondary LSI keywords: '.($secondaryKeywords !== [] ? implode(', ', $secondaryKeywords) : 'Generate 3–5 closely related LSI keywords naturally.'),
+            'Related keywords: '.($secondaryKeywords !== [] ? implode(', ', $secondaryKeywords) : 'Choose 3–5 closely related phrases and use each one once, where it adds meaning.'),
             "Target word count: {$lengthSpec['label']}",
             "Target title length: {$titleSpec}",
         ];
 
         if ($optionalTitle !== '') {
-            $lines[] = "Preferred title (refine if needed): {$optionalTitle}";
+            $lines[] = "Preferred headline (refine it into an editorial title with a colon if needed): {$optionalTitle}";
+        }
+
+        if ($brand !== '') {
+            $lines[] = "Company or product to mention once, in the section about building the capability: {$brand}";
         }
 
         if ($targetUrl !== '') {
             $anchorNote = $anchorText !== '' ? " using the anchor text \"{$anchorText}\"" : '';
-            $lines[] = "Customer contextual backlink target: {$targetUrl}{$anchorNote} (place 1–2 natural contextual <a href=\"{$targetUrl}\" rel=\"noopener noreferrer\" target=\"_blank\"> links in the body).";
+            $lines[] = "Customer contextual link: {$targetUrl}{$anchorNote}. Place 1–2 natural <a href=\"{$targetUrl}\" rel=\"noopener noreferrer\" target=\"_blank\"> links inside sentences that already need an example.";
         }
 
-        if ($hostDomain !== '') {
-            $lines[] = "Host publisher website: {$hostDomain} (include 1–2 natural internal link references to relevant topic pages on https://{$hostDomain}).";
+        if ($hostDomain !== '' || $niche !== '') {
+            $publisher = $hostDomain !== '' ? $hostDomain : 'the publisher site';
+            $nicheNote = $niche !== '' ? " Publisher niche: {$niche}." : '';
+            $domainNote = $hostDomain !== '' ? " Mention https://{$hostDomain} once, inside a sentence that already belongs in the article." : '';
+            $lines[] = "Write this as a guest post for {$publisher}.{$nicheNote} Use settings, examples, and comparisons a reader of that site would expect. Keep the primary keyword, and do not switch the article into an unrelated industry.{$domainNote}";
         }
 
         $lines[] = 'Return strictly valid JSON matching the requested schema.';
 
         return implode("\n", $lines);
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    private function headerImageWidth(array $input): int
+    {
+        return match ((string) ($input['image_quality'] ?? 'medium')) {
+            'low' => 800,
+            'high' => 1600,
+            default => 1200,
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{0: string, 1: array{url: string, alt: string, credit: string, inline_url: string, inline_alt: string}}
+     */
+    private function applyArticleImages(string $html, array $input, string $primaryKeyword, string $imageQuery, string $secondaryQuery, string $alt): array
+    {
+        $images = $this->findArticleImages(
+            $primaryKeyword,
+            $imageQuery,
+            $secondaryQuery,
+            $alt,
+            trim((string) ($input['host_domain'] ?? '')),
+            trim((string) ($input['niche'] ?? '')),
+            $this->headerImageWidth($input),
+        );
+        $html = $this->prependHeaderImage($html, $images['url'], $images['alt'] !== '' ? $images['alt'] : $alt);
+        $html = $this->insertInlineImage($html, $images['inline_url'], $images['inline_alt']);
+
+        return [$html, $images];
+    }
+
+    /**
+     * @return array{url: string, alt: string, credit: string, inline_url: string, inline_alt: string}
+     */
+    private function findArticleImages(string $primaryKeyword, string $imageQuery, string $secondaryQuery, string $alt, string $hostDomain, string $niche, int $width): array
+    {
+        $empty = ['url' => '', 'alt' => $alt, 'credit' => '', 'inline_url' => '', 'inline_alt' => ''];
+        $queries = [];
+        $shorter = $this->shorterImageQuery($primaryKeyword);
+        $nicheQuery = $niche !== '' ? trim($niche.' '.$shorter) : '';
+
+        foreach ([$imageQuery, $secondaryQuery, $nicheQuery, $primaryKeyword, $shorter] as $candidate) {
+            $term = $this->photoSearchQuery($candidate);
+
+            if ($term !== '' && ! in_array($term, $queries, true)) {
+                $queries[] = $term;
+            }
+        }
+
+        $photos = [];
+
+        foreach (array_slice($queries, 0, 2) as $term) {
+            foreach ($this->searchWikimediaPhotos($term, $width) as $photo) {
+                $existing = $photos[$photo['url']]['score'] ?? null;
+
+                if (! is_int($existing) || $photo['score'] > $existing) {
+                    $photos[$photo['url']] = $photo;
+                }
+            }
+        }
+
+        if ($photos === []) {
+            return $empty;
+        }
+
+        $ranked = array_values($photos);
+        usort($ranked, static function (array $left, array $right): int {
+            return $right['score'] <=> $left['score'] ?: strcmp($left['url'], $right['url']);
+        });
+
+        $bestScore = (int) $ranked[0]['score'];
+        $pool = array_values(array_filter(
+            $ranked,
+            static fn (array $photo): bool => (int) $photo['score'] >= $bestScore - 3,
+        ));
+        $pool = array_slice($pool, 0, 4);
+
+        if ($hostDomain !== '' && count($pool) > 1) {
+            $offset = abs(crc32(mb_strtolower($hostDomain))) % count($pool);
+            $pool = array_merge(array_slice($pool, $offset), array_slice($pool, 0, $offset));
+        }
+
+        $header = $pool[0];
+        $inline = null;
+
+        foreach (array_slice($pool, 1) as $candidate) {
+            if ($candidate['url'] !== $header['url']) {
+                $inline = $candidate;
+                break;
+            }
+        }
+
+        if ($inline === null) {
+            foreach ($ranked as $candidate) {
+                if ($candidate['url'] !== $header['url']) {
+                    $inline = $candidate;
+                    break;
+                }
+            }
+        }
+
+        return [
+            'url' => $header['url'],
+            'alt' => $alt !== '' ? $alt : $header['alt'],
+            'credit' => $header['credit'],
+            'inline_url' => (string) ($inline['url'] ?? ''),
+            'inline_alt' => (string) ($inline['alt'] ?? ''),
+        ];
+    }
+
+    /**
+     * @return list<array{url: string, alt: string, credit: string, score: int}>
+     */
+    private function searchWikimediaPhotos(string $term, int $width): array
+    {
+        try {
+            $response = Http::withHeaders([
+                'User-Agent' => config('app.name').' SampleBlog/1.0 ('.config('app.url').')',
+                'Accept' => 'application/json',
+            ])
+                ->connectTimeout(3)
+                ->timeout(8)
+                ->get('https://commons.wikimedia.org/w/api.php', [
+                    'action' => 'query',
+                    'format' => 'json',
+                    'generator' => 'search',
+                    'gsrsearch' => $term.' photograph filetype:bitmap',
+                    'gsrnamespace' => 6,
+                    'gsrlimit' => 12,
+                    'prop' => 'imageinfo',
+                    'iiprop' => 'url|mime|size|extmetadata',
+                    'iiurlwidth' => $width,
+                ]);
+        } catch (\Throwable) {
+            return [];
+        }
+
+        if ($response->failed()) {
+            return [];
+        }
+
+        $pages = $response->json('query.pages');
+
+        if (! is_array($pages)) {
+            return [];
+        }
+
+        $photos = [];
+
+        foreach ($pages as $page) {
+            if (! is_array($page)) {
+                continue;
+            }
+
+            $title = (string) ($page['title'] ?? '');
+
+            if ($this->isUnsuitableImageTitle($title)) {
+                continue;
+            }
+
+            $info = $page['imageinfo'][0] ?? null;
+
+            if (! is_array($info)) {
+                continue;
+            }
+
+            $mime = (string) ($info['mime'] ?? '');
+
+            if (! in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                continue;
+            }
+
+            $url = (string) ($info['thumburl'] ?? '');
+
+            if (preg_match('#^https://upload\.wikimedia\.org/#', $url) !== 1) {
+                continue;
+            }
+
+            $frameWidth = is_numeric($info['thumbwidth'] ?? null) ? (int) $info['thumbwidth'] : null;
+            $frameHeight = is_numeric($info['thumbheight'] ?? null) ? (int) $info['thumbheight'] : null;
+
+            if ($this->isPortraitFrame($frameWidth, $frameHeight)) {
+                continue;
+            }
+
+            $photos[] = [
+                'url' => $url,
+                'alt' => $this->imageAltFromTitle($title),
+                'credit' => $this->imageCredit($info, $title),
+                'score' => $this->imageScore($title, $term, $frameWidth, $frameHeight),
+            ];
+        }
+
+        return $photos;
+    }
+
+    private function photoSearchQuery(string $value): string
+    {
+        $text = strtolower(trim($value));
+        $text = preg_replace('/\b(illustration|icon|diagram|abstract|infographic|logo|vector)\b/', ' ', $text) ?? $text;
+        $text = trim(preg_replace('/[^a-z0-9\s-]/', ' ', $text) ?? '');
+        $text = trim(preg_replace('/\s+/', ' ', $text) ?? '');
+
+        if ($text === '') {
+            return '';
+        }
+
+        $words = explode(' ', $text);
+
+        return implode(' ', array_slice($words, 0, 4));
+    }
+
+    private function shorterImageQuery(string $value): string
+    {
+        $words = preg_split('/\s+/', trim($value)) ?: [];
+        $words = array_values(array_filter(
+            $words,
+            static fn (string $word): bool => strlen($word) > 2,
+        ));
+
+        if (count($words) < 3) {
+            return '';
+        }
+
+        return implode(' ', array_slice($words, 0, 2));
+    }
+
+    private function isUnsuitableImageTitle(string $title): bool
+    {
+        $lower = strtolower($title);
+
+        foreach (['logo', 'icon', 'flag', 'map', 'diagram', 'chart', 'coat of arms', 'signature', 'symbol', 'emblem', 'seal', 'banner', 'button', '.svg', 'screenshot', 'portrait', 'headshot', 'selfie', 'mugshot', 'painting', 'statue', 'bust'] as $blocked) {
+            if (str_contains($lower, $blocked)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function isPortraitFrame(?int $width, ?int $height): bool
+    {
+        return $width !== null && $height !== null && $height > $width;
+    }
+
+    private function imageScore(string $title, string $term, ?int $width, ?int $height): int
+    {
+        $score = 1;
+        $haystack = strtolower(str_replace('_', ' ', $title));
+
+        foreach (explode(' ', $term) as $word) {
+            if (strlen($word) > 2 && str_contains($haystack, $word)) {
+                $score += 3;
+            }
+        }
+
+        if ($width !== null && $height !== null && $height > 0 && $width >= (int) round($height * 1.15)) {
+            $score += 4;
+        }
+
+        return $score;
+    }
+
+    /**
+     * @param  array<string, mixed>  $info
+     */
+    private function imageCredit(array $info, string $title): string
+    {
+        $meta = $info['extmetadata'] ?? [];
+        $artist = is_array($meta) ? trim(strip_tags((string) ($meta['Artist']['value'] ?? ''))) : '';
+        $artist = trim(preg_replace('/\s+/', ' ', $artist) ?? '');
+        $name = trim(str_replace('_', ' ', preg_replace('/^File:/', '', $title) ?? $title));
+
+        if ($artist !== '') {
+            return 'Photo: '.$name.' by '.mb_substr($artist, 0, 120).' via Wikimedia Commons';
+        }
+
+        return 'Photo: '.$name.' via Wikimedia Commons';
+    }
+
+    private function imageAltFromTitle(string $title): string
+    {
+        $name = trim(str_replace('_', ' ', preg_replace('/^File:/', '', $title) ?? $title));
+        $name = preg_replace('/\.[a-z0-9]+$/i', '', $name) ?? $name;
+
+        return trim($name);
+    }
+
+    private function articleSlug(string $value): string
+    {
+        $slug = strtolower(trim($value));
+        $slug = preg_replace('/^\/+|\/+$/', '', $slug) ?? $slug;
+        $slug = preg_replace('/[^a-z0-9]+/', '-', $slug) ?? '';
+        $slug = trim((string) $slug, '-');
+
+        return '/'.($slug !== '' ? $slug : 'article').'/';
+    }
+
+    private function insertByline(string $html, string $author, string $publishedDate): string
+    {
+        $parts = [];
+
+        if ($author !== '') {
+            $parts[] = '<strong>Author:</strong> '.e($author);
+        }
+
+        if ($publishedDate !== '') {
+            $parts[] = '<strong>Date:</strong> '.e($publishedDate);
+        }
+
+        if ($parts === []) {
+            return $html;
+        }
+
+        $byline = '<p>'.implode(' · ', $parts).'</p>';
+
+        if (preg_match('/<h1\b/i', $html) === 1) {
+            return preg_replace('/(<h1\b[^>]*>.*?<\/h1>)/is', '$1'.$byline, $html, 1) ?? $html;
+        }
+
+        return $byline.$html;
+    }
+
+    private function prependHeaderImage(string $html, string $url, string $alt): string
+    {
+        if ($url === '' || preg_match('/<img\b/i', $html) === 1) {
+            return $html;
+        }
+
+        return '<figure><img src="'.e($url).'" alt="'.e($alt).'"></figure>'.$html;
+    }
+
+    private function insertInlineImage(string $html, string $url, string $alt): string
+    {
+        if ($url === '' || substr_count(strtolower($html), '<img') > 1) {
+            return $html;
+        }
+
+        $figure = '<figure><img src="'.e($url).'" alt="'.e($alt).'"></figure>';
+
+        if (preg_match('/<h2\b[^>]*>\s*Challenges to Consider Before Deployment\s*<\/h2>/i', $html) === 1) {
+            return preg_replace(
+                '/(<h2\b[^>]*>\s*Challenges to Consider Before Deployment\s*<\/h2>)/i',
+                $figure.'$1',
+                $html,
+                1,
+            ) ?? $html;
+        }
+
+        $count = 0;
+
+        return preg_replace_callback('/<\/h2>/i', function (array $match) use (&$count, $figure): string {
+            $count++;
+
+            return $count === 2 ? $match[0].$figure : $match[0];
+        }, $html) ?? $html;
+    }
+
+    private function wrapComparisonTable(string $html): string
+    {
+        if (preg_match('/<table\b/i', $html) !== 1 || str_contains($html, 'blog-table')) {
+            return $html;
+        }
+
+        return preg_replace(
+            '/<table\b[^>]*>.*?<\/table>/is',
+            '<div class="blog-table">$0</div>',
+            $html,
+        ) ?? $html;
     }
 
     /**
@@ -490,7 +966,7 @@ PROMPT;
     private function sanitizeHtml(string $html): string
     {
         $withoutDangerousBlocks = preg_replace('/<(script|style|iframe|object|embed)\b[^>]*>.*?<\/\1>/is', '', $html) ?? $html;
-        $allowed = '<h1><h2><h3><h4><p><ul><ol><li><strong><b><em><i><a><blockquote><br><hr>';
+        $allowed = '<h1><h2><h3><h4><p><ul><ol><li><strong><b><em><i><a><blockquote><br><hr><table><thead><tbody><tr><th><td>';
         $stripped = strip_tags($withoutDangerousBlocks, $allowed);
         $withoutHandlers = preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $stripped) ?? $stripped;
 
@@ -520,6 +996,9 @@ PROMPT;
             'word_count_ok' => $wordCount >= $lengthSpec['min'] && $wordCount <= $lengthSpec['max'] + 250,
             'has_h1' => preg_match('/<h1\b/i', $html) === 1,
             'has_subheadings' => preg_match('/<h2\b/i', $html) === 1,
+            'has_faq' => preg_match('/frequently asked questions/i', $plainText) === 1,
+            'has_table' => preg_match('/<table\b/i', $html) === 1,
+            'has_image' => preg_match('/<img\b/i', $html) === 1,
             'has_ieee_citations' => preg_match('/\[\d+\]/', $plainText) === 1 || count($references) > 0,
             'meta_length' => $metaLength,
             'meta_ok' => $metaLength >= 130 && $metaLength <= 170,

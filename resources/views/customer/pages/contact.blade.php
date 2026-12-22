@@ -405,7 +405,7 @@
                         </button>
                     </form>
                     <p id="contact-status" class="contact-status" role="status" aria-live="polite"></p>
-                    <p class="contact-note">Your message opens in your email app so you can send it straight to our team.</p>
+                    <p class="contact-note">Your message will be sent directly to our team.</p>
                 </div>
             </div>
         </section>
@@ -429,11 +429,12 @@
         });
     });
 
-    form.addEventListener('submit', function (event) {
+    var submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener('submit', async function (event) {
         event.preventDefault();
         var name = document.getElementById('contact-name').value.trim();
         var email = document.getElementById('contact-email').value.trim();
-        var topic = topicInput.value;
         var message = document.getElementById('contact-message').value.trim();
 
         if (!name || !email || !message) {
@@ -441,15 +442,37 @@
             return;
         }
 
-        var subject = encodeURIComponent('BacklinkPro contact: ' + topic);
-        var body = encodeURIComponent(
-            'Name: ' + name + '\n' +
-            'Email: ' + email + '\n' +
-            'Topic: ' + topic + '\n\n' +
-            message
-        );
-        status.textContent = 'Opening your email app…';
-        window.location.href = 'mailto:{{ $email }}?subject=' + subject + '&body=' + body;
+        var formData = new FormData(form);
+        formData.append('access_key', 'd4d42bc1-3c46-4d7d-b4bb-752c84d05792');
+
+        var originalText = submitBtn ? submitBtn.textContent : '';
+        if (submitBtn) {
+            submitBtn.textContent = 'Sending...';
+            submitBtn.disabled = true;
+        }
+        status.textContent = '';
+
+        try {
+            var response = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                body: formData
+            });
+            var data = await response.json();
+
+            if (response.ok && data.success) {
+                status.textContent = 'Success! Your message has been sent.';
+                form.reset();
+            } else {
+                status.textContent = 'Error: ' + (data.message || 'Unable to send message.');
+            }
+        } catch (error) {
+            status.textContent = 'Something went wrong. Please try again.';
+        } finally {
+            if (submitBtn) {
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+            }
+        }
     });
 })();
 </script>

@@ -84,8 +84,14 @@
 <body>
     @php
         $company = app(\App\Support\SiteSettings::class)->companyLines();
-        $discount = (float) $invoice->order->discount_amount;
-        $subtotal = (float) $invoice->total_amount + $discount;
+        $order = $invoice->order;
+        $order->loadMissing('items');
+        $billingAddress = $invoice->customer->billingAddresses
+            ->sortByDesc(fn ($address) => [(int) $address->is_default, $address->id])
+            ->first();
+        $subtotal = $order->merchandiseTotal();
+        $packageDiscount = $order->packageDiscountIsSeparate() ? (float) $order->package_discount_amount : 0.0;
+        $discount = (float) $order->discount_amount;
     @endphp
     <div class="sheet">
         <div class="accent"></div>
@@ -95,8 +101,8 @@
                     <td>
                         <table>
                             <tr>
-                                <td class="mark">B</td>
-                                <td class="brand">BacklinkPro</td>
+                                <td class="mark">L</td>
+                                <td class="brand">LinksBee</td>
                             </tr>
                         </table>
                         <h1>Invoice</h1>
@@ -117,8 +123,19 @@
                 <tr>
                     <td class="card" width="50%">
                         <h2>Bill to</h2>
-                        <p class="name">{{ $invoice->customer->name }}</p>
+                        <p class="name">{{ $billingAddress?->full_name ?: $invoice->customer->name }}</p>
                         <p class="muted">{{ $invoice->customer->email }}</p>
+                        @if ($billingAddress)
+                            @if (filled($billingAddress->company))
+                                <p class="muted">{{ $billingAddress->company }}</p>
+                            @endif
+                            <p class="muted">{{ $billingAddress->address_line_1 }}</p>
+                            @if (filled($billingAddress->address_line_2))
+                                <p class="muted">{{ $billingAddress->address_line_2 }}</p>
+                            @endif
+                            <p class="muted">{{ collect([$billingAddress->city, $billingAddress->state, $billingAddress->postal_code])->filter()->implode(', ') }}</p>
+                            <p class="muted">{{ $billingAddress->country }}</p>
+                        @endif
                     </td>
                     <td class="gap"></td>
                     <td class="card" width="50%">
@@ -157,9 +174,15 @@
                                 <td>Subtotal</td>
                                 <td class="amount">${{ number_format($subtotal, 2) }}</td>
                             </tr>
+                            @if ($packageDiscount > 0)
+                                <tr>
+                                    <td>Package discount</td>
+                                    <td class="amount">-${{ number_format($packageDiscount, 2) }}</td>
+                                </tr>
+                            @endif
                             @if ($discount > 0)
                                 <tr>
-                                    <td>Discount</td>
+                                    <td>{{ $order->discountLabel() }}</td>
                                     <td class="amount">-${{ number_format($discount, 2) }}</td>
                                 </tr>
                             @endif

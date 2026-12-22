@@ -16,7 +16,7 @@ class InvoiceDocument
 
     public static function render(Invoice $invoice, ?Payment $payment = null): string
     {
-        $invoice->loadMissing(['customer', 'order.items']);
+        $invoice->loadMissing(['customer.billingAddresses', 'order.items']);
 
         $options = new Options;
         $options->set('isRemoteEnabled', false);
