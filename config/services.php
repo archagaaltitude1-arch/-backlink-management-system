@@ -11,13 +11,13 @@ return [
         'redirect_uri' => env('GOOGLE_REDIRECT_URI'),
     ],
     'firebase' => [
-        'apiKey' => env('FIREBASE_API_KEY', 'AIzaSyBtQ-9K41K-W44OSIWYEGZVOMQTu-V7ODs'),
-        'authDomain' => env('FIREBASE_AUTH_DOMAIN', 'altitude-a1355.firebaseapp.com'),
-        'projectId' => env('FIREBASE_PROJECT_ID', 'altitude-a1355'),
-        'storageBucket' => env('FIREBASE_STORAGE_BUCKET', 'altitude-a1355.firebasestorage.app'),
-        'messagingSenderId' => env('FIREBASE_MESSAGING_SENDER_ID', '251265840302'),
-        'appId' => env('FIREBASE_APP_ID', '1:251265840302:web:d8ea9a7557f9bd7549293f'),
-        'measurementId' => env('FIREBASE_MEASUREMENT_ID', 'G-4NH94GHHJ7'),
+        'apiKey' => env('FIREBASE_API_KEY'),
+        'authDomain' => env('FIREBASE_AUTH_DOMAIN'),
+        'projectId' => env('FIREBASE_PROJECT_ID'),
+        'storageBucket' => env('FIREBASE_STORAGE_BUCKET'),
+        'messagingSenderId' => env('FIREBASE_MESSAGING_SENDER_ID'),
+        'appId' => env('FIREBASE_APP_ID'),
+        'measurementId' => env('FIREBASE_MEASUREMENT_ID'),
     ],
 
     /*
