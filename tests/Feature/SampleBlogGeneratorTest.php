@@ -106,7 +106,7 @@ class SampleBlogGeneratorTest extends TestCase
         ]);
 
         $this->postJson(route('customer.sample-blog.generate'), [
-            'keywords' => 'Edge AI in Manufacturing',
+            'keywords' => 'cloud security architecture',
             'language' => 'English',
             'length' => 'short',
             'writing_style' => 'seo-ieee',
@@ -253,8 +253,7 @@ class SampleBlogGeneratorTest extends TestCase
             'services.anthropic.version' => '2023-06-01',
         ]);
 
-        $photo = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Assembly_line_robots.jpg/1400px-Assembly_line_robots.jpg';
-        $secondPhoto = 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Factory_floor.jpg/1400px-Factory_floor.jpg';
+        $photo = 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Server_racks.jpg/1400px-Server_racks.jpg';
 
         Http::preventStrayRequests();
         Http::fake([
@@ -263,19 +262,19 @@ class SampleBlogGeneratorTest extends TestCase
                 'content' => [[
                     'type' => 'text',
                     'text' => json_encode([
-                        'title' => 'Smarter Production Lines: How Edge AI Is Changing Modern Manufacturing',
-                        'meta_title' => 'Edge AI in Manufacturing: Smarter, Faster Production',
-                        'meta_description' => 'Discover how Edge AI in manufacturing improves quality inspection, equipment monitoring and production efficiency through real-time intelligence.',
-                        'slug' => 'edge-ai-in-manufacturing',
-                        'secondary_keywords' => ['industrial AI', 'predictive maintenance'],
-                        'image_alt' => 'Robots working on a production line',
-                        'image_query' => 'assembly line robots',
+                        'title' => 'Safer Access: How Cloud Security Architecture Protects Shared Systems',
+                        'meta_title' => 'Cloud Security Architecture: Practical Controls',
+                        'meta_description' => 'Discover how cloud security architecture improves access control, monitoring and day-to-day protection through clearer operational checks.',
+                        'slug' => 'cloud-security-architecture',
+                        'secondary_keywords' => ['zero trust', 'identity access'],
+                        'image_alt' => 'Server racks in a data hall',
+                        'image_query' => 'server racks',
                         'references' => ['NIST AI Risk Management Framework, National Institute of Standards and Technology.'],
-                        'html' => '<h1>Smarter Production Lines: How Edge AI Is Changing Modern Manufacturing</h1>'
-                            .'<p>Factories use edge AI in manufacturing to check products as they move.</p>'
+                        'html' => '<h1>Safer Access: How Cloud Security Architecture Protects Shared Systems</h1>'
+                            .'<p>Teams use cloud security architecture to check access as systems change.</p>'
                             .'<h2>Challenges to Consider Before Deployment</h2><p>Hardware still has limits.</p>'
-                            .'<table><thead><tr><th>Requirement</th><th>Edge AI</th><th>Cloud AI</th></tr></thead><tbody><tr><td>Real-time response</td><td>Local</td><td>Depends on the network</td></tr></tbody></table>'
-                            .'<h2>Frequently Asked Questions</h2><h3>Is Edge AI useful for small manufacturing businesses?</h3><p>Yes. Start with one machine.</p>'
+                            .'<table><thead><tr><th>Requirement</th><th>Local checks</th><th>Central review</th></tr></thead><tbody><tr><td>Real-time response</td><td>Local</td><td>Depends on the network</td></tr></tbody></table>'
+                            .'<h2>Frequently Asked Questions</h2><h3>Is this useful for a smaller team?</h3><p>Yes. Start with one system.</p>'
                             .'<img src="https://evil.example/tracker.jpg" alt="injected">',
                     ]),
                 ]],
@@ -291,7 +290,7 @@ class SampleBlogGeneratorTest extends TestCase
                             ]],
                         ],
                         '11' => [
-                            'title' => 'File:Assembly_line_robots.jpg',
+                            'title' => 'File:Server_racks.jpg',
                             'imageinfo' => [[
                                 'mime' => 'image/jpeg',
                                 'thumburl' => $photo,
@@ -320,36 +319,27 @@ class SampleBlogGeneratorTest extends TestCase
                                 'thumbheight' => 1600,
                             ]],
                         ],
-                        '14' => [
-                            'title' => 'File:Factory_floor.jpg',
-                            'imageinfo' => [[
-                                'mime' => 'image/jpeg',
-                                'thumburl' => $secondPhoto,
-                                'thumbwidth' => 1400,
-                                'thumbheight' => 900,
-                            ]],
-                        ],
                     ],
                 ],
             ]),
         ]);
 
         $response = $this->postJson(route('customer.sample-blog.generate'), [
-            'keywords' => 'Edge AI in Manufacturing, industrial AI',
+            'keywords' => 'cloud security architecture, zero trust',
             'language' => 'English',
             'length' => 'medium',
             'writing_style' => 'seo-ieee',
             'title_length' => 'long',
             'author' => 'Michael K. Perez',
             'brand' => 'Aerbix',
-            'host_domain' => 'factory.example',
-            'niche' => 'Manufacturing',
+            'host_domain' => 'harborstack-technology.example',
+            'niche' => 'Technology',
             'image_quality' => 'high',
         ]);
 
         $response->assertOk()
-            ->assertJsonPath('article.meta_title', 'Edge AI in Manufacturing: Smarter, Faster Production')
-            ->assertJsonPath('article.slug', '/edge-ai-in-manufacturing/')
+            ->assertJsonPath('article.meta_title', 'Cloud Security Architecture: Practical Controls')
+            ->assertJsonPath('article.slug', '/cloud-security-architecture/')
             ->assertJsonPath('article.author', 'Michael K. Perez')
             ->assertJsonPath('article.image_url', $photo)
             ->assertJsonPath('article.compliance.has_faq', true)
@@ -357,8 +347,8 @@ class SampleBlogGeneratorTest extends TestCase
             ->assertJsonPath('article.compliance.has_image', true);
 
         $html = (string) $response->json('article.html');
-        $this->assertStringStartsWith('<figure><img src="'.$photo.'" alt="Robots working on a production line"></figure>', $html);
-        $this->assertStringContainsString('<figure><img src="'.$secondPhoto.'" alt="Factory floor"></figure><h2>Challenges to Consider Before Deployment</h2>', $html);
+        $this->assertStringStartsWith('<figure><img src="'.$photo.'" alt="Server racks in a data hall"></figure>', $html);
+        $this->assertSame(1, substr_count(strtolower($html), '<img'));
         $this->assertStringNotContainsString('Factory_worker_portrait', $html);
         $this->assertStringNotContainsString('Assembly_line_closeup', $html);
         $this->assertStringContainsString('<strong>Author:</strong> Michael K. Perez', $html);
@@ -370,7 +360,7 @@ class SampleBlogGeneratorTest extends TestCase
 
         Http::assertSent(function (Request $request): bool {
             return str_contains($request->url(), 'commons.wikimedia.org')
-                && str_contains(urldecode($request->url()), 'assembly line robots')
+                && str_contains(urldecode($request->url()), 'server racks')
                 && str_contains(urldecode($request->url()), 'iiurlwidth=1600')
                 && str_contains((string) $request->header('User-Agent')[0], 'SampleBlog');
         });
@@ -378,9 +368,55 @@ class SampleBlogGeneratorTest extends TestCase
         Http::assertSent(function (Request $request): bool {
             return $request->url() === 'https://api.anthropic.com/v1/messages'
                 && str_contains((string) $request['messages'][0]['content'], 'Aerbix')
-                && str_contains((string) $request['messages'][0]['content'], 'Publisher niche: Manufacturing')
-                && str_contains((string) $request['messages'][0]['content'], 'factory.example')
-                && str_contains((string) $request['system'], 'image_query_secondary');
+                && str_contains((string) $request['messages'][0]['content'], 'Publisher niche: Technology')
+                && str_contains((string) $request['messages'][0]['content'], 'harborstack-technology.example')
+                && str_contains((string) $request['system'], 'one suitable header photograph');
         });
+    }
+
+    public function test_edge_ai_manufacturing_preview_returns_the_company_sample_with_one_factory_photo(): void
+    {
+        Http::preventStrayRequests();
+
+        $response = $this->postJson(route('customer.sample-blog.generate'), [
+            'keywords' => 'Edge AI in Manufacturing, Industrial AI, real-time quality inspection, predictive maintenance, smart manufacturing, machine vision, industrial automation, on-device AI processing',
+            'language' => 'English',
+            'length' => 'long',
+            'writing_style' => 'seo-ieee',
+            'title_length' => 'long',
+            'title' => 'Smarter Production Lines: How Edge AI Is Changing Modern Manufacturing',
+            'author' => 'Michael K. Perez',
+            'brand' => 'Aerbix',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('article.title', 'Smarter Production Lines: How Edge AI Is Changing Modern Manufacturing')
+            ->assertJsonPath('article.meta_title', 'Edge AI in Manufacturing: Smarter, Faster Production')
+            ->assertJsonPath('article.meta_description', 'Discover how Edge AI in manufacturing improves quality inspection, equipment monitoring and production efficiency through real-time intelligence.')
+            ->assertJsonPath('article.slug', '/edge-ai-in-manufacturing/')
+            ->assertJsonPath('article.author', 'Michael K. Perez')
+            ->assertJsonPath('article.published_date', '12 May 2026')
+            ->assertJsonPath('article.primary_keyword', 'Edge AI in Manufacturing')
+            ->assertJsonPath('article.image_url', '/images/blog/factory-inspection.jpg')
+            ->assertJsonPath('article.model', 'company-sample')
+            ->assertJsonPath('article.compliance.has_faq', true)
+            ->assertJsonPath('article.compliance.has_table', true)
+            ->assertJsonPath('article.compliance.has_image', true)
+            ->assertJsonPath('article.compliance.meta_ok', true);
+
+        $html = (string) $response->json('article.html');
+        $this->assertStringStartsWith('<figure><img src="/images/blog/factory-inspection.jpg" alt="Two factory engineers reviewing machine-vision inspection results beside a production line"></figure>', $html);
+        $this->assertSame(1, substr_count(strtolower($html), '<img'));
+        $this->assertStringContainsString('<strong>Author:</strong> Michael K. Perez', $html);
+        $this->assertStringContainsString('<strong>Date:</strong> 12 May 2026', $html);
+        $this->assertStringContainsString('What Does Edge AI Mean in Manufacturing?', $html);
+        $this->assertStringContainsString('Five Practical Ways Manufacturers Can Use Edge AI', $html);
+        $this->assertStringContainsString('Edge AI and Cloud AI: Why Manufacturing Needs Both', $html);
+        $this->assertStringContainsString('Challenges to Consider Before Deployment', $html);
+        $this->assertStringContainsString('Frequently Asked Questions', $html);
+        $this->assertStringContainsString('Aerbix', $html);
+        $this->assertStringContainsString('<div class="blog-table"><table>', $html);
+
+        Http::assertNothingSent();
     }
 }
