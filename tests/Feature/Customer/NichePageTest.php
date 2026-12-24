@@ -3,6 +3,7 @@
 namespace Tests\Feature\Customer;
 
 use App\Models\Niche;
+use App\Models\Website;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -138,8 +139,95 @@ class NichePageTest extends TestCase
         $this->get('/niches/fashion-beauty')
             ->assertOk()
             ->assertSee('Fashion and Beauty Guest Posting Sites')
-            ->assertSee('signaldesk-fashion-and-beauty.example')
+            ->assertSee('lookbookdaily.example')
+            ->assertDontSee('signaldesk-fashion-and-beauty.example')
             ->assertDontSee('farmpulse.example');
+    }
+
+    public function test_finance_niche_lists_sample_publishers(): void
+    {
+        $this->get('/niches/finance')
+            ->assertSee('Finance Guest Posting Sites')
+            ->assertSee('ledgerwire.example')
+            ->assertDontSee('farmpulse.example')
+            ->assertDontSee('signaldesk-finance.example');
+    }
+
+    public function test_empty_finance_niche_lists_its_own_sites(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Niche::query()->create([
+            'niche_name' => 'Finance',
+            'description' => 'Banking, investing, and personal finance.',
+        ]);
+
+        $this->get('/niches/finance')
+            ->assertSee('Publish on websites covering banking, investing and personal finance')
+            ->assertSee('ledgerwire.example')
+            ->assertDontSee('signaldesk-finance.example')
+            ->assertDontSee('farmpulse.example');
+    }
+
+    public function test_empty_business_niche_lists_its_own_sites(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Niche::query()->create([
+            'niche_name' => 'Business',
+            'description' => 'Management, startups, and business operations.',
+        ]);
+
+        $this->get('/niches/business')
+            ->assertSee('Reach founders, managers and operators')
+            ->assertSee('founderdesk.example')
+            ->assertDontSee('signaldesk-business.example')
+            ->assertDontSee('farmpulse.example');
+    }
+
+    public function test_empty_ecommerce_niche_lists_its_own_sites(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Niche::query()->create([
+            'niche_name' => 'E-commerce',
+            'description' => 'Online retail and digital storefronts.',
+        ]);
+
+        $this->get('/niches/e-commerce')
+            ->assertSee('Reach shoppers and store owners')
+            ->assertSee('cartandcheckout.example')
+            ->assertDontSee('signaldesk-e-commerce.example')
+            ->assertDontSee('farmpulse.example');
+    }
+
+    public function test_live_finance_niche_keeps_the_sample_table(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Niche::query()->create([
+            'niche_name' => 'Finance',
+            'description' => 'Banking, investing, and personal finance.',
+        ]);
+
+        Website::query()->create([
+            'website_name' => 'Market Note',
+            'domain' => 'marketnote.example',
+            'url' => 'https://marketnote.example',
+            'niche' => 'Finance',
+            'domain_rating' => 48,
+            'domain_authority' => 44,
+            'trust_flow' => 33,
+            'page_authority' => 29,
+            'monthly_traffic' => 42000,
+            'price' => 140,
+            'status' => 'active',
+        ]);
+
+        $this->get('/niches/finance')
+            ->assertSee('marketnote.example')
+            ->assertSee('ledgerwire.example')
+            ->assertDontSee('signaldesk-finance.example');
     }
 
     /**
