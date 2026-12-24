@@ -121,11 +121,11 @@ class PublishPageTest extends TestCase
 
         $page->assertOk()
             ->assertSee('runwaynote.example')
-            ->assertSee('signaldesk-fashion-and-beauty.example');
+            ->assertSee('lookbookdaily.example');
 
         $this->get(route('publishers.index'))
             ->assertOk()
-            ->assertSee('href="'.route('publish.show', 'signaldesk-fashion-and-beauty.example').'"', false);
+            ->assertSee('href="'.route('publish.show', 'lookbookdaily.example').'"', false);
 
         $this->get('/publish/'.$website->id)
             ->assertOk()

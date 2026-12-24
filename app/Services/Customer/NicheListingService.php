@@ -133,7 +133,8 @@ class NicheListingService
     /**
      * Publisher rows for one niche. Empty niches get their own sample publishers
      * instead of the shared agriculture catalogue. Agriculture keeps that catalogue
-     * when it has no stored websites.
+     * when it has no stored websites. Finance, Business, E-commerce and Fashion
+     * use niche-specific dummy tables.
      *
      * @return array{demo: bool, rows: list<array<string, mixed>>}
      */
@@ -152,7 +153,7 @@ class NicheListingService
             if (! in_array('agriculture-farming', DemoNicheData::slugsFor($name), true)) {
                 return [
                     'demo' => true,
-                    'rows' => DemoNicheData::extraRows($name),
+                    'rows' => $this->sampleRows($name),
                 ];
             }
         }
@@ -161,6 +162,18 @@ class NicheListingService
             'demo' => true,
             'rows' => DemoNicheData::rowsFor($name),
         ];
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function sampleRows(string $niche): array
+    {
+        if (DemoNicheData::hasCatalogue($niche)) {
+            return DemoNicheData::rowsFor($niche);
+        }
+
+        return DemoNicheData::extraRows($niche);
     }
 
     /**
@@ -331,7 +344,7 @@ class NicheListingService
             $seen[mb_strtolower((string) ($row['domain'] ?? ''))] = true;
         }
 
-        foreach (DemoNicheData::extraRows($niche) as $row) {
+        foreach ($this->sampleRows($niche) as $row) {
             $key = mb_strtolower((string) $row['domain']);
 
             if ($key === '' || isset($seen[$key])) {
@@ -366,7 +379,7 @@ class NicheListingService
         }
 
         foreach (array_keys($niches) as $niche) {
-            foreach (DemoNicheData::extraRows($niche) as $row) {
+            foreach ($this->sampleRows($niche) as $row) {
                 $key = mb_strtolower((string) $row['domain']);
 
                 if ($key === '' || isset($seen[$key])) {
