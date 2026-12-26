@@ -19,13 +19,17 @@ const icons = {
   sports: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></>,
   food: <><path d="M6 3v8a2 2 0 002 2v8M10 3v8M6 7h4M17 21V3c-2 1-3 4-3 8h3" /></>,
   agri: <><path d="M12 21V10" /><path d="M12 10c0-4 3-7 8-7 0 5-3 8-8 7zM12 14c0-3-2-6-7-6 0 4 2 7 7 6z" /></>,
+  vision: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>,
+  voice: <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0014 0M12 18v3M8 21h8" /></>,
+  energy: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" /></>,
   default: <><circle cx="12" cy="12" r="9" /><path d="M12 3a14 14 0 010 18M12 3a14 14 0 000 18M3 12h18" /></>,
 };
 const rules = [
-  [/software|\bit\b|saas|dev/i, 'code'], [/tech/i, 'tech'], [/business|marketing/i, 'business'], [/financ|crypto|money/i, 'finance'],
-  [/health|medical|fitness/i, 'health'], [/educat/i, 'education'], [/travel/i, 'travel'], [/fashion|beauty/i, 'fashion'],
-  [/lifestyle|home/i, 'lifestyle'], [/real estate|property/i, 'realestate'], [/commerce|shop/i, 'ecommerce'],
-  [/auto|car/i, 'auto'], [/sport|game/i, 'sports'], [/food|recipe/i, 'food'], [/agri|farm/i, 'agri'],
+  [/agent|automat/i, 'tech'], [/analytic|intelligence|data engineering/i, 'finance'], [/mlops|infrastructure/i, 'tech'],
+  [/software|devops|dev/i, 'code'], [/iot|industrial/i, 'tech'], [/cyber|security|compliance/i, 'business'],
+  [/vision|visual/i, 'vision'], [/voice|conversational/i, 'voice'], [/energy|climate/i, 'energy'],
+  [/marketing|commerce|shop/i, 'ecommerce'], [/financ|fintech|crypto|money/i, 'finance'],
+  [/health|medical|fitness|wellness/i, 'health'], [/educat|edtech/i, 'education'],
 ];
 const iconFor = (name) => (rules.find(([r]) => r.test(name)) || [, 'default'])[1];
 

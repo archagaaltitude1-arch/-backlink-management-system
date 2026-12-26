@@ -11,6 +11,7 @@ use App\Models\SeoMetric;
 use App\Models\Service;
 use App\Models\User;
 use App\Models\Website;
+use App\Support\DemoNicheData;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -81,24 +82,7 @@ class SampleCatalogueSeeder extends Seeder
 
     private function seedNichesAndWebsites(): void
     {
-        $niches = [
-            'Technology' => 'Devices, software products, and technology news.',
-            'Software and IT' => 'Software development, IT services, and infrastructure.',
-            'Business' => 'Management, startups, and business operations.',
-            'Finance' => 'Banking, investing, and personal finance.',
-            'Health' => 'Wellness, medical topics, and healthcare.',
-            'Education' => 'Learning, schools, and training.',
-            'Travel' => 'Destinations, hospitality, and travel planning.',
-            'Fashion and Beauty' => 'Apparel, style, and beauty products.',
-            'Lifestyle' => 'Everyday living, culture, and personal interests.',
-            'Real Estate' => 'Property, housing, and commercial real estate.',
-            'E-commerce' => 'Online retail and digital storefronts.',
-            'Automotive' => 'Vehicles, repairs, and the automotive industry.',
-            'Sports' => 'Teams, fitness, and sporting events.',
-            'Food' => 'Recipes, restaurants, and food products.',
-            'Agriculture & Farming' => 'Farming, crops, livestock, and agricultural business.',
-            'Legal' => 'Law firms, compliance, and legal services.',
-        ];
+        $niches = DemoNicheData::descriptions();
 
         $nicheIds = [];
 
@@ -118,7 +102,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 180,
                 'credit_cost' => 18,
                 'status' => 'active',
-                'niches' => ['Technology', 'Software and IT'],
+                'niches' => ['Software Development & DevOps', 'AI Infrastructure & MLOps'],
                 'metrics' => ['DR' => 62, 'DA' => 54, 'TF' => 41, 'CF' => 38, 'traffic' => 85000, 'spam_score' => 3, 'backlinks' => 12400],
             ],
             [
@@ -128,7 +112,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 140,
                 'credit_cost' => 14,
                 'status' => 'active',
-                'niches' => ['Business', 'Finance'],
+                'niches' => ['Data Analytics & Business Intelligence', 'FinTech & Financial AI'],
                 'metrics' => ['DR' => 48, 'DA' => 44, 'TF' => 33, 'CF' => 29, 'traffic' => 42000, 'spam_score' => 6, 'backlinks' => 6800],
             ],
             [
@@ -138,7 +122,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 95,
                 'credit_cost' => 10,
                 'status' => 'pending',
-                'niches' => ['Health', 'Lifestyle'],
+                'niches' => ['Health, Fitness & Wellness Technology'],
                 'metrics' => ['DR' => 36, 'DA' => 31, 'TF' => 22, 'CF' => 19, 'traffic' => 18000, 'spam_score' => 8, 'backlinks' => 2400],
             ],
             [
@@ -148,7 +132,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 110,
                 'credit_cost' => 11,
                 'status' => 'active',
-                'niches' => ['Travel', 'Real Estate'],
+                'niches' => ['Energy & Climate Technology', 'IoT & Industrial AI'],
                 'metrics' => ['DR' => 41, 'DA' => 39, 'TF' => 27, 'CF' => 24, 'traffic' => 27000, 'spam_score' => 5, 'backlinks' => 4100],
             ],
             [
@@ -158,7 +142,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 75,
                 'credit_cost' => 8,
                 'status' => 'inactive',
-                'niches' => ['Fashion and Beauty', 'Lifestyle'],
+                'niches' => ['Marketing & E-Commerce AI', 'Computer Vision & Visual AI'],
                 'metrics' => ['DR' => 28, 'DA' => 25, 'TF' => 16, 'CF' => 18, 'traffic' => 9000, 'spam_score' => 12, 'backlinks' => 1500],
             ],
             [
@@ -168,7 +152,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 60,
                 'credit_cost' => 6,
                 'status' => 'active',
-                'niches' => ['Food', 'E-commerce'],
+                'niches' => ['Marketing & E-Commerce AI'],
                 'metrics' => ['DR' => 33, 'DA' => 29, 'TF' => 20, 'CF' => 21, 'traffic' => 15000, 'spam_score' => 4, 'backlinks' => 2100],
             ],
             [
@@ -178,7 +162,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 160,
                 'credit_cost' => 16,
                 'status' => 'active',
-                'niches' => ['Legal', 'Business'],
+                'niches' => ['Cybersecurity & Compliance', 'Data Analytics & Business Intelligence'],
                 'metrics' => ['DR' => 57, 'DA' => 49, 'TF' => 36, 'CF' => 31, 'traffic' => 31000, 'spam_score' => 2, 'backlinks' => 5400],
             ],
             [
@@ -188,7 +172,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 125,
                 'credit_cost' => 12,
                 'status' => 'active',
-                'niches' => ['Health', 'Lifestyle'],
+                'niches' => ['Health, Fitness & Wellness Technology'],
                 'metrics' => ['DR' => 44, 'DA' => 38, 'TF' => 29, 'CF' => 26, 'traffic' => 36000, 'spam_score' => 4, 'backlinks' => 4700],
             ],
             [
@@ -198,7 +182,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 115,
                 'credit_cost' => 11,
                 'status' => 'active',
-                'niches' => ['Fashion and Beauty'],
+                'niches' => ['Computer Vision & Visual AI'],
                 'metrics' => ['DR' => 39, 'DA' => 34, 'TF' => 24, 'CF' => 22, 'traffic' => 22000, 'spam_score' => 5, 'backlinks' => 2800],
             ],
             [
@@ -208,7 +192,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 105,
                 'credit_cost' => 10,
                 'status' => 'active',
-                'niches' => ['Education'],
+                'niches' => ['Education Technology (EdTech)'],
                 'metrics' => ['DR' => 46, 'DA' => 41, 'TF' => 30, 'CF' => 27, 'traffic' => 29000, 'spam_score' => 3, 'backlinks' => 3600],
             ],
             [
@@ -218,7 +202,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 130,
                 'credit_cost' => 13,
                 'status' => 'active',
-                'niches' => ['Automotive'],
+                'niches' => ['IoT & Industrial AI'],
                 'metrics' => ['DR' => 42, 'DA' => 37, 'TF' => 26, 'CF' => 23, 'traffic' => 24000, 'spam_score' => 4, 'backlinks' => 3100],
             ],
             [
@@ -228,7 +212,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 100,
                 'credit_cost' => 10,
                 'status' => 'active',
-                'niches' => ['Sports'],
+                'niches' => ['Health, Fitness & Wellness Technology'],
                 'metrics' => ['DR' => 51, 'DA' => 43, 'TF' => 32, 'CF' => 28, 'traffic' => 48000, 'spam_score' => 3, 'backlinks' => 5200],
             ],
             [
@@ -238,7 +222,7 @@ class SampleCatalogueSeeder extends Seeder
                 'price' => 90,
                 'credit_cost' => 9,
                 'status' => 'active',
-                'niches' => ['Agriculture & Farming'],
+                'niches' => ['Energy & Climate Technology'],
                 'metrics' => ['DR' => 37, 'DA' => 32, 'TF' => 21, 'CF' => 19, 'traffic' => 16000, 'spam_score' => 4, 'backlinks' => 1900],
             ],
         ];
