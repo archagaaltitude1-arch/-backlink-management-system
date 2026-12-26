@@ -26,12 +26,12 @@ const heroBackgrounds = {
 };
 
 const areaTones = {
-    Technology: ['border-[#C9DCF2] bg-[#E7F0FA]', 'bg-[#1D4E89] text-white'],
-    Finance: ['border-[#C3E6CC] bg-[#E7F6EA]', 'bg-[#1B7A38] text-white'],
-    Health: ['border-[#F6D0D8] bg-[#FDECEF]', 'bg-[#BE123C] text-white'],
-    Business: ['border-[#D9D2F2] bg-[#F1ECFA]', 'bg-[#6D28D9] text-white'],
-    'Travel & Lifestyle': ['border-[#C5E6F5] bg-[#E6F4FB]', 'bg-[#0369A1] text-white'],
-    Education: ['border-[#F3DFB4] bg-[#FFF4DE]', 'bg-[#B45309] text-white'],
+    'AI Agents & Automation': ['border-[#C9DCF2] bg-[#E7F0FA]', 'bg-[#1D4E89] text-white'],
+    'FinTech & Financial AI': ['border-[#C3E6CC] bg-[#E7F6EA]', 'bg-[#1B7A38] text-white'],
+    'Cybersecurity & Compliance': ['border-[#D5DCE3] bg-[#EEF1F4]', 'bg-[#111111] text-white'],
+    'Data Analytics & Business Intelligence': ['border-[#D9D2F2] bg-[#F1ECFA]', 'bg-[#6D28D9] text-white'],
+    'Energy & Climate Technology': ['border-[#C3E6CC] bg-[#E7F6EA]', 'bg-[#1B7A38] text-white'],
+    'Education Technology (EdTech)': ['border-[#F3DFB4] bg-[#FFF4DE]', 'bg-[#B45309] text-white'],
 };
 
 const pointTones = [
@@ -42,25 +42,20 @@ const pointTones = [
 ];
 
 const nicheChipTones = {
-    Technology: 'border-[#C9DCF2] bg-[#E7F0FA] text-[#1D4E89]',
-    'Software & IT': 'border-[#D9D2F2] bg-[#F1ECFA] text-[#6D28D9]',
-    'Software and IT': 'border-[#D9D2F2] bg-[#F1ECFA] text-[#6D28D9]',
-    Business: 'border-[#D5DCE3] bg-[#EEF1F4] text-[#111111]',
-    Finance: 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
-    Health: 'border-[#F6D0D8] bg-[#FDECEF] text-[#BE123C]',
-    Education: 'border-[#F3DFB4] bg-[#FFF4DE] text-[#B45309]',
-    Travel: 'border-[#C5E6F5] bg-[#E6F4FB] text-[#0369A1]',
-    'Fashion & Beauty': 'border-[#F6D0D8] bg-[#FDECEF] text-[#BE123C]',
-    'Fashion and Beauty': 'border-[#F6D0D8] bg-[#FDECEF] text-[#BE123C]',
-    Lifestyle: 'border-[#F3DFB4] bg-[#FFF4DE] text-[#B45309]',
-    'Real Estate': 'border-[#C9E8E3] bg-[#E5F6F2] text-[#0F766E]',
-    'E-commerce': 'border-[#D9D2F2] bg-[#F1ECFA] text-[#6D28D9]',
-    Automotive: 'border-[#D5DCE3] bg-[#F1F3F5] text-[#3E4C59]',
-    Sports: 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
-    Food: 'border-[#FFD9CC] bg-[#FFF1EC] text-[#D63A10]',
-    'Agriculture & Farming': 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
-    'Agriculture and Farming': 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
-    Legal: 'border-[#D5DCE3] bg-[#EEF1F4] text-[#111111]',
+    'AI Agents & Automation': 'border-[#C9DCF2] bg-[#E7F0FA] text-[#1D4E89]',
+    'Data Analytics & Business Intelligence': 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
+    'Data Engineering & AI Integration': 'border-[#D5DCE3] bg-[#EEF1F4] text-[#111111]',
+    'AI Infrastructure & MLOps': 'border-[#D5DCE3] bg-[#F1F3F5] text-[#3E4C59]',
+    'Software Development & DevOps': 'border-[#D9D2F2] bg-[#F1ECFA] text-[#6D28D9]',
+    'IoT & Industrial AI': 'border-[#C9E8E3] bg-[#E5F6F2] text-[#0F766E]',
+    'Cybersecurity & Compliance': 'border-[#D5DCE3] bg-[#EEF1F4] text-[#111111]',
+    'Computer Vision & Visual AI': 'border-[#F6D0D8] bg-[#FDECEF] text-[#BE123C]',
+    'Voice & Conversational AI': 'border-[#C5E6F5] bg-[#E6F4FB] text-[#0369A1]',
+    'Energy & Climate Technology': 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
+    'Marketing & E-Commerce AI': 'border-[#D9D2F2] bg-[#F1ECFA] text-[#6D28D9]',
+    'FinTech & Financial AI': 'border-[#C3E6CC] bg-[#E7F6EA] text-[#1B7A38]',
+    'Education Technology (EdTech)': 'border-[#F3DFB4] bg-[#FFF4DE] text-[#B45309]',
+    'Health, Fitness & Wellness Technology': 'border-[#F6D0D8] bg-[#FDECEF] text-[#BE123C]',
 };
 
 const tierLevels = {
@@ -294,7 +289,7 @@ export function ServicePage({ page, send }) {
 
                 <div className="relative mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {(details.areas || []).map((area, index) => {
-                        const tone = areaTones[area.title] || areaTones.Technology;
+                        const tone = areaTones[area.title] || areaTones['AI Agents & Automation'];
 
                         return (
                             <article key={area.title} className="group relative flex flex-col overflow-hidden rounded-[24px] border border-[#E3E5E8] bg-white shadow-[0_12px_30px_-18px_rgba(17,17,17,0.25)] transition duration-300 motion-safe:hover:-translate-y-1.5 hover:border-brand/40 hover:shadow-[0_28px_50px_-24px_rgba(255,81,10,0.45)]">

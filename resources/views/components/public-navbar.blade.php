@@ -49,41 +49,25 @@
     $toolMenu = \App\Support\PublicTools::items();
     $sitesCurrent = request()->is('sites', 'sites/*');
     $siteMenu = \App\Support\PublicSites::items();
-    $nicheMenu = [
-        ['label' => 'Technology', 'query' => 'Technology'],
-        ['label' => 'Software and IT', 'query' => 'Software and IT'],
-        ['label' => 'Business', 'query' => 'Business'],
-        ['label' => 'Finance', 'query' => 'Finance'],
-        ['label' => 'Health', 'query' => 'Health'],
-        ['label' => 'Education', 'query' => 'Education'],
-        ['label' => 'Travel', 'query' => 'Travel'],
-        ['label' => 'Fashion and Beauty', 'query' => 'Fashion and Beauty'],
-        ['label' => 'Lifestyle', 'query' => 'Lifestyle'],
-        ['label' => 'Real Estate', 'query' => 'Real Estate'],
-        ['label' => 'E-commerce', 'query' => 'E-commerce'],
-        ['label' => 'Automotive', 'query' => 'Automotive'],
-        ['label' => 'Sports', 'query' => 'Sports'],
-        ['label' => 'Food', 'query' => 'Food'],
-        ['label' => 'Agriculture & Farming', 'query' => 'Agriculture & Farming'],
-        ['label' => 'Legal', 'query' => 'Legal'],
-    ];
+    $nicheMenu = array_map(
+        fn (string $label): array => ['label' => $label, 'query' => $label],
+        \App\Support\DemoNicheData::names(),
+    );
     $nicheMarks = [
-        'Technology' => ['cpu', 'blue'],
-        'Software and IT' => ['code', 'violet'],
-        'Business' => ['briefcase', 'navy'],
-        'Finance' => ['coins', 'green'],
-        'Health' => ['health', 'rose'],
-        'Education' => ['book', 'amber'],
-        'Travel' => ['plane', 'sky'],
-        'Fashion and Beauty' => ['spark', 'rose'],
-        'Lifestyle' => ['sun', 'amber'],
-        'Real Estate' => ['home', 'teal'],
-        'E-commerce' => ['bag', 'violet'],
-        'Automotive' => ['car', 'slate'],
-        'Sports' => ['trophy', 'green'],
-        'Food' => ['utensils', 'brand'],
-        'Agriculture & Farming' => ['sprout', 'green'],
-        'Legal' => ['scale', 'navy'],
+        'AI Agents & Automation' => ['cpu', 'blue'],
+        'Data Analytics & Business Intelligence' => ['chart', 'green'],
+        'Data Engineering & AI Integration' => ['layers', 'navy'],
+        'AI Infrastructure & MLOps' => ['gauge', 'slate'],
+        'Software Development & DevOps' => ['code', 'violet'],
+        'IoT & Industrial AI' => ['cpu', 'teal'],
+        'Cybersecurity & Compliance' => ['shield', 'navy'],
+        'Computer Vision & Visual AI' => ['eye', 'rose'],
+        'Voice & Conversational AI' => ['mic', 'sky'],
+        'Energy & Climate Technology' => ['sun', 'green'],
+        'Marketing & E-Commerce AI' => ['bag', 'violet'],
+        'FinTech & Financial AI' => ['coins', 'green'],
+        'Education Technology (EdTech)' => ['book', 'amber'],
+        'Health, Fitness & Wellness Technology' => ['health', 'rose'],
     ];
 
     foreach ($nicheMenu as $index => $niche) {

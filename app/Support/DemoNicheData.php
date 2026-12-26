@@ -16,21 +16,43 @@ class DemoNicheData
     public static function names(): array
     {
         return [
-            'Technology',
-            'Software & IT',
-            'Business',
-            'Finance',
-            'Health',
-            'Education',
-            'Travel',
-            'Fashion & Beauty',
-            'Lifestyle',
-            'Real Estate',
-            'E-commerce',
-            'Automotive',
-            'Sports',
-            'Food',
-            'Agriculture & Farming',
+            'AI Agents & Automation',
+            'Data Analytics & Business Intelligence',
+            'Data Engineering & AI Integration',
+            'AI Infrastructure & MLOps',
+            'Software Development & DevOps',
+            'IoT & Industrial AI',
+            'Cybersecurity & Compliance',
+            'Computer Vision & Visual AI',
+            'Voice & Conversational AI',
+            'Energy & Climate Technology',
+            'Marketing & E-Commerce AI',
+            'FinTech & Financial AI',
+            'Education Technology (EdTech)',
+            'Health, Fitness & Wellness Technology',
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function descriptions(): array
+    {
+        return [
+            'AI Agents & Automation' => 'Agent workflows, copilots, and process automation.',
+            'Data Analytics & Business Intelligence' => 'Dashboards, reporting, and decision intelligence.',
+            'Data Engineering & AI Integration' => 'Pipelines, warehouses, and AI-ready data platforms.',
+            'AI Infrastructure & MLOps' => 'Model serving, evaluation, and production ML operations.',
+            'Software Development & DevOps' => 'Engineering teams, CI/CD, and developer platforms.',
+            'IoT & Industrial AI' => 'Connected devices, factories, and industrial intelligence.',
+            'Cybersecurity & Compliance' => 'Security operations, risk, and regulatory compliance.',
+            'Computer Vision & Visual AI' => 'Image, video, and visual inspection systems.',
+            'Voice & Conversational AI' => 'Speech, chat, and conversational assistants.',
+            'Energy & Climate Technology' => 'Energy systems, climate software, and sustainability tech.',
+            'Marketing & E-Commerce AI' => 'Growth, retail, and commerce automation.',
+            'FinTech & Financial AI' => 'Banking, payments, investing, and financial intelligence.',
+            'Education Technology (EdTech)' => 'Learning platforms, classrooms, and training tools.',
+            'Health, Fitness & Wellness Technology' => 'Care, fitness, and wellness products and platforms.',
         ];
     }
 
@@ -40,69 +62,61 @@ class DemoNicheData
     public static function intros(): array
     {
         return [
-            'technology' => [
-                'Reach readers who follow devices, software products and technology news with guest posts, contextual links and niche edits on technology websites.',
-                'Compare technology publishers by DR, DA, traffic and price, then choose the sites that fit your product, launch or news story.',
+            'ai-agents-automation' => [
+                'Reach teams building agents, copilots and workflow automation with guest posts and links on AI operations websites.',
+                'Compare AI agent publishers by DR, DA, traffic and price, then choose the sites that fit your product or campaign.',
             ],
-            'software-and-it' => [
-                'Place links on websites read by software buyers, IT teams and developers, from product news to infrastructure and services.',
-                'Compare software and IT publishers by DR, DA, traffic and price, and pick the sites that match your product or service.',
+            'data-analytics-business-intelligence' => [
+                'Place links on websites read by analysts, BI teams and operators who compare dashboards, reporting and decision tools.',
+                'Compare analytics publishers by DR, DA, traffic and price, and pick the sites that match your data product.',
             ],
-            'business' => [
-                'Reach founders, managers and operators with guest posts and links on websites about startups, management and business operations.',
-                'Compare business publishers by DR, DA, traffic and price, then choose the sites that suit your campaign.',
+            'data-engineering-ai-integration' => [
+                'Reach data engineers and platform teams on websites about pipelines, warehouses and AI-ready data stacks.',
+                'Compare data engineering publishers by DR, DA, traffic and price, then choose the sites that suit your integration story.',
             ],
-            'finance' => [
-                'Publish on websites covering banking, investing and personal finance, where readers already compare products and advice.',
-                'Compare finance publishers by DR, DA, traffic and price, and choose the sites that fit your offer.',
+            'ai-infrastructure-mlops' => [
+                'Publish on websites covering model serving, evaluation, GPUs and production ML operations.',
+                'Compare MLOps publishers by DR, DA, traffic and price, and choose the sites that fit your infrastructure offer.',
             ],
-            'health' => [
-                'Reach people reading about wellness, medical topics and healthcare with guest posts and contextual links on health websites.',
-                'Compare health publishers by DR, DA, traffic and price, then choose the sites that match your topic.',
+            'software-development-devops' => [
+                'Reach developers and platform teams with guest posts and links on software engineering and DevOps websites.',
+                'Compare software and DevOps publishers by DR, DA, traffic and price, then choose the sites that match your product.',
             ],
-            'education' => [
-                'Place links on websites about learning, schools and training, from classroom resources to courses and education news.',
-                'Compare education publishers by DR, DA, traffic and price, and pick the sites that suit your programme.',
+            'iot-industrial-ai' => [
+                'Place links on websites about connected devices, factories and industrial intelligence.',
+                'Compare IoT and industrial AI publishers by DR, DA, traffic and price, and pick the sites that suit your campaign.',
             ],
-            'travel' => [
-                'Reach travellers and planners on websites about destinations, hospitality and trip planning.',
-                'Compare travel publishers by DR, DA, traffic and price, then choose the sites that fit your destination or brand.',
+            'cybersecurity-compliance' => [
+                'Reach security and compliance readers on websites covering risk, operations and regulatory controls.',
+                'Compare cybersecurity publishers by DR, DA, traffic and price, then choose the sites that fit your offer.',
             ],
-            'fashion-and-beauty' => [
-                'Publish on websites about apparel, style and beauty products, where readers look for what to wear and what to buy.',
-                'Compare fashion and beauty publishers by DR, DA, traffic and price, and choose the sites that match your brand.',
+            'computer-vision-visual-ai' => [
+                'Publish on websites about image, video and visual inspection systems used by product and operations teams.',
+                'Compare computer vision publishers by DR, DA, traffic and price, and choose the sites that match your brand.',
             ],
-            'lifestyle' => [
-                'Reach readers of everyday living, culture and personal-interest websites with guest posts and contextual links.',
-                'Compare lifestyle publishers by DR, DA, traffic and price, then choose the sites that fit your story.',
+            'voice-conversational-ai' => [
+                'Reach teams building speech, chat and conversational assistants with guest posts and contextual links.',
+                'Compare conversational AI publishers by DR, DA, traffic and price, then choose the sites that fit your product.',
             ],
-            'real-estate' => [
-                'Place links on websites about property, housing and commercial real estate, read by buyers, renters and agents.',
-                'Compare real estate publishers by DR, DA, traffic and price, and pick the sites that suit your listing or brand.',
+            'energy-climate-technology' => [
+                'Place links on websites about energy systems, climate software and sustainability technology.',
+                'Compare energy and climate publishers by DR, DA, traffic and price, and pick the sites that suit your campaign.',
             ],
-            'e-commerce' => [
-                'Reach shoppers and store owners on websites about online retail and digital storefronts.',
-                'Compare e-commerce publishers by DR, DA, traffic and price, then choose the sites that fit your store.',
+            'marketing-e-commerce-ai' => [
+                'Reach growth, retail and commerce teams on websites about marketing automation and online stores.',
+                'Compare marketing and e-commerce AI publishers by DR, DA, traffic and price, then choose the sites that fit your store or tool.',
             ],
-            'automotive' => [
-                'Publish on websites about vehicles, repairs and the automotive industry, from car news to maintenance.',
-                'Compare automotive publishers by DR, DA, traffic and price, and choose the sites that match your brand.',
+            'fintech-financial-ai' => [
+                'Publish on websites covering banking, payments, investing and financial intelligence.',
+                'Compare FinTech publishers by DR, DA, traffic and price, and choose the sites that match your offer.',
             ],
-            'sports' => [
-                'Reach fans on websites about teams, fitness and sporting events.',
-                'Compare sports publishers by DR, DA, traffic and price, then choose the sites that fit your campaign.',
+            'education-technology-edtech' => [
+                'Reach educators and learning teams on websites about classrooms, courses and training platforms.',
+                'Compare EdTech publishers by DR, DA, traffic and price, then choose the sites that suit your programme.',
             ],
-            'food' => [
-                'Place links on websites about recipes, restaurants and food products, where readers already look for what to cook and where to eat.',
-                'Compare food publishers by DR, DA, traffic and price, and pick the sites that suit your brand.',
-            ],
-            'legal' => [
-                'Reach people looking for law firms, compliance and legal services with guest posts and links on legal websites.',
-                'Compare legal publishers by DR, DA, traffic and price, then choose the sites that match your practice.',
-            ],
-            'agriculture-farming' => [
-                'Grow your reach in agriculture and farming with guest posts, contextual links and niche edits on websites read by farmers, agronomists and food producers.',
-                'From sustainable growing and livestock to farm technology and rural business, compare publishers by DR, DA, traffic and price, and pick the sites that suit your campaign.',
+            'health-fitness-wellness-technology' => [
+                'Place links on websites about care, fitness and wellness products used by consumers and providers.',
+                'Compare health and wellness technology publishers by DR, DA, traffic and price, and pick the sites that match your topic.',
             ],
         ];
     }
@@ -197,7 +211,7 @@ class DemoNicheData
 
     /**
      * The domain slug has to match the niche name that generated the row.
-     * "Software and IT" and "Software & IT" share menu slugs but not publisher domains.
+     * Ampersand and "and" names share menu slugs but not publisher domains.
      */
     private static function nameForExtraSlug(string $slug): ?string
     {
@@ -218,9 +232,6 @@ class DemoNicheData
         return array_values(array_unique([
             ...self::storedNames(),
             ...self::names(),
-            'Software and IT',
-            'Fashion and Beauty',
-            'Legal',
         ]));
     }
 
@@ -408,7 +419,12 @@ class DemoNicheData
      */
     private static function catalogueNames(): array
     {
-        return ['Finance', 'Business', 'E-commerce', 'Fashion & Beauty'];
+        return [
+            'FinTech & Financial AI',
+            'Data Analytics & Business Intelligence',
+            'Marketing & E-Commerce AI',
+            'Computer Vision & Visual AI',
+        ];
     }
 
     /**
@@ -419,10 +435,10 @@ class DemoNicheData
         $slugs = self::slugsFor($niche);
 
         return match (true) {
-            in_array('finance', $slugs, true) => self::financeRaw(),
-            in_array('business', $slugs, true) => self::businessRaw(),
-            in_array('e-commerce', $slugs, true) || in_array('ecommerce', $slugs, true) => self::ecommerceRaw(),
-            in_array('fashion-beauty', $slugs, true) || in_array('fashion-and-beauty', $slugs, true) => self::fashionRaw(),
+            in_array('fintech-financial-ai', $slugs, true) || in_array('fintech-and-financial-ai', $slugs, true) => self::financeRaw(),
+            in_array('data-analytics-business-intelligence', $slugs, true) || in_array('data-analytics-and-business-intelligence', $slugs, true) => self::businessRaw(),
+            in_array('marketing-e-commerce-ai', $slugs, true) || in_array('marketing-and-e-commerce-ai', $slugs, true) => self::ecommerceRaw(),
+            in_array('computer-vision-visual-ai', $slugs, true) || in_array('computer-vision-and-visual-ai', $slugs, true) => self::fashionRaw(),
             default => null,
         };
     }

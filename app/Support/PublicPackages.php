@@ -677,7 +677,7 @@ class PublicPackages
             'delivery_note' => $offer['delivery_note'],
             'chips' => $offer['chips'],
             'sample' => $offer['sample'],
-            'marks' => ['Technology', 'Finance', 'Business', 'Health'],
+            'marks' => ['AI Agents & Automation', 'FinTech & Financial AI', 'Data Analytics & Business Intelligence', 'Health, Fitness & Wellness Technology'],
             'gets' => $offer['gets'],
             'rules' => $offer['rules'],
             'order_types' => $offer['order_types'],

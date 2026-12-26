@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Customer;
 
-use App\Models\Niche;
 use App\Models\Website;
+use App\Support\DemoNicheData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,17 +18,32 @@ class NichePageTest extends TestCase
         config(['marketplace.demo' => true]);
     }
 
-    public function test_agriculture_niche_lists_sample_publishers(): void
+    public function test_niches_index_lists_the_new_categories(): void
     {
-        $this->get('/niches/agriculture-farming')
+        $page = $this->get('/niches');
+
+        $page->assertOk()
+            ->assertSee('AI Agents & Automation')
+            ->assertSee('Health, Fitness & Wellness Technology')
+            ->assertDontSee('Agriculture & Farming')
+            ->assertDontSee('Fashion and Beauty');
+
+        foreach (DemoNicheData::names() as $name) {
+            $page->assertSee($name);
+        }
+    }
+
+    public function test_ai_agents_niche_lists_sample_publishers(): void
+    {
+        $this->get('/niches/ai-agents-automation')
             ->assertOk()
-            ->assertSee('Agriculture & Farming Guest Posting Sites')
+            ->assertSee('AI Agents & Automation Guest Posting Sites')
             ->assertSee('farmpulse.example');
     }
 
     public function test_minimum_dr_hides_lower_ratings(): void
     {
-        $this->get('/niches/agriculture-farming?dr_min=40')
+        $this->get('/niches/ai-agents-automation?dr_min=40')
             ->assertOk()
             ->assertDontSee('taniharian.example')
             ->assertSee('farmpulse.example');
@@ -36,14 +51,14 @@ class NichePageTest extends TestCase
 
     public function test_price_sort_puts_the_lowest_price_first(): void
     {
-        $this->get('/niches/agriculture-farming?sort=price_asc')
+        $this->get('/niches/ai-agents-automation?sort=price_asc')
             ->assertOk()
             ->assertSeeInOrder(['taniharian.example', 'farmpulse.example']);
     }
 
     public function test_niche_listing_prices_stay_between_five_and_fifteen(): void
     {
-        $page = $this->get('/niches/agriculture-farming');
+        $page = $this->get('/niches/ai-agents-automation');
         $prices = $this->listedPrices($page->getContent());
 
         $page->assertSee('farmpulse.example');
@@ -55,19 +70,29 @@ class NichePageTest extends TestCase
         }
     }
 
-    public function test_sample_niche_listing_prices_stay_between_five_and_fifteen(): void
+    public function test_live_niche_listing_prices_stay_between_five_and_fifteen(): void
     {
         config(['marketplace.demo' => false]);
 
-        Niche::query()->create([
-            'niche_name' => 'Education',
-            'description' => 'Learning, schools, and training.',
+        Website::query()->create([
+            'website_name' => 'Class Desk',
+            'domain' => 'classdesk.example',
+            'url' => 'https://classdesk.example',
+            'niche' => 'Education Technology (EdTech)',
+            'domain_rating' => 46,
+            'domain_authority' => 41,
+            'trust_flow' => 30,
+            'page_authority' => 27,
+            'monthly_traffic' => 29000,
+            'price' => 105,
+            'status' => 'active',
         ]);
 
-        $page = $this->get('/niches/education');
+        $page = $this->get('/niches/education-technology-edtech');
         $prices = $this->listedPrices($page->getContent());
 
-        $page->assertSee('signaldesk-education.example')
+        $page->assertSee('classdesk.example')
+            ->assertDontSee('signaldesk-education-technology-edtech.example')
             ->assertDontSee('$165.00');
         $this->assertNotEmpty($prices);
 
@@ -79,7 +104,7 @@ class NichePageTest extends TestCase
 
     public function test_price_range_hides_sites_above_the_limit(): void
     {
-        $page = $this->get('/niches/agriculture-farming?price_max=8');
+        $page = $this->get('/niches/ai-agents-automation?price_max=8');
         $prices = $this->listedPrices($page->getContent());
 
         $page->assertSee('taniharian.example');
@@ -99,122 +124,73 @@ class NichePageTest extends TestCase
     {
         config(['marketplace.demo' => false]);
 
-        Niche::query()->create([
-            'niche_name' => 'Software and IT',
-            'description' => 'Software development, IT services, and infrastructure.',
-        ]);
-
-        $this->get('/niches/software-it')
+        $this->get('/niches/ai-agents-and-automation')
             ->assertOk()
-            ->assertSee('Software and IT Guest Posting Sites')
-            ->assertSee('Place links on websites read by software buyers')
-            ->assertSee('signaldesk-software-and-it.example');
+            ->assertSee('AI Agents & Automation Guest Posting Sites')
+            ->assertSee('Reach teams building agents, copilots and workflow automation');
     }
 
-    public function test_niche_without_publishers_lists_its_own_sites(): void
+    public function test_empty_live_niche_does_not_list_sample_sites(): void
     {
         config(['marketplace.demo' => false]);
 
-        Niche::query()->create([
-            'niche_name' => 'Education',
-            'description' => 'Learning, schools, and training.',
-        ]);
-
-        $this->get('/niches/education')
+        $this->get('/niches/education-technology-edtech')
             ->assertOk()
-            ->assertSee('Place links on websites about learning, schools and training')
-            ->assertSee('signaldesk-education.example')
+            ->assertSee('Reach educators and learning teams')
+            ->assertDontSee('signaldesk-education-technology-edtech.example')
             ->assertDontSee('farmpulse.example');
     }
 
-    public function test_fashion_menu_slug_opens_the_and_niche(): void
+    public function test_computer_vision_menu_slug_opens_the_and_niche(): void
     {
-        config(['marketplace.demo' => false]);
-
-        Niche::query()->create([
-            'niche_name' => 'Fashion and Beauty',
-            'description' => 'Apparel, style, and beauty products.',
-        ]);
-
-        $this->get('/niches/fashion-beauty')
+        $this->get('/niches/computer-vision-and-visual-ai')
             ->assertOk()
-            ->assertSee('Fashion and Beauty Guest Posting Sites')
+            ->assertSee('Computer Vision & Visual AI Guest Posting Sites')
             ->assertSee('lookbookdaily.example')
-            ->assertDontSee('signaldesk-fashion-and-beauty.example')
             ->assertDontSee('farmpulse.example');
     }
 
-    public function test_finance_niche_lists_sample_publishers(): void
+    public function test_fintech_niche_lists_sample_publishers(): void
     {
-        $this->get('/niches/finance')
-            ->assertSee('Finance Guest Posting Sites')
+        $this->get('/niches/fintech-financial-ai')
+            ->assertSee('FinTech & Financial AI Guest Posting Sites')
             ->assertSee('ledgerwire.example')
-            ->assertDontSee('farmpulse.example')
-            ->assertDontSee('signaldesk-finance.example');
-    }
-
-    public function test_empty_finance_niche_lists_its_own_sites(): void
-    {
-        config(['marketplace.demo' => false]);
-
-        Niche::query()->create([
-            'niche_name' => 'Finance',
-            'description' => 'Banking, investing, and personal finance.',
-        ]);
-
-        $this->get('/niches/finance')
-            ->assertSee('Publish on websites covering banking, investing and personal finance')
-            ->assertSee('ledgerwire.example')
-            ->assertDontSee('signaldesk-finance.example')
             ->assertDontSee('farmpulse.example');
     }
 
-    public function test_empty_business_niche_lists_its_own_sites(): void
+    public function test_empty_fintech_niche_lists_its_own_sites(): void
     {
-        config(['marketplace.demo' => false]);
+        $this->get('/niches/fintech-financial-ai')
+            ->assertSee('Publish on websites covering banking, payments, investing and financial intelligence')
+            ->assertSee('ledgerwire.example')
+            ->assertDontSee('farmpulse.example');
+    }
 
-        Niche::query()->create([
-            'niche_name' => 'Business',
-            'description' => 'Management, startups, and business operations.',
-        ]);
-
-        $this->get('/niches/business')
-            ->assertSee('Reach founders, managers and operators')
+    public function test_analytics_niche_lists_its_own_sites(): void
+    {
+        $this->get('/niches/data-analytics-business-intelligence')
+            ->assertSee('Place links on websites read by analysts, BI teams and operators')
             ->assertSee('founderdesk.example')
-            ->assertDontSee('signaldesk-business.example')
             ->assertDontSee('farmpulse.example');
     }
 
-    public function test_empty_ecommerce_niche_lists_its_own_sites(): void
+    public function test_marketing_niche_lists_its_own_sites(): void
     {
-        config(['marketplace.demo' => false]);
-
-        Niche::query()->create([
-            'niche_name' => 'E-commerce',
-            'description' => 'Online retail and digital storefronts.',
-        ]);
-
-        $this->get('/niches/e-commerce')
-            ->assertSee('Reach shoppers and store owners')
+        $this->get('/niches/marketing-e-commerce-ai')
+            ->assertSee('Reach growth, retail and commerce teams')
             ->assertSee('cartandcheckout.example')
-            ->assertDontSee('signaldesk-e-commerce.example')
             ->assertDontSee('farmpulse.example');
     }
 
-    public function test_live_finance_niche_keeps_the_sample_table(): void
+    public function test_live_fintech_niche_lists_only_stored_websites(): void
     {
         config(['marketplace.demo' => false]);
-
-        Niche::query()->create([
-            'niche_name' => 'Finance',
-            'description' => 'Banking, investing, and personal finance.',
-        ]);
 
         Website::query()->create([
             'website_name' => 'Market Note',
             'domain' => 'marketnote.example',
             'url' => 'https://marketnote.example',
-            'niche' => 'Finance',
+            'niche' => 'FinTech & Financial AI',
             'domain_rating' => 48,
             'domain_authority' => 44,
             'trust_flow' => 33,
@@ -224,10 +200,10 @@ class NichePageTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->get('/niches/finance')
+        $this->get('/niches/fintech-financial-ai')
             ->assertSee('marketnote.example')
-            ->assertSee('ledgerwire.example')
-            ->assertDontSee('signaldesk-finance.example');
+            ->assertDontSee('ledgerwire.example')
+            ->assertDontSee('signaldesk-fintech-financial-ai.example');
     }
 
     /**

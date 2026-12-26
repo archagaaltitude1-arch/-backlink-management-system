@@ -9,9 +9,11 @@
 */
 
 $niches = [
-    'Technology', 'Software & IT', 'Business', 'Finance', 'Health',
-    'Education', 'Travel', 'Fashion & Beauty', 'Lifestyle', 'Real Estate',
-    'E-commerce', 'Automotive', 'Sports', 'Food', 'Agriculture & Farming', 'Legal',
+    'AI Agents & Automation', 'Data Analytics & Business Intelligence', 'Data Engineering & AI Integration',
+    'AI Infrastructure & MLOps', 'Software Development & DevOps', 'IoT & Industrial AI',
+    'Cybersecurity & Compliance', 'Computer Vision & Visual AI', 'Voice & Conversational AI',
+    'Energy & Climate Technology', 'Marketing & E-Commerce AI', 'FinTech & Financial AI',
+    'Education Technology (EdTech)', 'Health, Fitness & Wellness Technology',
 ];
 
 $tiers = function (array $details, string $premiumNote, array $prices) {
@@ -69,12 +71,12 @@ return [
         'reviews_title' => 'What Our Customers Say',
         'niches' => $niches,
         'areas' => [
-            ['icon' => 'layers', 'title' => 'Technology', 'text' => 'Software, gadget and SaaS publishers where technical readers already look for answers.'],
-            ['icon' => 'chart', 'title' => 'Finance', 'text' => 'Money, markets and business sites read by people comparing products and services.'],
-            ['icon' => 'shield', 'title' => 'Health', 'text' => 'Health and wellness publishers that already cover advice, research and everyday care.'],
-            ['icon' => 'users', 'title' => 'Business', 'text' => 'Professional publications used by teams, founders and people making buying decisions.'],
-            ['icon' => 'globe', 'title' => 'Travel & Lifestyle', 'text' => 'Travel, food, fashion and home sites that reach people planning what to buy next.'],
-            ['icon' => 'pen', 'title' => 'Education', 'text' => 'Learning and career sites where guides stay useful long after they are published.'],
+            ['icon' => 'layers', 'title' => 'AI Agents & Automation', 'text' => 'Agent, copilot and workflow publishers where operators already look for automation answers.'],
+            ['icon' => 'chart', 'title' => 'FinTech & Financial AI', 'text' => 'Banking, payments and investing sites read by people comparing financial products.'],
+            ['icon' => 'shield', 'title' => 'Cybersecurity & Compliance', 'text' => 'Security and compliance publishers that already cover risk, controls and operations.'],
+            ['icon' => 'users', 'title' => 'Data Analytics & Business Intelligence', 'text' => 'Analytics publications used by teams, founders and people making buying decisions.'],
+            ['icon' => 'globe', 'title' => 'Energy & Climate Technology', 'text' => 'Energy, climate and industrial sites that reach people planning infrastructure and operations.'],
+            ['icon' => 'pen', 'title' => 'Education Technology (EdTech)', 'text' => 'Learning and training sites where guides stay useful long after they are published.'],
         ],
         'buttons' => [
             'primary' => 'Publisher Websites & Pricing',

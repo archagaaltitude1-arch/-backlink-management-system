@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Website;
 use App\Services\Customer\NicheListingService;
-use App\Support\DemoNicheData;
 use App\Support\FaqContent;
 use App\Support\ServiceStartingPrice;
 use App\Support\SpaViewData;
@@ -36,7 +35,7 @@ class PageController extends Controller
                 'name' => $name,
                 'slug' => Str::slug($name),
             ])->all(),
-            'samplePublishers' => array_slice(DemoNicheData::rowsFor('Technology'), 0, 4),
+            'samplePublishers' => array_slice($listings->catalogRows()['rows'], 0, 4),
             'faqs' => FaqContent::items(),
         ]);
     }
@@ -199,8 +198,8 @@ class PageController extends Controller
                 'button' => 'View Text Link Prices',
                 'featured' => false,
                 'options' => [
-                    ['label' => 'Text links on Technology sites', 'href' => $market(['service' => 'text-link', 'niche' => 'Technology'])],
-                    ['label' => 'Text links on Business sites', 'href' => $market(['service' => 'text-link', 'niche' => 'Business'])],
+                    ['label' => 'Text links on AI Agents sites', 'href' => $market(['service' => 'text-link', 'niche' => 'AI Agents & Automation'])],
+                    ['label' => 'Text links on Analytics sites', 'href' => $market(['service' => 'text-link', 'niche' => 'Data Analytics & Business Intelligence'])],
                     ['label' => 'DR 40+ text links', 'href' => $market(['service' => 'text-link', 'dr_min' => 40])],
                     ['label' => 'DR 60+ text links', 'href' => $market(['service' => 'text-link', 'dr_min' => 60])],
                 ],
@@ -214,8 +213,8 @@ class PageController extends Controller
                 'button' => 'View Contextual Link Prices',
                 'featured' => true,
                 'options' => [
-                    ['label' => 'Contextual links on Health sites', 'href' => $market(['service' => 'contextual-link', 'niche' => 'Health'])],
-                    ['label' => 'Contextual links on Finance sites', 'href' => $market(['service' => 'contextual-link', 'niche' => 'Finance'])],
+                    ['label' => 'Contextual links on Health sites', 'href' => $market(['service' => 'contextual-link', 'niche' => 'Health, Fitness & Wellness Technology'])],
+                    ['label' => 'Contextual links on FinTech sites', 'href' => $market(['service' => 'contextual-link', 'niche' => 'FinTech & Financial AI'])],
                     ['label' => 'DR 50+ contextual links', 'href' => $market(['service' => 'contextual-link', 'dr_min' => 50])],
                     ['label' => 'DR 70+ contextual links', 'href' => $market(['service' => 'contextual-link', 'dr_min' => 70])],
                 ],
@@ -246,7 +245,7 @@ class PageController extends Controller
                 'cta_href' => route('sites.show', 'link-insertions-niche-edits'),
                 'options' => [
                     ['label' => 'Niche edits on aged content', 'href' => route('sites.show', 'link-insertions-niche-edits')],
-                    ['label' => 'Niche edits on Technology sites', 'href' => route('sites.show', ['slug' => 'link-insertions-niche-edits', 'niche' => 'Technology'])],
+                    ['label' => 'Niche edits on AI Agents sites', 'href' => route('sites.show', ['slug' => 'link-insertions-niche-edits', 'niche' => 'AI Agents & Automation'])],
                     ['label' => 'DR 50+ niche edits', 'href' => route('sites.show', ['slug' => 'link-insertions-niche-edits', 'dr_min' => 50])],
                     ['label' => 'DR 70+ niche edits', 'href' => route('sites.show', ['slug' => 'link-insertions-niche-edits', 'dr_min' => 70])],
                 ],

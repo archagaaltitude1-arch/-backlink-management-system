@@ -98,14 +98,14 @@ class NicheListingService
             $live = $this->allLiveRows();
 
             if ($live !== []) {
-                return ['demo' => false, 'rows' => $this->withCatalogComparisonRows($live)];
+                return ['demo' => false, 'rows' => $live];
             }
         }
 
         $rows = [];
         $seen = [];
 
-        foreach (DemoNicheData::rowsFor('Technology') as $row) {
+        foreach (DemoNicheData::rowsFor(DemoNicheData::names()[0]) as $row) {
             $key = mb_strtolower((string) $row['domain']);
 
             if ($key === '' || isset($seen[$key])) {
@@ -131,49 +131,25 @@ class NicheListingService
     }
 
     /**
-     * Publisher rows for one niche. Empty niches get their own sample publishers
-     * instead of the shared agriculture catalogue. Agriculture keeps that catalogue
-     * when it has no stored websites. Finance, Business, E-commerce and Fashion
-     * use niche-specific dummy tables.
+     * Publisher rows for one niche. Live mode lists stored websites only, so
+     * empty niches stay empty until an admin assigns sites. Demo mode uses
+     * sample publishers, including niche-specific dummy tables.
      *
      * @return array{demo: bool, rows: list<array<string, mixed>>}
      */
     private function publicRows(string $name): array
     {
         if (! config('marketplace.demo')) {
-            $live = $this->liveRows($name);
-
-            if ($live !== []) {
-                return [
-                    'demo' => false,
-                    'rows' => $this->withComparisonRows($live, $name),
-                ];
-            }
-
-            if (! in_array('agriculture-farming', DemoNicheData::slugsFor($name), true)) {
-                return [
-                    'demo' => true,
-                    'rows' => $this->sampleRows($name),
-                ];
-            }
+            return [
+                'demo' => false,
+                'rows' => $this->liveRows($name),
+            ];
         }
 
         return [
             'demo' => true,
             'rows' => DemoNicheData::rowsFor($name),
         ];
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function sampleRows(string $niche): array
-    {
-        if (DemoNicheData::hasCatalogue($niche)) {
-            return DemoNicheData::rowsFor($niche);
-        }
-
-        return DemoNicheData::extraRows($niche);
     }
 
     /**
@@ -231,7 +207,7 @@ class NicheListingService
                 $query->where('status', 'active');
             }
 
-            return $query->pluck('niche_name')
+            return $query->orderBy('id')->pluck('niche_name')
                 ->filter(fn ($name) => is_string($name) && $name !== '')
                 ->values()
                 ->all();
@@ -329,69 +305,6 @@ class NicheListingService
         } catch (Throwable) {
             return [];
         }
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $live
-     * @return list<array<string, mixed>>
-     */
-    private function withComparisonRows(array $live, string $niche): array
-    {
-        $rows = $live;
-        $seen = [];
-
-        foreach ($live as $row) {
-            $seen[mb_strtolower((string) ($row['domain'] ?? ''))] = true;
-        }
-
-        foreach ($this->sampleRows($niche) as $row) {
-            $key = mb_strtolower((string) $row['domain']);
-
-            if ($key === '' || isset($seen[$key])) {
-                continue;
-            }
-
-            $seen[$key] = true;
-            $rows[] = $row;
-        }
-
-        return $rows;
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $live
-     * @return list<array<string, mixed>>
-     */
-    private function withCatalogComparisonRows(array $live): array
-    {
-        $rows = $live;
-        $seen = [];
-        $niches = [];
-
-        foreach ($live as $row) {
-            $seen[mb_strtolower((string) ($row['domain'] ?? ''))] = true;
-
-            foreach ($row['niches'] ?? [] as $niche) {
-                if (is_string($niche) && $niche !== '') {
-                    $niches[$niche] = true;
-                }
-            }
-        }
-
-        foreach (array_keys($niches) as $niche) {
-            foreach ($this->sampleRows($niche) as $row) {
-                $key = mb_strtolower((string) $row['domain']);
-
-                if ($key === '' || isset($seen[$key])) {
-                    continue;
-                }
-
-                $seen[$key] = true;
-                $rows[] = $row;
-            }
-        }
-
-        return $rows;
     }
 
     /**
