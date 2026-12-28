@@ -38,6 +38,8 @@
             'children' => [
                 ['label' => 'Account', 'route' => 'admin.settings'],
                 ['label' => 'Global Settings', 'route' => 'admin.global-settings'],
+                ['label' => 'Email Settings', 'route' => 'admin.email-settings'],
+                ['label' => 'Error Logs', 'route' => 'admin.error-logs'],
             ],
         ],
     ];

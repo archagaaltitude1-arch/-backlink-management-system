@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\CreditPricingController;
 use App\Http\Controllers\Admin\CustomerStatisticController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\EmailSettingController;
+use App\Http\Controllers\Admin\ErrorLogController;
 use App\Http\Controllers\Admin\GlobalSettingController;
 use App\Http\Controllers\Admin\NicheController;
 use App\Http\Controllers\Admin\NicheSpecificationController;
@@ -213,6 +215,17 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::delete('/admin/global-settings/branding/{asset}', [GlobalSettingController::class, 'destroyBranding'])
         ->whereIn('asset', ['logo', 'wallpaper', 'favicon'])
         ->name('admin.global-settings.branding.destroy');
+    Route::get('/admin/email-settings', [EmailSettingController::class, 'edit'])->name('admin.email-settings');
+    Route::put('/admin/email-settings', [EmailSettingController::class, 'update'])->name('admin.email-settings.update');
+    Route::post('/admin/email-settings/test', [EmailSettingController::class, 'test'])->middleware('throttle:10,1')->name('admin.email-settings.test');
+    Route::get('/admin/error-logs', [ErrorLogController::class, 'index'])->name('admin.error-logs');
+    Route::post('/admin/error-logs/clear-resolved', [ErrorLogController::class, 'clearResolved'])->name('admin.error-logs.clear-resolved');
+    Route::delete('/admin/error-logs', [ErrorLogController::class, 'clearAll'])->name('admin.error-logs.clear-all');
+    Route::get('/admin/error-logs/files/download', [ErrorLogController::class, 'downloadFile'])->name('admin.error-logs.files.download');
+    Route::delete('/admin/error-logs/files', [ErrorLogController::class, 'clearFile'])->name('admin.error-logs.files.clear');
+    Route::patch('/admin/error-logs/{errorLog}/resolve', [ErrorLogController::class, 'resolve'])->whereNumber('errorLog')->name('admin.error-logs.resolve');
+    Route::patch('/admin/error-logs/{errorLog}/reopen', [ErrorLogController::class, 'reopen'])->whereNumber('errorLog')->name('admin.error-logs.reopen');
+    Route::delete('/admin/error-logs/{errorLog}', [ErrorLogController::class, 'destroy'])->whereNumber('errorLog')->name('admin.error-logs.destroy');
 });
 
 Route::get('/customer/websites', [WebsiteController::class, 'index'])->name('customer.websites');

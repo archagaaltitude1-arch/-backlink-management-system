@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\MailSettings;
 use App\View\Composers\SiteSettingsComposer;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -19,8 +20,10 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
-    public function boot(): void
+    public function boot(MailSettings $mailSettings): void
     {
+        $mailSettings->applyIfConfigured();
+
         View::composer([
             'layouts.public',
             'layouts.admin',

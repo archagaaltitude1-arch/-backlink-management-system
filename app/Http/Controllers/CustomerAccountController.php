@@ -76,6 +76,9 @@ class CustomerAccountController extends Controller
     public function updateProfile(Request $request): RedirectResponse|JsonResponse
     {
         $customer = $request->user();
+        $request->merge([
+            'email' => mb_strtolower(trim((string) $request->input('email'))),
+        ]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($customer)],

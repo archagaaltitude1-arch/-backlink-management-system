@@ -273,7 +273,10 @@ class AuthController extends Controller
                     return $this->googleLoginError('This account cannot sign in as a customer.');
                 }
 
-                $user->forceFill(['google_subject' => $subject])->save();
+                $user->forceFill([
+                    'google_subject' => $subject,
+                    'email_verified_at' => $user->email_verified_at ?? now(),
+                ])->save();
             } else {
                 $user = User::query()->createOrFirst(['google_subject' => $subject], [
                     'name' => is_string($name) && trim($name) !== '' ? Str::limit($name, 255, '') : $email,
@@ -282,6 +285,9 @@ class AuthController extends Controller
                     'account_type' => 'customer',
                     'status' => 'active',
                 ]);
+                if ($user->email_verified_at === null) {
+                    $user->forceFill(['email_verified_at' => now()])->save();
+                }
             }
         }
 

@@ -46,5 +46,36 @@
                 <p class="mt-3 text-lg font-semibold">{{ $account->created_at?->format('M j, Y') ?? '—' }}</p>
             </article>
         </section>
+
+        @if ($audience === 'customer')
+            <section class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <article class="panel p-5">
+                    <p class="text-sm text-navy/60">Email verification</p>
+                    <p class="mt-3">
+                        @if ($account->email_verified_at)
+                            <span class="badge bg-emerald-50 text-emerald-700">Verified</span>
+                            <span class="mt-1.5 block text-xs text-navy/60">{{ $account->email_verified_at->format('M j, Y g:i A') }}</span>
+                        @else
+                            <span class="badge bg-amber-50 text-amber-800">Unverified</span>
+                        @endif
+                    </p>
+                </article>
+                <article class="panel p-5">
+                    <p class="text-sm text-navy/60">Welcome email</p>
+                    <p class="mt-3">
+                        @if ($account->welcome_email_sent_at)
+                            <span class="badge bg-emerald-50 text-emerald-700">Sent</span>
+                            <span class="mt-1.5 block text-xs text-navy/60">{{ $account->welcome_email_sent_at->format('M j, Y g:i A') }}</span>
+                        @else
+                            <span class="badge bg-canvas text-navy/70">Not sent yet</span>
+                        @endif
+                    </p>
+                </article>
+                <article class="panel p-5">
+                    <p class="text-sm text-navy/60">Phone</p>
+                    <p class="mt-3 text-lg font-semibold">{{ $account->phone ?: '—' }}</p>
+                </article>
+            </section>
+        @endif
     </div>
 @endsection
