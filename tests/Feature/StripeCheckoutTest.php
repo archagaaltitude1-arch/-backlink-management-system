@@ -125,7 +125,7 @@ class StripeCheckoutTest extends TestCase
             ->assertSee('Thank you', false)
             ->assertSee('Download invoice', false);
         $this->assertDatabaseMissing('coupons', ['reward_order_id' => $order->id]);
-        Notification::assertNotSentTo($customer, OrderPlacedNotification::class);
+        Notification::assertSentToTimes($customer, OrderPlacedNotification::class, 1);
         Notification::assertSentToTimes($admin, PaidOrderAwaitingApproval::class, 1);
 
         $this->actingAs($admin)->post(route('admin.orders.approve', $order))->assertRedirect();
@@ -215,6 +215,7 @@ class StripeCheckoutTest extends TestCase
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'payment_status' => 'paid', 'order_status' => 'awaiting_approval']);
         $this->assertDatabaseCount('invoices', 1);
         $this->assertDatabaseCount('payments', 1);
+        Notification::assertSentToTimes($customer, OrderPlacedNotification::class, 1);
     }
 
     public function test_checkout_stays_unpaid_until_stripe_is_configured(): void

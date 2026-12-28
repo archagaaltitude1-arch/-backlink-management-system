@@ -17,7 +17,7 @@
         </header>
 
         @if ($order->order_status === 'awaiting_approval')
-            <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Payment confirmed. Your order is awaiting admin approval. The order confirmation email is sent after that approval.</p>
+            <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">Payment confirmed. Your order is awaiting admin approval. A confirmation email has been sent to your account email.</p>
         @endif
         @if (session('success'))
             <div class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800" role="status">{{ session('success') }}</div>
