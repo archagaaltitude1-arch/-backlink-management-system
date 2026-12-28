@@ -29,6 +29,31 @@ function Shell() {
         }
     }, []);
 
+    useEffect(() => {
+        const hideChat = /^\/packages\/[^/]+\/websites(\/|$)/.test(location.pathname)
+            || /^\/cart(\/checkout)?(\/|$)/.test(location.pathname)
+            || /^\/orders\/[^/]+\/payment(\/|$)/.test(location.pathname)
+            || /^\/orders\/payment(\/|$)/.test(location.pathname)
+            || /\/(checkout|payment)(\/|$)/.test(location.pathname)
+            || /^\/(login|register|forgot-password|reset-password)(\/|$)/.test(location.pathname);
+
+        const applyChatVisibility = () => {
+            if (!window.Tawk_API) {
+                return;
+            }
+
+            if (hideChat) {
+                window.Tawk_API.hideWidget?.();
+            } else {
+                window.Tawk_API.showWidget?.();
+            }
+        };
+
+        window.Tawk_API = window.Tawk_API || {};
+        window.Tawk_API.onLoad = applyChatVisibility;
+        applyChatVisibility();
+    }, [location.pathname]);
+
     useLayoutEffect(() => {
         if (shownPath !== path) {
             return;

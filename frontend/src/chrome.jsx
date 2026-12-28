@@ -354,6 +354,26 @@ const siteMarks = {
 };
 
 const markSvg = {
+    pen: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6H6Zm7 1.5L18.5 9H14a1 1 0 0 1-1-1V3.5ZM8 13h8a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2Zm0 4h5a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2Z" />
+        </svg>
+    ),
+    edit: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M16.86 2.45a2.5 2.5 0 0 1 3.54 0l1.15 1.15a2.5 2.5 0 0 1 0 3.54l-11.2 11.2a2 2 0 0 1-.88.5l-4.2 1.13a1 1 0 0 1-1.23-1.23l1.13-4.2a2 2 0 0 1 .5-.88l11.2-11.2ZM14.74 6 18 9.26l1.77-1.77a.5.5 0 0 0 0-.7l-1.15-1.15a.5.5 0 0 0-.7 0L14.74 6Z" />
+        </svg>
+    ),
+    article: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M4 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4Zm2 4h5v5H6V8Zm7 0h5v2h-5V8Zm0 4h5v2h-5v-2Zm-7 4h12v2H6v-2Z" />
+        </svg>
+    ),
+    type: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M10.59 13.41a1 1 0 0 0 1.41 0l4.24-4.24a3 3 0 0 0-4.24-4.24L9.88 7.05a1 1 0 1 0 1.41 1.41l2.12-2.12a1 1 0 0 1 1.42 1.41l-4.24 4.25a1 1 0 0 0 0 1.41Zm2.82-2.82a1 1 0 0 0-1.41 0l-4.24 4.24a3 3 0 1 0 4.24 4.24l2.12-2.12a1 1 0 1 0-1.41-1.41l-2.12 2.12a1 1 0 0 1-1.42-1.41l4.24-4.25a1 1 0 0 0 0-1.41Z" />
+        </svg>
+    ),
     seed: (
         <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12.7 2.2a1 1 0 0 0-1.4 0C8.4 5.1 7 8.4 7 12v1.6l-2.3 2.3a1 1 0 0 0 .3 1.6l2.4.9.9 2.4a1 1 0 0 0 1.6.3L12 18.9l2.1 2.2a1 1 0 0 0 1.6-.3l.9-2.4 2.4-.9a1 1 0 0 0 .3-1.6L17 13.6V12c0-3.6-1.4-6.9-4.3-9.8ZM12 12a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" />
