@@ -35,7 +35,7 @@ class PageController extends Controller
                 'name' => $name,
                 'slug' => Str::slug($name),
             ])->all(),
-            'samplePublishers' => array_slice($listings->catalogRows()['rows'], 0, 4),
+            'samplePublishers' => $listings->sampleRows(4),
             'faqs' => FaqContent::items(),
         ]);
     }

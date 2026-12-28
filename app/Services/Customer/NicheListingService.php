@@ -119,6 +119,42 @@ class NicheListingService
         return ['demo' => true, 'rows' => $rows];
     }
 
+    /**
+     * Fast limited sample of unique publisher rows for the home page.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function sampleRows(int $limit = 4): array
+    {
+        if (! config('marketplace.demo')) {
+            $live = $this->allLiveRows($limit);
+
+            if ($live !== []) {
+                return $live;
+            }
+        }
+
+        $rows = [];
+        $seen = [];
+
+        foreach (DemoNicheData::rowsFor(DemoNicheData::names()[0]) as $row) {
+            $key = mb_strtolower((string) $row['domain']);
+
+            if ($key === '' || isset($seen[$key])) {
+                continue;
+            }
+
+            $seen[$key] = true;
+            $rows[] = $row;
+
+            if (count($rows) >= $limit) {
+                break;
+            }
+        }
+
+        return $rows;
+    }
+
     private function nameForSlug(string $slug): ?string
     {
         foreach ($this->knownNames() as $name) {
@@ -264,7 +300,7 @@ class NicheListingService
     /**
      * @return list<array<string, mixed>>
      */
-    private function allLiveRows(): array
+    private function allLiveRows(?int $limit = null): array
     {
         if (! class_exists(Website::class) || ! Schema::hasTable('websites')) {
             return [];
@@ -285,6 +321,10 @@ class NicheListingService
                 $query->with('niches');
             }
 
+            if ($limit !== null) {
+                $query->limit($limit * 3);
+            }
+
             $rows = [];
             $seen = [];
 
@@ -299,6 +339,10 @@ class NicheListingService
 
                 $seen[$key] = true;
                 $rows[] = $row;
+
+                if ($limit !== null && count($rows) >= $limit) {
+                    break;
+                }
             }
 
             return $rows;
