@@ -38,20 +38,15 @@ function Shell() {
             || /^\/(login|register|forgot-password|reset-password)(\/|$)/.test(location.pathname);
 
         const applyChatVisibility = () => {
-            if (!window.Tawk_API) {
-                return;
-            }
-
-            if (hideChat) {
-                window.Tawk_API.hideWidget?.();
-            } else {
-                window.Tawk_API.showWidget?.();
-            }
+            window.chatwootSettings = window.chatwootSettings || {};
+            window.chatwootSettings.hideMessageBubble = hideChat;
+            window.$chatwoot?.toggleBubbleVisibility?.(hideChat ? 'hide' : 'show');
         };
 
-        window.Tawk_API = window.Tawk_API || {};
-        window.Tawk_API.onLoad = applyChatVisibility;
+        window.addEventListener('chatwoot:ready', applyChatVisibility);
         applyChatVisibility();
+
+        return () => window.removeEventListener('chatwoot:ready', applyChatVisibility);
     }, [location.pathname]);
 
     useLayoutEffect(() => {

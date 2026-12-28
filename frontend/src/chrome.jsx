@@ -688,7 +688,7 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
             return undefined;
         }
 
-        window.Tawk_API?.hideWidget?.();
+        window.$chatwoot?.toggleBubbleVisibility?.('hide');
 
         const { overflow, paddingRight } = document.body.style;
         const gutter = window.innerWidth - document.documentElement.clientWidth;
@@ -740,7 +740,7 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                 || /^\/(login|register|forgot-password|reset-password)(\/|$)/.test(window.location.pathname);
 
             if (!hideChat) {
-                window.Tawk_API?.showWidget?.();
+                window.$chatwoot?.toggleBubbleVisibility?.('show');
             }
         };
     }, [open, onClose]);
@@ -1641,7 +1641,7 @@ function CartDrawer({ open, shell, send, onClose }) {
             return undefined;
         }
 
-        window.Tawk_API?.hideWidget?.();
+        window.$chatwoot?.toggleBubbleVisibility?.('hide');
 
         return () => {
             const hideChat = /^\/packages\/[^/]+\/websites(\/|$)/.test(window.location.pathname)
@@ -1652,7 +1652,7 @@ function CartDrawer({ open, shell, send, onClose }) {
                 || /^\/(login|register|forgot-password|reset-password)(\/|$)/.test(window.location.pathname);
 
             if (!hideChat) {
-                window.Tawk_API?.showWidget?.();
+                window.$chatwoot?.toggleBubbleVisibility?.('show');
             }
         };
     }, [open]);
