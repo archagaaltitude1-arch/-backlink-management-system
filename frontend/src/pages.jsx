@@ -1900,7 +1900,7 @@ function ThanksScreen({ page }) {
                     <div className="min-w-0">
                         <p className="text-xs font-semibold tracking-[0.14em] text-brand uppercase">Payment complete</p>
                         <h1 className="mt-2 text-3xl font-semibold">Thank you</h1>
-                        <p className="mt-3 max-w-xl text-sm leading-6 text-navy/70">Your payment for {order.order_number} is confirmed. The order total is {money(order.total_amount)}{awaiting ? ' and it is awaiting approval. The order confirmation email is sent after that approval.' : '.'}</p>
+                        <p className="mt-3 max-w-xl text-sm leading-6 text-navy/70">Your payment for {order.order_number} is confirmed. The order total is {money(order.total_amount)}. A confirmation email has been sent to your account email.{awaiting ? ' The order is awaiting approval.' : ''}</p>
                     </div>
                 </div>
                 <dl className="grid border-t border-navy/10 sm:grid-cols-3">

@@ -1144,7 +1144,7 @@ function OrderDetailScreen({ page }) {
                 ))}
             </section>
             <A className="btn-navy" href="/orders">Back to orders</A>
-            {order.order_status === 'awaiting_approval' ? <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Payment confirmed. Your order is awaiting admin approval. The order confirmation email is sent after that approval.</p> : null}
+            {order.order_status === 'awaiting_approval' ? <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Payment confirmed. Your order is awaiting admin approval. A confirmation email has been sent to your account email.</p> : null}
             {order.invoice ? <a className="btn-primary" href={`/customer/invoices/${order.invoice.id}/download`}>Download invoice</a> : null}
             <Notices page={page} />
             {unpaid ? <A className="btn-primary" href={`/orders/${order.id}/payment`}>{order.payment_status === 'failed' ? 'Retry payment' : 'Complete payment'}</A> : null}

@@ -35,7 +35,7 @@ class PaidOrderAwaitingApproval extends Notification
                 'eyebrow' => 'Approval needed',
                 'heading' => 'A paid order is waiting',
                 'name' => $notifiable->name,
-                'intro' => 'A customer has paid. Approve the order before the customer receives the confirmation email.',
+                'intro' => 'A customer has paid. Approve the order so placement work can begin.',
                 'rows' => [
                     'Order number' => $this->order->order_number,
                     'Customer' => $customer?->name ?? 'Customer',

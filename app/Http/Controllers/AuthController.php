@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\FirebaseGoogleToken;
+use App\Mail\CustomerWelcomeMail;
 use App\Mail\RegistrationCode;
 use App\Models\Cart;
 use App\Models\Role;
@@ -430,6 +431,26 @@ class AuthController extends Controller
                 'name' => $name,
                 'id' => (string) Str::ulid(),
             ]);
+        }
+
+        $this->sendWelcomeEmail($user);
+    }
+
+    private function sendWelcomeEmail(User $user): void
+    {
+        if ($user->welcome_email_sent_at !== null) {
+            return;
+        }
+
+        try {
+            Mail::to($user->email)->send(new CustomerWelcomeMail(
+                $user->name,
+                $user->email,
+                route('customer.dashboard'),
+            ));
+            $user->forceFill(['welcome_email_sent_at' => now()])->save();
+        } catch (Throwable $exception) {
+            report($exception);
         }
     }
 

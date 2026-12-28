@@ -231,7 +231,9 @@ class StripeCheckout
         });
 
         if ($confirmedPayment?->order !== null) {
-            $this->orderNotices->paidOrderReceived($confirmedPayment->order);
+            $order = $confirmedPayment->order;
+            $this->orderNotices->paidOrderReceived($order);
+            $this->orderNotices->orderConfirmed($order);
         }
     }
 
