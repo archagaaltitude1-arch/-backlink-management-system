@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import { loadPage, submitForm } from './api';
+import { BouncingDots } from './bouncing-dots';
 import { PublicChrome } from './chrome';
 import { screenFor } from './pages';
 
@@ -134,7 +135,11 @@ function Shell() {
     }
 
     if (!pageReady && (freshAuth || !page?.view || openingDashboard)) {
-        return <p className="p-8 text-sm text-navy/60">Loading…</p>;
+        return (
+            <div className="flex min-h-screen w-full items-center justify-center bg-white">
+                <BouncingDots className="w-12 text-navy/60" />
+            </div>
+        );
     }
 
     const Screen = screenFor(page.view);
