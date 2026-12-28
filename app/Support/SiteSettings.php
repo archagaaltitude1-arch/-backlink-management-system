@@ -26,7 +26,7 @@ class SiteSettings
     public function publicPayload(): array
     {
         return Cache::remember(
-            'global-settings.public.v1',
+            'global-settings.public.v2',
             3600,
             fn (): array => $this->present($this->record()),
         );
@@ -104,6 +104,7 @@ class SiteSettings
             'footerLinks' => $this->links(is_array($settings->footer_links) ? $settings->footer_links : []),
             'theme' => $theme,
             'bodyStyle' => $this->bodyStyle($theme, $wallpaperUrl, $cssPosition),
+            'recaptchaSiteKey' => (string) config('services.recaptcha.site_key', ''),
         ];
     }
 
