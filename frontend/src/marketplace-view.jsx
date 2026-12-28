@@ -158,16 +158,16 @@ export function MarketplaceView({ page, send }) {
     }
 
     return (
-        <section className="bg-[#F2F2F2] px-6 py-10 text-navy lg:px-8 lg:py-14">
+        <section className="bg-[#F2F2F2] px-4 py-8 text-navy sm:px-6 sm:py-10 lg:px-8 lg:py-14">
             {demo ? <p className="mt-3 text-[13px] text-[#4A5560]">Sample data for preview</p> : null}
             <div className="mt-4"><Flash flash={{ ...page.flash, success: notice || page.flash?.success }} errors={{ ...page.errors, ...errors }} /></div>
 
             <div className="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-                <article className="rounded-3xl border border-[#E3E5E8] bg-white p-6">
+                <article className="min-w-0 rounded-3xl border border-[#E3E5E8] bg-white p-4 sm:p-6">
                     <div className="flex gap-3.5">
                         <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-xl bg-navy text-[22px] font-extrabold text-white" aria-hidden="true">{String(profile.domain || '?').slice(0, 1).toUpperCase()}</span>
-                        <div>
-                            <h1 className="text-3xl font-extrabold break-words">{profile.domain}</h1>
+                        <div className="min-w-0">
+                            <h1 className="break-all text-2xl font-extrabold sm:break-words sm:text-3xl">{profile.domain}</h1>
                             {profile.url ? <a className="font-bold text-brand-dark hover:underline" href={profile.url} rel="nofollow noopener" target="_blank">Visit site ↗</a> : null}
                         </div>
                     </div>
@@ -184,7 +184,7 @@ export function MarketplaceView({ page, send }) {
                     </div>
                 </article>
 
-                <aside className="rounded-3xl border border-[#E3E5E8] bg-white p-5 lg:sticky lg:top-24" aria-label="Order">
+                <aside className="min-w-0 rounded-3xl border border-[#E3E5E8] bg-white p-4 sm:p-5 lg:sticky lg:top-24" aria-label="Order">
                     <p className="text-4xl font-extrabold">{price}</p>
                     <A href={`/publish/${encodeURIComponent(profile.key || profile.domain)}`} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-brand-dark font-bold text-white hover:bg-brand">Publish</A>
                     {profile.credits != null ? <p className="mt-2 text-[15px] text-[#4A5560]">or {profile.credits} credits</p> : null}
@@ -256,7 +256,7 @@ export function MarketplaceView({ page, send }) {
                             <p className="mt-2 text-[13px] text-[#4A5560]">Current monthly traffic</p>
                             {profile.has_traffic_history && Number.isFinite(change) ? <p className={`mt-1 font-bold ${change >= 0 ? 'text-[#1F7A45]' : 'text-[#B42318]'}`}>{change >= 0 ? '↑ +' : '↓ '}{change}%</p> : null}
                         </div>
-                        <div>
+                        <div className="min-w-0">
                             {profile.has_traffic_history ? <TrafficChart points={profile.traffic_series} /> : <p className="text-[13px] text-[#4A5560]">Traffic history will appear after the next metrics update.</p>}
                             {profile.has_traffic_history ? <p className="mt-2 text-[13px] text-[#4A5560]">Estimated organic visits per month.</p> : null}
                         </div>
@@ -289,7 +289,7 @@ export function MarketplaceView({ page, send }) {
 
                 <section className="rounded-3xl border border-[#E3E5E8] bg-white p-6" aria-labelledby="also-heading">
                     <h2 id="also-heading" className="text-[28px] font-extrabold">Also check these {profile.primary ? `${profile.primary} ` : ''}websites</h2>
-                    <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3">
+                    <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
                         {(profile.similar || []).map((site) => (
                             <article key={site.key || site.domain} className="flex flex-col gap-2 rounded-2xl border border-[#E3E5E8] p-4">
                                 <strong className="break-words">{site.domain}</strong>

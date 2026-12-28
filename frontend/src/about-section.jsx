@@ -54,7 +54,7 @@ export function AboutSection({ publishers }) {
       <div className="pointer-events-none absolute inset-0 opacity-[.35]" style={{ backgroundImage: 'radial-gradient(#11111122 1px, transparent 1px)', backgroundSize: '22px 22px', maskImage: 'linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent)' }} />
 
       <div className="relative mx-auto mb-12 max-w-3xl px-5 text-center md:mb-16">
-          <h2 className="ab-reveal ab-d1 text-5xl font-black leading-none tracking-tight text-[#111111] md:text-6xl">
+          <h2 className="ab-reveal ab-d1 text-3xl font-black leading-none tracking-tight text-[#111111] sm:text-5xl md:text-6xl">
             About <span className="relative inline-block text-brand">LinksBee
               <svg className="absolute -bottom-3 left-0 w-full" viewBox="0 0 200 12" fill="none" preserveAspectRatio="none"><path d="M2 9 C 50 2, 150 2, 198 8" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg>
             </span>
@@ -67,24 +67,24 @@ export function AboutSection({ publishers }) {
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 md:px-8 lg:grid-cols-2 lg:gap-20">
         {/* Visual collage */}
-        <div className="ab-reveal relative mx-auto h-[460px] w-full max-w-[520px] sm:h-[520px]">
+        <div className="ab-reveal relative mx-auto h-[380px] w-full max-w-[520px] sm:h-[520px]">
           <svg className="absolute inset-0 h-full w-full" viewBox="0 0 520 520" fill="none">
             <path className="ab-dash" d="M120 140 C 260 60, 380 160, 400 300" stroke="var(--color-brand)" strokeWidth="2" />
             <path className="ab-dash" d="M140 400 C 240 460, 360 430, 420 360" stroke="#111111" strokeOpacity=".4" strokeWidth="2" />
           </svg>
 
-          <div className="ab-photo absolute left-0 top-6 h-[300px] w-[62%] overflow-hidden rounded-[28px] border-4 border-white shadow-2xl sm:h-[340px]">
+          <div className="ab-photo absolute left-0 top-6 h-[245px] w-[62%] overflow-hidden rounded-[28px] border-4 border-white shadow-2xl sm:h-[340px]">
             <img src="/images/hero/hero-laptop-closeup.jpg" alt="Team working on link building campaigns" className="h-full w-full object-cover" loading="lazy" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/60 to-transparent" />
             <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#111111]">Our team at work</span>
           </div>
 
-          <div className="ab-photo absolute bottom-4 right-0 h-[240px] w-[52%] overflow-hidden rounded-[28px] border-4 border-white shadow-2xl sm:h-[280px]">
+          <div className="ab-photo absolute bottom-4 right-0 h-[195px] w-[52%] overflow-hidden rounded-[28px] border-4 border-white shadow-2xl sm:h-[280px]">
             <img src="/images/hero/hero-person-senior.jpg" alt="Outreach specialist" className="h-full w-full object-cover" loading="lazy" />
           </div>
 
-          <div className="ab-float ab-card absolute bottom-24 left-2 rounded-2xl bg-white p-4 shadow-xl sm:left-6" style={{ '--r': '-4deg', animationDelay: '1.5s' }}>
-            <p className="text-3xl font-black text-[#111111]">{publishers}<span className="text-brand">+</span></p>
+          <div className="ab-float ab-card absolute bottom-16 left-2 rounded-2xl bg-white p-3 shadow-xl sm:bottom-24 sm:left-6 sm:p-4" style={{ '--r': '-4deg', animationDelay: '1.5s' }}>
+            <p className="text-2xl font-black text-[#111111] sm:text-3xl">{publishers}<span className="text-brand">+</span></p>
             <p className="text-xs font-medium text-[#4A5560]">Vetted publishers</p>
           </div>
 

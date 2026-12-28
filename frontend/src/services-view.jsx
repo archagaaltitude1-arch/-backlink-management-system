@@ -157,7 +157,7 @@ export function ServicesOverview({ page }) {
 
     return (
         <>
-            <section className="relative overflow-hidden border-b border-white/10 bg-[#111111] px-6 py-16 text-white lg:px-14 lg:py-24">
+            <section className="relative overflow-hidden border-b border-white/10 bg-[#111111] px-4 py-14 text-white sm:px-6 sm:py-16 lg:px-14 lg:py-24">
                 <img src="/images/services/services-overview-bg.jpg" alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
                 <div className="pointer-events-none absolute inset-0 bg-[#111111]/55" />
                 <div className="relative mx-auto max-w-3xl text-center">
@@ -167,7 +167,7 @@ export function ServicesOverview({ page }) {
                 </div>
             </section>
 
-            <section className="bg-[#F6F7F9] px-6 py-10 lg:px-14 lg:py-16" aria-label="Service list">
+            <section className="bg-[#F6F7F9] px-4 py-10 sm:px-6 lg:px-14 lg:py-16" aria-label="Service list">
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     {cards.map((card) => (
                         <article key={card.slug} className="flex flex-col rounded-[20px] border border-white/80 bg-[#F7F8FA] p-6 shadow-[6px_6px_16px_rgba(21,32,41,0.08),-6px_-6px_16px_rgba(255,255,255,0.95),inset_0_1px_0_rgba(255,255,255,0.9)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[8px_10px_20px_rgba(21,32,41,0.1),-6px_-6px_16px_#fff] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
@@ -184,11 +184,11 @@ export function ServicesOverview({ page }) {
                 </div>
             </section>
 
-            <section className="bg-white px-6 py-14 lg:px-14 lg:py-16" aria-labelledby="compare-heading">
+            <section className="bg-white px-4 py-12 sm:px-6 sm:py-14 lg:px-14 lg:py-16" aria-labelledby="compare-heading">
                 <h2 id="compare-heading" className="text-3xl font-extrabold tracking-tight lg:text-4xl">Compare all services</h2>
                 <p className="mt-2.5 max-w-[42ch] text-base leading-7 text-[#4A5560]">Content, placement, turnaround and starting price for each link type.</p>
                 <p className="mt-4 text-[13px] font-bold text-[#4A5560] lg:hidden">Scroll sideways to compare every column.</p>
-                <div className="mt-5 overflow-x-auto rounded-[20px] border border-[#E3E5E8] bg-white shadow-[0_10px_28px_rgba(17,17,17,0.05)]">
+                <div tabIndex={0} role="region" aria-label="Compare all services" className="mt-5 overflow-x-auto rounded-[20px] border border-[#E3E5E8] bg-white shadow-[0_10px_28px_rgba(17,17,17,0.05)]">
                     <table className="w-full min-w-[760px] border-collapse text-left">
                         <thead>
                             <tr>
@@ -232,7 +232,7 @@ export function ServicePage({ page, send }) {
     return (
         <>
             <Flash flash={page.flash} errors={page.errors} />
-            <section className={hero ? 'relative flex min-h-[calc(100dvh-4.5rem)] items-center overflow-hidden border-b border-white/10 bg-[#0c1218] px-6 py-14 text-white lg:px-14' : 'border-b border-[#E3E5E8] bg-white px-6 py-10 lg:px-14 lg:py-16'} aria-labelledby="service-heading">
+            <section className={hero ? 'relative flex min-h-[calc(100dvh-4.5rem)] items-center overflow-hidden border-b border-white/10 bg-[#0c1218] px-4 py-12 text-white sm:px-6 sm:py-14 lg:px-14' : 'border-b border-[#E3E5E8] bg-white px-4 py-10 sm:px-6 lg:px-14 lg:py-16'} aria-labelledby="service-heading">
                 {hero ? (
                     <>
                         <img src={hero[0]} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_center]" />
@@ -254,7 +254,7 @@ export function ServicePage({ page, send }) {
                 </div>
             </section>
 
-            <section className="bg-[#F6F7F9] px-6 py-14 lg:px-14 lg:py-20" aria-labelledby="why-service-heading">
+            <section className="bg-[#F6F7F9] px-4 py-12 sm:px-6 sm:py-14 lg:px-14 lg:py-20" aria-labelledby="why-service-heading">
                 <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-16">
                     <div>
                         <p className="text-xs font-extrabold tracking-[0.1em] text-brand-dark uppercase">Benefits</p>
@@ -279,7 +279,7 @@ export function ServicePage({ page, send }) {
                 </div>
             </section>
 
-            <section className="relative overflow-hidden bg-white px-6 py-14 lg:px-14 lg:py-20" aria-labelledby="areas-heading">
+            <section className="relative overflow-hidden bg-white px-4 py-12 sm:px-6 sm:py-14 lg:px-14 lg:py-20" aria-labelledby="areas-heading">
                 <div className="pointer-events-none absolute -top-32 -right-32 h-96 w-96 rounded-full bg-brand/10 blur-[110px]" aria-hidden="true" />
                 <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(#E3E5E8_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_top_right,#000_0%,transparent_60%)]" aria-hidden="true" />
 
@@ -362,7 +362,7 @@ export function ServicePage({ page, send }) {
                     priceHeading="Link insertion price"
                 />
             ) : (
-                <section id="packages" className="scroll-mt-24 bg-white px-6 py-14 lg:px-14 lg:py-20" aria-labelledby="packages-heading">
+                <section id="packages" className="scroll-mt-24 bg-white px-4 py-12 sm:px-6 sm:py-14 lg:px-14 lg:py-20" aria-labelledby="packages-heading">
                     <p className="text-xs font-extrabold tracking-[0.1em] text-brand-dark uppercase">Packages</p>
                     <h2 id="packages-heading" className="mt-3 text-4xl font-extrabold! tracking-tight text-navy lg:text-5xl">{details.packages_title}</h2>
                     <p className="mt-4 max-w-[46ch] text-lg font-semibold leading-7 text-navy">{details.packages_intro || 'Choose a package that fits your requirements.'}</p>
@@ -423,7 +423,7 @@ export function ServicePage({ page, send }) {
                 )}
             />
 
-            <section className="border-t-[3px] border-brand bg-navy px-6 py-14 text-white lg:px-14 lg:py-16" aria-labelledby="cta-heading">
+            <section className="border-t-[3px] border-brand bg-navy px-4 py-12 text-white sm:px-6 sm:py-14 lg:px-14 lg:py-16" aria-labelledby="cta-heading">
                 <p className="text-xs font-extrabold tracking-[0.1em] text-[#FF8A55] uppercase">{details.name}</p>
                 <h2 id="cta-heading" className="mt-3 max-w-[22ch] text-3xl leading-tight font-extrabold lg:text-4xl">{details.cta_title}</h2>
                 <p className="mt-3 max-w-[46ch] text-base leading-7 text-[#D5DCE3]">{details.cta_text}</p>
@@ -479,7 +479,7 @@ export function PackageTabs({ tabs, send }) {
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="grid gap-4 rounded-[28px] bg-[#EEF1F4] p-4 shadow-[inset_5px_5px_12px_rgba(21,32,41,0.08),inset_-4px_-4px_10px_rgba(255,255,255,0.85)] sm:grid-cols-2 xl:grid-cols-4" role="tablist" aria-label="Package options">
+            <div className="grid gap-3 rounded-[28px] bg-[#EEF1F4] p-3 shadow-[inset_5px_5px_12px_rgba(21,32,41,0.08),inset_-4px_-4px_10px_rgba(255,255,255,0.85)] sm:grid-cols-2 sm:gap-4 sm:p-4 xl:grid-cols-4" role="tablist" aria-label="Package options">
                 {tabs.map((item) => {
                     const on = item.key === tab.key;
                     const shown = on ? priced.final : tierDisplay(item, item.min).final;
@@ -499,7 +499,7 @@ export function PackageTabs({ tabs, send }) {
                 })}
             </div>
             <div className="order-card grid overflow-hidden rounded-[28px] border border-[#E6E8EB] shadow-[0_24px_50px_-28px_rgba(17,17,17,0.45)] lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
-                <div className="order-card-copy flex flex-col gap-6 p-6 sm:p-8">
+                <div className="order-card-copy flex min-w-0 flex-col gap-6 p-5 sm:p-8">
                     <div className="flex flex-col gap-2">
                         <p className="font-sans text-xs font-extrabold! tracking-[0.1em] text-brand-dark uppercase">Your selection</p>
                         <p className="font-sans text-3xl font-extrabold! tracking-tight text-navy">{tab.label} package</p>
@@ -527,7 +527,7 @@ export function PackageTabs({ tabs, send }) {
                         </label>
                     )}
                 </div>
-                <form className="order-card-side flex h-full flex-col gap-5 p-6 text-white sm:p-8" onSubmit={save}>
+                <form className="order-card-side flex h-full min-w-0 flex-col gap-5 p-5 text-white sm:p-8" onSubmit={save}>
                     <p className="font-sans text-xs font-extrabold! tracking-[0.1em] text-[#FF8A55] uppercase">Live price</p>
                     <div className="flex flex-col gap-3 font-sans text-base font-semibold text-white/80" aria-live="polite">
                         <p className="flex justify-between gap-3"><span>Quantity</span><strong className="font-extrabold! text-white">{priced.quantity}</strong></p>
@@ -541,7 +541,7 @@ export function PackageTabs({ tabs, send }) {
                     <div className="mt-auto flex flex-col gap-4 border-t border-white/15 pt-5">
                         <div>
                             <p className="font-sans text-sm font-semibold text-white/70">{priced.custom ? 'Starting price' : 'Final price'}</p>
-                            <p key={`${tab.key}-${priced.final}`} className="price-live mt-1 font-sans text-5xl leading-none font-extrabold!">{money(priced.final)}</p>
+                            <p key={`${tab.key}-${priced.final}`} className="price-live mt-1 font-sans text-4xl leading-none font-extrabold! sm:text-5xl">{money(priced.final)}</p>
                         </div>
                         {Object.values(errors).flat().slice(0, 1).map((message) => <p key={message} className="font-sans text-sm font-bold text-[#FFB199]" role="alert">{message}</p>)}
                         <button className="btn-primary w-full font-extrabold!" type="submit" disabled={pending}>{pending ? 'Saving…' : 'Choose websites'}</button>
@@ -595,7 +595,7 @@ function StepsSection({ title, steps, href, label }) {
     const progress = count > 1 ? (active / (count - 1)) * 100 : 100;
 
     return (
-        <section ref={ref} className="relative isolate overflow-hidden bg-navy px-6 py-16 text-white lg:px-14 lg:py-24" aria-labelledby="steps-heading">
+        <section ref={ref} className="relative isolate overflow-hidden bg-navy px-4 py-14 text-white sm:px-6 sm:py-16 lg:px-14 lg:py-24" aria-labelledby="steps-heading">
             <style>{stepsCss}</style>
             <div className="hw-float pointer-events-none absolute -top-40 -left-32 -z-10 h-[30rem] w-[30rem] rounded-full bg-brand/20 blur-[130px]" aria-hidden="true" />
             <div className="hw-float pointer-events-none absolute -right-32 -bottom-40 -z-10 h-[26rem] w-[26rem] rounded-full bg-[#3D7BC4]/20 blur-[120px]" style={{ animationDelay: '-3.5s' }} aria-hidden="true" />

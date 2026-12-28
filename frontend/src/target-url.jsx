@@ -92,9 +92,9 @@ export function TargetUrlField({ index, defaultUrl = '', defaultFormat = 'https'
         <label className={`${labelClass} ${className}`.trim()}>
             Target URL *
             <input type="hidden" name={`items[${index}][target_url]`} value={parts ? formatted : value.trim()} />
-            <span className="mt-1 flex gap-2">
+            <span className="mt-1 flex flex-col gap-2 sm:flex-row">
                 <input className={`${inputClass} min-w-0 flex-1 !w-auto`} value={value} required maxLength={2048} placeholder="your-site.com/page" autoComplete="url" onChange={(event) => setValue(event.target.value)} />
-                <select className={`${inputClass} w-36 shrink-0`} name={`items[${index}][url_format]`} value={format} aria-label="URL format" onChange={(event) => setFormat(event.target.value)}>
+                <select className={`${inputClass} w-full shrink-0 sm:w-36`} name={`items[${index}][url_format]`} value={format} aria-label="URL format" onChange={(event) => setFormat(event.target.value)}>
                     <option value="https">https://</option>
                     <option value="www">www</option>
                     <option value="domain">Domain name</option>

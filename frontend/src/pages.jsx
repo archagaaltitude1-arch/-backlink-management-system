@@ -253,11 +253,11 @@ function ContactScreen({ page }) {
 
     return (
         <div className="overflow-hidden bg-[#F4F6F8] text-navy">
-            <section className="relative bg-[linear-gradient(145deg,#152029_0%,#1E303C_48%,#243844_100%)] px-6 pt-8 pb-24 text-white lg:px-14 lg:pt-10 lg:pb-28" aria-labelledby="contact-heading">
+            <section className="relative bg-[linear-gradient(145deg,#152029_0%,#1E303C_48%,#243844_100%)] px-4 pt-8 pb-20 text-white sm:px-6 sm:pb-24 lg:px-14 lg:pt-10 lg:pb-28" aria-labelledby="contact-heading">
                 <span className="pointer-events-none absolute -top-20 right-[-4rem] h-80 w-80 rounded-full bg-brand" aria-hidden="true" />
                 <div className="relative mx-auto w-full max-w-[1120px]">
                     <p className="text-xs font-extrabold! tracking-[0.1em] text-[#FFB399] uppercase">BacklinkPro support</p>
-                    <h1 id="contact-heading" className="mt-3 max-w-[14ch] text-4xl font-extrabold! tracking-tight text-white lg:text-6xl">Let’s plan your next backlink campaign</h1>
+                    <h1 id="contact-heading" className="mt-3 max-w-[14ch] text-3xl font-extrabold! tracking-tight text-white sm:text-4xl lg:text-6xl">Let’s plan your next backlink campaign</h1>
                     <p className="mt-4 max-w-xl text-base leading-7 text-white/80">Ask about guest posts, niche edits, packages, or a custom order. Our SEO team replies within one business day.</p>
                     <ul className="mt-7 flex flex-wrap gap-2.5">
                         {['Real publisher placements', 'Verified live URLs', 'Agency-ready reports'].map((item) => (
@@ -268,9 +268,9 @@ function ContactScreen({ page }) {
                     </ul>
                 </div>
             </section>
-            <section className="relative z-10 -mt-14 px-6 pb-16 lg:px-14" aria-label="Contact details and form">
+            <section className="relative z-10 -mt-14 px-4 pb-14 sm:px-6 sm:pb-16 lg:px-14" aria-label="Contact details and form">
                 <div className="mx-auto grid w-full max-w-[1120px] items-start gap-5 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-                    <aside className="rounded-3xl border border-[#E3E5E8] bg-white p-6 shadow-[0_18px_40px_rgba(21,32,41,0.08)] lg:p-7">
+                    <aside className="min-w-0 rounded-3xl border border-[#E3E5E8] bg-white p-5 shadow-[0_18px_40px_rgba(21,32,41,0.08)] sm:p-6 lg:p-7">
                         <h2 className="text-xl font-extrabold!">Reach us directly</h2>
                         <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">Prefer email or a call? Use the details below, or send a message beside them.</p>
                         <ul className="mt-5 grid gap-3">
@@ -278,9 +278,9 @@ function ContactScreen({ page }) {
                                 const inner = (
                                     <>
                                         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FFF1EC] text-brand-dark"><ContactMark name={channel.icon} /></span>
-                                        <span>
+                                        <span className="min-w-0">
                                             <span className="block text-xs font-extrabold! tracking-[0.06em] text-[#4A5560] uppercase">{channel.label}</span>
-                                            <span className="mt-1 block text-[15px] leading-6 font-bold text-navy">{channel.value}</span>
+                                            <span className="mt-1 block break-words text-[15px] leading-6 font-bold text-navy">{channel.value}</span>
                                         </span>
                                     </>
                                 );
@@ -301,7 +301,7 @@ function ContactScreen({ page }) {
                             <p className="mt-2 text-sm leading-6 text-white/80">We reply within one business day, Monday to Friday. Questions about an active campaign are answered first.</p>
                         </div>
                     </aside>
-                    <div className="rounded-3xl border border-[#E3E5E8] bg-white p-6 shadow-[0_18px_40px_rgba(21,32,41,0.08)] lg:p-8">
+                    <div className="min-w-0 rounded-3xl border border-[#E3E5E8] bg-white p-5 shadow-[0_18px_40px_rgba(21,32,41,0.08)] sm:p-6 lg:p-8">
                         <h2 className="text-xl font-extrabold!">Send a message</h2>
                         <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">Tell us what you need. We will follow up with the next step.</p>
                         <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Quick topics">
@@ -327,7 +327,7 @@ function ContactScreen({ page }) {
                                 <textarea className="min-h-36 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-3.5 py-3 text-[15px] font-medium focus:border-brand focus:bg-white focus:shadow-[0_0_0_4px_rgba(255,73,23,0.12)] focus:outline-none" name="message" required maxLength={2000} placeholder="Share your niche, target pages, budget, or timeline" value={body.message} onChange={(event) => setBody({ ...body, message: event.target.value })} />
                             </label>
                             {recaptchaSiteKey ? (
-                                <div className="pt-1">
+                                <div className="recaptcha-wrap pt-1">
                                     <div ref={captchaRef} />
                                 </div>
                             ) : null}
@@ -451,16 +451,16 @@ function PackageScreen({ page, search }) {
     }
 
     return (
-        <section className="bg-[#F7F8FA] px-5 py-7 text-navy">
+        <section className="bg-[#F7F8FA] px-4 py-6 text-navy sm:px-5 sm:py-7">
             <div className="w-full">
                 <Flash flash={page.flash} errors={page.errors} />
                 <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-                    <aside className="relative min-h-[420px] overflow-hidden rounded-2xl border border-[#C6A15B]/45 bg-[linear-gradient(160deg,#152029_0%,#0c0c0e_62%,#2a2114_100%)] px-7 py-9 text-white" aria-label={title}>
+                    <aside className="relative min-h-[340px] min-w-0 overflow-hidden rounded-2xl border border-[#C6A15B]/45 bg-[linear-gradient(160deg,#152029_0%,#0c0c0e_62%,#2a2114_100%)] px-5 py-7 text-white sm:min-h-[420px] sm:px-7 sm:py-9" aria-label={title}>
                         <div className="absolute top-0 right-0 h-[180px] w-[180px] bg-[#C6A15B]" style={{ clipPath: 'polygon(100% 0, 0 0, 100% 100%)' }} aria-hidden="true" />
                         <div className="absolute top-0 right-0 h-[164px] w-[164px] bg-brand" style={{ clipPath: 'polygon(100% 0, 0 0, 100% 100%)' }}>
                             <span className="absolute top-7 right-3 max-w-24 text-right font-sans text-[22px] leading-tight font-extrabold">{badge}</span>
                         </div>
-                        <h2 className="relative z-10 mt-12 max-w-md font-display text-[34px] leading-[1.15] font-extrabold uppercase lg:text-5xl">{highlightTier(hero)}</h2>
+                        <h2 className="relative z-10 mt-20 max-w-md font-display text-[26px] leading-[1.15] font-extrabold uppercase sm:mt-12 sm:text-[34px] lg:text-5xl">{highlightTier(hero)}</h2>
                         <ul className="relative z-10 mt-7 max-w-md">
                             {(story.gets || []).map((point) => (
                                 <li key={point} className="relative mt-2.5 pl-4 text-base leading-snug before:absolute before:top-[0.55em] before:left-0 before:h-1.5 before:w-1.5 before:rounded-full before:bg-[#C6A15B]">{point}</li>
@@ -472,7 +472,7 @@ function PackageScreen({ page, search }) {
                             </div>
                         ) : null}
                     </aside>
-                    <article className="rounded-2xl border border-[#E3E5E8] bg-white p-6">
+                    <article className="min-w-0 rounded-2xl border border-[#E3E5E8] bg-white p-5 sm:p-6">
                         <h1 className="font-display text-3xl leading-tight font-extrabold lg:text-4xl">{highlightTier(title)}</h1>
                         <div className="mt-4 flex flex-wrap items-center gap-3">
                             <p className="font-sans text-[34px] font-extrabold">{priceLabel}</p>
@@ -530,7 +530,7 @@ function PackageScreen({ page, search }) {
                             <p className="my-3.5 text-sm leading-relaxed text-[#4A5560]">{note}</p>
                             <button className="inline-flex min-h-[52px] w-full items-center justify-center rounded-lg bg-brand-dark text-base font-extrabold text-white hover:bg-brand" type="submit">Choose Backlinks</button>
                         </form>
-                        <p className="mt-3 flex items-center gap-2.5 rounded-xl bg-[#E7F5EC] p-3 text-sm"><b className="rounded-full bg-[#17663A] px-2 py-1 text-[13px] text-white">Estimated delivery</b><span>{story.delivery || 'Confirmed with the order'}{story.delivery_note ? `. ${story.delivery_note}` : ''}</span></p>
+                        <p className="mt-3 flex flex-wrap items-center gap-2.5 rounded-xl bg-[#E7F5EC] p-3 text-sm"><b className="shrink-0 rounded-full bg-[#17663A] px-2 py-1 text-[13px] text-white">Estimated delivery</b><span>{story.delivery || 'Confirmed with the order'}{story.delivery_note ? `. ${story.delivery_note}` : ''}</span></p>
                         <p className="mt-3"><strong>Questions?</strong> <A href="/contact" className="font-bold text-brand-dark">Contact us</A></p>
                         {pack.slug === 'display-enterprise' ? <p className="mt-3">Contact our team to discuss your custom backlink campaign.</p> : null}
                     </article>
@@ -880,11 +880,11 @@ function CartScreen({ page, send }) {
                     <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white lg:text-5xl">Cart</h1>
                     <p className="mt-3 text-white/65">{items.length === 0 ? 'Nothing here yet.' : `${count} ${count === 1 ? 'item' : 'items'} ready for checkout`}</p>
                     {items.length > 0 ? (
-                        <ol className="mt-7 flex items-center gap-2 text-xs font-bold text-white/60" aria-label="Order steps">
+                        <ol className="mt-7 flex flex-wrap items-center justify-center gap-1.5 text-xs font-bold text-white/60 sm:gap-2" aria-label="Order steps">
                             <li className="inline-flex items-center gap-2 rounded-full bg-brand px-3 py-1.5 text-white">1 · Cart</li>
-                            <li aria-hidden="true" className="h-px w-8 bg-white/25" />
+                            <li aria-hidden="true" className="h-px w-4 bg-white/25 sm:w-8" />
                             <li className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">2 · Checkout</li>
-                            <li aria-hidden="true" className="h-px w-8 bg-white/25" />
+                            <li aria-hidden="true" className="h-px w-4 bg-white/25 sm:w-8" />
                             <li className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">3 · Live links</li>
                         </ol>
                     ) : null}
@@ -894,7 +894,7 @@ function CartScreen({ page, send }) {
             <section className="relative mx-auto -mt-16 max-w-6xl px-4 pb-16 sm:px-6">
                 <Flash flash={page.flash} errors={page.errors} />
                 {items.length === 0 ? (
-                    <div className="ct-up mx-auto max-w-xl rounded-[28px] bg-white p-10 text-center shadow-[0_30px_60px_-30px_rgba(17,17,17,.35)] ring-1 ring-[#E3E5E8]">
+                    <div className="ct-up mx-auto max-w-xl rounded-[28px] bg-white p-6 text-center shadow-[0_30px_60px_-30px_rgba(17,17,17,.35)] ring-1 ring-[#E3E5E8] sm:p-10">
                         <span className="ct-bob mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#FFF1EC] text-3xl" aria-hidden="true">🛒</span>
                         <p className="mt-5 text-xl font-extrabold">The cart is empty. Add a publisher or a package first.</p>
                         <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -998,8 +998,8 @@ function CouponBox({ coupon, send }) {
 
     return (
         <div className="flex flex-wrap gap-2">
-            <input className="field max-w-xs uppercase" name="coupon_code" maxLength={40} placeholder="Coupon code" aria-label="Coupon code" value={code} onChange={(event) => setCode(event.target.value)} />
-            <button className="btn-navy rounded-xl bg-[#FF4917] px-5 font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(255,73,23,0.7)] hover:bg-[#D63A10]" type="button" disabled={pending} onClick={() => submit('/cart/coupon', 'POST', { coupon_code: code })}>Apply</button>
+            <input className="field min-w-0 flex-1 uppercase sm:max-w-xs" name="coupon_code" maxLength={40} placeholder="Coupon code" aria-label="Coupon code" value={code} onChange={(event) => setCode(event.target.value)} />
+            <button className="btn-navy w-full rounded-xl bg-[#FF4917] px-5 font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(255,73,23,0.7)] hover:bg-[#D63A10] sm:w-auto" type="button" disabled={pending} onClick={() => submit('/cart/coupon', 'POST', { coupon_code: code })}>Apply</button>
             {Object.values(errors).flat().slice(0, 1).map((message) => <p key={message} className="w-full text-sm font-bold text-brand-dark" role="alert">{message}</p>)}
         </div>
     );
@@ -1068,10 +1068,10 @@ function CheckoutScreen({ page, send }) {
                 </div>
                 <div className="mt-4"><Flash flash={page.flash} errors={{ ...page.errors, ...errors }} /></div>
                 <form ref={formRef} className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)]" onSubmit={(event) => { event.preventDefault(); event.stopPropagation(); }}>
-                    <div className="space-y-4">
+                    <div className="min-w-0 space-y-4">
                         {items.length === 0 ? <p className="panel p-8 text-sm text-navy/60">The cart is empty. Add a publisher or a package first.</p> : items.map((item, index) => <CheckoutItem key={item.line || index} item={item} index={index} page={page} previewAsk={index === 0 ? previewAsk : 0} onPreviewed={() => setPreviewReady(true)} />)}
                     </div>
-                    <aside className="panel relative h-fit space-y-3 overflow-hidden rounded-2xl border-2 border-[#FF4917]/40 bg-gradient-to-b from-[#FFF4EF] to-white p-5 shadow-[0_18px_40px_-22px_rgba(255,73,23,0.55)] lg:sticky lg:top-24">
+                    <aside className="panel relative h-fit min-w-0 space-y-3 overflow-hidden rounded-2xl border-2 border-[#FF4917]/40 bg-gradient-to-b from-[#FFF4EF] to-white p-5 shadow-[0_18px_40px_-22px_rgba(255,73,23,0.55)] lg:sticky lg:top-24">
                         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#FF4917] to-[#FF8A5C]" />
                         <h2 className="flex items-center gap-2 border-b border-dashed border-[#FF4917]/30 pb-3 text-lg font-extrabold"><span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-lg bg-[#111111] text-sm text-white">🧾</span>Order summary</h2>
                         <p className="flex justify-between"><span>Items</span><strong>{page.data.quantity}</strong></p>
@@ -1124,7 +1124,7 @@ function CheckoutItem({ item, index, page, previewAsk = 0, onPreviewed }) {
     }
 
     return (
-        <article ref={articleRef} className="panel space-y-4 rounded-2xl border border-[#E3E5E8] border-l-4 border-l-[#FF4917] bg-white p-5 shadow-[0_10px_28px_-20px_rgba(17,17,17,0.3)]">
+        <article ref={articleRef} className="panel space-y-4 rounded-2xl border border-[#E3E5E8] border-l-4 border-l-[#FF4917] bg-white p-4 shadow-[0_10px_28px_-20px_rgba(17,17,17,0.3)] sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 className="text-lg font-extrabold">{item.kind === 'package' ? item.display_name : `Publish on ${item.display_name || item.domain}`}</h2>

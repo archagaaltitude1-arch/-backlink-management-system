@@ -6,9 +6,9 @@ import { SampleBlogStudio } from './sample-blog-studio';
 const addressFields = [
     ['label', 'Label', true, 'Enter a label', ''],
     ['full_name', 'Full name', true, 'Enter your name', ''],
-    ['company', 'Company', false, 'Enter company', 'col-span-2'],
-    ['address_line_1', 'Street', true, 'Enter street', 'col-span-2'],
-    ['address_line_2', 'Suite', false, 'Enter suite', 'col-span-2'],
+    ['company', 'Company', false, 'Enter company', 'sm:col-span-2'],
+    ['address_line_1', 'Street', true, 'Enter street', 'sm:col-span-2'],
+    ['address_line_2', 'Suite', false, 'Enter suite', 'sm:col-span-2'],
     ['city', 'City', true, 'Enter city', ''],
     ['state', 'State', false, 'Enter state', ''],
     ['postal_code', 'Postal code', true, 'Enter code', ''],
@@ -109,7 +109,7 @@ function DashboardScreen({ page, send }) {
                 </section>
             ) : null}
 
-            <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3" aria-label="Account summary">
+            <section className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:gap-4 lg:grid-cols-3" aria-label="Account summary">
                 <StatCard href="/orders" label="Active orders" value={count(activeOrderCount)} hint={`${count(data.orderCount)} total orders`} icon="↗" />
                 <StatCard href={paymentActionCount > 0 ? '/orders' : '/customer/backlinks'} label="Needs your attention" value={count(actionRequiredCount)} hint={actionRequiredCount > 0 ? 'Review the items above' : 'You are all caught up'} icon={actionRequiredCount > 0 ? '!' : '✓'} alert={actionRequiredCount > 0} />
                 <StatCard href="/customer/saved-websites" label="Saved websites" value={count(data.savedWebsiteCount)} hint="Your publisher shortlist" icon="◎" />
@@ -624,12 +624,12 @@ function AddressesScreen({ page, send }) {
                     <h2 className="text-lg font-semibold">Add a billing address</h2>
                     <p className="text-sm text-navy/55">Shown on invoices</p>
                 </div>
-                <PostForm action="/customer/addresses" className="grid grid-cols-2 gap-3 p-5 lg:grid-cols-4" send={send}>
+                <PostForm action="/customer/addresses" className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4" send={send}>
                     {addressFields.map(([name, label, required, placeholder, span]) => (
                         <Field key={name} label={label} name={name} id={`new-${name}`} defaultValue={old(page, name)} required={required} placeholder={placeholder} maxLength={name === 'country' ? 2 : undefined} className={span || undefined} />
                     ))}
-                    <label className="col-span-2 flex items-center gap-2 text-sm"><input name="is_default" type="checkbox" value="1" className="rounded border-navy/30 text-brand" />Set as default</label>
-                    <div className="col-span-2 lg:text-right"><button className="btn-primary w-full sm:w-auto" type="submit">Save address</button></div>
+                    <label className="flex items-center gap-2 text-sm sm:col-span-2"><input name="is_default" type="checkbox" value="1" className="rounded border-navy/30 text-brand" />Set as default</label>
+                    <div className="sm:col-span-2 lg:text-right"><button className="btn-primary w-full sm:w-auto" type="submit">Save address</button></div>
                 </PostForm>
             </section>
             <section className="space-y-4" aria-label="Saved billing addresses">
@@ -666,12 +666,12 @@ function AddressesScreen({ page, send }) {
                                     <span className="text-xs font-medium text-navy/45 group-open:hidden">Show form</span>
                                     <span className="hidden text-xs font-medium text-navy/45 group-open:inline">Hide form</span>
                                 </summary>
-                                <PostForm action={`/customer/addresses/${address.id}`} method="PATCH" className="grid grid-cols-2 gap-3 px-5 pb-5 sm:px-6 lg:grid-cols-4" send={send}>
+                                <PostForm action={`/customer/addresses/${address.id}`} method="PATCH" className="grid grid-cols-1 gap-3 px-5 pb-5 sm:grid-cols-2 sm:px-6 lg:grid-cols-4" send={send}>
                                     {addressFields.map(([name, label, required, placeholder, span]) => (
                                         <Field key={name} label={label} name={name} id={`${name}-${address.id}`} defaultValue={address[name] || ''} required={required} placeholder={placeholder} maxLength={name === 'country' ? 2 : undefined} className={span || undefined} />
                                     ))}
-                                    <label className="col-span-2 flex items-center gap-2 text-sm"><input name="is_default" type="checkbox" value="1" defaultChecked={Boolean(address.is_default)} className="rounded border-navy/30 text-brand" />Set as default</label>
-                                    <div className="col-span-2 lg:text-right"><button className="btn-navy" type="submit">Save changes</button></div>
+                                    <label className="flex items-center gap-2 text-sm sm:col-span-2"><input name="is_default" type="checkbox" value="1" defaultChecked={Boolean(address.is_default)} className="rounded border-navy/30 text-brand" />Set as default</label>
+                                    <div className="sm:col-span-2 lg:text-right"><button className="btn-navy w-full sm:w-auto" type="submit">Save changes</button></div>
                                 </PostForm>
                             </details>
                         </article>

@@ -54,14 +54,14 @@ export function FaqSection({ faqs = [], sectionClass = '', asPage = false, label
                     <p className="inline-flex items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-4 py-1.5 text-xs font-bold tracking-widest text-brand-dark uppercase shadow-sm">
                         {label}
                     </p>
-                    <Title id="faq-heading" className="mt-4 text-4xl font-extrabold text-[#111111] lg:text-[44px] lg:leading-tight">{title}</Title>
+                    <Title id="faq-heading" className="mt-4 text-3xl font-extrabold text-[#111111] sm:text-4xl lg:text-[44px] lg:leading-tight">{title}</Title>
                     {intro ? <p className="mx-auto mt-4 max-w-xl text-[16px] leading-7 text-[#4A5560]">{intro}</p> : null}
                 </div>
             ) : null}
             <div className="relative mx-auto grid w-full max-w-7xl gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
                 <header className="lg:sticky lg:top-28 lg:self-start">
                     {/* Chat-bubble illustration */}
-                    <div className="fq-art relative mb-10 h-[340px] w-full max-w-md" aria-hidden="true">
+                    <div className="fq-art relative mb-10 h-[280px] w-full max-w-md sm:h-[340px]" aria-hidden="true">
                         {/* real photo, tilted frame with orange offset */}
                         <div className="absolute inset-x-6 top-10 bottom-0 rotate-[-4deg] rounded-[30px] border border-white/40 bg-gradient-to-br from-brand/45 via-[#FF8A5C]/25 to-white/10 shadow-[0_20px_50px_-20px_rgba(255,81,10,.55),inset_0_1px_0_rgba(255,255,255,.5)] backdrop-blur-xl" />
                         <div className="absolute inset-x-6 top-10 bottom-0 overflow-hidden rounded-[28px] p-[5px] bg-gradient-to-br from-white/70 via-brand/40 to-[#FF8A5C]/60 shadow-[0_30px_60px_-30px_rgba(255,81,10,.65),inset_0_1px_0_rgba(255,255,255,.6)] backdrop-blur-md ring-1 ring-brand/30">
@@ -69,11 +69,11 @@ export function FaqSection({ faqs = [], sectionClass = '', asPage = false, label
                             <div className="absolute inset-[5px] rounded-[23px] bg-gradient-to-t from-[#FF510A]/45 via-[#171B20]/10 to-transparent" />
                             <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/25 px-3 py-1.5 text-xs font-bold text-white shadow backdrop-blur-md">Support team online</span>
                         </div>
-                        <div className="fq-float absolute top-0 left-0 z-10 flex items-center gap-3 rounded-2xl rounded-bl-sm bg-white px-4 py-3 shadow-[0_18px_40px_-22px_rgba(17,17,17,.5)] ring-1 ring-[#E3E5E8]">
+                        <div className="fq-float absolute top-0 left-0 z-10 flex max-w-[85%] items-center gap-3 rounded-2xl rounded-bl-sm bg-white px-4 py-3 shadow-[0_18px_40px_-22px_rgba(17,17,17,.5)] ring-1 ring-[#E3E5E8]">
                             <span className="grid h-9 w-9 place-items-center rounded-full bg-[#111111] font-display text-lg font-extrabold text-white">?</span>
                             <span className="space-y-1.5"><span className="block h-2 w-28 rounded-full bg-[#E3E5E8]" /><span className="block h-2 w-20 rounded-full bg-[#E3E5E8]" /></span>
                         </div>
-                        <div className="fq-float-2 absolute right-0 bottom-16 z-10 flex items-center gap-3 rounded-2xl rounded-br-sm bg-brand px-4 py-3 text-white shadow-[0_18px_40px_-18px_rgba(255,81,10,.8)]">
+                        <div className="fq-float-2 absolute right-0 bottom-16 z-10 flex max-w-[85%] items-center gap-3 rounded-2xl rounded-br-sm bg-brand px-4 py-3 text-white shadow-[0_18px_40px_-18px_rgba(255,81,10,.8)]">
                             <span className="space-y-1.5"><span className="block h-2 w-32 rounded-full bg-white/70" /><span className="block h-2 w-24 rounded-full bg-white/50" /></span>
                             <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-brand"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg></span>
                         </div>
@@ -84,7 +84,7 @@ export function FaqSection({ faqs = [], sectionClass = '', asPage = false, label
                     <p className="inline-flex items-center gap-2 rounded-full border border-[#E3E5E8] bg-white px-4 py-1.5 text-xs font-bold tracking-widest text-brand-dark uppercase shadow-sm">
                         {label}
                     </p>
-                    <Title id="faq-heading" className="mt-4 text-4xl font-extrabold text-[#111111] lg:text-[44px] lg:leading-tight">{title}</Title>
+                    <Title id="faq-heading" className="mt-4 text-3xl font-extrabold text-[#111111] sm:text-4xl lg:text-[44px] lg:leading-tight">{title}</Title>
                     {intro ? <p className="mt-4 max-w-md text-[16px] leading-7 text-[#4A5560]">{intro}</p> : null}
                     </>)}
                     {footer}
@@ -97,15 +97,15 @@ export function FaqSection({ faqs = [], sectionClass = '', asPage = false, label
                             <article key={faq.id} id={faq.id} className="fq-item rounded-2xl border border-[#E3E5E8] bg-white shadow-[0_10px_30px_-24px_rgba(17,17,17,.35)]" data-open={isOpen}>
                                 <Question className="m-0">
                                     <button type="button" aria-expanded={isOpen} aria-controls={`${faq.id}-answer`} onClick={() => setOpen(isOpen ? null : faq.id)}
-                                        className="flex w-full items-center gap-4 px-5 py-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:px-6">
+                                        className="flex w-full items-center gap-3 px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:gap-4 sm:px-6 sm:py-5">
                                         <span className="fq-num grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] text-sm font-extrabold text-[#4A5560] tabular-nums">{String(i + 1).padStart(2, '0')}</span>
-                                        <span className="fq-q flex-1 text-[17px] font-extrabold text-[#111111] transition-colors">{faq.question}</span>
+                                        <span className="fq-q flex-1 text-[15px] font-extrabold text-[#111111] transition-colors sm:text-[17px]">{faq.question}</span>
                                         <span className="fq-icon grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#F2F3F5] text-lg text-[#111111]" aria-hidden="true">+</span>
                                     </button>
                                 </Question>
                                 <div id={`${faq.id}-answer`} className="fq-body" role="region" aria-label={faq.question}>
                                     <div className="overflow-hidden">
-                                        <div className="px-5 pb-6 pl-[4.75rem] sm:px-6 sm:pl-[5.25rem]">
+                                        <div className="px-4 pb-5 sm:px-6 sm:pb-6 sm:pl-[5.25rem]">
                                             <p className="fq-a text-[15px] leading-7 text-[#4A5560]">{faq.answer}</p>
                                             {faq.links?.length ? (
                                                 <p className="mt-3 flex flex-wrap items-center gap-2 text-sm">
@@ -149,5 +149,5 @@ export function FaqPage({ page }) {
         };
     }, []);
 
-    return <FaqSection faqs={faqs} asPage sectionClass="w-full px-6 py-16 lg:px-12 lg:py-24" />;
+    return <FaqSection faqs={faqs} asPage sectionClass="w-full px-4 py-12 sm:px-6 sm:py-16 lg:px-12 lg:py-24" />;
 }

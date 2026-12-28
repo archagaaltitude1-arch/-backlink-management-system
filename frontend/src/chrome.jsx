@@ -710,7 +710,7 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                 role="dialog"
                 aria-modal="true"
                 aria-label="Site navigation"
-                className={`absolute top-0 right-0 nd-panel flex h-full w-full max-w-[420px] flex-col overflow-hidden bg-[#171B20] text-white shadow-[-30px_0_80px_-10px_rgba(0,0,0,0.7)] ring-1 ring-white/10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:rounded-l-3xl ${open ? 'translate-x-0' : 'translate-x-full'}`}
+                className={`absolute top-0 right-0 nd-panel flex h-dvh w-full max-w-[420px] flex-col overflow-hidden bg-[#171B20] text-white shadow-[-30px_0_80px_-10px_rgba(0,0,0,0.7)] ring-1 ring-white/10 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:rounded-l-3xl ${open ? 'translate-x-0' : 'translate-x-full'}`}
                 onClick={closeOnLink}
                 data-open={open}
             >
@@ -754,7 +754,7 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                     </div>
                 </nav>
 
-                <div className="relative border-t border-white/10 bg-black/20 px-5 py-4 backdrop-blur-sm">
+                <div className="relative border-t border-white/10 bg-black/20 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-sm">
                     {auth ? (
                         <div className="flex flex-col gap-2">
                             <p className="flex items-center gap-3 px-1 pb-1">
@@ -1387,7 +1387,7 @@ function Testimonials() {
     const end = start + shown.length;
 
     return (
-        <section className="relative isolate overflow-hidden bg-[#111111] px-6 py-14 lg:px-12 lg:py-16" aria-labelledby="reviews-heading">
+        <section className="relative isolate overflow-hidden bg-[#111111] px-4 py-12 sm:px-6 sm:py-14 lg:px-12 lg:py-16" aria-labelledby="reviews-heading">
             {/* Real photo backdrop under a charcoal-to-orange overlay */}
             <img src="/images/hero/hero-typing-laptop.jpg" alt="" className="pointer-events-none absolute inset-0 -z-20 h-full w-full scale-105 object-cover opacity-40 blur-[2px]" loading="lazy" aria-hidden="true" />
             <div className="pointer-events-none absolute inset-0 -z-20 bg-[linear-gradient(180deg,rgba(17,17,17,0.97)_0%,rgba(23,27,32,0.86)_50%,rgba(17,17,17,0.97)_100%)]" aria-hidden="true" />
@@ -1423,8 +1423,8 @@ function Testimonials() {
 
                 <div className="mt-16 grid items-stretch gap-x-6 gap-y-14 md:grid-cols-2 xl:grid-cols-3">
                     {shown.map(([name, role, quote, photo]) => (
-                        <figure key={name} className="relative flex h-full flex-col rounded-2xl bg-white px-7 pt-14 pb-6 shadow-[0_10px_30px_-12px_rgba(17,17,17,0.15)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-14px_rgba(17,17,17,0.22)] motion-reduce:hover:translate-y-0">
-                            <img src={photo} alt="" className="absolute -top-9 left-7 h-[72px] w-[72px] rounded-full border-4 border-white object-cover object-[center_20%] shadow-md" />
+                        <figure key={name} className="relative flex h-full flex-col rounded-2xl bg-white px-5 pt-12 pb-5 shadow-[0_10px_30px_-12px_rgba(17,17,17,0.15)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_40px_-14px_rgba(17,17,17,0.22)] motion-reduce:hover:translate-y-0 sm:px-7 sm:pt-14 sm:pb-6">
+                            <img src={photo} alt="" className="absolute -top-9 left-5 h-[72px] w-[72px] rounded-full border-4 border-white object-cover object-[center_20%] shadow-md sm:left-7" />
                             <blockquote className="flex-1 text-[14px] leading-6 text-[#4A5560]">{quote}</blockquote>
                             <figcaption className="mt-6 flex items-end justify-between gap-3 border-t border-[#E6E8EB] pt-4">
                                 <span className="min-w-0">
@@ -1461,7 +1461,7 @@ function CountryBrowser({ countries }) {
     const more = countries.length - COUNTRY_VISIBLE;
 
     return (
-        <section id="countries" className="relative overflow-hidden bg-white px-5 py-14 lg:px-12 lg:py-16" aria-labelledby="countries-heading">
+        <section id="countries" className="relative overflow-hidden bg-white px-4 py-12 sm:px-6 sm:py-14 lg:px-12 lg:py-16" aria-labelledby="countries-heading">
             <style>{`
                 .cr-row{transition:background .3s,border-color .3s,box-shadow .3s,transform .3s}
                 .cr-row:hover,.cr-row:focus-visible{background:#fff;border-color:var(--color-brand);box-shadow:0 14px 30px -18px rgba(255,73,23,.55);transform:translateY(-2px)}
@@ -1476,7 +1476,7 @@ function CountryBrowser({ countries }) {
 
             <div className="mx-auto grid w-full max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
                 {/* Left: intro + map panel */}
-                <div className="lg:sticky lg:top-24 lg:self-start">
+                <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
                     <p className="text-sm font-bold tracking-widest text-brand-dark uppercase">Browse by country</p>
                     <h2 id="countries-heading" className="mt-3 text-3xl font-extrabold lg:text-[44px] lg:leading-tight">Find Publisher Websites by Country</h2>
                     <p className="mt-4 max-w-md text-[#4A5560]">Target a specific market? Pick a country to see publisher websites with traffic from that audience.</p>
@@ -1544,8 +1544,8 @@ function CountryBrowser({ countries }) {
                 </div>
 
                 {/* Right: country directory */}
-                <div>
-                    <label className="mb-5 flex items-center gap-3 rounded-2xl border border-[#E4E7EB] bg-[#F7F8FA] py-1.5 pr-1.5 pl-4 transition focus-within:border-brand focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(255,73,23,.12)]"><svg viewBox="0 0 24 24" className="h-5 w-5 text-[#8B939C]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a country…" aria-label="Search countries" className="min-w-0 flex-1 bg-transparent py-2 text-sm font-semibold text-[#111111] outline-none placeholder:text-[#8B939C]" /><span className="rounded-xl bg-[#111111] px-3 py-2 text-xs font-bold text-white">{query ? list.length : countries.length} countries</span></label>
+                <div className="min-w-0">
+                    <label className="mb-5 flex items-center gap-2 rounded-2xl border border-[#E4E7EB] bg-[#F7F8FA] py-1.5 pr-1.5 pl-3 transition focus-within:border-brand focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(255,73,23,.12)] sm:gap-3 sm:pl-4"><svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[#8B939C]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a country…" aria-label="Search countries" className="min-w-0 flex-1 bg-transparent py-2 text-sm font-semibold text-[#111111] outline-none placeholder:text-[#8B939C]" /><span className="shrink-0 rounded-xl bg-[#111111] px-2.5 py-1.5 text-[11px] font-bold text-white sm:px-3 sm:py-2 sm:text-xs">{query ? list.length : countries.length} countries</span></label>
                     {list.length === 0 ? <p className="py-10 text-center text-sm text-[#4A5560]">No country matches “{q}”.</p> : null}
                     <ul className="grid gap-2.5 sm:grid-cols-2">
                         {list.map((country, i) => (
@@ -1581,10 +1581,31 @@ function CartDrawer({ open, shell, send, onClose }) {
     const items = shell?.cartItems || [];
     const count = shell?.cartCount || 0;
 
+    useEffect(() => {
+        if (!open) {
+            return undefined;
+        }
+
+        window.Tawk_API?.hideWidget?.();
+
+        return () => {
+            const hideChat = /^\/packages\/[^/]+\/websites(\/|$)/.test(window.location.pathname)
+                || /^\/cart(\/checkout)?(\/|$)/.test(window.location.pathname)
+                || /^\/orders\/[^/]+\/payment(\/|$)/.test(window.location.pathname)
+                || /^\/orders\/payment(\/|$)/.test(window.location.pathname)
+                || /\/(checkout|payment)(\/|$)/.test(window.location.pathname)
+                || /^\/(login|register|forgot-password|reset-password)(\/|$)/.test(window.location.pathname);
+
+            if (!hideChat) {
+                window.Tawk_API?.showWidget?.();
+            }
+        };
+    }, [open]);
+
     return (
         <div className={`${open ? '' : 'pointer-events-none'} fixed inset-0 z-[80]`} hidden={!open} aria-hidden={!open}>
             <button type="button" className={`absolute inset-0 bg-navy/45 transition-opacity ${open ? 'opacity-100' : 'opacity-0'}`} aria-label="Close cart" onClick={onClose} />
-            <aside className={`absolute top-0 right-0 flex h-full w-full max-w-[420px] flex-col bg-[#FFF8F4] text-navy shadow-2xl transition-transform ${open ? 'translate-x-0' : 'translate-x-full'}`} role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+            <aside className={`absolute top-0 right-0 flex h-dvh w-full max-w-[420px] flex-col bg-[#FFF8F4] text-navy shadow-2xl transition-transform ${open ? 'translate-x-0' : 'translate-x-full'}`} role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
                 <div className="relative bg-[#111111] px-5 py-4 text-white">
                     <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-[#FF4917] to-transparent" />
                     <div className="flex items-center justify-between gap-3">
@@ -1623,7 +1644,7 @@ function CartDrawer({ open, shell, send, onClose }) {
                         </ul>
                     )}
                 </div>
-                <div className="border-t border-[#FF4917]/20 bg-gradient-to-b from-[#FFF4EF] to-white px-4 py-4">
+                <div className="border-t border-[#FF4917]/20 bg-gradient-to-b from-[#FFF4EF] to-white px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                     <p className="mb-2 flex justify-between text-[15px]"><span>Subtotal ({count} {count === 1 ? 'item' : 'items'})</span><span>${Number(shell?.cartSubtotal || 0).toFixed(2)}</span></p>
                     {Number(shell?.cartDiscount) > 0 ? <p className="mb-2 flex justify-between text-[15px] font-bold text-[#17663A]"><span>{shell.cartOfferLabel || '10% new-customer offer'}</span><span>-${Number(shell.cartDiscount).toFixed(2)}</span></p> : null}
                     <p className="mb-3 flex items-center justify-between rounded-xl bg-[#111111] px-4 py-3 text-[15px] font-extrabold text-white"><span>Total</span><span className="text-[#FF8A5C]">${Number(shell?.cartTotal ?? shell?.cartSubtotal ?? 0).toFixed(2)}</span></p>

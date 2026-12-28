@@ -48,7 +48,7 @@ export function CookieBanner() {
     if (!show) return null;
 
     return (
-        <div role="dialog" aria-live="polite" aria-labelledby="ck-title" aria-describedby="ck-text" className={`ck-card fixed bottom-4 left-4 z-[60] w-[calc(100vw-2rem)] max-w-[370px] overflow-hidden rounded-3xl bg-[#171B20]/95 p-5 text-white shadow-[0_30px_70px_-20px_rgba(0,0,0,.8),0_0_40px_-12px_rgba(255,81,10,.55)] backdrop-blur-xl sm:bottom-6 sm:left-6 ${leaving ? 'ck-leave' : ''}`}>
+        <div role="dialog" aria-live="polite" aria-labelledby="ck-title" aria-describedby="ck-text" className={`ck-card fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-3 z-[60] w-auto max-w-[370px] overflow-hidden rounded-3xl bg-[#171B20]/95 p-4 text-white shadow-[0_30px_70px_-20px_rgba(0,0,0,.8),0_0_40px_-12px_rgba(255,81,10,.55)] backdrop-blur-xl sm:right-auto sm:bottom-6 sm:left-6 sm:w-[calc(100vw-3rem)] sm:p-5 ${leaving ? 'ck-leave' : ''}`}>
             <style>{css}</style>
             <div className="pointer-events-none absolute -top-16 -right-16 h-40 w-40 rounded-full bg-brand/25 blur-3xl" aria-hidden="true" />
             <div className="pointer-events-none absolute -bottom-20 -left-10 h-40 w-40 rounded-full bg-brand/10 blur-3xl" aria-hidden="true" />
