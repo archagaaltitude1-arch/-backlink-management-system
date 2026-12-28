@@ -55,7 +55,7 @@ class PublisherListingTest extends TestCase
         $this->get('/niches/ai-agents-automation')
             ->assertOk()
             ->assertSee('ledgerfilters.example')
-            ->assertDontSee('signaldesk-ai-agents-automation.example')
+            ->assertSee('signaldesk-ai-agents-automation.example')
             ->assertSee('Buy now')
             ->assertSee('href="'.route('publish.show', $website->id).'"', false)
             ->assertSee('nd-spark', false)
