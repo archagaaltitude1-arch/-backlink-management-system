@@ -19,6 +19,10 @@ return [
         'appId' => env('FIREBASE_APP_ID', '1:251265840302:web:d8ea9a7557f9bd7549293f'),
         'measurementId' => env('FIREBASE_MEASUREMENT_ID', 'G-4NH94GHHJ7'),
     ],
+    'recaptcha' => [
+        'site_key' => env('RECAPTCHA_SITE_KEY'),
+        'secret_key' => env('RECAPTCHA_SECRET_KEY'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

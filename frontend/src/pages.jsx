@@ -113,6 +113,60 @@ function ContactScreen({ page }) {
     const [note, setNote] = useState('');
     const [sending, setSending] = useState(false);
     const [sent, setSent] = useState(false);
+    const [captchaToken, setCaptchaToken] = useState('');
+    const captchaRef = useRef(null);
+    const captchaWidgetId = useRef(null);
+    const recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || settings.recaptchaSiteKey || '';
+
+    useEffect(() => {
+        if (!recaptchaSiteKey || !captchaRef.current) {
+            return;
+        }
+
+        const renderWidget = () => {
+            if (!captchaRef.current || captchaWidgetId.current !== null) {
+                return;
+            }
+
+            if (window.grecaptcha?.ready) {
+                window.grecaptcha.ready(() => {
+                    if (!window.grecaptcha?.render || !captchaRef.current || captchaWidgetId.current !== null) {
+                        return;
+                    }
+
+                    captchaWidgetId.current = window.grecaptcha.render(captchaRef.current, {
+                        sitekey: recaptchaSiteKey,
+                        callback: (token) => setCaptchaToken(token),
+                        'expired-callback': () => setCaptchaToken(''),
+                        'error-callback': () => setCaptchaToken(''),
+                    });
+                });
+            }
+        };
+
+        if (window.grecaptcha?.ready) {
+            renderWidget();
+
+            return;
+        }
+
+        const existing = document.querySelector('script[data-recaptcha="true"]');
+        if (existing) {
+            existing.addEventListener('load', renderWidget);
+
+            return () => existing.removeEventListener('load', renderWidget);
+        }
+
+        const script = document.createElement('script');
+        script.src = 'https://www.google.com/recaptcha/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        script.dataset.recaptcha = 'true';
+        script.addEventListener('load', renderWidget);
+        document.head.appendChild(script);
+
+        return () => script.removeEventListener('load', renderWidget);
+    }, [recaptchaSiteKey]);
 
     async function onSubmit(event) {
         event.preventDefault();
@@ -124,9 +178,48 @@ function ContactScreen({ page }) {
             return;
         }
 
+        if (recaptchaSiteKey && !captchaToken) {
+            setSent(false);
+            setNote('Please complete the reCAPTCHA verification.');
+
+            return;
+        }
+
         setSending(true);
         setSent(false);
         setNote('Sending....');
+
+        if (recaptchaSiteKey) {
+            try {
+                const verifyRes = await fetch('/api/recaptcha/verify', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                    },
+                    body: JSON.stringify({ token: captchaToken }),
+                });
+                const verifyData = await verifyRes.json();
+
+                if (!verifyRes.ok || !verifyData.success) {
+                    setSending(false);
+                    setSent(false);
+                    setNote(verifyData.message || 'reCAPTCHA verification failed. Please try again.');
+                    if (window.grecaptcha?.reset && captchaWidgetId.current !== null) {
+                        window.grecaptcha.reset(captchaWidgetId.current);
+                    }
+                    setCaptchaToken('');
+
+                    return;
+                }
+            } catch {
+                setSending(false);
+                setSent(false);
+                setNote('Could not verify reCAPTCHA. Please try again.');
+
+                return;
+            }
+        }
 
         const formData = new FormData(event.currentTarget);
         formData.append('access_key', 'd4d42bc1-3c46-4d7d-b4bb-752c84d05792');
@@ -151,6 +244,10 @@ function ContactScreen({ page }) {
             setNote('Something went wrong. Please try again.');
         } finally {
             setSending(false);
+            if (window.grecaptcha?.reset && captchaWidgetId.current !== null) {
+                window.grecaptcha.reset(captchaWidgetId.current);
+            }
+            setCaptchaToken('');
         }
     }
 
@@ -229,7 +326,12 @@ function ContactScreen({ page }) {
                                 Message
                                 <textarea className="min-h-36 rounded-xl border border-[#E3E5E8] bg-[#F7F8FA] px-3.5 py-3 text-[15px] font-medium focus:border-brand focus:bg-white focus:shadow-[0_0_0_4px_rgba(255,73,23,0.12)] focus:outline-none" name="message" required maxLength={2000} placeholder="Share your niche, target pages, budget, or timeline" value={body.message} onChange={(event) => setBody({ ...body, message: event.target.value })} />
                             </label>
-                            <button className="inline-flex min-h-[52px] items-center justify-center rounded-xl bg-brand-dark px-6 text-[15px] font-extrabold! text-white hover:bg-brand disabled:opacity-60" type="submit" disabled={sending}>
+                            {recaptchaSiteKey ? (
+                                <div className="pt-1">
+                                    <div ref={captchaRef} />
+                                </div>
+                            ) : null}
+                            <button className="inline-flex min-h-[52px] items-center justify-center rounded-xl bg-gradient-to-r from-brand-dark to-brand px-6 text-[15px] font-extrabold! text-white shadow-[0_12px_26px_-12px_rgba(255,73,23,0.7)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_32px_-12px_rgba(255,73,23,0.8)] active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0" type="submit" disabled={sending}>
                                 {sending ? 'Sending....' : 'Send message'}
                             </button>
                         </form>

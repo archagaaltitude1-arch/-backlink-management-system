@@ -34,12 +34,37 @@ use App\Http\Controllers\Seo\StaffAuthController;
 use App\Http\Controllers\Seo\StaffOrderController;
 use App\Http\Controllers\WebsiteController;
 use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home']);
 Route::post('/api/sample-blog/generate', [SampleBlogController::class, 'generate'])
     ->middleware('throttle:6,1')
     ->name('customer.sample-blog.generate');
+Route::post('/api/recaptcha/verify', function (Request $request) {
+    $token = (string) $request->input('token', '');
+    $secret = (string) config('services.recaptcha.secret_key', '');
+
+    if ($token === '' || $secret === '') {
+        return response()->json(['success' => false, 'message' => 'Please complete the reCAPTCHA verification.'], 422);
+    }
+
+    $verify = Http::asForm()
+        ->timeout(10)
+        ->post('https://www.google.com/recaptcha/api/siteverify', [
+            'secret' => $secret,
+            'response' => $token,
+            'remoteip' => $request->ip(),
+        ]);
+
+    $ok = $verify->successful() && (bool) $verify->json('success', false);
+
+    return response()->json([
+        'success' => $ok,
+        'message' => $ok ? 'Verified.' : 'reCAPTCHA verification failed. Please try again.',
+    ], $ok ? 200 : 422);
+})->middleware('throttle:15,1')->name('api.recaptcha.verify');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('auth.register');
