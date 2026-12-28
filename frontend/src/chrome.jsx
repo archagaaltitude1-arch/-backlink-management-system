@@ -310,6 +310,20 @@ const serviceMarks = {
 };
 
 const nicheMarks = {
+    'AI Agents & Automation': ['bot', 'brand'],
+    'Data Analytics & Business Intelligence': ['chart', 'blue'],
+    'Data Engineering & AI Integration': ['database', 'violet'],
+    'AI Infrastructure & MLOps': ['cpu', 'navy'],
+    'Software Development & DevOps': ['code', 'violet'],
+    'IoT & Industrial AI': ['cpu', 'slate'],
+    'Cybersecurity & Compliance': ['shield', 'teal'],
+    'Computer Vision & Visual AI': ['eye', 'blue'],
+    'Voice & Conversational AI': ['mic', 'rose'],
+    'Energy & Climate Technology': ['bolt', 'green'],
+    'Marketing & E-Commerce AI': ['bag', 'brand'],
+    'FinTech & Financial AI': ['coins', 'green'],
+    'Education Technology (EdTech)': ['book', 'amber'],
+    'Health, Fitness & Wellness Technology': ['health', 'rose'],
     Technology: ['cpu', 'blue'],
     'Software & IT': ['code', 'violet'],
     'Software and IT': ['code', 'violet'],
@@ -477,6 +491,41 @@ const markSvg = {
     layers: (
         <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M18 11v2h4v-2h-4Zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61ZM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4ZM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4Zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34Z" />
+        </svg>
+    ),
+    bot: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a1 1 0 0 1 1 1v2h4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h4V3a1 1 0 0 1 1-1Zm-3 8a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm6 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm-5 5a1 1 0 1 0 0 2h4a1 1 0 1 0 0-2h-4Z" />
+        </svg>
+    ),
+    chart: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M4 19h16a1 1 0 1 1 0 2H4a1 1 0 1 1 0-2Zm1-7h3v6H5v-6Zm5.5-5h3v11h-3V7ZM16 3h3v15h-3V3Z" />
+        </svg>
+    ),
+    database: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C7.03 2 3 3.79 3 6s4.03 4 9 4 9-1.79 9-4-4.03-4-9-4Zm-9 7v3c0 2.21 4.03 4 9 4s9-1.79 9-4V9c-2.06 1.28-5.34 2-9 2s-6.94-.72-9-2Zm0 6v3c0 2.21 4.03 4 9 4s9-1.79 9-4v-3c-2.06 1.28-5.34 2-9 2s-6.94-.72-9-2Z" />
+        </svg>
+    ),
+    shield: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2 4 5.5v5.6c0 5.05 3.41 9.77 8 10.9 4.59-1.13 8-5.85 8-10.9V5.5L12 2Zm3.7 8.3-4.2 4.2a1 1 0 0 1-1.4 0l-2-2a1 1 0 1 1 1.4-1.4l1.3 1.29 3.5-3.5a1 1 0 1 1 1.4 1.42Z" />
+        </svg>
+    ),
+    eye: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 5C6.5 5 2 9.5 1 12c1 2.5 5.5 7 11 7s10-4.5 11-7c-1-2.5-5.5-7-11-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Zm0-6a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" />
+        </svg>
+    ),
+    mic: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Zm-6 9a1 1 0 1 0-2 0 8 8 0 0 0 7 7.94V21H8a1 1 0 1 0 0 2h8a1 1 0 1 0 0-2h-3v-2.06A8 8 0 0 0 20 11a1 1 0 1 0-2 0 6 6 0 0 1-12 0Z" />
+        </svg>
+    ),
+    bolt: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" />
         </svg>
     ),
 };
