@@ -476,7 +476,7 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
                             <div className="mx-auto flex h-full max-w-xl flex-col items-center justify-center text-center">
                                 <div className="grid size-14 place-items-center rounded-2xl bg-[#FFF1EC] text-2xl text-[#FF4917] ring-1 ring-[#FF4917]/20" aria-hidden="true">✦</div>
                                 <h3 className="mt-4 font-display text-xl font-bold text-slate-900">Preview a company blog before checkout</h3>
-                                <p className="mt-2 text-sm leading-6 text-slate-500">Enter a primary keyword and related terms, then click <strong className="text-slate-800">Generate</strong>. Claude drafts the article for {publisherLabel || 'this publisher'}, with two different photographs, practical sections, a comparison table, and an FAQ.</p>
+                                <p className="mt-2 text-sm leading-6 text-slate-500">Enter a primary keyword and related terms, then click <strong className="text-slate-800">Generate</strong>. Claude drafts the article for {publisherLabel || 'this publisher'}, with one suitable header photograph, practical sections, a comparison table, and an FAQ.</p>
                                 <div className="mt-5 flex flex-wrap justify-center gap-2 text-[11px] font-semibold text-slate-600">
                                     {['Real header photo', 'Practical ways', 'Comparison table', 'Challenges', 'FAQ'].map((tag) => (
                                         <span key={tag} className="rounded-full border border-slate-200 bg-white px-3 py-1">{tag}</span>
@@ -487,7 +487,7 @@ export function SampleBlogStudio({ open, onClose, initial = {}, onApply, onGener
                             <div className="mx-auto flex h-full max-w-lg flex-col items-center justify-center text-center">
                                 <div className="h-10 w-10 animate-spin rounded-full border-3 border-slate-200 border-t-[#FF4917]" aria-hidden="true" />
                                 <p className="mt-4 text-sm font-bold text-slate-900">Writing your company blog with Claude…</p>
-                                <p className="mt-1 text-xs text-slate-500">Finding a real header photo, then drafting the comparison table, challenges, and FAQ.</p>
+                                <p className="mt-1 text-xs text-slate-500">Finding one suitable header photo, then drafting the comparison table, challenges, and FAQ.</p>
                             </div>
                         ) : (
                             <div className="mx-auto max-w-[780px] space-y-5">

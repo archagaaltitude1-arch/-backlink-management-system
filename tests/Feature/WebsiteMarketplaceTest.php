@@ -31,7 +31,7 @@ class WebsiteMarketplaceTest extends TestCase
 
         $this->get(route('customer.websites', [
             'search' => 'Clear Byte',
-            'niche' => 'Technology',
+            'niche' => 'AI Agents & Automation',
             'min_dr' => 40,
         ]))
             ->assertOk()

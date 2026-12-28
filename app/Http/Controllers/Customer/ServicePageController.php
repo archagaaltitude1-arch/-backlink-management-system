@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use App\Models\Niche;
 use App\Models\Package;
-use App\Models\Service;
 use App\Models\Website;
 use App\Services\Customer\NicheListingService;
 use App\Support\PublicPackages;
+use App\Support\ServiceStartingPrice;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -33,19 +33,21 @@ class ServicePageController extends Controller
                 'icon' => $this->iconFor($slug),
                 'menu' => $item['line'],
                 'turnaround' => $service['turnaround'] ?? '',
-                'price' => $this->fromPriceLabel($this->matchedService($slug), $slug),
+                'price' => ServiceStartingPrice::label($slug) ?? 'From [PRICE]',
             ];
         }
 
         $compareRows = [];
 
         foreach ($overview['compare_rows'] ?? [] as $row) {
+            if (($row['label'] ?? '') === 'Price from') {
+                continue;
+            }
+
             $cells = [];
 
             foreach ($cards as $card) {
-                $cells[] = ($row['label'] ?? '') === 'Price from'
-                    ? $this->listedPrice($card['slug'])
-                    : ($row[$card['slug']] ?? '');
+                $cells[] = $row[$card['slug']] ?? '';
             }
 
             $compareRows[] = [
@@ -131,10 +133,14 @@ class ServicePageController extends Controller
         ksort($categories);
 
         return [
-            'rows' => collect($catalog['rows'])
-                ->sortByDesc(fn (array $row): int => (int) ($row['traffic'] ?? -1))
-                ->values()
-                ->all(),
+            'rows' => $this->listings->withListingPrices(
+                collect($catalog['rows'])
+                    ->sortByDesc(fn (array $row): int => (int) ($row['traffic'] ?? -1))
+                    ->values()
+                    ->all(),
+                6.0,
+                12.0,
+            ),
             'demo' => (bool) $catalog['demo'],
             'categories' => $categories,
         ];
@@ -187,17 +193,6 @@ class ServicePageController extends Controller
             fn (string $item) => str_replace('[N]+', $label, $item),
             config('backlink_services.shared.trust', [])
         );
-    }
-
-    private function listedPrice(string $slug): string
-    {
-        $service = $this->matchedService($slug);
-
-        if ($service && is_numeric($service->base_price ?? null) && (float) $service->base_price > 0) {
-            return $this->money($service->base_price);
-        }
-
-        return $this->lowestTierPrice($slug) ?? '[PRICE]';
     }
 
     private function iconFor(string $slug): string
@@ -294,31 +289,6 @@ class ServicePageController extends Controller
         }
     }
 
-    private function matchedService(string $slug): ?object
-    {
-        if (! $this->canQuery('App\\Models\\Service', 'services')) {
-            return null;
-        }
-
-        try {
-            $query = Service::query();
-
-            if (Schema::hasColumn('services', 'status')) {
-                $query->where('status', 'active');
-            }
-
-            foreach ($query->get() as $service) {
-                if ($this->serviceKey((string) ($service->service_name ?? '')) === $slug) {
-                    return $service;
-                }
-            }
-        } catch (Throwable) {
-            return null;
-        }
-
-        return null;
-    }
-
     private function tierPrice(string $serviceName, string $tierName): string
     {
         if (! $this->canQuery('App\\Models\\Package', 'packages') || ! Schema::hasColumn('packages', 'package_name')) {
@@ -350,39 +320,6 @@ class ServicePageController extends Controller
         return '[PRICE]';
     }
 
-    private function fromPriceLabel(?object $service, string $slug): string
-    {
-        if ($service && is_numeric($service->base_price ?? null) && (float) $service->base_price > 0) {
-            return 'From '.$this->money($service->base_price);
-        }
-
-        $lowest = $this->lowestTierPrice($slug);
-
-        return $lowest === null ? 'From [PRICE]' : 'From '.$lowest;
-    }
-
-    private function lowestTierPrice(string $slug): ?string
-    {
-        $tiers = config('backlink_services.'.$slug.'.tiers', []);
-        $lowest = null;
-
-        foreach (is_array($tiers) ? $tiers : [] as $tier) {
-            $price = (string) ($tier['price'] ?? '');
-
-            if (! preg_match('/\$([0-9,]+(?:\.[0-9]+)?)/', $price, $match)) {
-                continue;
-            }
-
-            $value = (float) str_replace(',', '', $match[1]);
-
-            if ($lowest === null || $value < $lowest) {
-                $lowest = $value;
-            }
-        }
-
-        return $lowest === null ? null : $this->money($lowest);
-    }
-
     private function money(mixed $value): string
     {
         $number = (float) $value;
@@ -391,35 +328,6 @@ class ServicePageController extends Controller
             : number_format($number, 2);
 
         return '$'.$formatted;
-    }
-
-    private function serviceKey(string $name): ?string
-    {
-        $slug = Str::slug($name);
-
-        foreach (array_keys($this->services()) as $key) {
-            if ($slug === $key) {
-                return $key;
-            }
-        }
-
-        if (str_contains($slug, 'guest')) {
-            return 'guest-post';
-        }
-
-        if (str_contains($slug, 'contextual')) {
-            return 'contextual-link';
-        }
-
-        if (str_contains($slug, 'niche')) {
-            return 'niche-edit';
-        }
-
-        if (str_contains($slug, 'text')) {
-            return 'text-link';
-        }
-
-        return null;
     }
 
     private function activeCount(string $class, string $table): int

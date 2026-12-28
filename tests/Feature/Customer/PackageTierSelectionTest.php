@@ -21,7 +21,8 @@ class PackageTierSelectionTest extends TestCase
             ->assertSee('data-package-service="contextual-link"', false)
             ->assertSee('data-package-service="guest-post"', false)
             ->assertSee('data-tier-tab="starter"', false)
-            ->assertSee('Choose websites', false);
+            ->assertSee('Buy now', false)
+            ->assertSee('/packages/starter-text-link?backlinks=5', false);
     }
 
     public function test_service_pages_use_package_tabs_instead_of_separate_cards(): void
@@ -33,9 +34,23 @@ class PackageTierSelectionTest extends TestCase
                 ->assertSee('data-tier-tab="professional"', false)
                 ->assertSee('data-tier-tab="pro"', false)
                 ->assertSee('data-tier-tab="enterprise"', false)
-                ->assertSee('Choose websites', false)
+                ->assertSee('Buy now', false)
+                ->assertSee('/packages/starter-'.$service, false)
                 ->assertDontSee('class="sp-plan', false);
         }
+    }
+
+    public function test_package_page_keeps_the_backlink_count_chosen_before_it(): void
+    {
+        $this->get(route('packages.show', ['slug' => 'starter-text-link', 'backlinks' => 7]))
+            ->assertOk()
+            ->assertSee('7 backlinks', false)
+            ->assertSee('Next, choose 7 websites for this package.', false)
+            ->assertSee('$7.00', false);
+
+        $this->get(route('packages.show', ['slug' => 'starter-text-link', 'backlinks' => 99]))
+            ->assertOk()
+            ->assertDontSee('Next, choose 99 websites for this package.', false);
     }
 
     public function test_starter_quantity_is_priced_from_the_package_rate_with_a_five_percent_discount(): void

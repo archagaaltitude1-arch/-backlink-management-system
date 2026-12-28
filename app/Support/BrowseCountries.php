@@ -114,7 +114,7 @@ class BrowseCountries
             $rows[] = [
                 'id' => null,
                 'domain' => $stem.'-'.strtolower($code).'.example',
-                'niches' => ['Technology'],
+                'niches' => ['AI Agents & Automation'],
                 'language' => $language,
                 'dr' => $dr,
                 'da' => $da,

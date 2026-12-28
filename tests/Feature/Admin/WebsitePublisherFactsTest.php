@@ -26,7 +26,10 @@ class WebsitePublisherFactsTest extends TestCase
             ->assertSee('Language')
             ->assertSee('Foreign-language anchors')
             ->assertSee('Google News')
-            ->assertSee('Top countries');
+            ->assertSee('Top countries')
+            ->assertSee('AI Agents & Automation')
+            ->assertSee('Health, Fitness & Wellness Technology')
+            ->assertDontSee('Agriculture & Farming');
     }
 
     public function test_website_requires_a_language(): void
@@ -51,7 +54,7 @@ class WebsitePublisherFactsTest extends TestCase
     public function test_saved_publisher_facts_appear_on_the_publish_page(): void
     {
         config(['marketplace.demo' => false]);
-        $technology = Niche::query()->create(['niche_name' => 'Technology']);
+        $technology = Niche::query()->where('niche_name', 'AI Agents & Automation')->firstOrFail();
 
         $this->actingAs($this->admin())
             ->post(route('admin.websites.store'), $this->payload([

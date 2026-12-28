@@ -33,6 +33,15 @@
                 <span class="pb-mbox-k">CF</span>
                 <strong>{{ $num($metrics['cf']) }}</strong>
             </div>
+            <div class="pb-trust-graph" role="img" aria-label="Trust Flow {{ $num($metrics['tf']) }} and Citation Flow {{ $num($metrics['cf']) }}, scored out of 100">
+                @foreach ([['TF', $metrics['tf'], '#16A36A'], ['CF', $metrics['cf'], '#0F766E']] as [$label, $score, $color])
+                    @php($height = is_numeric($score) ? max(4, min(100, (float) $score)) : 4)
+                    <div class="pb-trust-bar">
+                        <span class="pb-trust-track"><span class="pb-trust-fill" style="height: {{ $height }}%; background: {{ $color }}"></span></span>
+                        <span>{{ $label }}</span>
+                    </div>
+                @endforeach
+            </div>
         </div>
     </article>
     <article class="pb-mbox pb-mbox-strength pb-mbox-wide">

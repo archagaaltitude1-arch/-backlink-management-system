@@ -47,8 +47,9 @@ class ServeReactFrontend
     }
 
     /**
-     * Give crawlers the FAQ in plain HTML (React replaces it on load), plus the
-     * /faq page's own title, description, canonical URL and FAQPage JSON-LD.
+     * Give crawlers the FAQ in plain HTML inside <noscript> (so browsers never
+     * flash unstyled FAQ text before React loads), show a bouncing-dots loader
+     * while the app boots, and add /faq SEO metadata and FAQPage JSON-LD.
      */
     private function withFaqSeo(string $html, string $path): string
     {
@@ -63,7 +64,28 @@ class ServeReactFrontend
             'asPage' => $isFaqPage,
         ])->render();
 
-        $html = preg_replace('#<div id="root">\s*</div>#', '<div id="root">'.$markup.'</div>', $html, 1) ?? $html;
+        $loader = '<style>'
+            .'@keyframes loading-ui-bouncing-dots{0%,100%{transform:scale(0.8);opacity:0.5}50%{transform:scale(1.2);opacity:1}}'
+            .'.lb-boot-loader{display:flex;min-height:100vh;width:100%;align-items:center;justify-content:center;background:#fff}'
+            .'.lb-boot-dots{display:inline-flex;align-items:center;gap:6px;width:48px;color:rgba(15,23,42,0.6)}'
+            .'.lb-boot-dot{display:inline-block;width:10px;height:10px;border-radius:9999px;background:currentColor;animation:loading-ui-bouncing-dots 1.4s ease-in-out infinite}'
+            .'.lb-boot-dot:nth-child(2){animation-delay:0.2s}'
+            .'.lb-boot-dot:nth-child(3){animation-delay:0.4s}'
+            .'.lb-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}'
+            .'</style>'
+            .'<div class="lb-boot-loader"><span role="status" class="lb-boot-dots">'
+            .'<span aria-hidden="true" class="lb-boot-dot"></span>'
+            .'<span aria-hidden="true" class="lb-boot-dot"></span>'
+            .'<span aria-hidden="true" class="lb-boot-dot"></span>'
+            .'<span class="lb-sr-only">Loading</span>'
+            .'</span></div>';
+
+        $html = preg_replace(
+            '#<div id="root">\s*</div>#',
+            '<div id="root">'.$loader.'</div><noscript>'.$markup.'</noscript>',
+            $html,
+            1,
+        ) ?? $html;
 
         if ($isFaqPage) {
             $html = preg_replace('#<title>.*?</title>#s', '<title>'.e(FaqContent::TITLE).'</title>', $html, 1) ?? $html;

@@ -29,7 +29,7 @@
     </head>
     <body class="admin-workspace portal-staff font-sans text-[#1A2330] antialiased">
         <div class="flex min-h-screen">
-            <div id="sidebar-backdrop" class="fixed inset-x-0 top-16 bottom-0 z-30 hidden bg-navy/50 lg:hidden"></div>
+            <div id="sidebar-backdrop" class="fixed inset-x-0 top-16 bottom-0 z-30 hidden bg-navy/50 md:hidden"></div>
             @include('components.admin-sidebar')
             <div class="flex min-w-0 flex-1 flex-col">
                 @include('components.navbar')

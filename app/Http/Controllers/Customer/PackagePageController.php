@@ -48,7 +48,7 @@ class PackagePageController extends Controller
         return $selections;
     }
 
-    public function show(string $slug): View
+    public function show(Request $request, string $slug): View
     {
         $package = PublicPackages::find($slug);
         abort_if($package === null, 404);
@@ -56,17 +56,26 @@ class PackagePageController extends Controller
         $priced = $this->withStoredPrice([$package])[0];
         $priced['story'] = PublicPackages::story($slug);
         $selectedBacklinks = null;
+        $selectedPrice = null;
 
         if (PublicPackages::serviceKey($slug) !== null) {
-            $line = $this->cartPackage($slug);
-            $selectedBacklinks = (int) ($line['backlinks'] ?? 0);
+            $requested = (int) $request->query('backlinks', 0);
+
+            if ($requested > 0 && PublicPackages::backlinksAllowed($slug, $requested)) {
+                $selectedBacklinks = $requested;
+                $selectedPrice = PublicPackages::quote($slug, $requested)['final'];
+            } else {
+                $line = $this->cartPackage($slug);
+                $selectedBacklinks = (int) ($line['backlinks'] ?? 0);
+                $selectedPrice = is_numeric($line['price'] ?? null) ? (float) $line['price'] : null;
+            }
 
             if ($selectedBacklinks > 0 && is_array($priced['story'])) {
                 $priced['story']['count'] = (string) $selectedBacklinks;
                 $priced['story']['badge'] = $selectedBacklinks.' backlinks';
 
-                if (is_numeric($line['price'] ?? null)) {
-                    $priced['price'] = (float) $line['price'];
+                if (is_numeric($selectedPrice)) {
+                    $priced['price'] = (float) $selectedPrice;
                     $priced['price_prefix'] = '';
                 }
             }

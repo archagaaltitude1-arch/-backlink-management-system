@@ -54,10 +54,14 @@ class SiteController extends Controller
     private function marketplace(Request $request, array $site): View
     {
         $catalog = $this->listings->catalogRows();
-        $rows = collect($catalog['rows'])
-            ->sortByDesc(fn (array $row) => $row['dr'] ?? -1)
-            ->values()
-            ->all();
+        $rows = $this->listings->withListingPrices(
+            collect($catalog['rows'])
+                ->sortByDesc(fn (array $row) => $row['dr'] ?? -1)
+                ->values()
+                ->all(),
+            6.0,
+            12.0,
+        );
 
         $categories = [];
 

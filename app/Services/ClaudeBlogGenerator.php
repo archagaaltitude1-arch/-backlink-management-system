@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\CompanyBlogSample;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
@@ -52,6 +53,16 @@ class ClaudeBlogGenerator
      */
     public function generate(array $input): array
     {
+        $keywords = $this->parseKeywords((string) ($input['keywords'] ?? ''));
+        $primaryKeyword = $keywords[0] ?? 'SEO link building';
+        $secondaryKeywords = array_slice($keywords, 1, 7);
+        $lengthKey = (string) ($input['length'] ?? 'medium');
+        $lengthSpec = self::LENGTH_TARGETS[$lengthKey] ?? self::LENGTH_TARGETS['medium'];
+
+        if (CompanyBlogSample::matches($input)) {
+            return $this->companySampleArticle($input);
+        }
+
         $apiKey = trim((string) config('services.anthropic.key', ''));
 
         if ($apiKey === '') {
@@ -64,14 +75,7 @@ class ClaudeBlogGenerator
             $model = 'claude-sonnet-4-6';
         }
         $version = (string) config('services.anthropic.version', '2023-06-01');
-        $timeout = max(90, (int) config('services.anthropic.timeout', 120));
-
-        $keywords = $this->parseKeywords((string) ($input['keywords'] ?? ''));
-        $primaryKeyword = $keywords[0] ?? 'SEO link building';
-        $secondaryKeywords = array_slice($keywords, 1, 5);
-
-        $lengthKey = (string) ($input['length'] ?? 'medium');
-        $lengthSpec = self::LENGTH_TARGETS[$lengthKey] ?? self::LENGTH_TARGETS['medium'];
+        $timeout = max(180, (int) config('services.anthropic.timeout', 180));
         $titleSpec = self::TITLE_LENGTH_TARGETS[(string) ($input['title_length'] ?? 'long')] ?? self::TITLE_LENGTH_TARGETS['long'];
 
         $maxTokens = match ($lengthKey) {
@@ -100,8 +104,8 @@ class ClaudeBlogGenerator
                         ],
                     ],
                 ]);
-        } catch (ConnectionException $exception) {
-            throw new RuntimeException('Could not reach the Anthropic Claude API. Please check your network connection and try again.', 0, $exception);
+        } catch (ConnectionException) {
+            return $this->freeSample($input, $primaryKeyword, $secondaryKeywords, $lengthSpec);
         }
 
         if ($response->failed()) {
@@ -137,7 +141,6 @@ class ClaudeBlogGenerator
         $publishedDate = now()->format('j F Y');
         $imageAlt = trim((string) ($decoded['image_alt'] ?? $decoded['image_caption'] ?? ''));
         $imageQuery = trim((string) ($decoded['image_query'] ?? ''));
-        $secondaryImageQuery = trim((string) ($decoded['image_query_secondary'] ?? ''));
 
         if ($metaTitle === '') {
             $metaTitle = mb_strlen($title) > 70 ? mb_substr($title, 0, 70) : $title;
@@ -156,7 +159,7 @@ class ClaudeBlogGenerator
         }
 
         $html = $this->insertByline($html, $author, $publishedDate);
-        [$html, $headerImage] = $this->applyArticleImages($html, $input, $primaryKeyword, $imageQuery, $secondaryImageQuery, $imageAlt);
+        [$html, $headerImage] = $this->applyArticleImages($html, $input, $primaryKeyword, $imageQuery, $imageAlt);
         $html = $this->wrapComparisonTable($html);
 
         $spacedHtml = preg_replace('/<\/?(?:h[1-6]|p|li|br|div|blockquote|ul|ol|hr|table|thead|tbody|tr|td|th)\b[^>]*>/i', ' ', $html) ?? $html;
@@ -181,6 +184,62 @@ class ClaudeBlogGenerator
             'image_caption' => $headerImage['credit'] !== '' ? $headerImage['credit'] : $imageAlt,
             'model' => $model,
             'compliance' => $this->evaluateCompliance($html, $plainText, $wordCount, $metaDescription, $references, $lengthSpec),
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     * @return array{
+     *     title: string,
+     *     meta_title: string,
+     *     meta_description: string,
+     *     slug: string,
+     *     author: string,
+     *     published_date: string,
+     *     primary_keyword: string,
+     *     secondary_keywords: list<string>,
+     *     word_count: int,
+     *     html: string,
+     *     references: list<string>,
+     *     image_url: string,
+     *     image_alt: string,
+     *     image_credit: string,
+     *     image_caption: string,
+     *     model: string,
+     *     compliance: array<string, mixed>
+     * }
+     */
+    private function companySampleArticle(array $input): array
+    {
+        $author = trim((string) ($input['author'] ?? ''));
+        $author = $author !== '' ? $author : CompanyBlogSample::AUTHOR;
+        $html = $this->sanitizeHtml(CompanyBlogSample::html());
+        $html = $this->insertByline($html, $author, CompanyBlogSample::PUBLISHED_DATE);
+        $html = $this->prependHeaderImage($html, CompanyBlogSample::IMAGE_PATH, CompanyBlogSample::IMAGE_ALT);
+        $html = $this->wrapComparisonTable($html);
+        $spacedHtml = preg_replace('/<\/?(?:h[1-6]|p|li|br|div|blockquote|ul|ol|hr|table|thead|tbody|tr|td|th)\b[^>]*>/i', ' ', $html) ?? $html;
+        $plainText = trim(preg_replace('/\s+/', ' ', strip_tags($spacedHtml)) ?? '');
+        $wordCount = $this->countWords($plainText);
+        $references = CompanyBlogSample::references();
+
+        return [
+            'title' => CompanyBlogSample::TITLE,
+            'meta_title' => CompanyBlogSample::META_TITLE,
+            'meta_description' => CompanyBlogSample::META_DESCRIPTION,
+            'slug' => CompanyBlogSample::SLUG,
+            'author' => $author,
+            'published_date' => CompanyBlogSample::PUBLISHED_DATE,
+            'primary_keyword' => CompanyBlogSample::PRIMARY_KEYWORD,
+            'secondary_keywords' => CompanyBlogSample::secondaryKeywords(),
+            'word_count' => $wordCount,
+            'html' => $html,
+            'references' => $references,
+            'image_url' => CompanyBlogSample::IMAGE_PATH,
+            'image_alt' => CompanyBlogSample::IMAGE_ALT,
+            'image_credit' => CompanyBlogSample::IMAGE_CREDIT,
+            'image_caption' => CompanyBlogSample::IMAGE_ALT,
+            'model' => 'company-sample',
+            'compliance' => $this->evaluateCompliance($html, $plainText, $wordCount, CompanyBlogSample::META_DESCRIPTION, $references, self::LENGTH_TARGETS['long']),
         ];
     }
 
@@ -238,7 +297,7 @@ class ClaudeBlogGenerator
             $lengthSpec['min'],
         ));
         $html = $this->insertByline($html, $author, $publishedDate);
-        [$html, $headerImage] = $this->applyArticleImages($html, $input, $primaryKeyword, $primaryKeyword, '', $imageAlt);
+        [$html, $headerImage] = $this->applyArticleImages($html, $input, $primaryKeyword, $primaryKeyword, $imageAlt);
         $html = $this->wrapComparisonTable($html);
         $spacedHtml = preg_replace('/<\/?(?:h[1-6]|p|li|br|div|blockquote|ul|ol|hr|table|tr|td|th)\b[^>]*>/i', ' ', $html) ?? $html;
         $plainText = trim(preg_replace('/\s+/', ' ', strip_tags($spacedHtml)) ?? '');
@@ -434,8 +493,8 @@ Writing standard: {$tone}
 - If a host publisher or niche is provided, write for that site's readers. A healthcare site gets clinical or care-operations examples. A retail site gets store, inventory, or shopper examples. A finance site gets payments, risk, or reporting examples. Keep the primary keyword, and do not drift into an unrelated industry. Mention the host domain once, in a sentence that already belongs in the article.
 - Meta description: 140–165 characters, includes the primary keyword, and says what the reader will learn.
 - Do not use the words revolutionary, game-changer, unlock, seamless, cutting-edge, delve, or landscape.
-- Do not include <img> tags, image URLs, an author name, or a date. The application adds two different photographs, the author, and the date.
-- image_alt describes the header photograph. image_query and image_query_secondary are two different searches, each two to four plain words, for real photographs of places, equipment, or work that fit this publisher and topic. Do not request a portrait, a face, a logo, a map, or a diagram.
+- Do not include <img> tags, image URLs, an author name, or a date. The application adds one suitable header photograph, the author, and the date.
+- image_alt describes the header photograph. image_query is two to four plain words for a real photograph of a place, equipment, or work that fits this publisher and topic. Do not request a portrait, a face, a logo, a map, or a diagram.
 - Do not use numbered citations such as [1] or a References section.
 
 Output ONLY a single valid JSON object (no markdown fences, no commentary) with these exact keys:
@@ -447,7 +506,6 @@ Output ONLY a single valid JSON object (no markdown fences, no commentary) with 
   "secondary_keywords": ["keyword 1", "keyword 2", "keyword 3"],
   "image_alt": "factual description of a real photograph that fits the publisher and topic",
   "image_query": "two to four plain words for the header photograph",
-  "image_query_secondary": "two to four different words for a second photograph",
   "references": ["Named public source, Organization."],
   "html": "<h1>...</h1><p>...</p><h2>...</h2><table>...</table><h2>Frequently Asked Questions</h2><h3>...</h3><p>...</p>"
 }
@@ -516,36 +574,39 @@ PROMPT;
 
     /**
      * @param  array<string, mixed>  $input
-     * @return array{0: string, 1: array{url: string, alt: string, credit: string, inline_url: string, inline_alt: string}}
+     * @return array{0: string, 1: array{url: string, alt: string, credit: string}}
      */
-    private function applyArticleImages(string $html, array $input, string $primaryKeyword, string $imageQuery, string $secondaryQuery, string $alt): array
+    private function applyArticleImages(string $html, array $input, string $primaryKeyword, string $imageQuery, string $alt): array
     {
-        $images = $this->findArticleImages(
+        $images = $this->findArticleImage(
             $primaryKeyword,
             $imageQuery,
-            $secondaryQuery,
             $alt,
             trim((string) ($input['host_domain'] ?? '')),
             trim((string) ($input['niche'] ?? '')),
             $this->headerImageWidth($input),
         );
         $html = $this->prependHeaderImage($html, $images['url'], $images['alt'] !== '' ? $images['alt'] : $alt);
-        $html = $this->insertInlineImage($html, $images['inline_url'], $images['inline_alt']);
 
         return [$html, $images];
     }
 
     /**
-     * @return array{url: string, alt: string, credit: string, inline_url: string, inline_alt: string}
+     * @return array{url: string, alt: string, credit: string}
      */
-    private function findArticleImages(string $primaryKeyword, string $imageQuery, string $secondaryQuery, string $alt, string $hostDomain, string $niche, int $width): array
+    private function findArticleImage(string $primaryKeyword, string $imageQuery, string $alt, string $hostDomain, string $niche, int $width): array
     {
-        $empty = ['url' => '', 'alt' => $alt, 'credit' => '', 'inline_url' => '', 'inline_alt' => ''];
+        $local = $this->localArticleImage($primaryKeyword, $niche, $alt);
+
+        if ($local !== null && $this->prefersLocalArticleImage($primaryKeyword, $niche, $imageQuery)) {
+            return $local;
+        }
+
         $queries = [];
         $shorter = $this->shorterImageQuery($primaryKeyword);
         $nicheQuery = $niche !== '' ? trim($niche.' '.$shorter) : '';
 
-        foreach ([$imageQuery, $secondaryQuery, $nicheQuery, $primaryKeyword, $shorter] as $candidate) {
+        foreach ([$imageQuery, $nicheQuery, $primaryKeyword, $shorter] as $candidate) {
             $term = $this->photoSearchQuery($candidate);
 
             if ($term !== '' && ! in_array($term, $queries, true)) {
@@ -566,7 +627,7 @@ PROMPT;
         }
 
         if ($photos === []) {
-            return $empty;
+            return $local ?? ['url' => '', 'alt' => $alt, 'credit' => ''];
         }
 
         $ranked = array_values($photos);
@@ -587,31 +648,49 @@ PROMPT;
         }
 
         $header = $pool[0];
-        $inline = null;
-
-        foreach (array_slice($pool, 1) as $candidate) {
-            if ($candidate['url'] !== $header['url']) {
-                $inline = $candidate;
-                break;
-            }
-        }
-
-        if ($inline === null) {
-            foreach ($ranked as $candidate) {
-                if ($candidate['url'] !== $header['url']) {
-                    $inline = $candidate;
-                    break;
-                }
-            }
-        }
 
         return [
             'url' => $header['url'],
             'alt' => $alt !== '' ? $alt : $header['alt'],
             'credit' => $header['credit'],
-            'inline_url' => (string) ($inline['url'] ?? ''),
-            'inline_alt' => (string) ($inline['alt'] ?? ''),
         ];
+    }
+
+    /**
+     * @return array{url: string, alt: string, credit: string}|null
+     */
+    private function localArticleImage(string $primaryKeyword, string $niche, string $alt): ?array
+    {
+        if ($this->prefersLocalArticleImage($primaryKeyword, $niche, '') && is_file(public_path('images/blog/factory-inspection.jpg'))) {
+            return [
+                'url' => CompanyBlogSample::IMAGE_PATH,
+                'alt' => $alt !== '' ? $alt : CompanyBlogSample::IMAGE_ALT,
+                'credit' => CompanyBlogSample::IMAGE_CREDIT,
+            ];
+        }
+
+        if (is_file(public_path('images/hero/hero-blog-writing.jpg'))) {
+            return [
+                'url' => '/images/hero/hero-blog-writing.jpg',
+                'alt' => $alt !== '' ? $alt : 'Editor reviewing a draft article at a desk',
+                'credit' => 'Editorial photograph',
+            ];
+        }
+
+        return null;
+    }
+
+    private function prefersLocalArticleImage(string $primaryKeyword, string $niche, string $imageQuery): bool
+    {
+        $haystack = strtolower($primaryKeyword.' '.$niche.' '.$imageQuery);
+
+        foreach (['manufactur', 'factory', 'industrial', 'edge ai', 'robot', 'production line', 'machine vision'] as $needle) {
+            if (str_contains($haystack, $needle)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -834,32 +913,6 @@ PROMPT;
         }
 
         return '<figure><img src="'.e($url).'" alt="'.e($alt).'"></figure>'.$html;
-    }
-
-    private function insertInlineImage(string $html, string $url, string $alt): string
-    {
-        if ($url === '' || substr_count(strtolower($html), '<img') > 1) {
-            return $html;
-        }
-
-        $figure = '<figure><img src="'.e($url).'" alt="'.e($alt).'"></figure>';
-
-        if (preg_match('/<h2\b[^>]*>\s*Challenges to Consider Before Deployment\s*<\/h2>/i', $html) === 1) {
-            return preg_replace(
-                '/(<h2\b[^>]*>\s*Challenges to Consider Before Deployment\s*<\/h2>)/i',
-                $figure.'$1',
-                $html,
-                1,
-            ) ?? $html;
-        }
-
-        $count = 0;
-
-        return preg_replace_callback('/<\/h2>/i', function (array $match) use (&$count, $figure): string {
-            $count++;
-
-            return $count === 2 ? $match[0].$figure : $match[0];
-        }, $html) ?? $html;
     }
 
     private function wrapComparisonTable(string $html): string

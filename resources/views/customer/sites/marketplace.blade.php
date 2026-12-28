@@ -94,5 +94,6 @@
         'defaultDr' => $defaultDr ?? '',
         'siteOptions' => $sites,
         'skipIntro' => true,
+        'priceMaxOptions' => [8, 10, 12],
     ])
 @endsection

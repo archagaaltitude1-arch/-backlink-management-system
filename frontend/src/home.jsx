@@ -172,7 +172,7 @@ export function HomePage({ page }) {
                                                         </td>
                                                     );
                                                 })}
-                                                <td className={`${td} px-3 py-2.5 align-middle`}><span className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11.5px] font-medium whitespace-nowrap text-slate-700">{sample.niches?.[0] || 'Technology'}</span></td>
+                                                <td className={`${td} px-3 py-2.5 align-middle`}><span className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2.5 py-0.5 text-[11.5px] font-medium whitespace-nowrap text-slate-700">{sample.niches?.[0] || 'AI Agents & Automation'}</span></td>
                                                 <td className={`${td} px-3 py-2.5 align-middle text-[12.5px] font-medium whitespace-nowrap text-slate-600`}>{sample.language}</td>
                                                 <td className={`${td} px-2.5 py-2.5 align-middle`}><div className="flex justify-center"><div className="min-w-[114px] rounded-xl bg-rose-50/60 px-3 py-2 ring-1 ring-rose-100/90 transition-colors group-hover:bg-rose-50/90"><Sparkline seed={`${sample.domain}-ahrefs`} color="#E05252" value={sample.traffic} compact /></div></div></td>
                                                 <td className={`${td} px-2.5 py-2.5 text-center align-middle text-[13px] font-bold tabular-nums whitespace-nowrap text-slate-800`}>{compact(sample.keywords)}</td>

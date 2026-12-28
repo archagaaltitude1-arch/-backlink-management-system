@@ -28,7 +28,7 @@
                 <div class="space-y-5 p-6 sm:p-8">
                     <div>
                         <label for="niche_name" class="text-sm font-medium">Niche name</label>
-                        <input id="niche_name" name="niche_name" type="text" value="{{ old('niche_name', $niche->niche_name) }}" required maxlength="150" placeholder="Technology" class="{{ $input }}">
+                        <input id="niche_name" name="niche_name" type="text" value="{{ old('niche_name', $niche->niche_name) }}" required maxlength="150" placeholder="AI Agents & Automation" class="{{ $input }}">
                         @error('niche_name') <p class="mt-2 text-sm text-red-700">{{ $message }}</p> @enderror
                     </div>
                     <div>
