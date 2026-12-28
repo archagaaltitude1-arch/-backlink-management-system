@@ -12,6 +12,10 @@
 }
 
 @layer base {
+    html {
+        scroll-padding-top: 5rem;
+    }
+
     html,
     body {
         margin: 0;
@@ -19,8 +23,14 @@
         color: #111111;
         font-family: var(--font-sans);
         font-weight: 400;
+        overflow-wrap: break-word;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+    }
+
+    :where(img, video) {
+        max-inline-size: 100%;
+        block-size: auto;
     }
 
     h1,
@@ -30,6 +40,16 @@
         font-family: var(--font-display);
         letter-spacing: -0.02em;
         line-height: 1.15;
+    }
+
+    h1,
+    h2,
+    h3 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
     }
 
     h1 {
@@ -722,4 +742,13 @@ html, body { overflow-x: clip; max-width: 100%; }
 .table-top-scroll::-webkit-scrollbar-thumb {
     background: #D63A10;
     border-radius: 999px;
+}
+
+@media (max-width: 380px) {
+    .recaptcha-wrap {
+        transform: scale(0.86);
+        transform-origin: 0 0;
+        width: 262px;
+        height: 68px;
+    }
 }

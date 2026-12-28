@@ -66,13 +66,13 @@ export function PublishView({ page, send }) {
                 {offer.demo ? <p className="mt-3 text-sm text-[#4A5560]">Sample data for preview</p> : null}
 
                 <div className="mt-4 grid gap-4 lg:grid-cols-2">
-                    <div className="space-y-4">
+                    <div className="min-w-0 space-y-4">
                         <Facts offer={offer} />
                         <Countries rows={offer.top_countries || []} others={offer.others_percent} />
                     </div>
-                    <div className="space-y-4">
-                        <header className="rounded-2xl border border-[#E3E5E8] bg-white p-5">
-                            <h1 className="text-3xl font-extrabold">Publish a Guest Post on {offer.display_name}</h1>
+                    <div className="min-w-0 space-y-4">
+                        <header className="rounded-2xl border border-[#E3E5E8] bg-white p-4 sm:p-5">
+                            <h1 className="break-words text-2xl font-extrabold sm:text-3xl">Publish a Guest Post on {offer.display_name}</h1>
                             <div className="mt-3 flex flex-wrap items-center gap-2">
                                 {offer.premium ? <span className="inline-flex min-h-8 items-center rounded-full bg-brand px-3 text-sm font-bold text-white">Premium publisher</span> : null}
                                 <span className="inline-flex min-h-8 items-center rounded-full border border-[#E3E5E8] px-3 text-sm font-bold">Site ID: {offer.site_id}</span>
@@ -219,8 +219,8 @@ function Metrics({ metrics, trends, domain }) {
     return (
         <section className="grid gap-2" aria-label="Website metrics">
             {boxes.map(([name, border, badge, stats]) => (
-                <article key={name} className={`flex overflow-hidden rounded-xl border bg-white ${border}`}>
-                    <div className={`grid w-24 shrink-0 place-items-center px-2 text-center text-sm font-extrabold ${badge}`}>{name}</div>
+                <article key={name} className={`flex flex-col overflow-hidden rounded-xl border bg-white sm:flex-row ${border}`}>
+                    <div className={`grid w-full shrink-0 place-items-center px-2 py-1.5 text-center text-sm font-extrabold sm:w-24 sm:py-0 ${badge}`}>{name}</div>
                     <div className="flex flex-wrap gap-4 p-3">
                         {stats.map(([label, value, series, color, percent]) => (
                             <div key={label} className="min-w-16">

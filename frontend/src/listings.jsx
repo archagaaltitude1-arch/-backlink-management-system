@@ -107,7 +107,7 @@ export function PublisherBoard({
             <span className="pointer-events-none absolute -top-32 -right-24 -z-10 h-80 w-80 rounded-full bg-brand/30 blur-[100px]" aria-hidden="true" />
             <span className="pointer-events-none absolute -bottom-36 -left-24 -z-10 h-72 w-72 rounded-full bg-[#3D7BC4]/20 blur-[100px]" aria-hidden="true" />
             <span className="pointer-events-none absolute inset-0 -z-10 opacity-[.06] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:40px_40px] [mask-image:radial-gradient(ellipse_at_top_right,#000_10%,transparent_70%)]" aria-hidden="true" />
-            <div className="relative grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6" aria-label="Website specifications">
+            <div className="relative grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6" aria-label="Website specifications">
                 {[['as', 'AS'], ['da', 'DA'], ['dr', 'DR'], ['pa', 'PA'], ['tf', 'TF']].map(([name, label]) => (
                     <Select key={name} label={`Minimum ${label}`} value={filters[name]} onChange={(value) => setFilter(name, value)}>
                         <option value="">{label}</option>
@@ -182,11 +182,11 @@ export function PublisherBoard({
                     Showing <span className="font-bold text-white">{from}–{start + shown.length}</span> of <span className="font-bold text-white">{visible.length}</span> publishers
                 </p>
                 <div className="flex flex-1 flex-wrap items-center justify-end gap-2.5">
-                    <input className="min-h-11 w-full max-w-xs rounded-full border border-white/15 bg-white/[0.07] px-4 text-sm text-white placeholder:text-white/45 outline-none transition focus:border-brand focus:bg-white/10 focus:ring-4 focus:ring-brand/25" type="search" placeholder="Search by website or niche" aria-label="Search by website or niche" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
-                    <select className="nf-pill nf-plain w-auto! min-w-[132px]" aria-label="Rows per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}>
+                    <input className="min-h-11 w-full max-w-none rounded-full border border-white/15 bg-white/[0.07] px-4 text-sm text-white placeholder:text-white/45 outline-none transition focus:border-brand focus:bg-white/10 focus:ring-4 focus:ring-brand/25 sm:max-w-xs" type="search" placeholder="Search by website or niche" aria-label="Search by website or niche" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+                    <select className="nf-pill nf-plain flex-1 min-w-[128px] sm:flex-none sm:w-auto! sm:min-w-[132px]" aria-label="Rows per page" value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1); }}>
                         {[10, 25, 50].map((size) => <option key={size} value={size}>{size} per page</option>)}
                     </select>
-                    <select className="nf-pill nf-plain w-auto! min-w-[180px]" aria-label="Sort publishers" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
+                    <select className="nf-pill nf-plain flex-1 min-w-[150px] sm:flex-none sm:w-auto! sm:min-w-[180px]" aria-label="Sort publishers" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
                         <option value="traffic">Sort by traffic</option>
                         <option value="dr">Sort by DR</option>
                         <option value="da">Sort by DA</option>
@@ -360,8 +360,8 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
 
     const cellBase = 'border border-slate-200 bg-white transition-colors duration-150 group-hover:bg-[#FFF8F5]';
     return (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white" style={{ zoom: 0.75 }}>
-            <div className="overflow-x-auto xl:overflow-x-visible">
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white xl:[zoom:0.75]">
+            <div tabIndex={0} role="region" aria-label="Publisher websites" className="overflow-x-auto xl:overflow-x-visible">
                 <table className="-m-px w-[calc(100%+2px)] min-w-[1320px] border-collapse text-left text-[13px] xl:min-w-0">
                     <thead>
                         <tr>

@@ -28,7 +28,7 @@ function ReasonMark({ name }) {
 }
 
 // Every homepage section shares one frame: full width, same padding, one screen tall, content centred.
-const sectionFrame = 'flex w-full items-center px-6 py-14 lg:px-12 lg:py-16';
+const sectionFrame = 'flex w-full items-center px-4 py-12 sm:px-6 sm:py-14 lg:px-12 lg:py-16';
 
 
 const reasons = [
@@ -108,7 +108,7 @@ export function HomePage({ page }) {
                             </article>
                         ))}
                     </div>
-                    <div className="mt-10 overflow-hidden rounded-2xl border border-slate-200/90 bg-[#F3F5F8] text-left shadow-[0_18px_44px_-18px_rgba(15,23,42,0.16)]" aria-hidden="true">
+                    <div className="mt-10 overflow-hidden rounded-2xl border border-slate-200/90 bg-[#F3F5F8] text-left shadow-[0_18px_44px_-18px_rgba(15,23,42,0.16)]">
                         <div className="flex flex-wrap items-center gap-2 border-b border-slate-200/80 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600">
                             <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" /><span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
                             <span className="mx-1 h-4 w-px bg-slate-200" />
@@ -117,7 +117,7 @@ export function HomePage({ page }) {
                             ))}
                             <span className="ml-auto rounded-full bg-[#FFF1EC] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.08em] text-[#D63A10] ring-1 ring-[#FF4917]/20 uppercase">Sample</span>
                         </div>
-                        <div className="overflow-x-auto bg-white xl:overflow-x-visible" style={{ zoom: 0.85 }}>
+                        <div tabIndex={0} role="region" aria-label="Sample publisher websites" className="overflow-x-auto bg-white xl:overflow-x-visible xl:[zoom:0.85]">
                             <table className="-m-px w-[calc(100%+2px)] min-w-[1240px] border-collapse text-left text-[13px] xl:min-w-0">
                                 <thead>
                                     <tr>

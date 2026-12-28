@@ -50,7 +50,7 @@ export function GetStarted({ sectionClass, startHref }) {
             <style>{css}</style>
             <div className="relative mx-auto grid w-full max-w-7xl overflow-hidden rounded-[32px] bg-white shadow-[0_40px_80px_-40px_rgba(17,17,17,0.35)] lg:grid-cols-[1.2fr_0.8fr]">
                 {/* Copy side */}
-                <div className="relative flex flex-col justify-center overflow-hidden px-6 py-14 sm:px-10 lg:px-14 lg:py-20">
+                <div className="relative flex flex-col justify-center overflow-hidden px-5 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-20">
                     <div className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: 'radial-gradient(#11111114 1px, transparent 1px)', backgroundSize: '20px 20px', maskImage: 'radial-gradient(ellipse at top left, #000, transparent 70%)' }} />
                     <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-brand/15 blur-3xl" />
                     <svg className="gs-spin pointer-events-none absolute -right-16 -top-16 h-56 w-56 text-brand/25" viewBox="0 0 100 100" fill="none" aria-hidden="true">
@@ -62,7 +62,7 @@ export function GetStarted({ sectionClass, startHref }) {
                         <p className="gs-rv inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-4 py-1.5 text-xs font-extrabold tracking-widest text-brand-dark uppercase">
                             Get started
                         </p>
-                        <h2 className="gs-rv mt-5 max-w-xl text-4xl font-extrabold leading-[1.08] text-[#111111] lg:text-[52px]" style={{ transitionDelay: '.1s' }}>
+                        <h2 className="gs-rv mt-5 max-w-xl text-3xl font-extrabold leading-[1.08] text-[#111111] sm:text-4xl lg:text-[52px]" style={{ transitionDelay: '.1s' }}>
                             Ready to Order Your First{' '}
                             <span className="relative inline-block text-brand">
                                 Backlink?
@@ -70,19 +70,19 @@ export function GetStarted({ sectionClass, startHref }) {
                             </span>
                         </h2>
                         <p className="gs-rv mt-6 max-w-xl text-[17px] leading-7 text-[#4A5560]" style={{ transitionDelay: '.2s' }}>Choose a checked publisher website, set your target URL and anchor, and we send the live URL once the link is verified.</p>
-                        <div className="gs-rv mt-9 flex flex-wrap items-center gap-3" style={{ transitionDelay: '.3s' }}>
-                            <A href={startHref} className="group inline-flex items-center gap-3 rounded-full bg-[#111111] py-2 pr-2 pl-7 font-bold text-white shadow-[0_14px_30px_-12px_rgba(255,73,23,0.7)] transition hover:bg-brand">
+                        <div className="gs-rv mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center" style={{ transitionDelay: '.3s' }}>
+                            <A href={startHref} className="group inline-flex items-center justify-between gap-3 rounded-full bg-[#111111] py-2 pr-2 pl-7 font-bold text-white shadow-[0_14px_30px_-12px_rgba(255,73,23,0.7)] transition hover:bg-brand sm:justify-start">
                                 Start Your Order
                                 <span className="grid h-10 w-10 place-items-center rounded-full bg-brand text-white transition-transform duration-300 group-hover:-rotate-45 group-hover:bg-white group-hover:text-brand">→</span>
                             </A>
-                            <A href="/publishers" className="inline-flex min-h-14 items-center rounded-full border-2 border-[#111111] px-7 font-bold text-[#111111] transition hover:border-brand hover:text-brand">See the publisher list</A>
+                            <A href="/publishers" className="inline-flex min-h-14 items-center justify-center rounded-full border-2 border-[#111111] px-7 font-bold text-[#111111] transition hover:border-brand hover:text-brand">See the publisher list</A>
                         </div>
                     </div>
 
                 </div>
 
                 {/* Steps side */}
-                <div className="relative overflow-hidden bg-[#111111] px-6 py-14 text-white sm:px-10 lg:py-16"
+                <div className="relative overflow-hidden bg-[#111111] px-5 py-10 text-white sm:px-10 sm:py-14 lg:py-16"
                     onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
                     <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-brand/30 blur-[100px]" />
                     <div className="pointer-events-none absolute inset-0 opacity-[.06]" style={{ backgroundImage: 'linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
@@ -107,7 +107,7 @@ export function GetStarted({ sectionClass, startHref }) {
                                 const activeStep = i === step;
                                 const done = i < step;
                                 return (
-                                    <li key={title} className="gs-rv relative flex gap-5 pb-8 last:pb-0" style={{ transitionDelay: `${0.3 + i * 0.15}s` }}>
+                                    <li key={title} className="gs-rv relative flex gap-3.5 pb-8 last:pb-0 sm:gap-5" style={{ transitionDelay: `${0.3 + i * 0.15}s` }}>
                                         {i < steps.length - 1 && (
                                             <span className="absolute top-14 bottom-1 left-[27px] w-0.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
                                                 <span className={`block w-full bg-brand transition-all duration-700 ${i < step ? 'h-full' : 'h-0'}`} />

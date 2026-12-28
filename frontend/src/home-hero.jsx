@@ -111,11 +111,11 @@ export function HomeHero({ publishers, dashboardHref }) {
             <div className="pointer-events-none absolute top-[24%] right-[3%] -z-10 hidden h-20 w-20 lg:block" style={{ backgroundImage: 'radial-gradient(#ffffff55 1.5px, transparent 1.5px)', backgroundSize: '14px 14px' }} />
             <div className="pointer-events-none absolute bottom-[22%] right-[2%] -z-10 hidden h-24 w-24 lg:block" style={{ backgroundImage: 'radial-gradient(#ffffff40 1.5px, transparent 1.5px)', backgroundSize: '14px 14px' }} />
 
-            <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-6 pt-20 pb-10 lg:min-h-[calc(100dvh-12rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-8 lg:px-12 lg:pt-28 lg:pb-16">
+            <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pt-12 pb-10 sm:px-6 sm:pt-20 lg:min-h-[calc(100dvh-12rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] lg:gap-8 lg:px-12 lg:pt-28 lg:pb-16">
                 {/* Copy */}
                 <div className="relative z-10">
 
-                    <h1 id="home-heading" className="relative mt-7 font-display text-[42px] font-extrabold leading-[1] tracking-[-0.02em] [word-spacing:.12em] text-white sm:text-[58px] xl:text-[72px]">
+                    <h1 id="home-heading" className="relative mt-3 font-display text-[34px] font-extrabold leading-[1] tracking-[-0.02em] [word-spacing:.12em] text-white sm:mt-7 sm:text-[58px] xl:text-[72px]">
                         <span className="hx-in block" style={{ '--d': '.12s' }}>Earn Higher</span>
                         <span className="hx-in block" style={{ '--d': '.2s' }}>Rankings with</span>
                         <span className="hx-in block" style={{ '--d': '.28s' }}>Backlinks from</span>
@@ -132,9 +132,9 @@ export function HomeHero({ publishers, dashboardHref }) {
 
                     <p className="hx-in mt-8 max-w-xl text-[17px] leading-8 text-white/70" style={{ '--d': '.55s' }}>Pick from {publishers} checked publisher websites and grow your search visibility, visitors and sales with text links, contextual links, guest posts and niche edits. Every one is verified before you get your report.</p>
 
-                    <div className="hx-in mt-9 flex flex-wrap gap-5" style={{ '--d': '.68s' }}>
-                        <A href={dashboardHref} className="hx-btn hx-btn-main">Start Building Links <Arrow /></A>
-                        <A href="/publishers" className="hx-btn hx-btn-line">See the publisher list <Arrow /></A>
+                    <div className="hx-in mt-7 flex flex-col gap-3.5 sm:mt-9 sm:flex-row sm:flex-wrap sm:gap-5" style={{ '--d': '.68s' }}>
+                        <A href={dashboardHref} className="hx-btn hx-btn-main w-full justify-center sm:w-auto">Start Building Links <Arrow /></A>
+                        <A href="/publishers" className="hx-btn hx-btn-line w-full justify-center sm:w-auto">See the publisher list <Arrow /></A>
                     </div>
                 </div>
 
@@ -170,7 +170,7 @@ export function HomeHero({ publishers, dashboardHref }) {
                                     </span>
                                 </div>
                                 <span className="block overflow-hidden rounded-md ring-1 ring-[#EEF0F2]"><img src="/images/hero/hero-linksbee-publishers.jpg" alt="LinksBee publisher list of checked posting websites" className="aspect-[16/10] w-full origin-top-left scale-[1.55] object-cover object-left-top" /></span>
-                                <span className="absolute -bottom-4 -left-3 flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-[12px] font-extrabold text-[#171B20] shadow-lg sm:text-[16px]">
+                                <span className="absolute -bottom-4 -left-1 flex items-center gap-2 whitespace-nowrap rounded-xl bg-white px-2.5 py-1.5 text-[11px] font-extrabold text-[#171B20] shadow-lg sm:-left-3 sm:px-3 sm:py-2 sm:text-[16px]">
                                     Trusted Websites
                                     <span className="grid h-5 w-5 place-items-center rounded-full bg-[#22A85A] text-[11px] text-white">✓</span>
                                 </span>
@@ -184,11 +184,11 @@ export function HomeHero({ publishers, dashboardHref }) {
                     </Layer>
 
                     {/* Right card: Real Traffic */}
-                    <Layer depth={26} className="z-[25] -right-[3%] top-[36%] w-[34%]">
+                    <Layer depth={26} className="z-[25] right-0 top-[36%] w-[34%] sm:-right-[3%]">
                         <div className="hx-pop" style={{ '--r': '9deg', '--d': '.6s' }}>
                             <div className="hx-float hx-hover relative rounded-2xl bg-white p-2 shadow-[0_24px_40px_-18px_rgba(0,0,0,.9)]">
                                 <span className="block overflow-hidden rounded-xl"><img src="/images/hero/hero-real-traffic.jpg?v=2" alt="Analytics chart showing rising website traffic" className="aspect-[1/1.05] w-full origin-[62%_34%] scale-[1.7] object-cover object-[60%_30%] contrast-[1.35] saturate-[1.4] brightness-[0.97]" /></span>
-                                <span className="absolute -top-3 -right-3 flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-[12px] font-extrabold text-[#171B20] shadow-lg sm:text-[16px]">
+                                <span className="absolute -top-3 -right-1 flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#171B20] shadow-lg sm:-right-3 sm:px-3 sm:py-1.5 sm:text-[16px]">
                                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill={O}><rect x="3" y="13" width="4" height="8" rx="1" /><rect x="10" y="8" width="4" height="13" rx="1" /><rect x="17" y="3" width="4" height="18" rx="1" /></svg>
                                     Real Traffic
                                 </span>
@@ -197,7 +197,7 @@ export function HomeHero({ publishers, dashboardHref }) {
                     </Layer>
 
                     {/* Checked publishers badge */}
-                    <Layer depth={18} className="z-40 right-[4%] bottom-[2%] w-[44%]">
+                    <Layer depth={18} className="z-40 right-[4%] bottom-[2%] w-[58%] sm:w-[44%]">
                         <div className="hx-badge flex items-center">
                             <span className="relative z-10 grid aspect-square w-[34%] shrink-0 place-items-center rounded-full border-4 border-[#171B20] shadow-[0_12px_30px_-8px_rgba(255,81,10,.7)]" style={{ background: O }}>
                                 <svg viewBox="0 0 24 24" className="h-1/2 w-1/2" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /><path d="M9 12l2 2 4-4" /></svg>

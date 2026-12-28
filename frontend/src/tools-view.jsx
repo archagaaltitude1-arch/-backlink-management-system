@@ -18,10 +18,10 @@ export function ToolView({ page }) {
     }
 
     return (
-        <section className="bg-[#F2F2F2] px-5 py-14">
+        <section className="bg-[#F2F2F2] px-4 py-10 sm:px-5 sm:py-14">
             <div className="mx-auto w-full">
                 <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-                    <div>
+                    <div className="min-w-0">
                         <p className="text-[13px] font-extrabold tracking-wide text-brand-dark uppercase">SEO tools</p>
                         <h1 className="mt-2 text-3xl font-extrabold lg:text-5xl">{tool.label}</h1>
                         <p className="mt-4 max-w-3xl text-[17px] leading-8 text-[#4A5560]">{tool.about}</p>
@@ -117,7 +117,7 @@ function CompareTable({ domain, compare, site, other }) {
     const rows = [['backlinks', 'Backlinks'], ['referring_domains', 'Referring domains'], ['dr', 'Domain Rating'], ['da', 'Domain Authority'], ['traffic', 'Monthly traffic']];
 
     return (
-        <div className="mt-6 overflow-x-auto rounded-[20px] border border-[#E3E5E8] bg-white">
+        <div tabIndex={0} role="region" aria-label="Domain comparison" className="mt-6 overflow-x-auto rounded-[20px] border border-[#E3E5E8] bg-white">
             <table className="w-full min-w-[640px] text-left text-[15px]">
                 <caption className="px-5 py-4 text-left text-[22px] font-extrabold">Side by side</caption>
                 <thead className="bg-[#F7F8F9] text-[13px] tracking-wide text-[#4A5560] uppercase"><tr><th className="px-5 py-3">Metric</th><th className="px-5 py-3">{domain || 'First website'}</th><th className="px-5 py-3">{compare || 'Second website'}</th></tr></thead>
@@ -202,7 +202,7 @@ function Meter({ score, label }) {
 }
 
 function Big({ label, value }) {
-    return <p className="rounded-xl bg-[#F2F2F2] p-4"><span className="block text-[13px] font-bold text-[#4A5560] uppercase">{label}</span><span className="mt-1 block text-[40px] leading-none font-extrabold">{value}</span></p>;
+    return <p className="rounded-xl bg-[#F2F2F2] p-4"><span className="block text-[13px] font-bold text-[#4A5560] uppercase">{label}</span><span className="mt-1 block text-3xl leading-none font-extrabold sm:text-[40px]">{value}</span></p>;
 }
 
 function spamBand(spam) {

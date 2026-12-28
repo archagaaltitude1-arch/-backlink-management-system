@@ -65,23 +65,23 @@ export function NicheSection({ sectionClass, niches }) {
         <div className="pointer-events-none absolute inset-x-0 top-0 h-56 opacity-50" style={{ backgroundImage: 'radial-gradient(#11111114 1px, transparent 1px)', backgroundSize: '20px 20px', maskImage: 'linear-gradient(to bottom, #000, transparent)' }} />
 
         {/* Header */}
-        <div className="relative grid items-end gap-8 border-b border-[#E6E8EB] px-6 pt-10 pb-8 lg:grid-cols-[1.1fr_1fr] lg:px-12 lg:pt-14">
+        <div className="relative grid items-end gap-8 border-b border-[#E6E8EB] px-4 pt-8 pb-6 sm:px-6 sm:pt-10 sm:pb-8 lg:grid-cols-[1.1fr_1fr] lg:px-12 lg:pt-14">
           <div>
             <p className="eyebrow inline-flex items-center gap-2 text-brand-dark">Niches</p>
-            <h2 id="home-niches-heading" className="mt-4 max-w-xl text-4xl text-[#111111] lg:text-[44px]">Browse Publisher Websites by Niche</h2>
+            <h2 id="home-niches-heading" className="mt-4 max-w-xl text-3xl text-[#111111] sm:text-4xl lg:text-[44px]">Browse Publisher Websites by Niche</h2>
           </div>
-          <div className="lg:justify-self-end lg:max-w-md">
+          <div className="min-w-0 lg:justify-self-end lg:max-w-md">
             <p className="text-[15px] leading-7 text-[#4A5560]">Open a niche to see the publisher websites that accept guest posts, contextual links, niche edits and text links.</p>
-            <label className="mt-5 flex items-center gap-3 rounded-2xl border-2 border-[#111111] bg-white py-1.5 pr-1.5 pl-4 shadow-[4px_4px_0_#111111] transition focus-within:border-brand focus-within:shadow-[4px_4px_0_var(--color-brand)]">
+            <label className="mt-5 flex items-center gap-2 rounded-2xl border-2 border-[#111111] bg-white py-1.5 pr-1.5 pl-3 shadow-[4px_4px_0_#111111] transition focus-within:border-brand focus-within:shadow-[4px_4px_0_var(--color-brand)] sm:gap-3 sm:pl-4">
               <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-[#8B939C]" {...P}><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find your niche…" aria-label="Search niches" className="min-w-0 flex-1 bg-transparent py-2 font-sans text-sm font-semibold text-[#111111] outline-none placeholder:text-[#8B939C]" />
-              <span className="shrink-0 rounded-xl bg-[#111111] px-3 py-2 font-sans text-xs font-bold text-white">{query ? list.length : niches.length} niches</span>
+              <span className="shrink-0 rounded-xl bg-[#111111] px-2.5 py-1.5 font-sans text-[11px] font-bold text-white sm:px-3 sm:py-2 sm:text-xs">{query ? list.length : niches.length} niches</span>
             </label>
           </div>
         </div>
 
         {/* Grid */}
-        <div className="relative px-6 py-8 lg:px-12 lg:py-10">
+        <div className="relative px-4 py-6 sm:px-6 sm:py-8 lg:px-12 lg:py-10">
           {list.length === 0 ? (
             <p className="py-10 text-center text-sm text-[#4A5560]">No niche matches “{q}”. Try another keyword.</p>
           ) : (
