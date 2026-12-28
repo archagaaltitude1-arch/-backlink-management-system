@@ -10,6 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AdminWorkspaceTest extends TestCase
@@ -90,6 +91,28 @@ class AdminWorkspaceTest extends TestCase
         $this->actingAs($this->admin('other-admin@example.test'))
             ->patch(route('admin.notifications.read', $notificationId))
             ->assertNotFound();
+    }
+
+    public function test_dashboard_caps_the_unread_notification_badge_at_nine_plus(): void
+    {
+        $admin = $this->admin();
+
+        foreach (range(1, 12) as $index) {
+            $admin->notifications()->create([
+                'id' => (string) Str::uuid(),
+                'type' => 'admin.insight',
+                'data' => [
+                    'title' => 'Notice '.$index,
+                    'message' => 'Workspace update',
+                    'url' => null,
+                ],
+            ]);
+        }
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertSee('9+', false)
+            ->assertSee('Sign out');
     }
 
     public function test_customer_statistics_use_existing_customer_accounts(): void
