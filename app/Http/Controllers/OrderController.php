@@ -294,7 +294,7 @@ class OrderController extends Controller
         }
 
         return view('orders.thanks', [
-            'order' => $order->load(['items', 'invoice', 'rewardCoupon.usages']),
+            'order' => $order->load(['customer', 'items', 'invoice', 'rewardCoupon.usages']),
             'shopMore' => app(CustomerDiscounts::class)->shopMoreMessage($request->user()),
         ]);
     }

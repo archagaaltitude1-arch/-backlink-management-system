@@ -81,7 +81,7 @@ class CustomerPurchaseTest extends TestCase
         $this->get(route('orders.thanks', $order))
             ->assertOk()
             ->assertSee('Thank you', false)
-            ->assertSee('The order confirmation email is sent after that approval.', false)
+            ->assertSee('A confirmation email has been sent', false)
             ->assertSee('Download invoice', false);
 
         $this->assertDatabaseHas('payments', ['order_id' => $order->id, 'status' => 'successful', 'gateway' => 'stripe']);
@@ -91,7 +91,7 @@ class CustomerPurchaseTest extends TestCase
         $this->assertSame('first_order', $order->fresh()->offer_type);
         $this->assertDatabaseHas('first_order_redemptions', ['customer_id' => $customer->id, 'order_id' => $order->id]);
         $invoice = $order->invoice;
-        Notification::assertNotSentTo($customer, OrderPlacedNotification::class);
+        Notification::assertSentToTimes($customer, OrderPlacedNotification::class, 1);
         Notification::assertNotSentTo($inactiveAdmin, PaidOrderAwaitingApproval::class);
         Notification::assertSentTo($admin, PaidOrderAwaitingApproval::class, function (PaidOrderAwaitingApproval $notice) use ($admin, $customer, $order): bool {
             $mail = $notice->toMail($admin);
@@ -163,7 +163,7 @@ class CustomerPurchaseTest extends TestCase
         $this->confirmStripePayment($nextOrder->payments()->firstOrFail())
             ->assertRedirect(route('orders.thanks', $nextOrder));
         $this->assertDatabaseHas('payments', ['order_id' => $nextOrder->id, 'status' => 'successful', 'amount' => '120.00', 'gateway' => 'stripe']);
-        Notification::assertSentToTimes($customer, OrderPlacedNotification::class, 1);
+        Notification::assertSentToTimes($customer, OrderPlacedNotification::class, 2);
         Notification::assertSentToTimes($admin, PaidOrderAwaitingApproval::class, 2);
     }
 
