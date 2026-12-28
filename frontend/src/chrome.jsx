@@ -638,6 +638,8 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
             return undefined;
         }
 
+        window.Tawk_API?.hideWidget?.();
+
         const { overflow, paddingRight } = document.body.style;
         const gutter = window.innerWidth - document.documentElement.clientWidth;
         document.body.style.overflow = 'hidden';
@@ -679,6 +681,17 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
             document.removeEventListener('keydown', onKey);
             document.body.style.overflow = overflow;
             document.body.style.paddingRight = paddingRight;
+
+            const hideChat = /^\/packages\/[^/]+\/websites(\/|$)/.test(window.location.pathname)
+                || /^\/cart(\/checkout)?(\/|$)/.test(window.location.pathname)
+                || /^\/orders\/[^/]+\/payment(\/|$)/.test(window.location.pathname)
+                || /^\/orders\/payment(\/|$)/.test(window.location.pathname)
+                || /\/(checkout|payment)(\/|$)/.test(window.location.pathname)
+                || /^\/(login|register|forgot-password|reset-password)(\/|$)/.test(window.location.pathname);
+
+            if (!hideChat) {
+                window.Tawk_API?.showWidget?.();
+            }
         };
     }, [open, onClose]);
 
