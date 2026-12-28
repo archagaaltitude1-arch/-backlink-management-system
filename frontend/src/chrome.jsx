@@ -353,10 +353,120 @@ const siteMarks = {
     'organic-keywords-guest-posts': ['hash', 'blue'],
 };
 
+const markSvg = {
+    seed: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.7 2.2a1 1 0 0 0-1.4 0C8.4 5.1 7 8.4 7 12v1.6l-2.3 2.3a1 1 0 0 0 .3 1.6l2.4.9.9 2.4a1 1 0 0 0 1.6.3L12 18.9l2.1 2.2a1 1 0 0 0 1.6-.3l.9-2.4 2.4-.9a1 1 0 0 0 .3-1.6L17 13.6V12c0-3.6-1.4-6.9-4.3-9.8ZM12 12a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z" />
+        </svg>
+    ),
+    star: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2.5a1 1 0 0 1 .9.56l2.58 5.23 5.77.84a1 1 0 0 1 .55 1.7l-4.17 4.07.98 5.75a1 1 0 0 1-1.45 1.05L12 19l-5.16 2.7a1 1 0 0 1-1.45-1.05l.98-5.75-4.17-4.07a1 1 0 0 1 .55-1.7l5.77-.84 2.58-5.23A1 1 0 0 1 12 2.5Z" />
+        </svg>
+    ),
+    badge: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fillRule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.7 8.3a1 1 0 0 0-1.4-1.4L11 13.17l-2.3-2.29a1 1 0 0 0-1.4 1.42l3 3a1 1 0 0 0 1.4 0l5-5Z" clipRule="evenodd" />
+        </svg>
+    ),
+    building: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M4 3a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3Zm3 3v2h2V6H7Zm4 0v2h2V6h-2ZM7 10v2h2v-2H7Zm4 0v2h2v-2h-2Zm-4 4v2h2v-2H7Zm4 0v2h2v-2h-2Zm4-3v2h2v-2h-2Zm0 4v2h2v-2h-2Z" />
+        </svg>
+    ),
+    cpu: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M9 2a1 1 0 0 0-1 1v1H6a2 2 0 0 0-2 2v2H3a1 1 0 1 0 0 2h1v4H3a1 1 0 1 0 0 2h1v2a2 2 0 0 0 2 2h2v1a1 1 0 1 0 2 0v-1h4v1a1 1 0 1 0 2 0v-1h2a2 2 0 0 0 2-2v-2h1a1 1 0 1 0 0-2h-1v-4h1a1 1 0 1 0 0-2h-1V6a2 2 0 0 0-2-2h-2V3a1 1 0 1 0-2 0v1h-4V3a1 1 0 0 0-1-1Zm0 6h6a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+        </svg>
+    ),
+    code: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8.7 16.7a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4l4-4a1 1 0 0 1 1.4 1.4L5.42 12l3.3 3.3a1 1 0 0 1 0 1.4Zm6.6 0a1 1 0 0 0 1.4 0l4-4a1 1 0 0 0 0-1.4l-4-4a1 1 0 0 0-1.4 1.4l3.29 3.3-3.3 3.3a1 1 0 0 0 0 1.4Zm-1.47-12.56a1 1 0 0 1 .76 1.2l-3.2 14a1 1 0 1 1-1.95-.44l3.2-14a1 1 0 0 1 1.2-.76Z" />
+        </svg>
+    ),
+    briefcase: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M9 3a2 2 0 0 0-2 2v1H4a2 2 0 0 0-2 2v3.5h20V8a2 2 0 0 0-2-2h-3V5a2 2 0 0 0-2-2H9Zm0 3V5h6v1H9Zm-7 7.5V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.5h-8v1a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1H2Z" />
+        </svg>
+    ),
+    coins: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 4.02 2 6.5S6.48 11 12 11s10-2.02 10-4.5S17.52 2 12 2Zm-9.9 8.15C2.58 12.64 6.84 14.5 12 14.5s9.42-1.86 9.9-4.35a1 1 0 0 1 .1.45v2.4c0 2.48-4.48 4.5-10 4.5S2 15.48 2 13v-2.4c0-.16.03-.3.1-.45Zm0 5.5C2.58 18.14 6.84 20 12 20s9.42-1.86 9.9-4.35a1 1 0 0 1 .1.45v1.4C22 19.98 17.52 22 12 22S2 19.98 2 17.5v-1.4c0-.16.03-.3.1-.45Z" />
+        </svg>
+    ),
+    health: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Zm1-10.85h2a1 1 0 1 1 0 2h-2v2a1 1 0 1 1-2 0v-2H9a1 1 0 1 1 0-2h2v-2a1 1 0 1 1 2 0v2Z" />
+        </svg>
+    ),
+    book: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3ZM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82Z" />
+        </svg>
+    ),
+    plane: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5Z" />
+        </svg>
+    ),
+    spark: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2Zm7 1.5.9 2.6 2.6.9-2.6.9L19 10.5l-.9-2.6-2.6-.9 2.6-.9L19 3.5Z" />
+        </svg>
+    ),
+    sun: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1ZM3 11h2a1 1 0 1 1 0 2H3a1 1 0 1 1 0-2Zm16 0h2a1 1 0 1 1 0 2h-2a1 1 0 1 1 0-2ZM5.64 4.22a1 1 0 0 1 1.41 0l1.42 1.42a1 1 0 1 1-1.42 1.41L5.64 5.64a1 1 0 0 1 0-1.42Zm10.89 10.9a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.42l-1.42-1.42a1 1 0 0 1 0-1.41Zm1.42-10.9a1 1 0 0 1 0 1.42l-1.42 1.41a1 1 0 0 1-1.41-1.41l1.41-1.42a1 1 0 0 1 1.42 0ZM7.05 15.12a1 1 0 0 1 0 1.41l-1.41 1.42a1 1 0 1 1-1.42-1.42l1.42-1.41a1 1 0 0 1 1.41 0Z" />
+        </svg>
+    ),
+    home: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11.3 2.3a1 1 0 0 1 1.4 0l9 8.2a1 1 0 0 1-.67 1.74H20V20a2 2 0 0 1-2 2h-4v-6h-4v6H6a2 2 0 0 1-2-2v-7.76H2.97a1 1 0 0 1-.67-1.74l9-8.2Z" />
+        </svg>
+    ),
+    bag: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2Zm10 0c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2ZM7.17 14.75l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 20 4H5.21l-.94-2H1v2h2l3.6 7.59-1.35 2.44C4.52 15.37 5.48 17 7 17h12v-2H7.42c-.14 0-.25-.11-.25-.25Z" />
+        </svg>
+    ),
+    car: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h12v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-8l-2.08-5.99ZM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM5 11l1.5-4.5h11L19 11H5Z" />
+        </svg>
+    ),
+    trophy: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2ZM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8Zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1Z" />
+        </svg>
+    ),
+    utensils: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7Zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4Z" />
+        </svg>
+    ),
+    sprout: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z" />
+        </svg>
+    ),
+    scale: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a1 1 0 0 1 1 1v1h5.5a1 1 0 1 1 0 2h-.78l2.58 6.45A3.5 3.5 0 0 1 17 17a3.5 3.5 0 0 1-3.3-4.55L16.28 6H13v13h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3V6H7.72l2.58 6.45A3.5 3.5 0 0 1 7 17a3.5 3.5 0 0 1-3.3-4.55L6.28 6H5.5a1 1 0 1 1 0-2H11V3a1 1 0 0 1 1-1Z" />
+        </svg>
+    ),
+    layers: (
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18 11v2h4v-2h-4Zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61ZM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4ZM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4Zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34Z" />
+        </svg>
+    ),
+};
+
 function MenuMark({ name, tone = 'navy' }) {
+    const svg = markSvg[name];
+
     return (
-        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[16px] leading-none ${markTones[tone] || markTones.navy}`} aria-hidden="true">
-            {markEmoji[name] || markEmoji.layers}
+        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[16px] leading-none ${svg ? 'bg-[#FF4917]/15 text-[#FF4917]' : (markTones[tone] || markTones.navy)}`} aria-hidden="true">
+            {svg || markEmoji[name] || markEmoji.layers}
         </span>
     );
 }
