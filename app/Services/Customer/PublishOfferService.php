@@ -680,10 +680,6 @@ class PublishOfferService
                     continue;
                 }
 
-                if (! is_numeric($row['price'] ?? null) || (float) $row['price'] >= 15) {
-                    continue;
-                }
-
                 $cards[] = [
                     'domain' => (string) $row['domain'],
                     'key' => (string) $row['domain'],
@@ -713,8 +709,6 @@ class PublishOfferService
         if (Schema::hasColumn('websites', 'niche')) {
             $query->where('niche', $primary);
         }
-
-        $query->whereNotNull('price')->where('price', '<', 15);
 
         $sites = $query->get()->sortBy(fn ($site) => abs(((float) ($site->domain_rating ?? 0)) - $target))->take(10);
         $cards = [];

@@ -110,16 +110,18 @@
                 class="tier-panel"
                 role="tabpanel"
                 aria-labelledby="tier-tab-{{ $tab['key'] }}"
-                method="GET"
-                action="{{ route('packages.show', $tab['slug']) }}"
+                method="POST"
+                action="{{ route('shopping.store') }}"
                 data-tier-panel="{{ $tab['key'] }}"
                 data-unit="{{ $quote['unit'] ?? '' }}"
                 data-discount="{{ $tab['discount'] }}"
                 data-custom="{{ $tab['custom'] ? '1' : '0' }}"
                 data-starting="{{ $quote['final'] }}"
-                data-package-url="{{ route('packages.show', $tab['slug']) }}"
                 @if ($tab['key'] !== $active) hidden @endif
             >
+                @csrf
+                <input type="hidden" name="package_slug" value="{{ $tab['slug'] }}">
+                <input type="hidden" name="order_type" value="package">
                 <input type="hidden" name="backlinks" value="{{ $tab['min'] }}" data-tier-count>
                 <input type="hidden" data-tier-input min="{{ $tab['min'] }}" max="{{ $tab['max'] }}" value="{{ $tab['min'] }}">
                 <p class="tier-kicker">Your selection</p>
@@ -157,7 +159,7 @@
             </div>
             <p class="tier-final-label" data-live="final-label">Final price</p>
             <p class="tier-final price-live" data-live="final"></p>
-            <a class="tier-go" data-tier-go href="{{ route('packages.show', $tabs[0]['slug']) }}?backlinks={{ $tabs[0]['min'] ?? 1 }}">Buy now</a>
+            <button class="tier-go" type="button" data-tier-submit>Choose websites</button>
         </div>
     </div>
 </div>
@@ -214,10 +216,6 @@
             box.querySelector('[data-live="discount"]').textContent = '-' + money(discount);
         }
         box.querySelector('[data-live="final-label"]').textContent = custom ? 'Starting price' : 'Final price';
-        var go = box.querySelector('[data-tier-go]');
-        if (go) {
-            go.setAttribute('href', panel.getAttribute('data-package-url') + '?backlinks=' + quantity);
-        }
         var finalNode = box.querySelector('[data-live="final"]');
         finalNode.textContent = money(finalPrice);
         finalNode.classList.remove('price-live');
@@ -266,6 +264,13 @@
             paint(panel);
         });
     });
+    var submit = box.querySelector('[data-tier-submit]');
+    if (submit) {
+        submit.addEventListener('click', function () {
+            var panel = activePanel();
+            if (panel) panel.requestSubmit();
+        });
+    }
     var first = activePanel();
     if (first) paint(first);
     });

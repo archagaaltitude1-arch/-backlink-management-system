@@ -14,11 +14,11 @@ class PublisherListingTest extends TestCase
     {
         config(['marketplace.demo' => false]);
 
-        $website = Website::query()->create([
+        Website::query()->create([
             'website_name' => 'Ledger Filters',
             'domain' => 'ledgerfilters.example',
             'url' => 'https://ledgerfilters.example',
-            'niche' => 'AI Agents & Automation',
+            'niche' => 'Technology',
             'domain_rating' => 44,
             'domain_authority' => 38,
             'trust_flow' => 20,
@@ -40,8 +40,7 @@ class PublisherListingTest extends TestCase
             ->assertSee('sample figures', false)
             ->assertSee('Guest post')
             ->assertSee('Buy now')
-            ->assertSee('class="c-price"', false)
-            ->assertSee('href="'.route('publish.show', $website->id).'"', false)
+            ->assertSee('href="'.route('publish.show', 'signaldesk-technology.example').'"', false)
             ->assertDontSee('farmpulse.example');
 
         $this->assertMatchesRegularExpression(
@@ -53,12 +52,13 @@ class PublisherListingTest extends TestCase
             $publishers->getContent()
         );
 
-        $this->get('/niches/ai-agents-automation')
+        $this->get('/niches/technology')
             ->assertOk()
             ->assertSee('ledgerfilters.example')
-            ->assertDontSee('signaldesk-ai-agents-automation.example')
+            ->assertSee('signaldesk-technology.example')
+            ->assertSee('lanternlab-technology.example')
             ->assertSee('Buy now')
-            ->assertSee('href="'.route('publish.show', $website->id).'"', false)
+            ->assertSee('href="'.route('publish.show', 'signaldesk-technology.example').'"', false)
             ->assertSee('nd-spark', false)
             ->assertSee('No. of backlinks', false)
             ->assertSee('Semrush traffic', false)

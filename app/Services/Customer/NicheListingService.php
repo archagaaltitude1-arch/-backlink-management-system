@@ -28,7 +28,7 @@ class NicheListingService
 
         $listing = $this->publicRows($name);
         $demo = $listing['demo'];
-        $rows = $this->withListingPrices($listing['rows']);
+        $rows = $listing['rows'];
 
         $all = collect($rows);
         $filtered = $this->sortRows($this->applyFilters($all, $filters), (string) ($filters['sort'] ?? 'traffic_desc'));
@@ -98,14 +98,14 @@ class NicheListingService
             $live = $this->allLiveRows();
 
             if ($live !== []) {
-                return ['demo' => false, 'rows' => $live];
+                return ['demo' => false, 'rows' => $this->withCatalogComparisonRows($live)];
             }
         }
 
         $rows = [];
         $seen = [];
 
-        foreach (DemoNicheData::rowsFor(DemoNicheData::names()[0]) as $row) {
+        foreach (DemoNicheData::rowsFor('Technology') as $row) {
             $key = mb_strtolower((string) $row['domain']);
 
             if ($key === '' || isset($seen[$key])) {
@@ -117,42 +117,6 @@ class NicheListingService
         }
 
         return ['demo' => true, 'rows' => $rows];
-    }
-
-    /**
-     * Fast limited sample of unique publisher rows for the home page.
-     *
-     * @return list<array<string, mixed>>
-     */
-    public function sampleRows(int $limit = 4): array
-    {
-        if (! config('marketplace.demo')) {
-            $live = $this->allLiveRows($limit);
-
-            if ($live !== []) {
-                return $live;
-            }
-        }
-
-        $rows = [];
-        $seen = [];
-
-        foreach (DemoNicheData::rowsFor(DemoNicheData::names()[0]) as $row) {
-            $key = mb_strtolower((string) $row['domain']);
-
-            if ($key === '' || isset($seen[$key])) {
-                continue;
-            }
-
-            $seen[$key] = true;
-            $rows[] = $row;
-
-            if (count($rows) >= $limit) {
-                break;
-            }
-        }
-
-        return $rows;
     }
 
     private function nameForSlug(string $slug): ?string
@@ -167,19 +131,30 @@ class NicheListingService
     }
 
     /**
-     * Publisher rows for one niche. Live mode lists stored websites only, so
-     * empty niches stay empty until an admin assigns sites. Demo mode uses
-     * sample publishers, including niche-specific dummy tables.
+     * Publisher rows for one niche. Empty niches get their own sample publishers
+     * instead of the shared agriculture catalogue. Agriculture keeps that catalogue
+     * when it has no stored websites.
      *
      * @return array{demo: bool, rows: list<array<string, mixed>>}
      */
     private function publicRows(string $name): array
     {
         if (! config('marketplace.demo')) {
-            return [
-                'demo' => false,
-                'rows' => $this->liveRows($name),
-            ];
+            $live = $this->liveRows($name);
+
+            if ($live !== []) {
+                return [
+                    'demo' => false,
+                    'rows' => $this->withComparisonRows($live, $name),
+                ];
+            }
+
+            if (! in_array('agriculture-farming', DemoNicheData::slugsFor($name), true)) {
+                return [
+                    'demo' => true,
+                    'rows' => DemoNicheData::extraRows($name),
+                ];
+            }
         }
 
         return [
@@ -243,7 +218,7 @@ class NicheListingService
                 $query->where('status', 'active');
             }
 
-            return $query->orderBy('id')->pluck('niche_name')
+            return $query->pluck('niche_name')
                 ->filter(fn ($name) => is_string($name) && $name !== '')
                 ->values()
                 ->all();
@@ -300,7 +275,7 @@ class NicheListingService
     /**
      * @return list<array<string, mixed>>
      */
-    private function allLiveRows(?int $limit = null): array
+    private function allLiveRows(): array
     {
         if (! class_exists(Website::class) || ! Schema::hasTable('websites')) {
             return [];
@@ -321,10 +296,6 @@ class NicheListingService
                 $query->with('niches');
             }
 
-            if ($limit !== null) {
-                $query->limit($limit * 3);
-            }
-
             $rows = [];
             $seen = [];
 
@@ -339,16 +310,75 @@ class NicheListingService
 
                 $seen[$key] = true;
                 $rows[] = $row;
-
-                if ($limit !== null && count($rows) >= $limit) {
-                    break;
-                }
             }
 
             return $rows;
         } catch (Throwable) {
             return [];
         }
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $live
+     * @return list<array<string, mixed>>
+     */
+    private function withComparisonRows(array $live, string $niche): array
+    {
+        $rows = $live;
+        $seen = [];
+
+        foreach ($live as $row) {
+            $seen[mb_strtolower((string) ($row['domain'] ?? ''))] = true;
+        }
+
+        foreach (DemoNicheData::extraRows($niche) as $row) {
+            $key = mb_strtolower((string) $row['domain']);
+
+            if ($key === '' || isset($seen[$key])) {
+                continue;
+            }
+
+            $seen[$key] = true;
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $live
+     * @return list<array<string, mixed>>
+     */
+    private function withCatalogComparisonRows(array $live): array
+    {
+        $rows = $live;
+        $seen = [];
+        $niches = [];
+
+        foreach ($live as $row) {
+            $seen[mb_strtolower((string) ($row['domain'] ?? ''))] = true;
+
+            foreach ($row['niches'] ?? [] as $niche) {
+                if (is_string($niche) && $niche !== '') {
+                    $niches[$niche] = true;
+                }
+            }
+        }
+
+        foreach (array_keys($niches) as $niche) {
+            foreach (DemoNicheData::extraRows($niche) as $row) {
+                $key = mb_strtolower((string) $row['domain']);
+
+                if ($key === '' || isset($seen[$key])) {
+                    continue;
+                }
+
+                $seen[$key] = true;
+                $rows[] = $row;
+            }
+        }
+
+        return $rows;
     }
 
     /**
@@ -434,55 +464,6 @@ class NicheListingService
         ];
 
         return $this->sampleMetrics($row);
-    }
-
-    /**
-     * Public listing pages show publisher prices inside a display band.
-     *
-     * @param  list<array<string, mixed>>  $rows
-     * @return list<array<string, mixed>>
-     */
-    public function withListingPrices(array $rows, float $floor = 5.0, float $ceiling = 15.0): array
-    {
-        $values = [];
-
-        foreach ($rows as $row) {
-            if (is_numeric($row['price'] ?? null)) {
-                $values[] = (float) $row['price'];
-            }
-        }
-
-        if ($values === []) {
-            return $rows;
-        }
-
-        $min = min($values);
-        $max = max($values);
-
-        if ($min >= $floor && $max <= $ceiling) {
-            return $rows;
-        }
-
-        foreach ($rows as $index => $row) {
-            $rows[$index]['price'] = $this->listingPrice($row['price'] ?? null, $min, $max, $floor, $ceiling);
-        }
-
-        return $rows;
-    }
-
-    private function listingPrice(mixed $price, float $min, float $max, float $floor, float $ceiling): ?float
-    {
-        if (! is_numeric($price)) {
-            return null;
-        }
-
-        if ($max <= $min) {
-            return round(($floor + $ceiling) / 2, 2);
-        }
-
-        $scaled = $floor + ((((float) $price) - $min) / ($max - $min)) * ($ceiling - $floor);
-
-        return round(min($ceiling, max($floor, $scaled)), 2);
     }
 
     /**

@@ -262,9 +262,7 @@ const markEmoji = {
     heart: '❤️',
     book: '🎓',
     plane: '✈️',
-    spark: '✨',
-    eye: '👁️',
-    mic: '🎙️',
+    spark: '👗',
     sun: '☀️',
     home: '🏠',
     bag: '🛒',
@@ -312,20 +310,24 @@ const serviceMarks = {
 };
 
 const nicheMarks = {
-    'AI Agents & Automation': ['cpu', 'blue'],
-    'Data Analytics & Business Intelligence': ['chart', 'green'],
-    'Data Engineering & AI Integration': ['layers', 'navy'],
-    'AI Infrastructure & MLOps': ['gauge', 'slate'],
-    'Software Development & DevOps': ['code', 'violet'],
-    'IoT & Industrial AI': ['cpu', 'teal'],
-    'Cybersecurity & Compliance': ['shield', 'navy'],
-    'Computer Vision & Visual AI': ['eye', 'rose'],
-    'Voice & Conversational AI': ['mic', 'sky'],
-    'Energy & Climate Technology': ['sun', 'green'],
-    'Marketing & E-Commerce AI': ['bag', 'violet'],
-    'FinTech & Financial AI': ['coins', 'green'],
-    'Education Technology (EdTech)': ['book', 'amber'],
-    'Health, Fitness & Wellness Technology': ['health', 'rose'],
+    Technology: ['cpu', 'blue'],
+    'Software & IT': ['code', 'violet'],
+    'Software and IT': ['code', 'violet'],
+    Business: ['briefcase', 'navy'],
+    Finance: ['coins', 'green'],
+    Health: ['health', 'rose'],
+    Education: ['book', 'amber'],
+    Travel: ['plane', 'sky'],
+    'Fashion & Beauty': ['spark', 'rose'],
+    'Fashion and Beauty': ['spark', 'rose'],
+    Lifestyle: ['sun', 'amber'],
+    'Real Estate': ['home', 'teal'],
+    'E-commerce': ['bag', 'violet'],
+    Automotive: ['car', 'slate'],
+    Sports: ['trophy', 'green'],
+    Food: ['utensils', 'brand'],
+    'Agriculture & Farming': ['sprout', 'green'],
+    Legal: ['scale', 'navy'],
 };
 
 const packageMarks = {
@@ -595,11 +597,6 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                         {navSections.map((section) => (
                             <DrawerSection key={section.id} section={section} shell={shell} path={path} open={expanded === section.id} onToggle={() => setExpanded((value) => (value === section.id ? null : section.id))} />
                         ))}
-                        <li>
-                            <A href="/contact" className={rowClass(inSection('/contact', path))} aria-current={inSection('/contact', path) ? 'page' : undefined}>
-                                <span className="flex items-center gap-2.5"><ActiveDot show={inSection('/contact', path)} />Contact</span>
-                            </A>
-                        </li>
                     </ul>
 
                     <div className="mt-5 grid grid-cols-2 gap-2 border-t border-white/10 pt-5">

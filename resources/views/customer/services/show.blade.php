@@ -254,28 +254,33 @@
             @php
                 $pointTones = ['is-brand', 'is-blue', 'is-green', 'is-amber'];
                 $areaTones = [
-                    'AI Agents & Automation' => 'is-blue',
-                    'FinTech & Financial AI' => 'is-green',
-                    'Cybersecurity & Compliance' => 'is-navy',
-                    'Data Analytics & Business Intelligence' => 'is-violet',
-                    'Energy & Climate Technology' => 'is-green',
-                    'Education Technology (EdTech)' => 'is-amber',
+                    'Technology' => 'is-blue',
+                    'Finance' => 'is-green',
+                    'Health' => 'is-rose',
+                    'Business' => 'is-violet',
+                    'Travel & Lifestyle' => 'is-sky',
+                    'Education' => 'is-amber',
                 ];
                 $nicheTones = [
-                    'AI Agents & Automation' => 'is-blue',
-                    'Data Analytics & Business Intelligence' => 'is-green',
-                    'Data Engineering & AI Integration' => 'is-navy',
-                    'AI Infrastructure & MLOps' => 'is-slate',
-                    'Software Development & DevOps' => 'is-violet',
-                    'IoT & Industrial AI' => 'is-teal',
-                    'Cybersecurity & Compliance' => 'is-navy',
-                    'Computer Vision & Visual AI' => 'is-rose',
-                    'Voice & Conversational AI' => 'is-sky',
-                    'Energy & Climate Technology' => 'is-green',
-                    'Marketing & E-Commerce AI' => 'is-violet',
-                    'FinTech & Financial AI' => 'is-green',
-                    'Education Technology (EdTech)' => 'is-amber',
-                    'Health, Fitness & Wellness Technology' => 'is-rose',
+                    'Technology' => 'is-blue',
+                    'Software & IT' => 'is-violet',
+                    'Software and IT' => 'is-violet',
+                    'Business' => 'is-navy',
+                    'Finance' => 'is-green',
+                    'Health' => 'is-rose',
+                    'Education' => 'is-amber',
+                    'Travel' => 'is-sky',
+                    'Fashion & Beauty' => 'is-rose',
+                    'Fashion and Beauty' => 'is-rose',
+                    'Lifestyle' => 'is-amber',
+                    'Real Estate' => 'is-teal',
+                    'E-commerce' => 'is-violet',
+                    'Automotive' => 'is-slate',
+                    'Sports' => 'is-green',
+                    'Food' => 'is-brand',
+                    'Agriculture & Farming' => 'is-green',
+                    'Agriculture and Farming' => 'is-green',
+                    'Legal' => 'is-navy',
                 ];
             @endphp
             @if (! empty($page['areas_points']))
@@ -340,7 +345,6 @@
             'embeddedTitle' => 'Buy Niche Edits Backlinks',
             'embeddedLead' => 'Websites that allow link insertions. Choose a relevant publisher and we place your link in an existing article on that site.',
             'insertionPrice' => true,
-            'priceMaxOptions' => [8, 10, 12],
         ])
     @else
     <section id="packages" class="scroll-mt-24" aria-labelledby="packages-heading">

@@ -49,23 +49,9 @@ class WebsiteDetailsTest extends TestCase
     {
         config(['marketplace.demo' => false]);
 
-        Website::query()->create([
-            'website_name' => 'Class Desk',
-            'domain' => 'classdesk.example',
-            'url' => 'https://classdesk.example',
-            'niche' => 'Education Technology (EdTech)',
-            'domain_rating' => 46,
-            'domain_authority' => 41,
-            'trust_flow' => 30,
-            'page_authority' => 27,
-            'monthly_traffic' => 29000,
-            'price' => 105,
-            'status' => 'active',
-        ]);
-
-        $this->get('/marketplace/classdesk.example')
+        $this->get('/marketplace/signaldesk-education.example')
             ->assertOk()
-            ->assertSee('About classdesk.example');
+            ->assertSee('About signaldesk-education.example');
     }
 
     public function test_live_publisher_opens_the_profile_by_domain(): void

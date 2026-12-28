@@ -26,8 +26,7 @@ class PublishPageTest extends TestCase
     {
         $this->get('/publish/farmpulse.example')
             ->assertOk()
-            ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on farmpulse.example', false)
-            ->assertSee('pb-type-highlight', false)
+            ->assertSee('Publish a Guest Post on farmpulse.example')
             ->assertSee('Site ID')
             ->assertSee('Authority')
             ->assertSee('Trust')
@@ -53,79 +52,61 @@ class PublishPageTest extends TestCase
     {
         config(['marketplace.demo' => false]);
 
-        Website::query()->create([
-            'website_name' => 'Class Desk',
-            'domain' => 'classdesk.example',
-            'url' => 'https://classdesk.example',
-            'niche' => 'Education Technology (EdTech)',
-            'domain_rating' => 46,
-            'domain_authority' => 41,
-            'trust_flow' => 30,
-            'page_authority' => 27,
-            'monthly_traffic' => 29000,
-            'price' => 105,
-            'status' => 'active',
-        ]);
-
-        $this->get('/publish/classdesk.example')
+        $this->get('/publish/signaldesk-education.example')
             ->assertOk()
-            ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on classdesk.example', false);
+            ->assertSee('Publish a Guest Post on signaldesk-education.example');
     }
 
     public function test_and_niche_sample_publishers_open_the_publish_page(): void
     {
         config(['marketplace.demo' => false]);
 
-        Website::query()->create([
-            'website_name' => 'Tech Ledger',
-            'domain' => 'techledger.example',
-            'url' => 'https://techledger.example',
-            'niche' => 'Software Development & DevOps',
-            'domain_rating' => 62,
-            'domain_authority' => 54,
-            'trust_flow' => 41,
-            'page_authority' => 38,
-            'monthly_traffic' => 85000,
-            'price' => 180,
-            'status' => 'active',
+        Niche::query()->create([
+            'niche_name' => 'Software and IT',
+            'description' => 'Software development, IT services, and infrastructure.',
         ]);
 
-        $page = $this->get('/niches/software-development-and-devops');
+        $page = $this->get('/niches/software-it');
 
         $page->assertOk()
-            ->assertSee('techledger.example');
+            ->assertSee('signaldesk-software-and-it.example');
 
-        preg_match_all('#/publish/([a-z0-9.-]+)#', $page->getContent(), $matches);
-        $sites = array_values(array_unique($matches[1]));
+        preg_match_all('#/publish/([a-z0-9.-]+\.example)#', $page->getContent(), $matches);
+        $domains = array_values(array_unique($matches[1]));
 
-        $this->assertNotEmpty($sites);
+        $this->assertNotEmpty($domains);
 
-        foreach ($sites as $site) {
-            $this->get('/publish/'.$site)
+        foreach ($domains as $domain) {
+            $this->get('/publish/'.$domain)
                 ->assertOk()
-                ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on techledger.example', false);
+                ->assertSee('Publish a Guest Post on '.$domain);
         }
 
-        $this->get('/marketplace/techledger.example')
+        $this->get('/marketplace/signaldesk-software-and-it.example')
             ->assertOk()
-            ->assertSee('techledger.example');
+            ->assertSee('href="'.route('publish.show', 'signaldesk-software-and-it.example').'"', false);
 
         $this->withHeader('X-Backlink-Spa', '1')
-            ->get('/publish/techledger.example')
+            ->get('/publish/signaldesk-software-and-it.example')
             ->assertOk()
             ->assertJsonPath('view', 'customer.publish.show')
-            ->assertJsonPath('data.offer.domain', 'techledger.example');
+            ->assertJsonPath('data.offer.domain', 'signaldesk-software-and-it.example');
     }
 
     public function test_sample_publishers_on_a_live_niche_open_the_publish_page(): void
     {
         config(['marketplace.demo' => false]);
 
+        Niche::query()->create([
+            'niche_name' => 'Fashion and Beauty',
+            'description' => 'Apparel, style, and beauty products.',
+        ]);
+
         $website = Website::query()->create([
             'website_name' => 'Runway Note',
             'domain' => 'runwaynote.example',
             'url' => 'https://runwaynote.example',
-            'niche' => 'Computer Vision & Visual AI',
+            'niche' => 'Fashion and Beauty',
             'domain_rating' => 39,
             'domain_authority' => 34,
             'trust_flow' => 24,
@@ -135,26 +116,26 @@ class PublishPageTest extends TestCase
             'status' => 'active',
         ]);
 
-        $page = $this->get('/niches/computer-vision-visual-ai');
+        $page = $this->get('/niches/fashion-beauty');
 
         $page->assertOk()
             ->assertSee('runwaynote.example')
-            ->assertDontSee('lookbookdaily.example');
+            ->assertSee('signaldesk-fashion-and-beauty.example');
 
         $this->get(route('publishers.index'))
             ->assertOk()
-            ->assertSee('href="'.route('publish.show', $website->id).'"', false);
+            ->assertSee('href="'.route('publish.show', 'signaldesk-fashion-and-beauty.example').'"', false);
 
         $this->get('/publish/'.$website->id)
             ->assertOk()
-            ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on runwaynote.example', false);
+            ->assertSee('Publish a Guest Post on runwaynote.example');
 
-        preg_match_all('#/publish/([a-z0-9.-]+)#', $page->getContent(), $matches);
+        preg_match_all('#/publish/([a-z0-9.-]+\.example)#', $page->getContent(), $matches);
 
-        foreach (array_unique($matches[1]) as $site) {
-            $this->get('/publish/'.$site)
+        foreach (array_unique($matches[1]) as $domain) {
+            $this->get('/publish/'.$domain)
                 ->assertOk()
-                ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on runwaynote.example', false);
+                ->assertSee('Publish a Guest Post on '.$domain);
         }
     }
 
@@ -167,28 +148,13 @@ class PublishPageTest extends TestCase
             'description' => 'Animal care and pet products.',
         ]);
 
-        Website::query()->create([
-            'website_name' => 'Pet Desk',
-            'domain' => 'petdesk.example',
-            'url' => 'https://petdesk.example',
-            'niche' => 'Pets',
-            'domain_rating' => 32,
-            'domain_authority' => 28,
-            'trust_flow' => 18,
-            'page_authority' => 20,
-            'monthly_traffic' => 9000,
-            'price' => 80,
-            'status' => 'active',
-        ]);
-
         $this->get('/niches/pets')
             ->assertOk()
-            ->assertSee('petdesk.example')
-            ->assertDontSee('signaldesk-pets.example');
+            ->assertSee('signaldesk-pets.example');
 
-        $this->get('/publish/petdesk.example')
+        $this->get('/publish/signaldesk-pets.example')
             ->assertOk()
-            ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on petdesk.example', false);
+            ->assertSee('Publish a Guest Post on signaldesk-pets.example');
     }
 
     public function test_live_publisher_opens_the_publish_page_by_domain(): void
@@ -199,7 +165,7 @@ class PublishPageTest extends TestCase
             'website_name' => 'Class Desk',
             'domain' => 'classdesk.example',
             'url' => 'https://classdesk.example',
-            'niche' => 'Education Technology (EdTech)',
+            'niche' => 'Education',
             'domain_rating' => 46,
             'domain_authority' => 41,
             'trust_flow' => 30,
@@ -211,7 +177,7 @@ class PublishPageTest extends TestCase
 
         $this->get('/publish/classdesk.example')
             ->assertOk()
-            ->assertSee('Publish a <mark class="pb-type-highlight" data-publish-service>Guest Post</mark> on classdesk.example', false);
+            ->assertSee('Publish a Guest Post on classdesk.example');
     }
 
     public function test_added_website_shows_language_and_publisher_flags(): void
@@ -222,7 +188,7 @@ class PublishPageTest extends TestCase
             'website_name' => 'Added Site',
             'domain' => 'added-site.example',
             'url' => 'https://added-site.example',
-            'niche' => 'AI Agents & Automation',
+            'niche' => 'Technology',
             'domain_rating' => 45,
             'domain_authority' => 38,
             'trust_flow' => 22,
@@ -234,7 +200,7 @@ class PublishPageTest extends TestCase
 
         $this->get('/publish/added-site.example')
             ->assertSeeInOrder([
-                'AI Agents & Automation',
+                'Technology',
                 'Primary category',
                 'Dutch',
                 'Language',
@@ -272,7 +238,7 @@ class PublishPageTest extends TestCase
             'website_name' => 'Review Site',
             'domain' => 'reviewsite.example',
             'url' => 'https://reviewsite.example',
-            'niche' => 'AI Agents & Automation',
+            'niche' => 'Technology',
             'domain_rating' => 40,
             'domain_authority' => 30,
             'trust_flow' => 20,

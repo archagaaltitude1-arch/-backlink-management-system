@@ -100,7 +100,7 @@ function ContactMark({ name }) {
 function ContactScreen({ page }) {
     const settings = page?.shell?.settings || {};
     const company = companyLines(settings);
-    const email = 'info@linksbee.io';
+    const email = settings.companyEmail || settings.supportEmail || '';
     const phone = settings.phoneNumber || '';
     const office = [company.name, company.postal].filter(Boolean).join('. ');
     const channels = [
@@ -187,7 +187,7 @@ function ContactScreen({ page }) {
 
         setSending(true);
         setSent(false);
-        setNote('Sending....');
+        setNote('');
 
         if (recaptchaSiteKey) {
             try {
@@ -270,16 +270,14 @@ function ContactScreen({ page }) {
             </section>
             <section className="relative z-10 -mt-14 px-6 pb-16 lg:px-14" aria-label="Contact details and form">
                 <div className="mx-auto grid w-full max-w-[1120px] items-start gap-5 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
-                    <aside className="relative overflow-hidden rounded-3xl border border-[#F1E3DD] bg-gradient-to-br from-white via-white to-[#FFF4EF] p-6 shadow-[0_30px_60px_-30px_rgba(21,32,41,0.35)] lg:p-7">
-                        <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand via-[#FF8A5C] to-brand" aria-hidden="true" />
-                        <span className="pointer-events-none absolute -right-16 -bottom-20 h-56 w-56 rounded-full bg-brand/10 blur-3xl" aria-hidden="true" />
-                        <h2 className="relative text-xl font-extrabold!">Reach us directly</h2>
+                    <aside className="rounded-3xl border border-[#E3E5E8] bg-white p-6 shadow-[0_18px_40px_rgba(21,32,41,0.08)] lg:p-7">
+                        <h2 className="text-xl font-extrabold!">Reach us directly</h2>
                         <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">Prefer email or a call? Use the details below, or send a message beside them.</p>
-                        <ul className="relative mt-5 grid gap-3">
+                        <ul className="mt-5 grid gap-3">
                             {channels.map((channel) => {
                                 const inner = (
                                     <>
-                                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand to-[#FF7A45] text-white shadow-[0_8px_18px_-8px_rgba(255,73,23,0.7)] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"><ContactMark name={channel.icon} /></span>
+                                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FFF1EC] text-brand-dark"><ContactMark name={channel.icon} /></span>
                                         <span>
                                             <span className="block text-xs font-extrabold! tracking-[0.06em] text-[#4A5560] uppercase">{channel.label}</span>
                                             <span className="mt-1 block text-[15px] leading-6 font-bold text-navy">{channel.value}</span>
@@ -290,32 +288,28 @@ function ContactScreen({ page }) {
                                 return (
                                     <li key={channel.label}>
                                         {channel.href ? (
-                                            <a href={channel.href} className="group flex items-start gap-3.5 rounded-2xl border border-[#E9ECEF] bg-white/90 p-4 shadow-[0_10px_24px_-18px_rgba(21,32,41,0.4)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-[0_18px_32px_-18px_rgba(255,73,23,0.45)] motion-reduce:transition-none">{inner}</a>
+                                            <a href={channel.href} className="flex items-start gap-3.5 rounded-2xl border border-[#E3E5E8] bg-[#F7F8FA] p-4 hover:border-brand hover:bg-[#FFF8F6]">{inner}</a>
                                         ) : (
-                                            <div className="group flex items-start gap-3.5 rounded-2xl border border-[#E9ECEF] bg-white/90 p-4 shadow-[0_10px_24px_-18px_rgba(21,32,41,0.4)] backdrop-blur-sm">{inner}</div>
+                                            <div className="flex items-start gap-3.5 rounded-2xl border border-[#E3E5E8] bg-[#F7F8FA] p-4">{inner}</div>
                                         )}
                                     </li>
                                 );
                             })}
                         </ul>
-                        <div className="relative mt-5 overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#152029,#243844)] p-5 text-white shadow-[0_16px_32px_-18px_rgba(21,32,41,0.7)] ring-1 ring-white/10">
-                            <span className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-brand/35 blur-2xl" aria-hidden="true" />
-                            <span className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-brand to-[#FF8A5C]" aria-hidden="true" />
-                            <p className="relative text-xs font-extrabold! tracking-[0.08em] text-[#FFB399] uppercase">Response time</p>
-                            <p className="relative mt-2 text-sm leading-6 text-white/80">We reply within one business day, Monday to Friday. Questions about an active campaign are answered first.</p>
+                        <div className="mt-5 rounded-2xl bg-[linear-gradient(135deg,#152029,#243844)] p-5 text-white">
+                            <p className="text-xs font-extrabold! tracking-[0.08em] text-[#FFB399] uppercase">Response time</p>
+                            <p className="mt-2 text-sm leading-6 text-white/80">We reply within one business day, Monday to Friday. Questions about an active campaign are answered first.</p>
                         </div>
                     </aside>
-                    <div className="relative overflow-hidden rounded-3xl border border-[#E3E8EE] bg-gradient-to-br from-white via-white to-[#F1F6FC] p-6 shadow-[0_30px_60px_-30px_rgba(21,32,41,0.35)] lg:p-8">
-                        <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#152029] via-brand to-[#152029]" aria-hidden="true" />
-                        <span className="pointer-events-none absolute -top-20 -right-20 h-56 w-56 rounded-full bg-[#3D7BC4]/10 blur-3xl" aria-hidden="true" />
-                        <h2 className="relative text-xl font-extrabold!">Send a message</h2>
-                        <p className="relative mt-2 text-[15px] leading-6 text-[#4A5560]">Tell us what you need. We will follow up with the next step.</p>
-                        <div className="relative mt-5 flex flex-wrap gap-2" role="group" aria-label="Quick topics">
+                    <div className="rounded-3xl border border-[#E3E5E8] bg-white p-6 shadow-[0_18px_40px_rgba(21,32,41,0.08)] lg:p-8">
+                        <h2 className="text-xl font-extrabold!">Send a message</h2>
+                        <p className="mt-2 text-[15px] leading-6 text-[#4A5560]">Tell us what you need. We will follow up with the next step.</p>
+                        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Quick topics">
                             {contactTopics.map((item) => (
-                                <button key={item} type="button" className={`min-h-10 rounded-full border px-3.5 text-sm font-extrabold! transition-all duration-200 active:scale-95 ${item === topic ? 'border-transparent bg-gradient-to-r from-brand to-[#FF7A45] text-white shadow-[0_8px_18px_-8px_rgba(255,73,23,0.65)]' : 'border-[#E3E5E8] bg-white text-navy hover:-translate-y-0.5 hover:border-brand hover:text-brand-dark'}`} aria-pressed={item === topic} onClick={() => setTopic(item)}>{item}</button>
+                                <button key={item} type="button" className={`min-h-10 rounded-full border px-3.5 text-sm font-extrabold! ${item === topic ? 'border-brand bg-[#FFF1EC] text-brand-dark' : 'border-[#E3E5E8] bg-white text-navy hover:border-brand'}`} aria-pressed={item === topic} onClick={() => setTopic(item)}>{item}</button>
                             ))}
                         </div>
-                        <form className="relative mt-5 grid gap-4" onSubmit={onSubmit}>
+                        <form className="mt-5 grid gap-4" onSubmit={onSubmit}>
                             <input type="hidden" name="topic" value={topic} />
                             <input type="hidden" name="subject" value={`BacklinkPro contact: ${topic}`} />
                             <div className="grid gap-4 sm:grid-cols-2">
@@ -338,7 +332,7 @@ function ContactScreen({ page }) {
                                 </div>
                             ) : null}
                             <button className="inline-flex min-h-[52px] items-center justify-center rounded-xl bg-gradient-to-r from-brand-dark to-brand px-6 text-[15px] font-extrabold! text-white shadow-[0_12px_26px_-12px_rgba(255,73,23,0.7)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_32px_-12px_rgba(255,73,23,0.8)] active:translate-y-0 disabled:opacity-60 disabled:hover:translate-y-0" type="submit" disabled={sending}>
-                                {sending ? 'Sending....' : 'Send message'}
+                                {sending ? 'Sending…' : 'Send message'}
                             </button>
                         </form>
                         {note ? <p className={`mt-3 text-sm font-bold ${sent ? 'text-emerald-700' : 'text-brand-dark'}`} role="status">{note}</p> : null}
@@ -358,7 +352,7 @@ function ServiceScreen({ page, send }) {
     return <ServicePage page={page} send={send} />;
 }
 
-function PackagesScreen({ page }) {
+function PackagesScreen({ page, send }) {
     const selections = page.data.packageSelections || [];
     const [service, setService] = useState(selections[0]?.slug || '');
     const current = selections.find((item) => item.slug === service) || selections[0];
@@ -377,7 +371,7 @@ function PackagesScreen({ page }) {
                         );
                     })}
                 </div>
-                {current?.tabs?.length ? <div className="mt-6"><PackageTabs key={current.slug} tabs={current.tabs} /></div> : null}
+                {current?.tabs?.length ? <div className="mt-6"><PackageTabs key={current.slug} tabs={current.tabs} send={send} /></div> : null}
             </div>
         </section>
     );
@@ -630,7 +624,6 @@ function PublishersScreen({ page, send }) {
     const lead = country.label
         ? `This chart lists only the publisher websites whose strongest traffic comes from ${country.label}.`
         : (page.data.site?.detail || page.data.lead || 'Every publisher website on this list is included. Filter by the niche, language, metrics and price stored on each site, then open the one you want.');
-    const nicheEditPrices = page.data.site?.kind === 'niche-edit';
 
     return (
         <>
@@ -639,7 +632,6 @@ function PublishersScreen({ page, send }) {
                 rows={page.data.rows || []}
                 shell={page.shell}
                 send={send}
-                buyAfterPrice
                 title={heading}
                 lead={lead}
                 breadcrumb={country.label || page.data.defaultType || page.data.site?.label || 'Publisher list'}
@@ -648,8 +640,6 @@ function PublishersScreen({ page, send }) {
                 defaults={{ dr: page.data.defaultDr || '', type: page.data.defaultType || '', country: country.code || '' }}
                 paidLabel={page.data.paidLabel || ''}
                 sampleNote={(page.data.rows || []).some((row) => row.sample_metrics)}
-                priceMinOptions={nicheEditPrices ? [6, 8, 10] : undefined}
-                priceMaxOptions={nicheEditPrices ? [8, 10, 12] : undefined}
             />
         </>
     );
@@ -717,7 +707,7 @@ function NicheScreen({ page, search, send }) {
                         <div className="space-y-3">
                             {websites.map((row) => <NicheCard key={row.domain} row={row} />)}
                         </div>
-                    ) : <PublisherTable rows={websites} shell={page.shell} send={send} buyAfterPrice />}
+                    ) : <PublisherTable rows={websites} shell={page.shell} send={send} />}
                     <div className="flex flex-wrap gap-2">
                         {(page.data.websites?.links || []).filter((link) => link.url).map((link) => (
                             <A key={`${link.url}-${link.label}`} href={link.url} className={`inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-bold ${link.active ? 'bg-brand-dark text-white' : 'border border-[#E3E5E8] bg-white'}`}>{String(link.label).replace(/<[^>]+>/g, '')}</A>
@@ -818,14 +808,11 @@ function SitesScreen({ page }) {
 }
 
 function SiteCollectionScreen({ page, send }) {
-    const nicheEditPrices = page.data.site?.kind === 'niche-edit';
-
     return (
         <PublisherBoard
             rows={page.data.rows || []}
             shell={page.shell}
             send={send}
-            buyAfterPrice
             title={page.data.site?.headline || page.data.site?.label || 'Sites'}
             lead={page.data.site?.detail || ''}
             breadcrumb={page.data.site?.label || 'Sites'}
@@ -833,8 +820,6 @@ function SiteCollectionScreen({ page, send }) {
             categories={page.data.categories || {}}
             defaults={{ dr: page.data.defaultDr || '', type: page.data.defaultType || '' }}
             sampleNote={(page.data.rows || []).some((row) => row.sample_metrics)}
-            priceMinOptions={nicheEditPrices ? [6, 8, 10] : undefined}
-            priceMaxOptions={nicheEditPrices ? [8, 10, 12] : undefined}
         />
     );
 }
@@ -861,31 +846,15 @@ function ToolScreen({ page }) {
 
 function WishlistScreen({ page, send }) {
     return (
-        <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#FFF6F1] via-[#F7F8FA] to-[#EEF4FB]">
-            <span className="pointer-events-none absolute inset-0 -z-10 opacity-60 [mask-image:linear-gradient(180deg,#000_0%,transparent_50%)]" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0l14 8v16l-14 8L0 24V8z M14 32l14 8v16 M14 32L0 40v16' fill='none' stroke='%23FF510A' stroke-opacity='.14' stroke-width='1'/%3E%3C/svg%3E\")", backgroundSize: '28px 48px' }} aria-hidden="true" />
-            <span className="pointer-events-none absolute -top-32 -left-24 -z-10 h-80 w-80 rounded-full bg-brand/10 blur-3xl" aria-hidden="true" />
-            <span className="pointer-events-none absolute top-1/2 -right-32 -z-10 h-96 w-96 rounded-full bg-[#3D7BC4]/10 blur-3xl" aria-hidden="true" />
-            <div className="mx-auto max-w-3xl space-y-4 px-4 py-12">
-                <div className="flex items-center gap-3">
-                    <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-brand to-[#FF7A45] text-white shadow-[0_10px_22px_-10px_rgba(255,73,23,0.75)]" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21Z" /></svg>
-                    </span>
-                    <h1 className="text-4xl font-extrabold tracking-tight">Wishlist</h1>
-                </div>
-                <Flash flash={page.flash} errors={page.errors} />
-                {(page.data.saved || []).length === 0 ? (
-                    <p className="rounded-3xl border border-dashed border-[#F1C9B8] bg-white/80 p-10 text-center text-sm font-semibold text-navy/60 shadow-[0_20px_40px_-30px_rgba(21,32,41,0.4)] backdrop-blur-sm">No saved publishers yet.</p>
-                ) : (page.data.saved || []).map((item) => (
-                    <article key={item.domain} className="group relative flex items-center justify-between gap-3 overflow-hidden rounded-2xl border border-[#E9ECEF] bg-white/90 p-4 pl-5 shadow-[0_14px_30px_-22px_rgba(21,32,41,0.45)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-[0_20px_36px_-20px_rgba(255,73,23,0.4)] motion-reduce:transition-none">
-                        <span className="absolute inset-y-0 left-0 w-1 bg-gradient-to-b from-brand to-[#FF8A5C] opacity-60 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true" />
-                        <div className="flex min-w-0 items-center gap-3.5">
-                            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#FFF1EC] text-lg font-extrabold text-brand-dark uppercase transition-colors duration-300 group-hover:bg-brand group-hover:text-white" aria-hidden="true">{String(item.domain || '?').charAt(0)}</span>
-                            <div className="min-w-0"><h2 className="truncate font-extrabold">{item.domain}</h2><p className="text-sm text-navy/60">{[item.niche, item.dr ? `DR ${item.dr}` : ''].filter(Boolean).join(' · ')}</p></div>
-                        </div>
-                        <RemoveButton action="/wishlist" fields={{ domain: item.domain }} send={send} label="Remove" />
-                    </article>
-                ))}
-            </div>
+        <section className="mx-auto max-w-3xl space-y-4 px-4 py-12">
+            <h1 className="text-4xl font-extrabold">Wishlist</h1>
+            <Flash flash={page.flash} errors={page.errors} />
+            {(page.data.saved || []).length === 0 ? <p className="panel p-6 text-sm text-navy/60">No saved publishers yet.</p> : (page.data.saved || []).map((item) => (
+                <article key={item.domain} className="panel flex items-center justify-between gap-3 p-4">
+                    <div><h2 className="font-extrabold">{item.domain}</h2><p className="text-sm text-navy/60">{[item.niche, item.dr ? `DR ${item.dr}` : ''].filter(Boolean).join(' · ')}</p></div>
+                    <RemoveButton action="/wishlist" fields={{ domain: item.domain }} send={send} label="Remove" />
+                </article>
+            ))}
         </section>
     );
 }
@@ -905,7 +874,7 @@ function CartScreen({ page, send }) {
                 <span className="ct-float pointer-events-none absolute -right-24 -bottom-40 -z-10 h-96 w-96 rounded-full bg-[#3D7BC4]/25 blur-[110px]" style={{ animationDelay: '-3s' }} aria-hidden="true" />
                 <span className="pointer-events-none absolute inset-0 -z-10 opacity-[.07] [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,#000_20%,transparent_75%)]" aria-hidden="true" />
                 <div className="ct-up mx-auto flex max-w-6xl flex-col items-center text-center">
-                    <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-gradient-to-br from-brand to-[#FF8A5C] shadow-[0_18px_40px_-12px_rgba(255,81,10,.9)]" aria-hidden="true">
+                    <span className="ct-bob grid h-16 w-16 place-items-center rounded-[20px] bg-gradient-to-br from-brand to-[#FF8A5C] shadow-[0_18px_40px_-12px_rgba(255,81,10,.9)]" aria-hidden="true">
                         <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" /><circle cx="10" cy="20" r="1.3" /><circle cx="17" cy="20" r="1.3" /></svg>
                     </span>
                     <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white lg:text-5xl">Cart</h1>
@@ -926,7 +895,7 @@ function CartScreen({ page, send }) {
                 <Flash flash={page.flash} errors={page.errors} />
                 {items.length === 0 ? (
                     <div className="ct-up mx-auto max-w-xl rounded-[28px] bg-white p-10 text-center shadow-[0_30px_60px_-30px_rgba(17,17,17,.35)] ring-1 ring-[#E3E5E8]">
-                        <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#FFF1EC] text-3xl" aria-hidden="true">🛒</span>
+                        <span className="ct-bob mx-auto grid h-20 w-20 place-items-center rounded-full bg-[#FFF1EC] text-3xl" aria-hidden="true">🛒</span>
                         <p className="mt-5 text-xl font-extrabold">The cart is empty. Add a publisher or a package first.</p>
                         <div className="mt-6 flex flex-wrap justify-center gap-3">
                             <A href="/publishers" className="inline-flex min-h-12 items-center rounded-full bg-gradient-to-r from-brand to-[#FF8A5C] px-6 font-extrabold text-white shadow-[0_14px_30px_-10px_rgba(255,81,10,.85)] transition hover:-translate-y-0.5">Browse publishers</A>

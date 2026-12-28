@@ -2,7 +2,6 @@
 
 namespace App\Services\Customer;
 
-use App\Models\Website;
 use App\Support\DemoNicheData;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -492,7 +491,7 @@ class WebsiteProfileService
     private function peers(array|object $site, bool $demo, string $primary, string $domain, ?int $dr): array
     {
         $rows = $demo
-            ? DemoNicheData::rowsFor($primary !== '' ? $primary : DemoNicheData::names()[0])
+            ? DemoNicheData::rowsFor($primary !== '' ? $primary : 'Agriculture & Farming')
             : $this->livePeers();
 
         $others = array_values(array_filter($rows, fn (array $row) => strcasecmp((string) $row['domain'], $domain) !== 0));
@@ -545,18 +544,18 @@ class WebsiteProfileService
      */
     private function livePeers(): array
     {
-        if (! class_exists(Website::class) || ! Schema::hasTable('websites')) {
+        if (! class_exists(\App\Models\Website::class) || ! Schema::hasTable('websites')) {
             return [];
         }
 
         try {
-            $query = Website::query();
+            $query = \App\Models\Website::query();
 
             if (Schema::hasColumn('websites', 'status')) {
                 $query->where('status', 'active');
             }
 
-            if (method_exists(Website::class, 'niches')) {
+            if (method_exists(\App\Models\Website::class, 'niches')) {
                 $query->with('niches');
             }
 

@@ -19,7 +19,6 @@ use App\Models\SavedWebsite;
 use App\Models\User;
 use App\Models\Wallet;
 use App\Models\Website;
-use App\Support\DemoNicheData;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -202,7 +201,7 @@ class DemoCustomerWorkflowSeeder extends Seeder
             'Wellness Journal', 'Commerce Pilot', 'Operations Review', 'Mobile Foundry', 'Energy Digest',
             'Culture Index', 'Security Notebook', 'Analytics Workshop', 'Workplace Atlas', 'Future Archive',
         ];
-        $niches = DemoNicheData::names();
+        $niches = ['Technology', 'Business', 'Finance', 'Health', 'Travel', 'Education', 'Lifestyle', 'Marketing'];
 
         foreach ($publishers as $index => $publisher) {
             $domain = str($publisher)->slug()->append('.example')->toString();

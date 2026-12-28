@@ -31,7 +31,9 @@
             ['icon' => 'clock', 'title' => 'Delivery in 3–14 Days', 'text' => 'Most placements are live within two weeks, with a verified report when done.'],
         ];
 
-        $sampleRows = $samplePublishers ?? [];
+        $sampleRows = class_exists(\App\Support\DemoNicheData::class)
+            ? array_slice(\App\Support\DemoNicheData::rowsFor('Technology'), 0, 4)
+            : [];
     @endphp
 
     <section class="home-hero relative flex min-h-[calc(100dvh-4.5rem)] items-center overflow-hidden bg-[#152029]" aria-labelledby="home-heading">
@@ -448,7 +450,7 @@
                                         <td class="c-num diy-metric">{{ $sample['as'] }}</td>
                                         <td class="c-num diy-metric">{{ $sample['da'] }}</td>
                                         <td class="c-num diy-metric">{{ $sample['dr'] }}</td>
-                                        <td>{{ $sample['niches'][0] ?? 'AI Agents & Automation' }}</td>
+                                        <td>{{ $sample['niches'][0] ?? 'Technology' }}</td>
                                         <td>{{ $sample['language'] }}</td>
                                         <td>
                                             <div class="diy-chart">
