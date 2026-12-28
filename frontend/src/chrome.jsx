@@ -628,6 +628,7 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
     const auth = shell?.auth;
     const home = path === '/' || path === '/home';
     const wishlistActive = inSection('/wishlist', path);
+    const contactActive = inSection('/contact', path);
 
     useEffect(() => {
         setExpanded(currentSection(path));
@@ -740,6 +741,11 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                         {navSections.map((section) => (
                             <DrawerSection key={section.id} section={section} shell={shell} path={path} open={expanded === section.id} onToggle={() => setExpanded((value) => (value === section.id ? null : section.id))} />
                         ))}
+                        <li>
+                            <A href="/contact" className={rowClass(contactActive)} aria-current={contactActive ? 'page' : undefined}>
+                                <span className="flex items-center gap-2.5"><ActiveDot show={contactActive} />Contact Us</span>
+                            </A>
+                        </li>
                     </ul>
 
                     <div className="mt-5 grid grid-cols-2 gap-2 border-t border-white/10 pt-5">
