@@ -3,6 +3,7 @@
 namespace Tests\Feature\Customer;
 
 use App\Models\Niche;
+use App\Models\Website;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -58,7 +59,7 @@ class NichePageTest extends TestCase
             ->assertOk()
             ->assertSee('Software and IT Guest Posting Sites')
             ->assertSee('Place links on websites read by software buyers')
-            ->assertSee('signaldesk-software-and-it.example');
+            ->assertDontSee('signaldesk-software-and-it.example');
     }
 
     public function test_niche_without_publishers_lists_its_own_sites(): void
@@ -73,7 +74,7 @@ class NichePageTest extends TestCase
         $this->get('/niches/education')
             ->assertOk()
             ->assertSee('Place links on websites about learning, schools and training')
-            ->assertSee('signaldesk-education.example')
+            ->assertDontSee('signaldesk-education.example')
             ->assertDontSee('farmpulse.example');
     }
 
@@ -89,7 +90,50 @@ class NichePageTest extends TestCase
         $this->get('/niches/fashion-beauty')
             ->assertOk()
             ->assertSee('Fashion and Beauty Guest Posting Sites')
-            ->assertSee('signaldesk-fashion-and-beauty.example')
+            ->assertDontSee('signaldesk-fashion-and-beauty.example')
             ->assertDontSee('farmpulse.example');
+    }
+
+    public function test_live_niche_index_shows_the_publisher_count(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Niche::query()->firstOrCreate(
+            ['niche_name' => 'AI Agents & Automation'],
+            ['description' => 'Agent workflows, copilots, and process automation.'],
+        );
+
+        Website::query()->create([
+            'website_name' => 'Datalooms AI',
+            'domain' => 'dataloomsai.test',
+            'url' => 'https://dataloomsai.test',
+            'niche' => 'AI Agents & Automation',
+            'domain_rating' => 41,
+            'domain_authority' => 38,
+            'trust_flow' => 20,
+            'page_authority' => 22,
+            'monthly_traffic' => 18000,
+            'price' => 120,
+            'status' => 'active',
+        ]);
+
+        $this->get('/niches')
+            ->assertSeeInOrder(['AI Agents & Automation', '1']);
+    }
+
+    public function test_live_niche_index_does_not_list_education_technology(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        $this->get('/niches')
+            ->assertDontSee('Education Technology (EdTech)');
+    }
+
+    public function test_education_technology_niche_page_is_not_found(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        $this->get('/niches/education-technology-edtech')
+            ->assertNotFound();
     }
 }

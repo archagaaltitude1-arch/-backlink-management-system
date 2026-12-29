@@ -19,6 +19,7 @@ class WebsiteController extends Controller
         ]);
 
         $websites = Website::query()
+            ->listedPublicly()
             ->where('status', 'active')
             ->when($filters['search'] ?? null, function ($query, string $search): void {
                 $query->where(function ($query) use ($search): void {
@@ -36,10 +37,11 @@ class WebsiteController extends Controller
             ->withQueryString();
 
         $niches = Niche::query()
-            ->whereHas('websites', fn ($query) => $query->where('status', 'active'))
+            ->whereHas('websites', fn ($query) => $query->listedPublicly()->where('status', 'active'))
             ->orderBy('niche_name')
             ->pluck('niche_name')
             ->merge(Website::query()
+                ->listedPublicly()
                 ->where('status', 'active')
                 ->distinct()
                 ->orderBy('niche')

@@ -70,7 +70,7 @@ class WebsitePublisherFactsTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect();
 
-        $website = Website::query()->where('domain', 'vision.example')->firstOrFail();
+        $website = Website::query()->where('domain', 'vision.test')->firstOrFail();
 
         $this->assertSame('French', $website->language);
         $this->assertFalse($website->foreign_language);
@@ -128,8 +128,8 @@ class WebsitePublisherFactsTest extends TestCase
     {
         return array_replace([
             'website_name' => 'Vision',
-            'domain' => 'vision.example',
-            'url' => 'https://vision.example',
+            'domain' => 'vision.test',
+            'url' => 'https://vision.test',
             'price' => 0.50,
             'credit_cost' => 2,
             'status' => 'active',

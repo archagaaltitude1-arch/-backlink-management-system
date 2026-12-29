@@ -12,12 +12,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Tests\Concerns\PaysWithStripe;
+use Tests\Concerns\StoresCatalogueWebsites;
 use Tests\TestCase;
 
 class AdminCouponManagementTest extends TestCase
 {
     use PaysWithStripe;
     use RefreshDatabase;
+    use StoresCatalogueWebsites;
 
     public function test_admin_sees_paid_orders_and_can_issue_the_third_order_coupon(): void
     {
@@ -481,16 +483,24 @@ class AdminCouponManagementTest extends TestCase
 
     private function addStarterPackage(): string
     {
+        $this->storeCatalogueWebsites([
+            'farmpulse.test',
+            'agrarblatt.test',
+            'greenfieldsjournal.test',
+            'cosechadiaria.test',
+            'campoforte.test',
+        ]);
+
         $this->post(route('shopping.store'), [
             'package_slug' => 'display-starter',
             'quantity' => 1,
             'order_type' => 'package',
             'websites' => [
-                'farmpulse.example',
-                'agrarblatt.example',
-                'greenfieldsjournal.example',
-                'cosechadiaria.example',
-                'campoforte.example',
+                'farmpulse.test',
+                'agrarblatt.test',
+                'greenfieldsjournal.test',
+                'cosechadiaria.test',
+                'campoforte.test',
             ],
         ])->assertRedirect();
 

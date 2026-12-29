@@ -45,7 +45,7 @@
 </select>
 <select data-filter="price" aria-label="Price range">
     <option value="">Price range</option>
-    @foreach ([100, 250, 500, 1000] as $max)
+    @foreach ([8, 10, 12, 15] as $max)
         <option value="{{ $max }}">Up to ${{ number_format($max) }}</option>
     @endforeach
 </select>

@@ -1,3 +1,4 @@
+@unless (request()->headers->has('X-Backlink-Spa'))
 @once
     <style>
         .nd-table-wrap { overflow-x: auto; background: #F3F5F8; border: 1px solid #E2E8F0; border-radius: 16px; padding: 10px 12px; }
@@ -70,7 +71,9 @@
             <col class="c-keys">
             <col class="c-countries">
             <col class="c-chart">
-            <col class="c-price">
+            @unless (! empty($selectable))
+                <col class="c-price">
+            @endunless
             <col class="c-buy">
         </colgroup>
         <thead>
@@ -85,7 +88,9 @@
                 <th class="c-keys" scope="col">Ahrefs<br>keywords</th>
                 <th scope="col">Countries</th>
                 <th scope="col">Semrush<br>traffic</th>
-                <th class="c-price" scope="col">@if (! empty($insertionPrice)) Link insertion<br>price @else Price @endif</th>
+                @unless (! empty($selectable))
+                    <th class="c-price" scope="col">@if (! empty($insertionPrice)) Link insertion<br>price @else Price @endif</th>
+                @endunless
                 <th scope="col">@if (! empty($selectable)) Select @else Buy now @endif</th>
             </tr>
         </thead>
@@ -159,9 +164,11 @@
                             <x-ui.sparkline :seed="$publisher['domain'].'-semrush'" color="#2EA46F" :value="$semrush > 0 ? $semrush : null" :label="'Semrush traffic trend for '.$publisher['domain']" />
                         </div>
                     </td>
-                    <td class="c-price">
-                        <span class="nd-metric">{{ ($publisher['price'] ?? null) === null ? '' : '$'.number_format((float) $publisher['price'], 2) }}</span>
-                    </td>
+                    @unless (! empty($selectable))
+                        <td class="c-price">
+                            <span class="nd-metric">{{ ($publisher['price'] ?? null) === null ? '' : '$'.number_format((float) $publisher['price'], 2) }}</span>
+                        </td>
+                    @endunless
                     <td>
                         @if (! empty($selectable))
                             <label class="nd-pick">
@@ -177,3 +184,4 @@
         </tbody>
     </table>
 </div>
+@endunless

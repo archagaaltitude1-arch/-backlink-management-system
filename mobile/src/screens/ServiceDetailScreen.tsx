@@ -492,7 +492,7 @@ function PublisherList({ rows, categories, demo, sampleNote, onPublish }: { rows
                     />
                 ))}
                 <SpecSelect label="Niche" value={filters.niche} options={categories.map((name) => ({ value: name, label: name }))} onChange={(value) => setFilter('niche', value)} />
-                <SpecSelect label="Price range" value={filters.price} options={[100, 250, 500, 1000].map((value) => ({ value: String(value), label: `Up to $${value.toLocaleString()}` }))} onChange={(value) => setFilter('price', value)} />
+                <SpecSelect label="Price range" value={filters.price} options={[8, 10, 12, 15].map((value) => ({ value: String(value), label: `Up to $${value.toLocaleString()}` }))} onChange={(value) => setFilter('price', value)} />
                 <SpecSelect label="Ahrefs traffic" value={filters.traffic} options={trafficBands.map(([value, label]) => ({ value: String(value), label: `Ahrefs ${label}` }))} onChange={(value) => setFilter('traffic', value)} />
                 <SpecSelect label="Semrush traffic" value={filters.semrush} options={trafficBands.map(([value, label]) => ({ value: String(value), label: `Semrush ${label}` }))} onChange={(value) => setFilter('semrush', value)} />
                 <SpecSelect label="Language" value={filters.language} options={languages.map((language) => ({ value: language, label: language }))} onChange={(value) => setFilter('language', value)} />

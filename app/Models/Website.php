@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Schema;
 
 class Website extends Model
 {
@@ -65,6 +67,33 @@ class Website extends Model
         $parsed = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 
         return is_bool($parsed) ? $parsed : null;
+    }
+
+    /**
+     * @param  Builder<Website>  $query
+     * @return Builder<Website>
+     */
+    public function scopeListedPublicly(Builder $query): Builder
+    {
+        if (config('marketplace.demo') || ! Schema::hasColumn($this->getTable(), 'domain')) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $websites): void {
+            $websites->whereNull('domain')
+                ->orWhere('domain', 'not like', '%.example');
+        });
+    }
+
+    public function isListedPublicly(): bool
+    {
+        if (config('marketplace.demo')) {
+            return true;
+        }
+
+        $domain = mb_strtolower(trim((string) $this->domain));
+
+        return $domain === '' || ! str_ends_with($domain, '.example');
     }
 
     public function seoMetric(): HasOne

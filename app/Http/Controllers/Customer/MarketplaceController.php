@@ -15,7 +15,12 @@ class MarketplaceController extends Controller
 
     public function show(string $website): View
     {
-        $site = $this->storedWebsite($website) ?? DemoNicheData::find($website);
+        $site = $this->storedWebsite($website);
+
+        if ($site === null && config('marketplace.demo')) {
+            $site = DemoNicheData::find($website);
+        }
+
         abort_if($site === null, 404);
 
         return view('customer.marketplace.show', [
@@ -29,14 +34,16 @@ class MarketplaceController extends Controller
             return null;
         }
 
-        $query = Website::query();
+        $query = Website::query()->listedPublicly();
 
         if (Schema::hasColumn('websites', 'status')) {
             $query->where('status', 'active');
         }
 
         if (ctype_digit($website)) {
-            return $query->find($website);
+            $stored = $query->find($website);
+
+            return $stored?->isListedPublicly() ? $stored : null;
         }
 
         if (! Schema::hasColumn('websites', 'domain')) {

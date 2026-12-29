@@ -43,7 +43,7 @@ class ServeReactFrontend
             $html = str_replace('</head>', $branding.$seoHead.'</head>', $html);
         }
 
-        $html = $this->withFaqSeo($html, $path);
+        $html = $this->withBootLoader($html, $path);
         $html = preg_replace('/<script(?=\s[^>]*type="module")/i', '<script data-cfasync="false"', $html) ?? $html;
 
         return response($html, 200, [
@@ -56,22 +56,13 @@ class ServeReactFrontend
     }
 
     /**
-     * Give crawlers the FAQ in plain HTML inside <noscript> (so browsers never
-     * flash unstyled FAQ text before React loads), show a bouncing-dots loader
-     * while the app boots, and add /faq SEO metadata and FAQPage JSON-LD.
+     * Show a bouncing-dots loader while the app boots. Home and FAQ also get
+     * crawler-readable FAQ HTML inside <noscript>, and /faq gets SEO metadata.
      */
-    private function withFaqSeo(string $html, string $path): string
+    private function withBootLoader(string $html, string $path): string
     {
         $isFaqPage = $path === 'faq';
-
-        if (! $isFaqPage && $path !== '' && $path !== 'home') {
-            return $html;
-        }
-
-        $markup = view('components.faq-content', [
-            'faqs' => FaqContent::items(),
-            'asPage' => $isFaqPage,
-        ])->render();
+        $includeFaqNoscript = $isFaqPage || $path === '' || $path === 'home';
 
         $loader = '<style>'
             .'@keyframes loading-ui-bouncing-dots{0%,100%{transform:scale(0.8);opacity:0.5}50%{transform:scale(1.2);opacity:1}}'
@@ -89,9 +80,19 @@ class ServeReactFrontend
             .'<span class="lb-sr-only">Loading</span>'
             .'</span></div>';
 
+        $root = '<div id="root">'.$loader.'</div>';
+
+        if ($includeFaqNoscript) {
+            $markup = view('components.faq-content', [
+                'faqs' => FaqContent::items(),
+                'asPage' => $isFaqPage,
+            ])->render();
+            $root .= '<noscript>'.$markup.'</noscript>';
+        }
+
         $html = preg_replace(
             '#<div id="root">\s*</div>#',
-            '<div id="root">'.$loader.'</div><noscript>'.$markup.'</noscript>',
+            $root,
             $html,
             1,
         ) ?? $html;

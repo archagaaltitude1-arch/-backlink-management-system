@@ -17,8 +17,8 @@ class WishlistHeartTest extends TestCase
 
         Website::query()->create([
             'website_name' => 'Ledger Filters',
-            'domain' => 'ledgerfilters.example',
-            'url' => 'https://ledgerfilters.example',
+            'domain' => 'ledgerfilters.test',
+            'url' => 'https://ledgerfilters.test',
             'niche' => 'AI Agents & Automation',
             'domain_rating' => 44,
             'domain_authority' => 38,
@@ -32,24 +32,24 @@ class WishlistHeartTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get('/niches/ai-agents-automation')
             ->assertOk()
-            ->assertSee('aria-label="Save ledgerfilters.example"', false);
+            ->assertSee('aria-label="Save ledgerfilters.test"', false);
 
         $this->from('/niches/ai-agents-automation')
-            ->post(route('wishlist.store'), ['domain' => 'ledgerfilters.example'])
+            ->post(route('wishlist.store'), ['domain' => 'ledgerfilters.test'])
             ->assertRedirect(route('wishlist.index'))
-            ->assertSessionHas('wishlist_status', 'ledgerfilters.example is on your wishlist.');
+            ->assertSessionHas('wishlist_status', 'ledgerfilters.test is on your wishlist.');
 
-        $this->assertSame('ledgerfilters.example', session('wishlist')['ledgerfilters.example']['domain']);
+        $this->assertSame('ledgerfilters.test', session('wishlist')['ledgerfilters.test']['domain']);
 
         $this->get(route('wishlist.index'))
             ->assertOk()
-            ->assertSee('ledgerfilters.example', false);
+            ->assertSee('ledgerfilters.test', false);
 
         $this->from(route('wishlist.index'))
-            ->delete(route('wishlist.destroy'), ['domain' => 'ledgerfilters.example'])
+            ->delete(route('wishlist.destroy'), ['domain' => 'ledgerfilters.test'])
             ->assertRedirect(route('wishlist.index'));
 
-        $this->assertArrayNotHasKey('ledgerfilters.example', session('wishlist', []));
+        $this->assertArrayNotHasKey('ledgerfilters.test', session('wishlist', []));
     }
 
     public function test_unknown_domain_is_not_added_to_the_wishlist(): void

@@ -5,15 +5,18 @@ namespace Tests\Feature\Customer;
 use App\Models\Website;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Concerns\StoresCatalogueWebsites;
 use Tests\TestCase;
 
 class PackageWebsiteSelectionTest extends TestCase
 {
     use RefreshDatabase;
+    use StoresCatalogueWebsites;
 
     public function test_packages_page_opens_website_selection_for_starter(): void
     {
         $selection = route('packages.websites', 'display-starter');
+        $this->storeCatalogueWebsites(['ledgerfilters.test']);
 
         $this->get(route('packages.index'))
             ->assertOk()
@@ -63,12 +66,13 @@ class PackageWebsiteSelectionTest extends TestCase
     public function test_starter_package_enters_the_cart_after_five_websites_are_chosen(): void
     {
         $websites = [
-            'farmpulse.example',
-            'agrarblatt.example',
-            'greenfieldsjournal.example',
-            'cosechadiaria.example',
-            'campoforte.example',
+            'farmpulse.test',
+            'agrarblatt.test',
+            'greenfieldsjournal.test',
+            'cosechadiaria.test',
+            'campoforte.test',
         ];
+        $this->storeCatalogueWebsites($websites);
         $selection = route('packages.websites', 'display-starter');
 
         $this->from($selection)
@@ -100,10 +104,12 @@ class PackageWebsiteSelectionTest extends TestCase
 
     public function test_package_with_too_few_websites_stays_off_the_cart(): void
     {
+        $this->storeCatalogueWebsites(['farmpulse.test']);
+
         $this->post(route('shopping.store'), [
             'package_slug' => 'display-starter',
             'quantity' => 1,
-            'websites' => ['farmpulse.example'],
+            'websites' => ['farmpulse.test'],
         ])->assertRedirect(route('packages.websites', ['slug' => 'display-starter', 'quantity' => 1]))
             ->assertSessionHas('shopping_error', 'Choose 5 websites for this package.');
 
@@ -112,14 +118,21 @@ class PackageWebsiteSelectionTest extends TestCase
 
     public function test_unknown_website_is_rejected(): void
     {
+        $this->storeCatalogueWebsites([
+            'farmpulse.test',
+            'agrarblatt.test',
+            'greenfieldsjournal.test',
+            'cosechadiaria.test',
+        ]);
+
         $this->post(route('shopping.store'), [
             'package_slug' => 'display-starter',
             'quantity' => 1,
             'websites' => [
-                'farmpulse.example',
-                'agrarblatt.example',
-                'greenfieldsjournal.example',
-                'cosechadiaria.example',
+                'farmpulse.test',
+                'agrarblatt.test',
+                'greenfieldsjournal.test',
+                'cosechadiaria.test',
                 'not-listed.example',
             ],
         ])->assertRedirect(route('packages.websites', ['slug' => 'display-starter', 'quantity' => 1]))
@@ -139,8 +152,8 @@ class PackageWebsiteSelectionTest extends TestCase
 
         Website::query()->create([
             'website_name' => 'Ledger Filters',
-            'domain' => 'ledgerfilters.example',
-            'url' => 'https://ledgerfilters.example',
+            'domain' => 'ledgerfilters.test',
+            'url' => 'https://ledgerfilters.test',
             'niche' => 'Technology',
             'domain_rating' => 44,
             'domain_authority' => 38,
@@ -150,11 +163,52 @@ class PackageWebsiteSelectionTest extends TestCase
             'price' => 120,
             'status' => 'active',
         ]);
+        Website::query()->create([
+            'website_name' => 'Tech Ledger',
+            'domain' => 'techledger.example',
+            'url' => 'https://techledger.example',
+            'niche' => 'Technology',
+            'domain_rating' => 62,
+            'domain_authority' => 54,
+            'trust_flow' => 41,
+            'page_authority' => 38,
+            'monthly_traffic' => 85000,
+            'price' => 180,
+            'status' => 'active',
+        ]);
 
         $this->get(route('packages.websites', ['slug' => 'display-starter', 'quantity' => 1, 'order_type' => 'package']))
             ->assertOk()
             ->assertSee('Select Backlink Websites', false)
             ->assertSee('Choose 5 websites', false)
-            ->assertSee('ledgerfilters.example', false);
+            ->assertSee('ledgerfilters.test', false)
+            ->assertDontSee('signaldesk-technology.example', false)
+            ->assertDontSee('harborstack-unassigned.example', false)
+            ->assertDontSee('farmpulse.example', false)
+            ->assertDontSee('techledger.example', false)
+            ->assertDontSee('class="c-price"', false);
+    }
+
+    public function test_publisher_list_still_shows_the_price_column(): void
+    {
+        config(['marketplace.demo' => false]);
+
+        Website::query()->create([
+            'website_name' => 'Ledger Filters',
+            'domain' => 'ledgerfilters.test',
+            'url' => 'https://ledgerfilters.test',
+            'niche' => 'Technology',
+            'domain_rating' => 44,
+            'domain_authority' => 38,
+            'trust_flow' => 20,
+            'page_authority' => 22,
+            'monthly_traffic' => 18000,
+            'price' => 12,
+            'status' => 'active',
+        ]);
+
+        $this->get(route('publishers.index'))
+            ->assertSee('class="c-price"', false)
+            ->assertSee('$12.00', false);
     }
 }

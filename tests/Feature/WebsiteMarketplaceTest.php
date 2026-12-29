@@ -17,17 +17,55 @@ class WebsiteMarketplaceTest extends TestCase
         $this->seed(DemoCustomerWorkflowSeeder::class);
 
         $this->assertDatabaseCount('websites', 40);
-        $featuredWebsite = Website::query()->orderByDesc('domain_rating')->firstOrFail();
+        Website::query()->create([
+            'website_name' => 'Ledger Filters',
+            'domain' => 'ledgerfilters.test',
+            'url' => 'https://ledgerfilters.test',
+            'niche' => 'Technology',
+            'domain_rating' => 99,
+            'domain_authority' => 90,
+            'trust_flow' => 40,
+            'page_authority' => 40,
+            'monthly_traffic' => 50000,
+            'price' => 120,
+            'status' => 'active',
+        ]);
         $this->get(route('customer.websites'))
             ->assertOk()
             ->assertSee('Browse websites')
-            ->assertSee($featuredWebsite->website_name)
+            ->assertSee('Ledger Filters')
+            ->assertDontSee('Clear Byte')
             ->assertSee('Publisher marketplace');
     }
 
     public function test_marketplace_filters_by_search_niche_and_minimum_domain_rating(): void
     {
-        $this->seed(DemoCustomerWorkflowSeeder::class);
+        Website::query()->create([
+            'website_name' => 'Clear Byte',
+            'domain' => 'clear-byte.test',
+            'url' => 'https://clear-byte.test',
+            'niche' => 'Technology',
+            'domain_rating' => 55,
+            'domain_authority' => 40,
+            'trust_flow' => 20,
+            'page_authority' => 22,
+            'monthly_traffic' => 18000,
+            'price' => 90,
+            'status' => 'active',
+        ]);
+        Website::query()->create([
+            'website_name' => 'Metric Mint',
+            'domain' => 'metric-mint.test',
+            'url' => 'https://metric-mint.test',
+            'niche' => 'Business',
+            'domain_rating' => 50,
+            'domain_authority' => 40,
+            'trust_flow' => 20,
+            'page_authority' => 22,
+            'monthly_traffic' => 16000,
+            'price' => 80,
+            'status' => 'active',
+        ]);
 
         $this->get(route('customer.websites', [
             'search' => 'Clear Byte',
@@ -35,7 +73,7 @@ class WebsiteMarketplaceTest extends TestCase
             'min_dr' => 40,
         ]))
             ->assertOk()
-            ->assertSee('clear-byte.example')
+            ->assertSee('clear-byte.test')
             ->assertDontSee('Metric Mint');
     }
 

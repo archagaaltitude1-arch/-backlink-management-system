@@ -24,8 +24,8 @@ class MergeIntegrationTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertDatabaseCount('websites', 53);
-        $this->assertDatabaseCount('seo_metrics', 53);
+        $this->assertDatabaseCount('websites', 552);
+        $this->assertDatabaseCount('seo_metrics', 552);
         $this->assertDatabaseCount('users', 11);
         $this->assertDatabaseCount('orders', 9);
         $this->assertDatabaseCount('wallets', 1);
@@ -91,7 +91,7 @@ class MergeIntegrationTest extends TestCase
         $technology = Niche::create(['niche_name' => 'Technology']);
         $business = Niche::create(['niche_name' => 'Business']);
         $data = [
-            'website_name' => 'Integrated Publisher', 'domain' => 'integrated.example', 'url' => 'https://integrated.example',
+            'website_name' => 'Integrated Publisher', 'domain' => 'integrated.test', 'url' => 'https://integrated.test',
             'price' => 125, 'credit_cost' => 14, 'status' => 'active', 'niche_ids' => [$technology->id, $business->id],
             'DR' => 62, 'DA' => 50, 'TF' => 30, 'CF' => 32, 'traffic' => 42000, 'spam_score' => 2, 'backlinks' => 9000,
             'language' => 'English', 'google_news' => '1', 'foreign_language' => '0',
@@ -101,7 +101,7 @@ class MergeIntegrationTest extends TestCase
             ],
         ];
         $this->actingAs($admin)->post(route('admin.websites.store'), $data)->assertSessionHasNoErrors()->assertRedirect();
-        $website = Website::query()->where('domain', 'integrated.example')->firstOrFail();
+        $website = Website::query()->where('domain', 'integrated.test')->firstOrFail();
         $this->assertSame('62.00', $website->seoMetric->DR);
         $this->assertSame(2, $website->niches()->count());
         $this->get(route('customer.websites', ['niche' => 'Business', 'min_dr' => 60]))->assertOk()->assertSee('Integrated Publisher');

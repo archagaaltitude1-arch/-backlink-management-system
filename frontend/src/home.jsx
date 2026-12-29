@@ -115,9 +115,9 @@ export function HomePage({ page }) {
                             {['All', 'DR', 'Traffic', 'Niche', 'Price'].map((chip, idx) => (
                                 <span key={chip} className={`rounded-full px-3 py-1 text-[11.5px] font-semibold ${idx === 0 ? 'bg-[#FF4917] text-white' : 'border border-slate-200/80 bg-slate-50 text-slate-600'}`}>{chip}</span>
                             ))}
-                            <span className="ml-auto rounded-full bg-[#FFF1EC] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.08em] text-[#D63A10] ring-1 ring-[#FF4917]/20 uppercase">Sample</span>
+                            {data.demo ? <span className="ml-auto rounded-full bg-[#FFF1EC] px-2.5 py-0.5 text-[10px] font-bold tracking-[0.08em] text-[#D63A10] ring-1 ring-[#FF4917]/20 uppercase">Sample</span> : null}
                         </div>
-                        <div tabIndex={0} role="region" aria-label="Sample publisher websites" className="overflow-x-auto bg-white xl:overflow-x-visible xl:[zoom:0.85]">
+                        <div tabIndex={0} role="region" aria-label="Publisher websites" className="overflow-x-auto bg-white xl:overflow-x-visible xl:[zoom:0.85]">
                             <table className="-m-px w-[calc(100%+2px)] min-w-[1240px] border-collapse text-left text-[13px] xl:min-w-0">
                                 <thead>
                                     <tr>

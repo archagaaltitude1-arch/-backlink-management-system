@@ -31,9 +31,7 @@
             ['icon' => 'clock', 'title' => 'Delivery in 3–14 Days', 'text' => 'Most placements are live within two weeks, with a verified report when done.'],
         ];
 
-        $sampleRows = class_exists(\App\Support\DemoNicheData::class)
-            ? array_slice(\App\Support\DemoNicheData::rowsFor('Technology'), 0, 4)
-            : [];
+        $sampleRows = $samplePublishers ?? [];
     @endphp
 
     <section class="home-hero relative flex min-h-[calc(100dvh-4.5rem)] items-center overflow-hidden bg-[#152029]" aria-labelledby="home-heading">
@@ -399,7 +397,9 @@
                         <span class="control-chip">Traffic</span>
                         <span class="control-chip">Niche</span>
                         <span class="control-chip">Price</span>
+                        @if (! empty($demo))
                         <span class="control-sample" style="margin-left:auto">Sample</span>
+                        @endif
             </div>
                     <div class="diy-scroll">
                         <table class="diy-table">

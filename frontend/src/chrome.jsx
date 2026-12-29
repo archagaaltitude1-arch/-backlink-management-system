@@ -2,6 +2,7 @@ import { CookieBanner } from './cookie-banner';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { setChatBubbleVisible } from './chatwoot';
 import { Flag } from './marks';
 
 export function pathOf(href) {
@@ -322,7 +323,6 @@ const nicheMarks = {
     'Energy & Climate Technology': ['bolt', 'green'],
     'Marketing & E-Commerce AI': ['bag', 'brand'],
     'FinTech & Financial AI': ['coins', 'green'],
-    'Education Technology (EdTech)': ['book', 'amber'],
     'Health, Fitness & Wellness Technology': ['health', 'rose'],
     Technology: ['cpu', 'blue'],
     'Software & IT': ['code', 'violet'],
@@ -713,7 +713,7 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
             return undefined;
         }
 
-        window.$chatwoot?.toggleBubbleVisibility?.('hide');
+        setChatBubbleVisible(false);
 
         const { overflow, paddingRight } = document.body.style;
         const gutter = window.innerWidth - document.documentElement.clientWidth;
@@ -765,7 +765,7 @@ function SiteNavDrawer({ open, onClose, onOpenCart, shell, path, send }) {
                 || /^\/(login|register|forgot-password|reset-password)(\/|$)/.test(window.location.pathname);
 
             if (!hideChat) {
-                window.$chatwoot?.toggleBubbleVisibility?.('show');
+                setChatBubbleVisible(true);
             }
         };
     }, [open, onClose]);
@@ -1666,7 +1666,7 @@ function CartDrawer({ open, shell, send, onClose }) {
             return undefined;
         }
 
-        window.$chatwoot?.toggleBubbleVisibility?.('hide');
+        setChatBubbleVisible(false);
 
         return () => {
             const hideChat = /^\/packages\/[^/]+\/websites(\/|$)/.test(window.location.pathname)
@@ -1677,7 +1677,7 @@ function CartDrawer({ open, shell, send, onClose }) {
                 || /^\/(login|register|forgot-password|reset-password)(\/|$)/.test(window.location.pathname);
 
             if (!hideChat) {
-                window.$chatwoot?.toggleBubbleVisibility?.('show');
+                setChatBubbleVisible(true);
             }
         };
     }, [open]);
