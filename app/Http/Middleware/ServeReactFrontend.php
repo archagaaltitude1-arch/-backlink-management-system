@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\FaqContent;
+use App\Support\SeoMetadata;
 use App\Support\SiteSettings;
 use Closure;
 use Illuminate\Http\Request;
@@ -34,15 +35,23 @@ class ServeReactFrontend
             'applyTheme' => preg_match('#^(customer|orders)(/|$)#', $path) !== 1,
         ])->render();
 
+        $meta = SeoMetadata::forPath($path);
+        $html = preg_replace('#<title>.*?</title>#s', '<title>'.e($meta['title']).'</title>', $html, 1) ?? $html;
+        $seoHead = SeoMetadata::renderHeadTags($path);
+
         if (str_contains($html, '</head>')) {
-            $html = str_replace('</head>', $branding.'</head>', $html);
+            $html = str_replace('</head>', $branding.$seoHead.'</head>', $html);
         }
 
         $html = $this->withBootLoader($html, $path);
+        $html = preg_replace('/<script(?=\s[^>]*type="module")/i', '<script data-cfasync="false"', $html) ?? $html;
 
         return response($html, 200, [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
+            'CDN-Cache-Control' => 'no-store',
+            'Cloudflare-CDN-Cache-Control' => 'no-store',
+            'Vary' => 'Accept, X-Backlink-Spa',
         ]);
     }
 
@@ -87,17 +96,6 @@ class ServeReactFrontend
             $html,
             1,
         ) ?? $html;
-
-        if ($isFaqPage) {
-            $html = preg_replace('#<title>.*?</title>#s', '<title>'.e(FaqContent::TITLE).'</title>', $html, 1) ?? $html;
-            $head = '<meta name="description" content="'.e(FaqContent::DESCRIPTION).'">'
-                .'<meta name="robots" content="index, follow">'
-                .'<link rel="canonical" href="'.e(url('/faq')).'">'
-                .'<meta property="og:title" content="'.e(FaqContent::TITLE).'">'
-                .'<meta property="og:description" content="'.e(FaqContent::DESCRIPTION).'">'
-                .'<script type="application/ld+json">'.json_encode(FaqContent::schema(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG).'</script>';
-            $html = str_replace('</head>', $head.'</head>', $html);
-        }
 
         return $html;
     }
