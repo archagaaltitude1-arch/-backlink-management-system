@@ -44,10 +44,14 @@ class ServeReactFrontend
         }
 
         $html = $this->withFaqSeo($html, $path);
+        $html = preg_replace('/<script(?=\s[^>]*type="module")/i', '<script data-cfasync="false"', $html) ?? $html;
 
         return response($html, 200, [
             'Content-Type' => 'text/html; charset=UTF-8',
             'Cache-Control' => 'no-cache, no-store, must-revalidate',
+            'CDN-Cache-Control' => 'no-store',
+            'Cloudflare-CDN-Cache-Control' => 'no-store',
+            'Vary' => 'Accept, X-Backlink-Spa',
         ]);
     }
 

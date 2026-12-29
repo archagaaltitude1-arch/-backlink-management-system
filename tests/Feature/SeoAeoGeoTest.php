@@ -8,6 +8,7 @@ use Tests\TestCase;
 class SeoAeoGeoTest extends TestCase
 {
     use RefreshDatabase;
+
     public function test_sitemap_xml_lists_core_services_packages_and_metadata(): void
     {
         $response = $this->get('/sitemap.xml');
@@ -57,6 +58,8 @@ class SeoAeoGeoTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
+        $response->assertSee('data-cfasync="false"', false);
+        $response->assertHeader('Cloudflare-CDN-Cache-Control', 'no-store');
         $response->assertSee('<link rel="canonical" href="'.e(url('/')).'">', false);
         $response->assertSee('<meta name="description"', false);
         $response->assertSee('<meta property="og:title"', false);
