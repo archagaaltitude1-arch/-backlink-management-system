@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureLiveCatalogue;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\NegotiateSpaResponse;
 use App\Http\Middleware\ServeReactFrontend;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(prepend: [
             NegotiateSpaResponse::class,
             ServeReactFrontend::class,
+            EnsureLiveCatalogue::class,
         ]);
 
         $middleware->redirectGuestsTo(fn (Request $request) => route($request->is('admin/*') ? 'login' : 'auth.login'));
