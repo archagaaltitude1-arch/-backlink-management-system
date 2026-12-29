@@ -175,6 +175,7 @@
     </div>
 </section>
 
+@unless (request()->headers->has('X-Backlink-Spa'))
 @push('scripts')
 <script>
 (function () {
@@ -252,3 +253,4 @@
 })();
 </script>
 @endpush
+@endunless

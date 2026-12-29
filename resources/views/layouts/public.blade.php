@@ -1,4 +1,7 @@
 {{-- Public site shell. Pages use @extends('layouts.public'). No sidebar. --}}
+@if (request()->headers->has('X-Backlink-Spa'))
+    @yield('content')
+@else
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="antialiased">
     <head>
@@ -40,3 +43,4 @@
         @stack('scripts')
     </body>
 </html>
+@endif

@@ -120,11 +120,11 @@ export function PublisherBoard({
                 </Select>
                 <Select label="Minimum price" value={filters.price_min} onChange={(value) => setFilter('price_min', value)}>
                     <option value="">Price from</option>
-                    {[50, 100, 250, 500].map((value) => <option key={value} value={value}>From ${value.toLocaleString()}</option>)}
+                    {[5, 8, 10, 12].map((value) => <option key={value} value={value}>From ${value.toLocaleString()}</option>)}
                 </Select>
                 <Select label="Price range" value={filters.price} onChange={(value) => setFilter('price', value)}>
                     <option value="">Price range</option>
-                    {[100, 250, 500, 1000].map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
+                    {[8, 10, 12, 15].map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
                 </Select>
                 <Select label="Minimum Ahrefs traffic" value={filters.traffic} onChange={(value) => setFilter('traffic', value)}>
                     <option value="">Ahrefs traffic</option>
@@ -353,8 +353,9 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
         );
     }
 
-    columns.push({ label: priceHeading, align: 'text-right px-3' });
-    if (selectable) {
+    if (! selectable) {
+        columns.push({ label: priceHeading, align: 'text-right px-3' });
+    } else {
         columns.push({ label: 'Select', align: 'text-right pl-3 pr-4' });
     }
 
@@ -548,9 +549,11 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                                             </td>
                                         </>
                                     ) : null}
-                                    <td className={`${cellBase} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>
-                                        {row.price == null ? '' : `$${Number(row.price).toFixed(2)}`}
-                                    </td>
+                                    {selectable ? null : (
+                                        <td className={`${cellBase} px-3 py-2.5 text-right align-middle text-[14px] font-bold tabular-nums whitespace-nowrap text-slate-950`}>
+                                            {row.price == null ? '' : `$${Number(row.price).toFixed(2)}`}
+                                        </td>
+                                    )}
                                     {selectable ? (
                                         <td className={`${cellBase} py-2.5 pr-4 pl-3 text-right align-middle`}>
                                             <label className="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center">
@@ -647,11 +650,11 @@ export function NicheFilters({ page, search }) {
                         ))}
                         <select className="nf-pill" name="price_min" aria-label="Minimum price" defaultValue={current.get('price_min') || ''}>
                             <option value="">Price from</option>
-                            {[50, 100, 250, 500].map((value) => <option key={value} value={value}>From ${value.toLocaleString()}</option>)}
+                            {[5, 8, 10, 12].map((value) => <option key={value} value={value}>From ${value.toLocaleString()}</option>)}
                         </select>
                         <select className="nf-pill" name="price_max" aria-label="Price range" defaultValue={current.get('price_max') || ''}>
                         <option value="">Price range</option>
-                        {[100, 250, 500, 1000].map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
+                        {[8, 10, 12, 15].map((value) => <option key={value} value={value}>Up to ${value.toLocaleString()}</option>)}
                         </select>
                         <select className="nf-pill" name="traffic_min" aria-label="Minimum Ahrefs traffic" defaultValue={current.get('traffic_min') || ''}>
                         <option value="">Ahrefs traffic</option>

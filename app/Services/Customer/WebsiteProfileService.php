@@ -2,6 +2,7 @@
 
 namespace App\Services\Customer;
 
+use App\Models\Website;
 use App\Support\DemoNicheData;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -544,18 +545,18 @@ class WebsiteProfileService
      */
     private function livePeers(): array
     {
-        if (! class_exists(\App\Models\Website::class) || ! Schema::hasTable('websites')) {
+        if (! class_exists(Website::class) || ! Schema::hasTable('websites')) {
             return [];
         }
 
         try {
-            $query = \App\Models\Website::query();
+            $query = Website::query()->listedPublicly();
 
             if (Schema::hasColumn('websites', 'status')) {
                 $query->where('status', 'active');
             }
 
-            if (method_exists(\App\Models\Website::class, 'niches')) {
+            if (method_exists(Website::class, 'niches')) {
                 $query->with('niches');
             }
 

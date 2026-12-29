@@ -4,11 +4,13 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\StoresCatalogueWebsites;
 use Tests\TestCase;
 
 class CheckoutItemDetailsValidationTest extends TestCase
 {
     use RefreshDatabase;
+    use StoresCatalogueWebsites;
 
     public function test_shopping_checkout_rejects_anchor_text_outside_fifteen_to_twenty_characters(): void
     {
@@ -114,16 +116,24 @@ class CheckoutItemDetailsValidationTest extends TestCase
 
     private function addStarterPackage(): string
     {
+        $this->storeCatalogueWebsites([
+            'farmpulse.test',
+            'agrarblatt.test',
+            'greenfieldsjournal.test',
+            'cosechadiaria.test',
+            'campoforte.test',
+        ]);
+
         $this->post(route('shopping.store'), [
             'package_slug' => 'display-starter',
             'quantity' => 1,
             'order_type' => 'package',
             'websites' => [
-                'farmpulse.example',
-                'agrarblatt.example',
-                'greenfieldsjournal.example',
-                'cosechadiaria.example',
-                'campoforte.example',
+                'farmpulse.test',
+                'agrarblatt.test',
+                'greenfieldsjournal.test',
+                'cosechadiaria.test',
+                'campoforte.test',
             ],
         ])->assertRedirect();
 

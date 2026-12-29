@@ -266,7 +266,7 @@
                 </select>
                 <select id="niche-price" class="nd-select nd-soft {{ request('price_max') ? 'is-set' : '' }}" name="price_max" aria-label="Price range">
                     <option value="">Price range</option>
-                    @foreach (['100' => 'Up to $100', '250' => 'Up to $250', '500' => 'Up to $500', '1000' => 'Up to $1,000'] as $value => $label)
+                    @foreach (['8' => 'Up to $8', '10' => 'Up to $10', '12' => 'Up to $12', '15' => 'Up to $15'] as $value => $label)
                         <option value="{{ $value }}" @selected((string) request('price_max') === (string) $value)>{{ $label }}</option>
                     @endforeach
                 </select>

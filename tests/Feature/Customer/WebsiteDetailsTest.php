@@ -45,13 +45,11 @@ class WebsiteDetailsTest extends TestCase
         $this->get('/marketplace/unknown.example')->assertNotFound();
     }
 
-    public function test_niche_sample_publisher_opens_the_profile(): void
+    public function test_niche_sample_publisher_is_not_found_when_demo_mode_is_off(): void
     {
         config(['marketplace.demo' => false]);
 
-        $this->get('/marketplace/signaldesk-education.example')
-            ->assertOk()
-            ->assertSee('About signaldesk-education.example');
+        $this->get('/marketplace/signaldesk-education.example')->assertNotFound();
     }
 
     public function test_live_publisher_opens_the_profile_by_domain(): void
@@ -60,8 +58,8 @@ class WebsiteDetailsTest extends TestCase
 
         Website::query()->create([
             'website_name' => 'Class Desk',
-            'domain' => 'classdesk.example',
-            'url' => 'https://classdesk.example',
+            'domain' => 'classdesk.test',
+            'url' => 'https://classdesk.test',
             'niche' => 'Education',
             'domain_rating' => 46,
             'domain_authority' => 41,
@@ -72,9 +70,9 @@ class WebsiteDetailsTest extends TestCase
             'status' => 'active',
         ]);
 
-        $this->get('/marketplace/classdesk.example')
+        $this->get('/marketplace/classdesk.test')
             ->assertOk()
-            ->assertSee('About classdesk.example');
+            ->assertSee('About classdesk.test');
     }
 
     public function test_inactive_website_is_not_found(): void

@@ -16,8 +16,8 @@ class PublisherListingTest extends TestCase
 
         $website = Website::query()->create([
             'website_name' => 'Ledger Filters',
-            'domain' => 'ledgerfilters.example',
-            'url' => 'https://ledgerfilters.example',
+            'domain' => 'ledgerfilters.test',
+            'url' => 'https://ledgerfilters.test',
             'niche' => 'AI Agents & Automation',
             'domain_rating' => 44,
             'domain_authority' => 38,
@@ -31,7 +31,7 @@ class PublisherListingTest extends TestCase
         $publishers = $this->get(route('publishers.index'));
 
         $publishers->assertOk()
-            ->assertSee('ledgerfilters.example')
+            ->assertSee('ledgerfilters.test')
             ->assertSee('nd-spark', false)
             ->assertSee('No. of referring domains', false)
             ->assertSee('Spam Score', false)
@@ -54,8 +54,8 @@ class PublisherListingTest extends TestCase
 
         $this->get('/niches/ai-agents-automation')
             ->assertOk()
-            ->assertSee('ledgerfilters.example')
-            ->assertSee('signaldesk-ai-agents-automation.example')
+            ->assertSee('ledgerfilters.test')
+            ->assertDontSee('signaldesk-ai-agents-automation.example')
             ->assertSee('Buy now')
             ->assertSee('href="'.route('publish.show', $website->id).'"', false)
             ->assertSee('nd-spark', false)

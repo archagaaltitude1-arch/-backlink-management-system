@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
+use App\Models\Website;
 use App\Services\Customer\NicheListingService;
-use App\Support\DemoNicheData;
+use App\Support\FaqContent;
 use App\Support\SpaViewData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Throwable;
@@ -32,8 +34,9 @@ class PageController extends Controller
                 'name' => $name,
                 'slug' => Str::slug($name),
             ])->all(),
-            'samplePublishers' => array_slice(DemoNicheData::rowsFor('Technology'), 0, 4),
-            'faqs' => \App\Support\FaqContent::items(),
+            'samplePublishers' => $listings->samplePublishers(4),
+            'demo' => (bool) config('marketplace.demo'),
+            'faqs' => FaqContent::items(),
         ]);
     }
 
@@ -85,7 +88,7 @@ class PageController extends Controller
         }
 
         try {
-            $query = \App\Models\Website::query();
+            $query = Website::query()->listedPublicly();
 
             if (Schema::hasColumn('websites', 'status')) {
                 $query->where('status', 'active');
@@ -123,7 +126,7 @@ class PageController extends Controller
         }
 
         try {
-            $query = \App\Models\Website::query();
+            $query = Website::query()->listedPublicly();
 
             if (Schema::hasColumn('websites', 'status')) {
                 $query->where('status', 'active');
@@ -138,7 +141,7 @@ class PageController extends Controller
                 }
 
                 if (Schema::hasTable('website_niches') && Schema::hasColumn('website_niches', 'niche_id') && isset($niche->id)) {
-                    $ids = \Illuminate\Support\Facades\DB::table('website_niches')
+                    $ids = DB::table('website_niches')
                         ->where('niche_id', $niche->id)
                         ->pluck('website_id');
 
@@ -315,7 +318,7 @@ class PageController extends Controller
         }
 
         try {
-            $query = \App\Models\Website::query();
+            $query = Website::query()->listedPublicly();
 
             if (Schema::hasColumn('websites', 'status')) {
                 $query->where('status', 'active');
@@ -348,6 +351,10 @@ class PageController extends Controller
         try {
             $query = $class::query();
 
+            if ($class === Website::class || $class === 'App\\Models\\Website') {
+                $query->listedPublicly();
+            }
+
             if (Schema::hasColumn($table, 'status')) {
                 $query->where('status', 'active');
             }
@@ -366,6 +373,10 @@ class PageController extends Controller
 
         try {
             $query = $class::query();
+
+            if ($class === Website::class || $class === 'App\\Models\\Website') {
+                $query->listedPublicly();
+            }
 
             if (Schema::hasColumn($table, 'status')) {
                 $query->where('status', 'active');

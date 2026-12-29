@@ -6,6 +6,7 @@ use App\Models\Niche;
 use App\Models\Website;
 use App\Support\DemoNicheData;
 use App\Support\PublisherFacts;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -14,6 +15,18 @@ use Throwable;
 
 class NicheListingService
 {
+    /**
+     * @var array{demo: bool, rows: list<array<string, mixed>>}|null
+     */
+    private ?array $catalogCache = null;
+
+    private ?bool $websitesTableExists = null;
+
+    /**
+     * @var array<string, true>|null
+     */
+    private ?array $websiteColumns = null;
+
     /**
      * @param  array<string, mixed>  $filters
      * @return array<string, mixed>|null
@@ -83,23 +96,43 @@ class NicheListingService
 
     public function countFor(string $name): int
     {
+        if (! config('marketplace.demo')) {
+            return $this->liveCount($name);
+        }
+
         return count($this->publicRows($name)['rows']);
     }
 
     /**
+     * Homepage sample rows. Live mode loads only the publishers shown on the page.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function samplePublishers(int $limit = 4): array
+    {
+        $limit = max(1, $limit);
+
+        if (! config('marketplace.demo')) {
+            return $this->featuredLiveRows($limit);
+        }
+
+        return array_slice($this->catalogRows()['rows'], 0, $limit);
+    }
+
+    /**
      * Unique publisher rows for the public checkers.
-     * Live rows are used when demo mode is off and active websites exist.
+     * Demo mode keeps the sample catalogue. Live mode returns stored websites only.
      *
      * @return array{demo: bool, rows: list<array<string, mixed>>}
      */
     public function catalogRows(): array
     {
-        if (! config('marketplace.demo')) {
-            $live = $this->allLiveRows();
+        if ($this->catalogCache !== null) {
+            return $this->catalogCache;
+        }
 
-            if ($live !== []) {
-                return ['demo' => false, 'rows' => $this->withCatalogComparisonRows($live)];
-            }
+        if (! config('marketplace.demo')) {
+            return $this->catalogCache = ['demo' => false, 'rows' => $this->allLiveRows()];
         }
 
         $rows = [];
@@ -116,7 +149,7 @@ class NicheListingService
             $rows[] = $row;
         }
 
-        return ['demo' => true, 'rows' => $rows];
+        return $this->catalogCache = ['demo' => true, 'rows' => $rows];
     }
 
     private function nameForSlug(string $slug): ?string
@@ -131,30 +164,17 @@ class NicheListingService
     }
 
     /**
-     * Publisher rows for one niche. Empty niches get their own sample publishers
-     * instead of the shared agriculture catalogue. Agriculture keeps that catalogue
-     * when it has no stored websites.
+     * Publisher rows for one niche. Live mode returns stored websites only.
      *
      * @return array{demo: bool, rows: list<array<string, mixed>>}
      */
     private function publicRows(string $name): array
     {
         if (! config('marketplace.demo')) {
-            $live = $this->liveRows($name);
-
-            if ($live !== []) {
-                return [
-                    'demo' => false,
-                    'rows' => $this->withComparisonRows($live, $name),
-                ];
-            }
-
-            if (! in_array('agriculture-farming', DemoNicheData::slugsFor($name), true)) {
-                return [
-                    'demo' => true,
-                    'rows' => DemoNicheData::extraRows($name),
-                ];
-            }
+            return [
+                'demo' => false,
+                'rows' => $this->liveRows($name),
+            ];
         }
 
         return [
@@ -232,11 +252,11 @@ class NicheListingService
      */
     private function liveRows(string $name): array
     {
-        if (! class_exists(Website::class) || ! Schema::hasTable('websites')) {
+        if (! class_exists(Website::class) || ! $this->websitesTableExists()) {
             return [];
         }
 
-        $hasNicheColumn = Schema::hasColumn('websites', 'niche');
+        $hasNicheColumn = $this->websiteHasColumn('niche');
         $hasRelation = method_exists(Website::class, 'niches');
 
         if (! $hasNicheColumn && ! $hasRelation) {
@@ -244,31 +264,40 @@ class NicheListingService
         }
 
         try {
-            $query = Website::query();
-
-            if (Schema::hasColumn('websites', 'status')) {
-                $query->where('status', 'active');
-            }
-
-            $query->where(function ($websites) use ($name, $hasNicheColumn, $hasRelation) {
-                if ($hasNicheColumn) {
-                    $websites->where('niche', $name);
-                }
-
-                if ($hasRelation) {
-                    $hasNicheColumn
-                        ? $websites->orWhereHas('niches', fn ($niches) => $niches->where('niche_name', $name))
-                        : $websites->whereHas('niches', fn ($niches) => $niches->where('niche_name', $name));
-                }
-            });
-
-            if (method_exists(Website::class, 'seoMetric')) {
-                $query->with('seoMetric');
-            }
+            $query = $this->liveWebsiteQuery();
+            $this->constrainToNiche($query, $name, $hasNicheColumn, $hasRelation);
 
             return $query->get()->map(fn ($website) => $this->mapWebsite($website, $name))->all();
         } catch (Throwable) {
             return [];
+        }
+    }
+
+    private function liveCount(string $name): int
+    {
+        if (! class_exists(Website::class) || ! $this->websitesTableExists()) {
+            return 0;
+        }
+
+        $hasNicheColumn = $this->websiteHasColumn('niche');
+        $hasRelation = method_exists(Website::class, 'niches');
+
+        if (! $hasNicheColumn && ! $hasRelation) {
+            return 0;
+        }
+
+        try {
+            $query = Website::query()->listedPublicly();
+
+            if ($this->websiteHasColumn('status')) {
+                $query->where('status', 'active');
+            }
+
+            $this->constrainToNiche($query, $name, $hasNicheColumn, $hasRelation);
+
+            return (int) $query->count();
+        } catch (Throwable) {
+            return 0;
         }
     }
 
@@ -277,61 +306,85 @@ class NicheListingService
      */
     private function allLiveRows(): array
     {
-        if (! class_exists(Website::class) || ! Schema::hasTable('websites')) {
+        if (! class_exists(Website::class) || ! $this->websitesTableExists()) {
             return [];
         }
 
         try {
-            $query = Website::query();
-
-            if (Schema::hasColumn('websites', 'status')) {
-                $query->where('status', 'active');
-            }
-
-            if (method_exists(Website::class, 'seoMetric')) {
-                $query->with('seoMetric');
-            }
-
-            if (method_exists(Website::class, 'niches')) {
-                $query->with('niches');
-            }
-
-            $rows = [];
-            $seen = [];
-
-            foreach ($query->get() as $website) {
-                $name = is_string($website->niche ?? null) && $website->niche !== '' ? $website->niche : 'Publisher';
-                $row = $this->mapWebsite($website, $name);
-                $key = mb_strtolower((string) $row['domain']);
-
-                if ($key === '' || isset($seen[$key])) {
-                    continue;
-                }
-
-                $seen[$key] = true;
-                $rows[] = $row;
-            }
-
-            return $rows;
+            return $this->mapLiveWebsites($this->liveWebsiteQuery()->get());
         } catch (Throwable) {
             return [];
         }
     }
 
     /**
-     * @param  list<array<string, mixed>>  $live
      * @return list<array<string, mixed>>
      */
-    private function withComparisonRows(array $live, string $niche): array
+    private function featuredLiveRows(int $limit): array
     {
-        $rows = $live;
-        $seen = [];
-
-        foreach ($live as $row) {
-            $seen[mb_strtolower((string) ($row['domain'] ?? ''))] = true;
+        if (! class_exists(Website::class) || ! $this->websitesTableExists()) {
+            return [];
         }
 
-        foreach (DemoNicheData::extraRows($niche) as $row) {
+        try {
+            return $this->mapLiveWebsites($this->liveWebsiteQuery()->limit($limit)->get());
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
+    /**
+     * @return Builder<Website>
+     */
+    private function liveWebsiteQuery()
+    {
+        $query = Website::query()->listedPublicly();
+
+        if ($this->websiteHasColumn('status')) {
+            $query->where('status', 'active');
+        }
+
+        if (method_exists(Website::class, 'seoMetric')) {
+            $query->with('seoMetric');
+        }
+
+        if (method_exists(Website::class, 'niches')) {
+            $query->with('niches');
+        }
+
+        return $query;
+    }
+
+    /**
+     * @param  Builder<Website>  $query
+     */
+    private function constrainToNiche($query, string $name, bool $hasNicheColumn, bool $hasRelation): void
+    {
+        $query->where(function ($websites) use ($name, $hasNicheColumn, $hasRelation) {
+            if ($hasNicheColumn) {
+                $websites->where('niche', $name);
+            }
+
+            if ($hasRelation) {
+                $hasNicheColumn
+                    ? $websites->orWhereHas('niches', fn ($niches) => $niches->where('niche_name', $name))
+                    : $websites->whereHas('niches', fn ($niches) => $niches->where('niche_name', $name));
+            }
+        });
+    }
+
+    /**
+     * @param  Collection<int, Website>|\Illuminate\Database\Eloquent\Collection<int, Website>  $websites
+     * @return list<array<string, mixed>>
+     */
+    private function mapLiveWebsites($websites): array
+    {
+        $rows = [];
+        $seen = [];
+
+        foreach ($websites as $website) {
+            $name = is_string($website->niche ?? null) && $website->niche !== '' ? $website->niche : 'Publisher';
+            $row = $this->mapWebsite($website, $name);
             $key = mb_strtolower((string) $row['domain']);
 
             if ($key === '' || isset($seen[$key])) {
@@ -340,42 +393,6 @@ class NicheListingService
 
             $seen[$key] = true;
             $rows[] = $row;
-        }
-
-        return $rows;
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $live
-     * @return list<array<string, mixed>>
-     */
-    private function withCatalogComparisonRows(array $live): array
-    {
-        $rows = $live;
-        $seen = [];
-        $niches = [];
-
-        foreach ($live as $row) {
-            $seen[mb_strtolower((string) ($row['domain'] ?? ''))] = true;
-
-            foreach ($row['niches'] ?? [] as $niche) {
-                if (is_string($niche) && $niche !== '') {
-                    $niches[$niche] = true;
-                }
-            }
-        }
-
-        foreach (array_keys($niches) as $niche) {
-            foreach (DemoNicheData::extraRows($niche) as $row) {
-                $key = mb_strtolower((string) $row['domain']);
-
-                if ($key === '' || isset($seen[$key])) {
-                    continue;
-                }
-
-                $seen[$key] = true;
-                $rows[] = $row;
-            }
         }
 
         return $rows;
@@ -418,13 +435,13 @@ class NicheListingService
 
         $keywords = null;
 
-        if (Schema::hasColumn('websites', 'organic_keywords') && is_numeric($website->organic_keywords ?? null)) {
+        if ($this->websiteHasColumn('organic_keywords') && is_numeric($website->organic_keywords ?? null)) {
             $keywords = (int) $website->organic_keywords;
         }
 
         $countries = [];
 
-        if (Schema::hasColumn('websites', 'top_countries') && filled($website->top_countries ?? null)) {
+        if ($this->websiteHasColumn('top_countries') && filled($website->top_countries ?? null)) {
             $decoded = is_array($website->top_countries) ? $website->top_countries : json_decode((string) $website->top_countries, true);
             $countries = is_array($decoded) ? $decoded : [];
         }
@@ -777,7 +794,7 @@ class NicheListingService
 
     private function intColumn(object $website, string $column): ?int
     {
-        if (! Schema::hasColumn('websites', $column) || ! is_numeric($website->{$column} ?? null)) {
+        if (! $this->websiteHasColumn($column) || ! is_numeric($website->{$column} ?? null)) {
             return null;
         }
 
@@ -786,7 +803,7 @@ class NicheListingService
 
     private function stringColumn(object $website, string $column): ?string
     {
-        if (! Schema::hasColumn('websites', $column) || ! filled($website->{$column} ?? null)) {
+        if (! $this->websiteHasColumn($column) || ! filled($website->{$column} ?? null)) {
             return null;
         }
 
@@ -795,7 +812,7 @@ class NicheListingService
 
     private function boolColumn(object $website, string $column): ?bool
     {
-        if (! Schema::hasColumn('websites', $column) || ! isset($website->{$column}) || $website->{$column} === '' || $website->{$column} === null) {
+        if (! $this->websiteHasColumn($column) || ! isset($website->{$column}) || $website->{$column} === '' || $website->{$column} === null) {
             return null;
         }
 
@@ -821,5 +838,25 @@ class NicheListingService
         }
 
         return is_numeric($value) ? (float) $value : null;
+    }
+
+    private function websitesTableExists(): bool
+    {
+        return $this->websitesTableExists ??= Schema::hasTable('websites');
+    }
+
+    private function websiteHasColumn(string $column): bool
+    {
+        if ($this->websiteColumns === null) {
+            $this->websiteColumns = [];
+
+            if ($this->websitesTableExists()) {
+                foreach (Schema::getColumnListing('websites') as $name) {
+                    $this->websiteColumns[strtolower($name)] = true;
+                }
+            }
+        }
+
+        return isset($this->websiteColumns[strtolower($column)]);
     }
 }

@@ -6,11 +6,13 @@ use App\Models\OrderItem;
 use App\Models\User;
 use App\Support\PublicPackages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\StoresCatalogueWebsites;
 use Tests\TestCase;
 
 class PackageTierSelectionTest extends TestCase
 {
     use RefreshDatabase;
+    use StoresCatalogueWebsites;
 
     public function test_packages_page_offers_a_live_package_selection(): void
     {
@@ -48,6 +50,7 @@ class PackageTierSelectionTest extends TestCase
         $this->assertSame(7.0, $quote['final']);
 
         $customer = User::factory()->create();
+        $this->storeCatalogueWebsites(['ledgerfilters.test']);
 
         $this->actingAs($customer)
             ->from(route('services.show', 'text-link'))
@@ -74,6 +77,7 @@ class PackageTierSelectionTest extends TestCase
     public function test_selected_quantity_opens_that_packages_website_chooser(): void
     {
         $customer = User::factory()->create();
+        $this->storeCatalogueWebsites(['ledgerfilters.test']);
 
         $this->actingAs($customer)
             ->post(route('shopping.store'), [
@@ -126,12 +130,13 @@ class PackageTierSelectionTest extends TestCase
         $customer = User::factory()->create();
         $page = route('packages.websites', ['slug' => 'starter-text-link', 'backlinks' => 6]);
         $websites = [
-            'farmpulse.example',
-            'agrarblatt.example',
-            'greenfieldsjournal.example',
-            'cosechadiaria.example',
-            'campoforte.example',
+            'farmpulse.test',
+            'agrarblatt.test',
+            'greenfieldsjournal.test',
+            'cosechadiaria.test',
+            'campoforte.test',
         ];
+        $this->storeCatalogueWebsites([...$websites, 'agromercado.test']);
 
         $this->actingAs($customer)
             ->post(route('shopping.store'), [
@@ -153,7 +158,7 @@ class PackageTierSelectionTest extends TestCase
             ->assertRedirect($page)
             ->assertSessionHas('shopping_error', 'Choose exactly 6 websites for this package.');
 
-        $websites[] = 'agromercado.example';
+        $websites[] = 'agromercado.test';
 
         $this->actingAs($customer)
             ->post(route('shopping.store'), [
@@ -232,6 +237,8 @@ class PackageTierSelectionTest extends TestCase
             'order' => $order->id,
         ]);
 
+        $this->storeCatalogueWebsites(['ledgerfilters.test']);
+
         $this->actingAs($customer)
             ->get($page)
             ->assertOk()
@@ -239,12 +246,13 @@ class PackageTierSelectionTest extends TestCase
             ->assertSee('Confirm websites', false);
 
         $websites = [
-            'farmpulse.example',
-            'agrarblatt.example',
-            'greenfieldsjournal.example',
-            'cosechadiaria.example',
-            'campoforte.example',
+            'farmpulse.test',
+            'agrarblatt.test',
+            'greenfieldsjournal.test',
+            'cosechadiaria.test',
+            'campoforte.test',
         ];
+        $this->storeCatalogueWebsites([...$websites, 'agromercado.test', 'terraviva.test']);
 
         $this->actingAs($customer)
             ->from($page)
@@ -258,8 +266,8 @@ class PackageTierSelectionTest extends TestCase
 
         $this->assertNull(OrderItem::query()->firstOrFail()->selected_websites);
 
-        $websites[] = 'agromercado.example';
-        $websites[] = 'terraviva.example';
+        $websites[] = 'agromercado.test';
+        $websites[] = 'terraviva.test';
 
         $this->actingAs($customer)
             ->post(route('packages.websites.assign', 'starter-text-link'), [

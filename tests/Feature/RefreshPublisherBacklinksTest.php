@@ -109,8 +109,8 @@ class RefreshPublisherBacklinksTest extends TestCase
         config(['marketplace.demo' => false]);
         $website = Website::query()->create([
             'website_name' => 'Filter Metrics',
-            'domain' => 'filtermetrics.example',
-            'url' => 'https://filtermetrics.example',
+            'domain' => 'filtermetrics.test',
+            'url' => 'https://filtermetrics.test',
             'niche' => 'Technology',
             'domain_rating' => 41,
             'domain_authority' => 30,

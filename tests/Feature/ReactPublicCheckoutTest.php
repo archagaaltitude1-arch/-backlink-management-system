@@ -5,11 +5,13 @@ namespace Tests\Feature;
 use App\Models\Coupon;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\StoresCatalogueWebsites;
 use Tests\TestCase;
 
 class ReactPublicCheckoutTest extends TestCase
 {
     use RefreshDatabase;
+    use StoresCatalogueWebsites;
 
     public function test_contact_page_uses_the_same_address_as_the_footer(): void
     {
@@ -59,13 +61,20 @@ class ReactPublicCheckoutTest extends TestCase
     public function test_website_selection_rejects_a_short_list_and_accepts_five_domains(): void
     {
         $selection = route('packages.websites', 'display-starter');
+        $this->storeCatalogueWebsites([
+            'farmpulse.test',
+            'agrarblatt.test',
+            'greenfieldsjournal.test',
+            'cosechadiaria.test',
+            'campoforte.test',
+        ]);
         $short = $this->withHeader('X-Backlink-Spa', '1')
             ->from($selection)
             ->postJson(route('shopping.store'), [
                 'package_slug' => 'display-starter',
                 'quantity' => 1,
                 'order_type' => 'package',
-                'websites' => ['farmpulse.example'],
+                'websites' => ['farmpulse.test'],
             ]);
 
         $short->assertOk()
@@ -73,11 +82,11 @@ class ReactPublicCheckoutTest extends TestCase
         $this->assertNull(session('shopping_cart'));
 
         $websites = [
-            'farmpulse.example',
-            'agrarblatt.example',
-            'greenfieldsjournal.example',
-            'cosechadiaria.example',
-            'campoforte.example',
+            'farmpulse.test',
+            'agrarblatt.test',
+            'greenfieldsjournal.test',
+            'cosechadiaria.test',
+            'campoforte.test',
         ];
 
         $this->withHeader('X-Backlink-Spa', '1')
@@ -98,12 +107,13 @@ class ReactPublicCheckoutTest extends TestCase
     public function test_tier_website_selection_continues_to_checkout_only_with_the_full_set(): void
     {
         $websites = [
-            'farmpulse.example',
-            'agrarblatt.example',
-            'greenfieldsjournal.example',
-            'cosechadiaria.example',
-            'campoforte.example',
+            'farmpulse.test',
+            'agrarblatt.test',
+            'greenfieldsjournal.test',
+            'cosechadiaria.test',
+            'campoforte.test',
         ];
+        $this->storeCatalogueWebsites($websites);
 
         $this->withHeader('X-Backlink-Spa', '1')
             ->postJson(route('shopping.store'), [
@@ -111,7 +121,7 @@ class ReactPublicCheckoutTest extends TestCase
                 'order_type' => 'package',
                 'backlinks' => 5,
                 'website_selection' => true,
-                'websites' => ['farmpulse.example'],
+                'websites' => ['farmpulse.test'],
             ])
             ->assertOk()
             ->assertJsonPath('flash.shopping_error', 'Choose exactly 5 websites for this package.');
@@ -154,7 +164,7 @@ class ReactPublicCheckoutTest extends TestCase
         session(['shopping_cart' => [
             'line-1' => [
                 'line' => 'line-1',
-                'domain' => 'farmpulse.example',
+                'domain' => 'farmpulse.test',
                 'display_name' => 'Farm Pulse',
                 'price' => 100,
                 'quantity' => 1,
@@ -224,7 +234,7 @@ class ReactPublicCheckoutTest extends TestCase
         session(['shopping_cart' => [
             'line-1' => [
                 'line' => 'line-1',
-                'domain' => 'farmpulse.example',
+                'domain' => 'farmpulse.test',
                 'display_name' => 'Farm Pulse',
                 'price' => 80,
                 'quantity' => 1,
@@ -275,7 +285,7 @@ class ReactPublicCheckoutTest extends TestCase
         session(['shopping_cart' => [
             'line-1' => [
                 'line' => 'line-1',
-                'domain' => 'farmpulse.example',
+                'domain' => 'farmpulse.test',
                 'display_name' => 'Farm Pulse',
                 'price' => 80,
                 'quantity' => 1,

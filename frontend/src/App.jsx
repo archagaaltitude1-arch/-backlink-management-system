@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { BrowserRouter, useLocation, useNavigate } from 'react-router-dom';
 import { loadPage, submitForm } from './api';
 import { BouncingDots } from './bouncing-dots';
+import { setChatBubbleVisible } from './chatwoot';
 import { PublicChrome } from './chrome';
 import { screenFor } from './pages';
 
@@ -40,7 +41,7 @@ function Shell() {
         const applyChatVisibility = () => {
             window.chatwootSettings = window.chatwootSettings || {};
             window.chatwootSettings.hideMessageBubble = hideChat;
-            window.$chatwoot?.toggleBubbleVisibility?.(hideChat ? 'hide' : 'show');
+            setChatBubbleVisible(!hideChat);
         };
 
         window.addEventListener('chatwoot:ready', applyChatVisibility);

@@ -258,7 +258,7 @@ class ServicePageController extends Controller
         }
 
         try {
-            $query = Website::query();
+            $query = Website::query()->listedPublicly();
 
             if (Schema::hasColumn('websites', 'status')) {
                 $query->where('status', 'active');
@@ -430,6 +430,10 @@ class ServicePageController extends Controller
 
         try {
             $query = $class::query();
+
+            if ($class === Website::class || $class === 'App\\Models\\Website') {
+                $query->listedPublicly();
+            }
 
             if (Schema::hasColumn($table, 'status')) {
                 $query->where('status', 'active');

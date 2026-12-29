@@ -5,11 +5,13 @@ namespace Tests\Feature\Customer;
 use App\Support\PublicPackages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
+use Tests\Concerns\StoresCatalogueWebsites;
 use Tests\TestCase;
 
 class ServicePagesTest extends TestCase
 {
     use RefreshDatabase;
+    use StoresCatalogueWebsites;
 
     public function test_services_overview_is_available(): void
     {
@@ -65,6 +67,8 @@ class ServicePagesTest extends TestCase
 
     public function test_niche_edit_service_lists_websites_instead_of_packages(): void
     {
+        $this->storeCatalogueWebsites(['ledgerfilters.test']);
+
         $this->get('/services/niche-edit')
             ->assertOk()
             ->assertSee('href="#publishers"', false)
@@ -122,6 +126,18 @@ class ServicePagesTest extends TestCase
         }
 
         $selection = route('packages.websites', ['slug' => 'pro-contextual-link', 'order_type' => 'placement']);
+        $this->storeCatalogueWebsites([
+            'farmpulse.test',
+            'agrarblatt.test',
+            'greenfieldsjournal.test',
+            'cosechadiaria.test',
+            'campoforte.test',
+            'agromercado.test',
+            'terraviva.test',
+            'voedselvandaag.test',
+            'shambanews.test',
+            'soilandseed.test',
+        ]);
 
         $this->from($selection)
             ->post('/cart', [
@@ -129,16 +145,16 @@ class ServicePagesTest extends TestCase
                 'quantity' => 1,
                 'order_type' => 'placement',
                 'websites' => [
-                    'farmpulse.example',
-                    'agrarblatt.example',
-                    'greenfieldsjournal.example',
-                    'cosechadiaria.example',
-                    'campoforte.example',
-                    'agromercado.example',
-                    'terraviva.example',
-                    'voedselvandaag.example',
-                    'shambanews.example',
-                    'soilandseed.example',
+                    'farmpulse.test',
+                    'agrarblatt.test',
+                    'greenfieldsjournal.test',
+                    'cosechadiaria.test',
+                    'campoforte.test',
+                    'agromercado.test',
+                    'terraviva.test',
+                    'voedselvandaag.test',
+                    'shambanews.test',
+                    'soilandseed.test',
                 ],
             ])
             ->assertRedirect($selection);

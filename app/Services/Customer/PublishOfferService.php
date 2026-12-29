@@ -27,6 +27,10 @@ class PublishOfferService
             return $this->build($model);
         }
 
+        if (! config('marketplace.demo')) {
+            return null;
+        }
+
         $row = DemoPublisherData::find($site);
 
         return $row === null ? null : $this->build($row);
@@ -38,14 +42,16 @@ class PublishOfferService
             return null;
         }
 
-        $query = Website::query();
+        $query = Website::query()->listedPublicly();
 
         if (Schema::hasColumn('websites', 'status')) {
             $query->where('status', 'active');
         }
 
         if (ctype_digit($site)) {
-            return $query->find($site);
+            $stored = $query->find($site);
+
+            return $stored?->isListedPublicly() ? $stored : null;
         }
 
         if (! Schema::hasColumn('websites', 'domain')) {
@@ -700,7 +706,7 @@ class PublishOfferService
             return [];
         }
 
-        $query = Website::query()->where('id', '!=', $id);
+        $query = Website::query()->listedPublicly()->where('id', '!=', $id);
 
         if (Schema::hasColumn('websites', 'status')) {
             $query->where('status', 'active');
