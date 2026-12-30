@@ -13,7 +13,18 @@ class RapidApiDomainMetricsClient
 
     public function isConfigured(): bool
     {
-        return $this->host() !== '' && $this->key() !== '';
+        return $this->host() !== '' && $this->keys() !== [];
+    }
+
+    public function hasAvailableKey(): bool
+    {
+        foreach ($this->keys() as $key) {
+            if (! Cache::has($this->keyRateLimitCacheKey($key))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function targetHost(?string $url, string $domain): string
@@ -44,6 +55,7 @@ class RapidApiDomainMetricsClient
 
     /**
      * Fetch domain metrics (DA, DR, PA, TF, CF, spam, backlinks, traffic, keywords).
+     * Automatically fails over to the next configured RapidAPI key if a key fails or hits its limit.
      *
      * @return array{
      *     ok: bool,
@@ -99,81 +111,122 @@ class RapidApiDomainMetricsClient
             rawurlencode($normalized),
         );
 
-        try {
-            $response = $this->client()->get($endpoint);
-        } catch (ConnectionException) {
-            return $failed('connection');
+        $lastError = 'rate_limited';
+        $lastStatus = 429;
+        $lastRemaining = 0;
+
+        foreach ($this->keys() as $apiKey) {
+            $keyLimitCache = $this->keyRateLimitCacheKey($apiKey);
+
+            if (Cache::has($keyLimitCache)) {
+                continue;
+            }
+
+            try {
+                $response = $this->client($apiKey)->get($endpoint);
+            } catch (ConnectionException) {
+                $lastError = 'connection';
+                $lastStatus = null;
+                $lastRemaining = null;
+
+                continue;
+            }
+
+            $remainingHeader = $response->header('x-ratelimit-requests-remaining');
+            $remaining = is_numeric($remainingHeader) ? (int) $remainingHeader : null;
+
+            if (in_array($response->status(), [401, 403, 429], true)) {
+                Cache::put($keyLimitCache, true, now()->addHour());
+                $lastError = $response->status() === 429 ? 'rate_limited' : 'http_error';
+                $lastStatus = $response->status();
+                $lastRemaining = $remaining;
+
+                continue;
+            }
+
+            if ($remaining !== null && $remaining <= 0) {
+                Cache::put($keyLimitCache, true, now()->addHour());
+            }
+
+            if (! $response->successful()) {
+                $lastError = 'http_error';
+                $lastStatus = $response->status();
+                $lastRemaining = $remaining;
+
+                continue;
+            }
+
+            $payload = $response->json();
+
+            if (! is_array($payload)) {
+                $lastError = 'invalid_payload';
+                $lastStatus = $response->status();
+                $lastRemaining = $remaining;
+
+                continue;
+            }
+
+            $hasCoreMetric = is_numeric($payload['mozDA'] ?? null)
+                || is_numeric($payload['ahrefsDR'] ?? null)
+                || is_numeric($payload['mozPA'] ?? null)
+                || is_numeric($payload['majesticTF'] ?? null);
+
+            if (! $hasCoreMetric) {
+                $lastError = 'missing_metrics';
+                $lastStatus = $response->status();
+                $lastRemaining = $remaining;
+
+                continue;
+            }
+
+            if (! $this->hasAvailableKey()) {
+                Cache::put(self::RATE_LIMIT_CACHE_KEY, true, now()->addHour());
+            }
+
+            $spamRaw = $payload['mozSpam'] ?? null;
+            $spam = is_numeric($spamRaw) && (float) $spamRaw >= 0
+                ? round(min(100.0, (float) $spamRaw), 1)
+                : null;
+
+            return [
+                'ok' => true,
+                'error' => '',
+                'status' => $response->status(),
+                'target' => $normalized,
+                'da' => $this->score($payload['mozDA'] ?? null),
+                'pa' => $this->score($payload['mozPA'] ?? null),
+                'dr' => $this->score($payload['ahrefsDR'] ?? null),
+                'tf' => $this->score($payload['majesticTF'] ?? null),
+                'cf' => $this->score($payload['majesticCF'] ?? null),
+                'spam_score' => $spam,
+                'backlinks' => $this->firstPositiveOrZeroInt([
+                    $payload['ahrefsBacklinks'] ?? null,
+                    $payload['mozLinks'] ?? null,
+                    $payload['majesticLinks'] ?? null,
+                ]),
+                'referring_domains' => $this->firstPositiveOrZeroInt([
+                    $payload['ahrefsRefDomains'] ?? null,
+                    $payload['majesticRefDomains'] ?? null,
+                ]),
+                'monthly_traffic' => $this->nonNegativeRoundedInt($payload['ahrefsTraffic'] ?? null),
+                'organic_keywords' => $this->nonNegativeRoundedInt($payload['ahrefsOrganicKeywords'] ?? null),
+                'rate_limit_remaining' => $this->hasAvailableKey() ? $remaining : 0,
+            ];
         }
 
-        $remainingHeader = $response->header('x-ratelimit-requests-remaining');
-        $remaining = is_numeric($remainingHeader) ? (int) $remainingHeader : null;
-
-        if ($response->status() === 429) {
+        if (! $this->hasAvailableKey()) {
             Cache::put(self::RATE_LIMIT_CACHE_KEY, true, now()->addHour());
-
-            return $failed('rate_limited', 429, 0);
         }
 
-        if ($remaining !== null && $remaining <= 0) {
-            Cache::put(self::RATE_LIMIT_CACHE_KEY, true, now()->addHour());
-        }
-
-        if (! $response->successful()) {
-            return $failed('http_error', $response->status(), $remaining);
-        }
-
-        $payload = $response->json();
-
-        if (! is_array($payload)) {
-            return $failed('invalid_payload', $response->status(), $remaining);
-        }
-
-        $hasCoreMetric = is_numeric($payload['mozDA'] ?? null)
-            || is_numeric($payload['ahrefsDR'] ?? null)
-            || is_numeric($payload['mozPA'] ?? null)
-            || is_numeric($payload['majesticTF'] ?? null);
-
-        if (! $hasCoreMetric) {
-            return $failed('missing_metrics', $response->status(), $remaining);
-        }
-
-        $spamRaw = $payload['mozSpam'] ?? null;
-        $spam = is_numeric($spamRaw) && (float) $spamRaw >= 0
-            ? round(min(100.0, (float) $spamRaw), 1)
-            : null;
-
-        return [
-            'ok' => true,
-            'error' => '',
-            'status' => $response->status(),
-            'target' => $normalized,
-            'da' => $this->score($payload['mozDA'] ?? null),
-            'pa' => $this->score($payload['mozPA'] ?? null),
-            'dr' => $this->score($payload['ahrefsDR'] ?? null),
-            'tf' => $this->score($payload['majesticTF'] ?? null),
-            'cf' => $this->score($payload['majesticCF'] ?? null),
-            'spam_score' => $spam,
-            'backlinks' => $this->firstPositiveOrZeroInt([
-                $payload['ahrefsBacklinks'] ?? null,
-                $payload['mozLinks'] ?? null,
-                $payload['majesticLinks'] ?? null,
-            ]),
-            'referring_domains' => $this->firstPositiveOrZeroInt([
-                $payload['ahrefsRefDomains'] ?? null,
-                $payload['majesticRefDomains'] ?? null,
-            ]),
-            'monthly_traffic' => $this->nonNegativeRoundedInt($payload['ahrefsTraffic'] ?? null),
-            'organic_keywords' => $this->nonNegativeRoundedInt($payload['ahrefsOrganicKeywords'] ?? null),
-            'rate_limit_remaining' => $remaining,
-        ];
+        return $failed($lastError, $lastStatus, $lastRemaining);
     }
 
-    private function client(): PendingRequest
+    private function client(string $apiKey): PendingRequest
     {
         return Http::withHeaders([
             'Accept' => 'application/json',
             'x-rapidapi-host' => $this->host(),
-            'x-rapidapi-key' => $this->key(),
+            'x-rapidapi-key' => $apiKey,
         ])
             ->withOptions(['verify' => (bool) config('services.domain_metrics.verify', true)])
             ->withoutRedirecting()
@@ -186,9 +239,34 @@ class RapidApiDomainMetricsClient
         return trim((string) config('services.domain_metrics.host', ''));
     }
 
-    private function key(): string
+    /**
+     * @return list<string>
+     */
+    private function keys(): array
     {
-        return trim((string) config('services.domain_metrics.key', ''));
+        $configured = config('services.domain_metrics.keys', []);
+        $keys = [];
+
+        if (is_array($configured)) {
+            foreach ($configured as $key) {
+                if (is_string($key) && trim($key) !== '') {
+                    $keys[] = trim($key);
+                }
+            }
+        }
+
+        $single = trim((string) config('services.domain_metrics.key', ''));
+
+        if ($single !== '') {
+            $keys[] = $single;
+        }
+
+        return array_values(array_unique($keys));
+    }
+
+    private function keyRateLimitCacheKey(string $apiKey): string
+    {
+        return self::RATE_LIMIT_CACHE_KEY.':'.sha1($apiKey);
     }
 
     private function score(mixed $value): int

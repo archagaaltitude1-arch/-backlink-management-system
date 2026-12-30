@@ -45,6 +45,10 @@ return [
     'domain_metrics' => [
         'host' => env('RAPIDAPI_DOMAIN_METRICS_HOST', 'domain-metrics-check.p.rapidapi.com'),
         'key' => env('RAPIDAPI_DOMAIN_METRICS_KEY'),
+        'keys' => array_values(array_unique(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('RAPIDAPI_DOMAIN_METRICS_KEYS', '')),
+        )))),
         'verify' => filter_var(env('RAPIDAPI_DOMAIN_METRICS_VERIFY_SSL', true), FILTER_VALIDATE_BOOLEAN),
         'timeout' => (int) env('RAPIDAPI_DOMAIN_METRICS_TIMEOUT', 15),
         'daily_limit' => max(1, (int) env('RAPIDAPI_DOMAIN_METRICS_DAILY_LIMIT', 15)),

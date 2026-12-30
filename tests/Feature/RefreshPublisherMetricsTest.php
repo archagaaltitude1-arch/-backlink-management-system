@@ -518,4 +518,45 @@ class RefreshPublisherMetricsTest extends TestCase
         $this->assertNull($third->fresh()->metrics_refreshed_at);
         $this->assertNull($offScreen->fresh()->metrics_refreshed_at);
     }
+
+    public function test_client_fails_over_to_next_key_when_first_key_is_rate_limited(): void
+    {
+        config([
+            'services.domain_metrics.key' => 'key-one',
+            'services.domain_metrics.keys' => ['key-one', 'key-two'],
+        ]);
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://domain-metrics-check.p.rapidapi.com/domain-metrics/*' => function ($request) {
+                if ($request->header('x-rapidapi-key')[0] === 'key-one') {
+                    return Http::response(['message' => 'Too many requests'], 429, ['x-ratelimit-requests-remaining' => '0']);
+                }
+
+                return Http::response([
+                    'mozDA' => '22.00',
+                    'mozPA' => '31.00',
+                    'ahrefsDR' => 19,
+                    'majesticTF' => 11,
+                    'majesticCF' => 14,
+                    'ahrefsBacklinks' => 420,
+                    'ahrefsRefDomains' => 88,
+                    'ahrefsTraffic' => 150,
+                    'ahrefsOrganicKeywords' => 12,
+                ], 200, ['x-ratelimit-requests-remaining' => '24']);
+            },
+        ]);
+
+        $client = app(RapidApiDomainMetricsClient::class);
+        $result = $client->fetch('example-failover.test');
+
+        $this->assertTrue($result['ok']);
+        $this->assertSame(22, $result['da']);
+        $this->assertSame(31, $result['pa']);
+        $this->assertSame(19, $result['dr']);
+        $this->assertSame(11, $result['tf']);
+        $this->assertSame(420, $result['backlinks']);
+        $this->assertFalse(Cache::has(RapidApiDomainMetricsClient::RATE_LIMIT_CACHE_KEY));
+        Http::assertSentCount(2);
+    }
 }
