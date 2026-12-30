@@ -1,7 +1,82 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { submitForm } from './api';
 import { A } from './chrome';
 import { Flag, Sparkline } from './marks';
+
+const attemptedLiveDomains = new Set();
+let liveMetricsRateLimited = false;
+
+export function useLivePublisherMetrics(rows = []) {
+    const [liveByDomain, setLiveByDomain] = useState({});
+    const [batchTick, setBatchTick] = useState(0);
+    const runningRef = useRef(false);
+
+    const pendingKey = useMemo(() => rows
+        .filter((row) => row && !row.demo && !row.metrics_source && row.domain)
+        .map((row) => String(row.domain).toLowerCase())
+        .filter((domain) => !attemptedLiveDomains.has(domain) && !liveByDomain[domain])
+        .join('|'), [rows, liveByDomain, batchTick]);
+
+    useEffect(() => {
+        if (!pendingKey || liveMetricsRateLimited || runningRef.current) {
+            return;
+        }
+
+        let active = true;
+        const domains = pendingKey.split('|').filter(Boolean);
+        const chunk = domains.slice(0, 5);
+
+        chunk.forEach((domain) => attemptedLiveDomains.add(domain));
+        runningRef.current = true;
+
+        submitForm('/api/publishers/refresh-visible', 'POST', { domains: chunk })
+            .then((payload) => {
+                if (!active) {
+                    return;
+                }
+
+                if (payload?.rate_limited || payload?.stopped) {
+                    liveMetricsRateLimited = true;
+                }
+
+                const updatedRows = Array.isArray(payload?.rows) ? payload.rows : [];
+
+                if (updatedRows.length > 0) {
+                    setLiveByDomain((current) => {
+                        const next = { ...current };
+                        updatedRows.forEach((updated) => {
+                            if (updated?.domain) {
+                                next[String(updated.domain).toLowerCase()] = updated;
+                            }
+                        });
+
+                        return next;
+                    });
+                }
+            })
+            .catch(() => {
+                // Keep stored figures visible if a background check fails.
+            })
+            .finally(() => {
+                runningRef.current = false;
+
+                if (active && !liveMetricsRateLimited && domains.length > chunk.length) {
+                    setBatchTick((value) => value + 1);
+                }
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [pendingKey]);
+
+    return useMemo(() => rows.map((row) => {
+        const key = String(row?.domain || '').toLowerCase();
+
+        return liveByDomain[key] ? { ...row, ...liveByDomain[key] } : row;
+    }), [rows, liveByDomain]);
+}
 
 const mins = [20, 30, 40, 50, 60];
 const trafficBands = [[1000, '1K+'], [5000, '5K+'], [10000, '10K+'], [50000, '50K+']];
@@ -59,7 +134,7 @@ export function PublisherBoard({
     const [query, setQuery] = useState('');
     const [bulk, setBulk] = useState('');
     const [bulkOpen, setBulkOpen] = useState(false);
-    const [sort, setSort] = useState('traffic');
+    const [sort, setSort] = useState('dr');
     const [pageSize, setPageSize] = useState(25);
     const [page, setPage] = useState(1);
     const languages = useMemo(() => unique(rows.map((row) => row.language)), [rows]);
@@ -67,9 +142,9 @@ export function PublisherBoard({
     const categoryNames = Array.isArray(categories) ? categories : Object.keys(categories || {});
 
     const visible = useMemo(() => {
-        const terms = bulk.toLowerCase().split(/[\s,]+/).filter(Boolean);
+        const terms = bulk.toLowerCase().split(/[\s,]+/).map(normalizeSearchTerm).filter(Boolean);
         const matched = rows.filter((row) => matches(row, filters, query, terms));
-        matched.sort((left, right) => sortValue(right, sort) - sortValue(left, sort));
+        matched.sort((left, right) => compareRows(left, right, sort));
 
         return matched;
     }, [rows, filters, query, bulk, sort]);
@@ -187,9 +262,9 @@ export function PublisherBoard({
                         {[10, 25, 50].map((size) => <option key={size} value={size}>{size} per page</option>)}
                     </select>
                     <select className="nf-pill nf-plain flex-1 min-w-[150px] sm:flex-none sm:w-auto! sm:min-w-[180px]" aria-label="Sort publishers" value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }}>
-                        <option value="traffic">Sort by traffic</option>
                         <option value="dr">Sort by DR</option>
                         <option value="da">Sort by DA</option>
+                        <option value="traffic">Sort by traffic</option>
                         <option value="price">Sort by price</option>
                         <option value="added">Sort by recently added</option>
                     </select>
@@ -233,10 +308,40 @@ function Select({ label, value, onChange, children }) {
     );
 }
 
+function normalizeSearchTerm(value) {
+    return String(value || '')
+        .trim()
+        .toLowerCase()
+        .replace(/^https?:\/\//, '')
+        .replace(/^www\./, '')
+        .replace(/\/+$/, '');
+}
+
+function compareRows(left, right, key) {
+    const diff = sortValue(right, key) - sortValue(left, key);
+
+    if (diff !== 0) {
+        return diff;
+    }
+
+    if (key === 'dr') {
+        const daDiff = sortValue(right, 'da') - sortValue(left, 'da');
+
+        if (daDiff !== 0) {
+            return daDiff;
+        }
+
+        return sortValue(right, 'traffic') - sortValue(left, 'traffic');
+    }
+
+    return 0;
+}
+
 function matches(row, filters, query, terms) {
     const search = `${row.domain || ''} ${(row.niches || []).join(' ')} ${row.language || ''}`.toLowerCase();
+    const normalizedQuery = normalizeSearchTerm(query);
 
-    if (query.trim() && !search.includes(query.trim().toLowerCase())) {
+    if (normalizedQuery && !search.includes(normalizedQuery)) {
         return false;
     }
 
@@ -329,6 +434,7 @@ function metricBarColor(value) {
 }
 
 export function PublisherTable({ rows, shell, send, selectable = false, picked = [], limit = 0, onToggle, priceHeading = 'Price' }) {
+    const liveRows = useLivePublisherMetrics(rows);
     const saved = new Set(shell?.wishlistDomains || []);
     const [buyingDomain, setBuyingDomain] = useState('');
     const [basketDomain, setBasketDomain] = useState('');
@@ -378,7 +484,7 @@ export function PublisherTable({ rows, shell, send, selectable = false, picked =
                         </tr>
                     </thead>
                     <tbody>
-                        {rows.map((row) => {
+                        {liveRows.map((row) => {
                             const domain = row.domain;
                             const initial = String(domain || '?').trim().charAt(0).toUpperCase();
                             const on = saved.has(String(domain || '').toLowerCase());

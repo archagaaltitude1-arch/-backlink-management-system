@@ -42,6 +42,21 @@ return [
         'verify' => filter_var(env('DATAFORSEO_VERIFY_SSL', true), FILTER_VALIDATE_BOOLEAN),
     ],
 
+    'domain_metrics' => [
+        'host' => env('RAPIDAPI_DOMAIN_METRICS_HOST', 'domain-metrics-check.p.rapidapi.com'),
+        'key' => env('RAPIDAPI_DOMAIN_METRICS_KEY'),
+        'keys' => array_values(array_unique(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('RAPIDAPI_DOMAIN_METRICS_KEYS', '')),
+        )))),
+        'verify' => filter_var(env('RAPIDAPI_DOMAIN_METRICS_VERIFY_SSL', true), FILTER_VALIDATE_BOOLEAN),
+        'timeout' => (int) env('RAPIDAPI_DOMAIN_METRICS_TIMEOUT', 15),
+        'daily_limit' => max(1, (int) env('RAPIDAPI_DOMAIN_METRICS_DAILY_LIMIT', 15)),
+        'visible_limit' => max(1, (int) env('RAPIDAPI_DOMAIN_METRICS_VISIBLE_LIMIT', 5)),
+        'ttl_days' => max(1, (int) env('RAPIDAPI_DOMAIN_METRICS_TTL_DAYS', 30)),
+        'on_demand' => filter_var(env('RAPIDAPI_DOMAIN_METRICS_ON_DEMAND', true), FILTER_VALIDATE_BOOLEAN),
+    ],
+
     'anthropic' => [
         'key' => env('ANTHROPIC_API_KEY'),
         'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-6'),

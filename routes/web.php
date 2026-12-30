@@ -26,6 +26,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Customer\PageController;
+use App\Http\Controllers\Customer\PublisherMetricsController;
 use App\Http\Controllers\Customer\SampleBlogController;
 use App\Http\Controllers\CustomerAccountController;
 use App\Http\Controllers\OrderController;
@@ -44,6 +45,9 @@ Route::get('/', [PageController::class, 'home']);
 Route::post('/api/sample-blog/generate', [SampleBlogController::class, 'generate'])
     ->middleware('throttle:6,1')
     ->name('customer.sample-blog.generate');
+Route::post('/api/publishers/refresh-visible', PublisherMetricsController::class)
+    ->middleware('throttle:30,1')
+    ->name('api.publishers.refresh-visible');
 Route::post('/api/recaptcha/verify', function (Request $request) {
     $token = (string) $request->input('token', '');
     $secret = (string) config('services.recaptcha.secret_key', '');

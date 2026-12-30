@@ -18,7 +18,7 @@ class NichePublisherSeederTest extends TestCase
         $agents = Website::query()->where('domain', 'dataloomsai.com')->firstOrFail();
         $analytics = Website::query()->where('domain', 'opticvance.com')->firstOrFail();
         $health = Website::query()->where('domain', 'justfit.lk')->firstOrFail();
-        $marketing = Website::query()->where('domain', 'primeone.global')->firstOrFail();
+        $marketing = Website::query()->where('domain', 'organicmediatech.com')->firstOrFail();
 
         $this->assertSame('AI Agents & Automation', $agents->niche);
         $this->assertTrue($agents->niches()->where('niche_name', 'AI Agents & Automation')->exists());
@@ -27,8 +27,8 @@ class NichePublisherSeederTest extends TestCase
         $this->assertSame('Health, Fitness & Wellness Technology', $health->niche);
         $this->assertTrue($health->niches()->where('niche_name', 'Health, Fitness & Wellness Technology')->exists());
         $this->assertSame('Marketing & E-Commerce AI', $marketing->niche);
-        $this->assertSame(1, Website::query()->where('domain', 'primeone.global')->count());
-        $this->assertSame(499, Website::query()->where('domain', 'not like', '%.example')->count());
+        $this->assertTrue(Website::query()->where('domain', 'primeone.global')->doesntExist());
+        $this->assertSame(498, Website::query()->where('domain', 'not like', '%.example')->count());
     }
 
     public function test_seeded_publishers_are_priced_between_five_and_fifteen_dollars(): void
@@ -52,7 +52,7 @@ class NichePublisherSeederTest extends TestCase
         $this->seed(NichePublisherSeeder::class);
         $this->seed(NichePublisherSeeder::class);
 
-        $this->assertSame(499, Website::query()->count());
+        $this->assertSame(498, Website::query()->count());
         $this->assertSame(1, Website::query()->where('domain', 'dataloomsai.com')->count());
     }
 

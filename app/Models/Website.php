@@ -24,14 +24,18 @@ class Website extends Model
         'domain_rating',
         'domain_authority',
         'trust_flow',
+        'citation_flow',
         'page_authority',
         'monthly_traffic',
+        'organic_keywords',
         'spam_score',
         'backlinks',
         'referring_domains',
         'price',
         'credit_cost',
         'status',
+        'backlinks_refreshed_at',
+        'metrics_refreshed_at',
     ];
 
     protected function casts(): array
@@ -41,6 +45,8 @@ class Website extends Model
             'price' => 'decimal:2',
             'credit_cost' => 'integer',
             'top_countries' => 'array',
+            'backlinks_refreshed_at' => 'datetime',
+            'metrics_refreshed_at' => 'datetime',
         ];
     }
 

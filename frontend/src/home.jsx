@@ -8,6 +8,7 @@ import { FaqSection } from './faq-section';
 import { ServicesShowcase } from './services-showcase';
 import { GetStarted } from './get-started';
 import { A, money } from './chrome';
+import { useLivePublisherMetrics } from './listings';
 import { Flag, Sparkline, compact } from './marks';
 
 function ReasonMark({ name }) {
@@ -46,7 +47,7 @@ export function HomePage({ page }) {
     const startHref = page.shell?.auth ? '/marketplace' : '/register';
     const dashboardHref = '/customer/dashboard';
     const cards = data.serviceCards || [];
-    const samples = data.samplePublishers || [];
+    const samples = useLivePublisherMetrics(data.samplePublishers || []);
     const niches = data.nicheTiles || [];
 
     return (
