@@ -6,6 +6,7 @@ use App\Models\OrderItem;
 use App\Models\PublisherReview;
 use App\Models\User;
 use App\Models\Website;
+use App\Services\DomainMetrics\WebsiteMetricsSynchronizer;
 use App\Support\DemoNicheData;
 use App\Support\DemoPublisherData;
 use App\Support\PublisherFacts;
@@ -24,6 +25,8 @@ class PublishOfferService
         $model = $this->storedWebsite($site);
 
         if ($model !== null) {
+            app(WebsiteMetricsSynchronizer::class)->syncIfNeeded($model);
+
             return $this->build($model);
         }
 

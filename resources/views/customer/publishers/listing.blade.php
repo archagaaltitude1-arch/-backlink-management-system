@@ -153,8 +153,8 @@
                     <option value="50">50 per page</option>
                 </select>
                 <select id="publisher-sort" aria-label="Sort publishers">
+                    <option value="dr" selected>Sort by DR</option>
                     <option value="traffic">Sort by traffic</option>
-                    <option value="dr">Sort by DR</option>
                     <option value="da">Sort by DA</option>
                     <option value="price">Sort by price</option>
                     <option value="added">Sort by recently added</option>
@@ -194,8 +194,11 @@
         var field = document.querySelector('[data-filter="' + name + '"]');
         return field ? field.value : '';
     };
+    var normalizeQuery = function (value) {
+        return (value || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
+    };
     var matches = function (row) {
-        var query = (search.value || '').trim().toLowerCase();
+        var query = normalizeQuery(search.value);
         if (query && (row.getAttribute('data-search') || '').indexOf(query) === -1) return false;
         var minimums = ['as', 'da', 'dr', 'pa', 'tf', 'traffic', 'semrush', 'keywords', 'backlinks', 'referring'];
         for (var i = 0; i < minimums.length; i++) {

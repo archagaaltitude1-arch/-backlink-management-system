@@ -15,6 +15,14 @@ class LiveCatalogue
 
     private const CATALOGUE_DOMAIN = 'dataloomsai.com';
 
+    /**
+     * @var list<string>
+     */
+    private const EXCLUDED_DOMAINS = [
+        'primeone.global',
+        'www.primeone.global',
+    ];
+
     public function __construct(private NichePublisherSeeder $publishers) {}
 
     /**
@@ -30,6 +38,7 @@ class LiveCatalogue
             Cache::lock('live-catalogue-ensure', 120)->block(60, function (): void {
                 $this->removeEducationTechnology();
                 $this->storePublishersIfMissing();
+                $this->removeExcludedDomains();
             });
         } catch (Throwable $exception) {
             report($exception);
@@ -63,6 +72,47 @@ class LiveCatalogue
 
         if (Schema::hasColumn('websites', 'niche')) {
             DB::table('websites')->where('niche', self::EDUCATION_TECHNOLOGY)->update(['niche' => 'Unassigned']);
+        }
+    }
+
+    private function removeExcludedDomains(): void
+    {
+        if (! Schema::hasColumn('websites', 'domain')) {
+            return;
+        }
+
+        $websiteIds = DB::table('websites')
+            ->whereIn('domain', self::EXCLUDED_DOMAINS)
+            ->pluck('id');
+
+        if ($websiteIds->isEmpty()) {
+            return;
+        }
+
+        if (Schema::hasTable('saved_websites') && Schema::hasColumn('saved_websites', 'domain')) {
+            DB::table('saved_websites')->whereIn('domain', self::EXCLUDED_DOMAINS)->delete();
+        }
+
+        if (Schema::hasTable('website_niches')) {
+            DB::table('website_niches')->whereIn('website_id', $websiteIds)->delete();
+        }
+
+        if (Schema::hasTable('seo_metrics')) {
+            DB::table('seo_metrics')->whereIn('website_id', $websiteIds)->delete();
+        }
+
+        $referencedIds = Schema::hasTable('order_items') && Schema::hasColumn('order_items', 'website_id')
+            ? DB::table('order_items')->whereIn('website_id', $websiteIds)->pluck('website_id')->all()
+            : [];
+
+        $deletableIds = $websiteIds->diff($referencedIds)->values()->all();
+
+        if ($deletableIds !== []) {
+            DB::table('websites')->whereIn('id', $deletableIds)->delete();
+        }
+
+        if ($referencedIds !== [] && Schema::hasColumn('websites', 'status')) {
+            DB::table('websites')->whereIn('id', $referencedIds)->update(['status' => 'inactive']);
         }
     }
 }

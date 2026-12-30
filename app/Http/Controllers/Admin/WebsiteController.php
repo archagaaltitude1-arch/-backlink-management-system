@@ -23,10 +23,11 @@ class WebsiteController extends Controller
         $websites = Website::query()
             ->with('niches')
             ->when($search !== '', function ($query) use ($search): void {
-                $query->where(function ($query) use ($search): void {
+                $normalized = rtrim(preg_replace('#^(?:https?://)?(?:www\.)?#i', '', mb_strtolower($search)) ?? $search, '/');
+                $query->where(function ($query) use ($search, $normalized): void {
                     $query->where('website_name', 'like', "%{$search}%")
-                        ->orWhere('domain', 'like', "%{$search}%")
-                        ->orWhere('url', 'like', "%{$search}%");
+                        ->orWhere('domain', 'like', "%{$normalized}%")
+                        ->orWhere('url', 'like', "%{$normalized}%");
                 });
             })
             ->when(in_array($status, ['active', 'inactive', 'pending'], true), fn ($query) => $query->where('status', $status))

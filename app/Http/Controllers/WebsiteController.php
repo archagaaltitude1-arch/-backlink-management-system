@@ -22,9 +22,11 @@ class WebsiteController extends Controller
             ->listedPublicly()
             ->where('status', 'active')
             ->when($filters['search'] ?? null, function ($query, string $search): void {
-                $query->where(function ($query) use ($search): void {
+                $normalized = rtrim(preg_replace('#^(?:https?://)?(?:www\.)?#i', '', mb_strtolower(trim($search))) ?? $search, '/');
+                $query->where(function ($query) use ($search, $normalized): void {
                     $query->where('website_name', 'like', '%'.$search.'%')
-                        ->orWhere('domain', 'like', '%'.$search.'%');
+                        ->orWhere('domain', 'like', '%'.$normalized.'%')
+                        ->orWhere('url', 'like', '%'.$normalized.'%');
                 });
             })
             ->when($filters['niche'] ?? null, fn ($query, string $niche) => $query->where(fn ($query) => $query->where('niche', $niche)->orWhereHas('niches', fn ($query) => $query->where('niche_name', $niche))))

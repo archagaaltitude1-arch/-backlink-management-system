@@ -44,7 +44,7 @@ class NicheListingService
         $rows = $listing['rows'];
 
         $all = collect($rows);
-        $filtered = $this->sortRows($this->applyFilters($all, $filters), (string) ($filters['sort'] ?? 'traffic_desc'));
+        $filtered = $this->sortRows($this->applyFilters($all, $filters), (string) ($filters['sort'] ?? 'dr_desc'));
         $page = max(1, (int) ($filters['page'] ?? 1));
         $perPage = (int) ($filters['per_page'] ?? 20);
         $perPage = in_array($perPage, [20, 25, 50, 100], true) ? $perPage : 20;
@@ -117,6 +117,27 @@ class NicheListingService
         }
 
         return array_slice($this->catalogRows()['rows'], 0, $limit);
+    }
+
+    /**
+     * Map a specific subset of stored publisher domains using the listing row format.
+     *
+     * @param  list<string>  $domains
+     * @return list<array<string, mixed>>
+     */
+    public function rowsForDomains(array $domains): array
+    {
+        if ($domains === [] || ! class_exists(Website::class) || ! $this->websitesTableExists()) {
+            return [];
+        }
+
+        try {
+            $query = $this->liveWebsiteQuery()->whereIn('domain', $domains);
+
+            return $this->mapLiveWebsites($query->get());
+        } catch (Throwable) {
+            return [];
+        }
     }
 
     /**
@@ -327,7 +348,21 @@ class NicheListingService
         }
 
         try {
-            return $this->mapLiveWebsites($this->liveWebsiteQuery()->limit($limit)->get());
+            $query = $this->liveWebsiteQuery();
+
+            if ($this->websiteHasColumn('metrics_refreshed_at')) {
+                $query->orderByRaw('metrics_refreshed_at IS NOT NULL DESC');
+            }
+
+            if ($this->websiteHasColumn('domain_rating')) {
+                $query->orderByDesc('domain_rating');
+            }
+
+            if ($this->websiteHasColumn('domain_authority')) {
+                $query->orderByDesc('domain_authority');
+            }
+
+            return $this->mapLiveWebsites($query->orderBy('id', 'asc')->limit($limit)->get());
         } catch (Throwable) {
             return [];
         }
@@ -446,6 +481,12 @@ class NicheListingService
             $countries = is_array($decoded) ? $decoded : [];
         }
 
+        $metricsRefreshedAt = $this->websiteHasColumn('metrics_refreshed_at') ? ($website->metrics_refreshed_at ?? null) : null;
+        $refreshedAt = $metricsRefreshedAt ?? ($website->backlinks_refreshed_at ?? null);
+        $metricsSource = filled($metricsRefreshedAt)
+            ? 'rapidapi'
+            : (filled($website->backlinks_refreshed_at ?? null) ? 'dataforseo' : null);
+
         $row = [
             'id' => $website->id ?? null,
             'domain' => (string) ($website->domain ?? $website->website_name ?? ''),
@@ -455,6 +496,7 @@ class NicheListingService
             'da' => is_numeric($website->domain_authority ?? null) ? (int) $website->domain_authority : null,
             'pa' => is_numeric($website->page_authority ?? null) ? (int) $website->page_authority : null,
             'tf' => is_numeric($website->trust_flow ?? null) ? (int) $website->trust_flow : null,
+            'cf' => $this->intColumn($website, 'citation_flow'),
             'as' => $this->intColumn($website, 'authority_score'),
             'spam' => is_numeric($website->spam_score ?? null) ? (int) $website->spam_score : null,
             'traffic' => is_numeric($website->monthly_traffic ?? null) ? (int) $website->monthly_traffic : null,
@@ -463,8 +505,8 @@ class NicheListingService
             'top_countries' => $countries,
             'referring_domains' => is_numeric($website->referring_domains ?? null) ? (int) $website->referring_domains : null,
             'backlinks' => $this->intColumn($website, 'backlinks'),
-            'backlinks_refreshed_at' => $website->backlinks_refreshed_at,
-            'metrics_source' => filled($website->backlinks_refreshed_at ?? null) ? 'dataforseo' : null,
+            'backlinks_refreshed_at' => $refreshedAt,
+            'metrics_source' => $metricsSource,
             'price' => is_numeric($website->price ?? null) ? (float) $website->price : null,
             'sports_allowed' => $this->boolColumn($website, 'sports_allowed'),
             'pharmacy_allowed' => $this->boolColumn($website, 'pharmacy_allowed'),
@@ -520,13 +562,17 @@ class NicheListingService
             $filled = true;
         }
 
+        $live = filled($row['backlinks_refreshed_at'] ?? null);
+
         if (! is_numeric($row['as'] ?? null)) {
-            $base = is_numeric($row['da'] ?? null) ? (int) $row['da'] : 36;
-            $row['as'] = max(1, $base - ($seed % 8));
+            if ($live && is_numeric($row['da'] ?? null) && is_numeric($row['dr'] ?? null)) {
+                $row['as'] = (int) round(((int) $row['da'] + (int) $row['dr']) / 2);
+            } else {
+                $base = is_numeric($row['da'] ?? null) ? (int) $row['da'] : 36;
+                $row['as'] = max(1, $base - ($seed % 8));
+            }
             $filled = true;
         }
-
-        $live = filled($row['backlinks_refreshed_at'] ?? null);
 
         if (! $live && (! is_numeric($row['traffic'] ?? null) || (int) $row['traffic'] <= 0)) {
             $row['traffic'] = 2800 + ($seed % 160000);
@@ -538,9 +584,11 @@ class NicheListingService
             $filled = true;
         }
 
-        if (! is_numeric($row['keywords'] ?? null) || (int) $row['keywords'] <= 0) {
+        if (! $live && (! is_numeric($row['keywords'] ?? null) || (int) $row['keywords'] <= 0)) {
             $row['keywords'] = 420 + ($seed % 28000);
             $filled = true;
+        } elseif ($live && ! is_numeric($row['keywords'] ?? null)) {
+            $row['keywords'] = 0;
         }
 
         if (! is_array($row['top_countries'] ?? null) || $row['top_countries'] === []) {
@@ -607,11 +655,20 @@ class NicheListingService
      * @param  array<string, mixed>  $filters
      * @return Collection<int, array<string, mixed>>
      */
+    private function normalizeSearchTerm(string $value): string
+    {
+        $clean = mb_strtolower(trim($value));
+        $clean = preg_replace('#^https?://#', '', $clean) ?? $clean;
+        $clean = preg_replace('#^www\.#', '', $clean) ?? $clean;
+
+        return rtrim($clean, '/');
+    }
+
     private function applyFilters(Collection $rows, array $filters): Collection
     {
-        $search = mb_strtolower(trim((string) ($filters['search'] ?? '')));
+        $search = $this->normalizeSearchTerm((string) ($filters['search'] ?? ''));
         $bulk = preg_split('/[\s,]+/', mb_strtolower((string) ($filters['bulk'] ?? ''))) ?: [];
-        $bulk = array_values(array_filter($bulk, fn (string $term) => $term !== ''));
+        $bulk = array_values(array_filter(array_map(fn (string $term) => $this->normalizeSearchTerm($term), $bulk), fn (string $term) => $term !== ''));
         $drMin = $this->number($filters['dr_min'] ?? null);
         $daMin = $this->number($filters['da_min'] ?? null);
         $asMin = $this->number($filters['as_min'] ?? null);
@@ -752,7 +809,9 @@ class NicheListingService
     private function sortRows(Collection $rows, string $sort): Collection
     {
         $sorted = match ($sort) {
-            'dr_desc' => $rows->sortByDesc(fn (array $row) => $row['dr'] ?? -1),
+            'dr_desc' => $rows->sort(fn (array $left, array $right): int => ($right['dr'] ?? -1) <=> ($left['dr'] ?? -1)
+                ?: ($right['da'] ?? -1) <=> ($left['da'] ?? -1)
+                ?: ($right['traffic'] ?? -1) <=> ($left['traffic'] ?? -1)),
             'da_desc' => $rows->sortByDesc(fn (array $row) => $row['da'] ?? -1),
             'as_desc' => $rows->sortByDesc(fn (array $row) => $row['as'] ?? -1),
             'semrush_desc' => $rows->sortByDesc(fn (array $row) => $row['semrush_traffic'] ?? -1),

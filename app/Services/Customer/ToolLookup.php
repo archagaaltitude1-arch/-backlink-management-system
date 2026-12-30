@@ -2,6 +2,10 @@
 
 namespace App\Services\Customer;
 
+use App\Models\Website;
+use App\Services\DomainMetrics\WebsiteMetricsSynchronizer;
+use Illuminate\Support\Facades\Schema;
+
 class ToolLookup
 {
     public function __construct(private NicheListingService $listings) {}
@@ -25,7 +29,32 @@ class ToolLookup
             return null;
         }
 
+        if (! config('marketplace.demo') && Schema::hasTable('websites')) {
+            $website = Website::query()->listedPublicly()->where('domain', $needle)->first();
+
+            if ($website !== null && app(WebsiteMetricsSynchronizer::class)->syncIfNeeded($website)) {
+                return $this->freshRowForWebsite($website);
+            }
+        }
+
         foreach ($this->catalog()['rows'] as $row) {
+            if ($this->normalize((string) $row['domain']) === $needle) {
+                return $row;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function freshRowForWebsite(Website $website): ?array
+    {
+        $listings = app(NicheListingService::class);
+        $needle = $this->normalize((string) $website->domain);
+
+        foreach ($listings->catalogRows()['rows'] as $row) {
             if ($this->normalize((string) $row['domain']) === $needle) {
                 return $row;
             }
